@@ -159,7 +159,8 @@ impl App {
         let mut choice = None;
         dialog::window("term-production", tr!("Terminal on a production server")).icon(Role::Open).danger(true).show(ctx, |ui| {
             dialog::warn(ui, tr!("“{name}” is a production server. Commands typed in the terminal take effect immediately.", name = name.as_str()), true);
-            let b = dialog::buttons(ui, [dialog::btn(Role::Open, tr!("Open terminal")).default(true), dialog::cancel()]);
+            dialog::warn(ui, tr!("⚠ PRODUCTION SERVER: Enter is disabled, confirm with the button."), true);
+            let b = dialog::buttons(ui, [dialog::confirm(Role::Open, tr!("Open terminal"), true), dialog::cancel()]);
             if b[0] {
                 choice = Some(true);
             } else if b[1] {

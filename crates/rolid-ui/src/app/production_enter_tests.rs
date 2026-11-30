@@ -38,8 +38,7 @@ fn env() -> Env {
         let name = format!("file{side}.txt");
         std::fs::write(d.path().join(&name), "x").unwrap();
         let mut p = Pane::new(Arc::new(LocalFs), d.path().to_string_lossy().into_owned());
-        p.entries = vec![entry(&name)];
-        p.cursor = 0;
+        p.set_listing(d.path().to_string_lossy().into_owned(), vec![entry(&name)], Some(&name));
         p.remote = Some(RemoteInfo {
             target: rolid_config::RemoteTarget {
                 profile: None,
@@ -93,6 +92,14 @@ impl Env {
             failed.push(format!("{what}: Enter changed the folders"));
         }
         self.app.dialog = Dialog::None;
+        // A listing read meanwhile may have moved the cursor: back to the file.
+        for (side, r) in self.refs.into_iter().enumerate() {
+            let (path, name) = (self.dirs[side].path().to_string_lossy().into_owned(), format!("file{side}.txt"));
+            if let Some(p) = self.app.pane_mut(r) {
+                p.marked.clear();
+                p.set_listing(path, vec![entry(&name)], Some(&name));
+            }
+        }
     }
 
     fn listing(&self) -> Vec<Vec<String>> {
@@ -108,7 +115,6 @@ impl Env {
 }
 
 #[test]
-#[ignore = "tests first (0.9.2): Enter on production, ADR 0017"]
 fn enter_confirms_no_dialog_that_changes_a_production_server() {
     let mut e = env();
     let mut failed = Vec::new();

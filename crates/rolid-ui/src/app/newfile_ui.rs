@@ -78,9 +78,10 @@ impl App {
         let Dialog::NewFile(d) = &mut self.dialog else { return };
         let listing: &[Entry] = super::find_pane(&self.sides, d.at).map(|p| p.entries.as_slice()).unwrap_or(&[]);
         let state = name_state(&d.name, listing);
+        let production = super::find_pane(&self.sides, d.at).and_then(|p| p.remote.as_ref()).is_some_and(|r| r.production);
         let mut go = false;
         let mut cancel = false;
-        dialog::window("new-file", tr!("New file")).icon(Role::Edit).show(ctx, |ui| {
+        dialog::window("new-file", tr!("New file")).icon(Role::Edit).danger(production).show(ctx, |ui| {
             dialog::lead(ui, tr!("The file is opened in the external editor (as with F4)."));
             dialog::form(ui, "new-file-form", |ui| {
                 ui.label(tr!("Name:"));
@@ -104,7 +105,10 @@ impl App {
             }
             let ok = matches!(state, NameState::New | NameState::Exists);
             let label = if state == NameState::Exists { tr!("Edit") } else { tr!("Create and edit") };
-            let b = dialog::buttons(ui, [dialog::btn(Role::Edit, label).default(true).enabled(ok), dialog::cancel()]);
+            if production {
+                dialog::warn(ui, tr!("⚠ PRODUCTION SERVER: Enter is disabled, confirm with the button."), true);
+            }
+            let b = dialog::buttons(ui, [dialog::confirm(Role::Edit, label, production).enabled(ok), dialog::cancel()]);
             go = b[0];
             cancel = b[1];
         });

@@ -212,7 +212,7 @@ msgstr "Højest"
 
 #: crates/rolid-config/src/lib.rs:734
 #: crates/rolid-ui/src/app/unpack_ui.rs:541
-#: crates/rolid-ui/src/app.rs:3126
+#: crates/rolid-ui/src/app.rs:3133
 msgid "Skip existing"
 msgstr "Spring eksisterende over"
 
@@ -226,7 +226,7 @@ msgstr "Overskriv kun ældre"
 #: crates/rolid-ui/src/app/checksum_ui.rs:289
 #: crates/rolid-ui/src/app/rename_ui.rs:226
 #: crates/rolid-ui/src/app/unpack_ui.rs:543
-#: crates/rolid-ui/src/app.rs:3128
+#: crates/rolid-ui/src/app.rs:3135
 msgid "Overwrite"
 msgstr "Overskriv"
 
@@ -467,7 +467,7 @@ msgid "Pearl"
 msgstr "Perle"
 
 #: crates/rolid-core/src/copy.rs:164
-#: crates/rolid-ui/src/app.rs:3081
+#: crates/rolid-ui/src/app.rs:3088
 #: crates/rolid-ui/src/pane.rs:1984
 msgid "{n} file"
 msgid_plural "{n} files"
@@ -1053,7 +1053,7 @@ msgstr "Arkivet har også krypterede filnavne; det kan ikke vises uden adgangsko
 
 #: crates/rolid-ui/src/app/archdir_ui.rs:144
 #: crates/rolid-ui/src/app/archdir_ui.rs:364
-#: crates/rolid-ui/src/app/newfile_ui.rs:167
+#: crates/rolid-ui/src/app/newfile_ui.rs:179
 msgid "Cannot open “{name}”: {error}"
 msgstr "Kan ikke åbne »{name}«: {error}"
 
@@ -1098,7 +1098,7 @@ msgid "archive password"
 msgstr "arkivets adgangskode"
 
 #: crates/rolid-ui/src/app/archdir_ui.rs:390
-#: crates/rolid-ui/src/app/ctx_ui.rs:382
+#: crates/rolid-ui/src/app/ctx_ui.rs:391
 msgid "Continue"
 msgstr "Fortsæt"
 
@@ -1271,7 +1271,7 @@ msgstr "»{text}«"
 #: crates/rolid-ui/src/app/archive_ui.rs:640
 #: crates/rolid-ui/src/app/ctx_ui.rs:215
 #: crates/rolid-ui/src/app/drag_ui.rs:243
-#: crates/rolid-ui/src/app.rs:1711
+#: crates/rolid-ui/src/app.rs:1718
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} element"
@@ -1327,7 +1327,7 @@ msgstr[0] "{done} af {n} fil"
 msgstr[1] "{done} af {n} filer"
 
 #: crates/rolid-ui/src/app/checksum_ui.rs:194
-#: crates/rolid-ui/src/app.rs:2542
+#: crates/rolid-ui/src/app.rs:2549
 msgid "{done} of {total}"
 msgstr "{done} af {total}"
 
@@ -1367,9 +1367,9 @@ msgid "Save to file"
 msgstr "Gem til fil"
 
 #: crates/rolid-ui/src/app/checksum_ui.rs:248
-#: crates/rolid-ui/src/app/newfile_ui.rs:78
+#: crates/rolid-ui/src/app/newfile_ui.rs:87
 #: crates/rolid-ui/src/app/session.rs:1099
-#: crates/rolid-ui/src/app.rs:2922
+#: crates/rolid-ui/src/app.rs:2929
 msgid "Name:"
 msgstr "Navn:"
 
@@ -1490,93 +1490,95 @@ msgstr "»{name}«"
 msgid "mixed: {octal}"
 msgstr "blandet: {octal}"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:246
-#: crates/rolid-ui/src/app/ctx_ui.rs:377
+#: crates/rolid-ui/src/app/ctx_ui.rs:255
+#: crates/rolid-ui/src/app/ctx_ui.rs:386
 msgid "Permissions: {name}"
 msgstr "Rettigheder: {name}"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:253
+#: crates/rolid-ui/src/app/ctx_ui.rs:262
 msgid "reading folder contents…"
 msgstr "læser mappeindhold…"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:273
+#: crates/rolid-ui/src/app/ctx_ui.rs:282
 msgid "The permissions already match; nothing changes."
 msgstr "Rettighederne stemmer allerede; intet ændres."
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:399
+#: crates/rolid-ui/src/app/ctx_ui.rs:408
 msgid "Nothing changes."
 msgstr "Intet ændres."
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:405
+#: crates/rolid-ui/src/app/ctx_ui.rs:414
 msgid "{n} item already has the requested permissions."
 msgid_plural "{n} items already have the requested permissions."
 msgstr[0] "{n} element har allerede de ønskede rettigheder."
 msgstr[1] "{n} elementer har allerede de ønskede rettigheder."
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:415
+#: crates/rolid-ui/src/app/ctx_ui.rs:424
 msgid "{n} item will be skipped (listed in the summary at the end):"
 msgid_plural "{n} items will be skipped (listed in the summary at the end):"
 msgstr[0] "{n} element springes over (vises i oversigten til sidst):"
 msgstr[1] "{n} elementer springes over (vises i oversigten til sidst):"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:427
+#: crates/rolid-ui/src/app/ctx_ui.rs:436
 #: crates/rolid-ui/src/app/drop_ui.rs:581
+#: crates/rolid-ui/src/app/newfile_ui.rs:109
 #: crates/rolid-ui/src/app/rename_ui.rs:372
-#: crates/rolid-ui/src/app.rs:2872
-#: crates/rolid-ui/src/app.rs:2931
-#: crates/rolid-ui/src/app.rs:2996
+#: crates/rolid-ui/src/app/terminal_ui.rs:162
+#: crates/rolid-ui/src/app.rs:2879
+#: crates/rolid-ui/src/app.rs:2938
+#: crates/rolid-ui/src/app.rs:3003
 msgid "⚠ PRODUCTION SERVER: Enter is disabled, confirm with the button."
 msgstr "⚠ PRODUKTIONSSERVER: Enter er deaktiveret, bekræft med knappen."
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:430
+#: crates/rolid-ui/src/app/ctx_ui.rs:439
 msgid "Change permissions on production"
 msgstr "Ændr rettigheder på produktion"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:430
+#: crates/rolid-ui/src/app/ctx_ui.rs:439
 msgid "Change permissions"
 msgstr "Skift rettigheder"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:441
+#: crates/rolid-ui/src/app/ctx_ui.rs:450
 msgid "Open “{name}” with an application"
 msgstr "Åbn »{name}« med et program"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:445
+#: crates/rolid-ui/src/app/ctx_ui.rs:454
 msgid "Remembered: {app}"
 msgstr "Husket: {app}"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:446
+#: crates/rolid-ui/src/app/ctx_ui.rs:455
 msgid "Forget"
 msgstr "Glem"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:457
+#: crates/rolid-ui/src/app/ctx_ui.rs:466
 msgid "Application"
 msgstr "Program"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:461
+#: crates/rolid-ui/src/app/ctx_ui.rs:470
 msgid "{name} (default)"
 msgstr "{name} (standard)"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:467
+#: crates/rolid-ui/src/app/ctx_ui.rs:476
 msgid "The system has no application registered for this file type."
 msgstr "Systemet har intet program registreret til denne filtype."
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:470
+#: crates/rolid-ui/src/app/ctx_ui.rs:479
 msgid "Other application (custom command):"
 msgstr "Andet program (brugerdefineret kommando):"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:476
+#: crates/rolid-ui/src/app/ctx_ui.rs:485
 msgid "e.g. gimp {{file}}"
 msgstr "f.eks. gimp {{file}}"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:481
+#: crates/rolid-ui/src/app/ctx_ui.rs:490
 msgid "{{file}} = path of the file (added at the end when missing)."
 msgstr "{{file}} = filens sti (tilføjes til sidst, hvis den mangler)."
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:485
+#: crates/rolid-ui/src/app/ctx_ui.rs:494
 msgid "Always open .{ext} files this way (“Open”, Enter)"
 msgstr "Åbn altid .{ext}-filer på denne måde (»Åbn«, Enter)"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:490
+#: crates/rolid-ui/src/app/ctx_ui.rs:499
 #: crates/rolid-ui/src/app/menu.rs:96
 #: crates/rolid-ui/src/app/places.rs:614
 #: crates/rolid-ui/src/pane/views.rs:309
@@ -1584,102 +1586,102 @@ msgctxt "verb"
 msgid "Open"
 msgstr "Åbn"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:495
+#: crates/rolid-ui/src/app/ctx_ui.rs:504
 msgid "Enter a command."
 msgstr "Indtast en kommando."
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:557
+#: crates/rolid-ui/src/app/ctx_ui.rs:566
 msgid "Now: {perms}"
 msgstr "Nu: {perms}"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:560
+#: crates/rolid-ui/src/app/ctx_ui.rs:569
 msgid "Permissions"
 msgstr "Rettigheder"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:564
+#: crates/rolid-ui/src/app/ctx_ui.rs:573
 msgctxt "permission"
 msgid "Read"
 msgstr "Læse"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:564
+#: crates/rolid-ui/src/app/ctx_ui.rs:573
 msgctxt "permission"
 msgid "Write"
 msgstr "Skrive"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:564
+#: crates/rolid-ui/src/app/ctx_ui.rs:573
 msgctxt "permission"
 msgid "Execute"
 msgstr "Udføre"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:568
+#: crates/rolid-ui/src/app/ctx_ui.rs:577
 msgctxt "permission"
 msgid "Owner"
 msgstr "Ejer"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:568
+#: crates/rolid-ui/src/app/ctx_ui.rs:577
 msgctxt "permission"
 msgid "Group"
 msgstr "Gruppe"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:568
+#: crates/rolid-ui/src/app/ctx_ui.rs:577
 msgctxt "permission"
 msgid "Others"
 msgstr "Andre"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:579
+#: crates/rolid-ui/src/app/ctx_ui.rs:588
 msgctxt "permission"
 msgid "Special"
 msgstr "Særlige"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:593
+#: crates/rolid-ui/src/app/ctx_ui.rs:602
 msgid "Octal:"
 msgstr "Oktal:"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:605
+#: crates/rolid-ui/src/app/ctx_ui.rs:614
 msgid "? = unchanged"
 msgstr "? = uændret"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:606
+#: crates/rolid-ui/src/app/ctx_ui.rs:615
 msgid "“–” = unchanged (the items differ). setuid/setgid/sticky can only be changed with a 4-digit octal number."
 msgstr "»–« = uændret (elementerne er forskellige). setuid/setgid/sticky kan kun ændres med et 4-cifret oktaltal."
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:613
+#: crates/rolid-ui/src/app/ctx_ui.rs:622
 msgid "Folder contents"
 msgstr "Mappeindhold"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:616
+#: crates/rolid-ui/src/app/ctx_ui.rs:625
 msgid "Apply to folder contents too"
 msgstr "Anvend også på mappeindhold"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:619
+#: crates/rolid-ui/src/app/ctx_ui.rs:628
 msgid "Inside: files {file_mode} ({file_sym}), folders {dir_mode} ({dir_sym}). The selected items themselves get the permissions above. Symbolic links are neither followed nor changed; setuid/setgid/sticky inside are kept."
 msgstr "Indeni: filer {file_mode} ({file_sym}), mapper {dir_mode} ({dir_sym}). De markerede elementer selv får rettighederne ovenfor. Symbolske links hverken følges eller ændres; setuid/setgid/sticky indeni bevares."
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:631
+#: crates/rolid-ui/src/app/ctx_ui.rs:640
 msgid "files and folders"
 msgstr "filer og mapper"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:631
+#: crates/rolid-ui/src/app/ctx_ui.rs:640
 msgid "files only"
 msgstr "kun filer"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:631
+#: crates/rolid-ui/src/app/ctx_ui.rs:640
 msgid "folders only"
 msgstr "kun mapper"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:637
+#: crates/rolid-ui/src/app/ctx_ui.rs:646
 msgid "Files inside:"
 msgstr "Filer indeni:"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:641
+#: crates/rolid-ui/src/app/ctx_ui.rs:650
 msgid "Folders inside:"
 msgstr "Mapper indeni:"
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:648
+#: crates/rolid-ui/src/app/ctx_ui.rs:657
 msgid "File permissions: three digits 0–7 (e.g. 644)."
 msgstr "Filrettigheder: tre cifre 0–7 (f.eks. 644)."
 
-#: crates/rolid-ui/src/app/ctx_ui.rs:653
+#: crates/rolid-ui/src/app/ctx_ui.rs:662
 msgid "Folder permissions: three digits 0–7 (e.g. 755)."
 msgstr "Mapperettigheder: tre cifre 0–7 (f.eks. 755)."
 
@@ -2228,8 +2230,8 @@ msgid "Upload"
 msgstr "Upload"
 
 #: crates/rolid-ui/src/app/drop_ui.rs:571
-#: crates/rolid-ui/src/app.rs:2854
-#: crates/rolid-ui/src/app.rs:2903
+#: crates/rolid-ui/src/app.rs:2861
+#: crates/rolid-ui/src/app.rs:2910
 msgctxt "verb"
 msgid "Copy"
 msgstr "Kopiér"
@@ -2257,7 +2259,7 @@ msgstr "Stor overførsel (mere end {files} filer eller {size})."
 #: crates/rolid-ui/src/app/drop_ui.rs:594
 #: crates/rolid-ui/src/app/rename_ui.rs:387
 #: crates/rolid-ui/src/app/unpack_ui.rs:527
-#: crates/rolid-ui/src/app.rs:2874
+#: crates/rolid-ui/src/app.rs:2881
 msgid "Existing files"
 msgstr "Eksisterende filer"
 
@@ -2280,7 +2282,7 @@ msgid "Upload to production"
 msgstr "Upload til produktion"
 
 #: crates/rolid-ui/src/app/drop_ui.rs:615
-#: crates/rolid-ui/src/app.rs:2903
+#: crates/rolid-ui/src/app.rs:2910
 msgid "Copy to production"
 msgstr "Kopiér til produktion"
 
@@ -2772,7 +2774,7 @@ msgstr "Indtast loginoplysninger…"
 #: crates/rolid-ui/src/app/session.rs:1075
 #: crates/rolid-ui/src/app/viewer/text/find.rs:241
 #: crates/rolid-ui/src/app/viewer/text.rs:479
-#: crates/rolid-ui/src/app.rs:2571
+#: crates/rolid-ui/src/app.rs:2578
 #: crates/rolid-ui/src/dialog.rs:340
 msgid "Cancel"
 msgstr "Annullér"
@@ -2886,7 +2888,7 @@ msgid "Rename"
 msgstr "Omdøb"
 
 #: crates/rolid-ui/src/app/menu.rs:130
-#: crates/rolid-ui/src/app.rs:2920
+#: crates/rolid-ui/src/app.rs:2927
 #: crates/rolid-ui/src/pane/views.rs:388
 msgid "New folder"
 msgstr "Ny mappe"
@@ -3875,48 +3877,48 @@ msgstr "🔎 Adresse på mempool.space"
 msgid "Scan the QR code with a mobile wallet."
 msgstr "Scan QR-koden med en mobiltegnebog."
 
-#: crates/rolid-ui/src/app/newfile_ui.rs:53
+#: crates/rolid-ui/src/app/newfile_ui.rs:61
 msgid "Cannot create a file in search results: open a folder first."
 msgstr "Kan ikke oprette en fil i søgeresultater: åbn en mappe først."
 
-#: crates/rolid-ui/src/app/newfile_ui.rs:56
+#: crates/rolid-ui/src/app/newfile_ui.rs:64
 msgid "Cannot create a file in an archive"
 msgstr "Kan ikke oprette en fil i et arkiv"
 
-#: crates/rolid-ui/src/app/newfile_ui.rs:61
+#: crates/rolid-ui/src/app/newfile_ui.rs:69
 #: crates/rolid-ui/src/pane/inline.rs:60
 msgid "The panel is not connected to the server."
 msgstr "Panelet er ikke forbundet til serveren."
 
-#: crates/rolid-ui/src/app/newfile_ui.rs:75
+#: crates/rolid-ui/src/app/newfile_ui.rs:84
 msgid "New file"
 msgstr "Ny fil"
 
-#: crates/rolid-ui/src/app/newfile_ui.rs:76
+#: crates/rolid-ui/src/app/newfile_ui.rs:85
 msgid "The file is opened in the external editor (as with F4)."
 msgstr "Filen åbnes i den eksterne editor (som med F4)."
 
-#: crates/rolid-ui/src/app/newfile_ui.rs:93
-#: crates/rolid-ui/src/app/newfile_ui.rs:120
-#: crates/rolid-ui/src/app/newfile_ui.rs:142
+#: crates/rolid-ui/src/app/newfile_ui.rs:102
+#: crates/rolid-ui/src/app/newfile_ui.rs:132
+#: crates/rolid-ui/src/app/newfile_ui.rs:154
 msgid "A folder of this name already exists."
 msgstr "Der findes allerede en mappe med dette navn."
 
-#: crates/rolid-ui/src/app/newfile_ui.rs:94
+#: crates/rolid-ui/src/app/newfile_ui.rs:103
 msgid "A file of this name already exists: it will be opened for editing."
 msgstr "Der findes allerede en fil med dette navn: den åbnes til redigering."
 
-#: crates/rolid-ui/src/app/newfile_ui.rs:98
+#: crates/rolid-ui/src/app/newfile_ui.rs:107
 #: crates/rolid-ui/src/app/viewer/mod.rs:485
 msgid "Edit"
 msgstr "Rediger"
 
-#: crates/rolid-ui/src/app/newfile_ui.rs:98
+#: crates/rolid-ui/src/app/newfile_ui.rs:107
 msgid "Create and edit"
 msgstr "Opret og redigér"
 
-#: crates/rolid-ui/src/app/newfile_ui.rs:131
-#: crates/rolid-ui/src/app/newfile_ui.rs:145
+#: crates/rolid-ui/src/app/newfile_ui.rs:143
+#: crates/rolid-ui/src/app/newfile_ui.rs:157
 msgid "Cannot create “{name}”: {error}"
 msgstr "Kan ikke oprette »{name}«: {error}"
 
@@ -4159,7 +4161,7 @@ msgid "Cannot move out of an archive (it is read-only), only copy out of it: ope
 msgstr "Kan ikke flytte ud af et arkiv (det er skrivebeskyttet), kun kopiere ud af det: åbner Kopiér (F5)."
 
 #: crates/rolid-ui/src/app/rename_ui.rs:275
-#: crates/rolid-ui/src/app.rs:1377
+#: crates/rolid-ui/src/app.rs:1384
 msgid "The target panel shows search results: open a folder in it first."
 msgstr "Målpanelet viser søgeresultater: åbn først en mappe i det."
 
@@ -4188,7 +4190,7 @@ msgid "On the same disk or server the items are only renamed. Otherwise they are
 msgstr "På samme disk eller server bliver elementerne kun omdøbt. Ellers kopieres de via overførselskøen, og kilden slettes først efter en vellykket afslutning (en fil, der ikke har samme størrelse i målet, bliver liggende)."
 
 #: crates/rolid-ui/src/app/rename_ui.rs:351
-#: crates/rolid-ui/src/app.rs:2866
+#: crates/rolid-ui/src/app.rs:2873
 msgid "Browse…"
 msgstr "Gennemse…"
 
@@ -4210,7 +4212,7 @@ msgstr "⚠ Målet er en PRODUKTIONSserver."
 
 #: crates/rolid-ui/src/app/rename_ui.rs:392
 #: crates/rolid-ui/src/app/unpack_ui.rs:532
-#: crates/rolid-ui/src/app.rs:2879
+#: crates/rolid-ui/src/app.rs:2886
 msgid "⚠ {n} item already exists in the target. What to do with existing files?"
 msgid_plural "⚠ {n} items already exist in the target. What to do with existing files?"
 msgstr[0] "⚠ {n} element findes allerede i målet. Hvad skal der ske med eksisterende filer?"
@@ -5128,7 +5130,7 @@ msgstr "Terminal på en produktionsserver"
 msgid "“{name}” is a production server. Commands typed in the terminal take effect immediately."
 msgstr "»{name}« er en produktionsserver. Kommandoer, der skrives i terminalen, virker med det samme."
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:162
+#: crates/rolid-ui/src/app/terminal_ui.rs:163
 msgid "Open terminal"
 msgstr "Åbn terminal"
 
@@ -5232,7 +5234,7 @@ msgid "Each archive into its own subfolder"
 msgstr "Hvert arkiv i sin egen undermappe"
 
 #: crates/rolid-ui/src/app/unpack_ui.rs:542
-#: crates/rolid-ui/src/app.rs:3127
+#: crates/rolid-ui/src/app.rs:3134
 msgid "Overwrite only older (by modification date)"
 msgstr "Overskriv kun ældre (efter ændringsdato)"
 
@@ -5435,7 +5437,7 @@ msgid "Creating…"
 msgstr "Opretter…"
 
 #: crates/rolid-ui/src/app/vault_ui.rs:656
-#: crates/rolid-ui/src/app.rs:2933
+#: crates/rolid-ui/src/app.rs:2940
 msgid "Create"
 msgstr "Opret"
 
@@ -5765,7 +5767,7 @@ msgid "The file cannot be read: {error}"
 msgstr "Filen kan ikke læses: {error}"
 
 #: crates/rolid-ui/src/app/viewer/mod.rs:661
-#: crates/rolid-ui/src/app.rs:2584
+#: crates/rolid-ui/src/app.rs:2591
 msgid "Try again"
 msgstr "Prøv igen"
 
@@ -5969,390 +5971,390 @@ msgstr "Gå"
 msgid "Enter a line number, a percentage or an offset."
 msgstr "Skriv et linjenummer, en procentdel eller en position."
 
-#: crates/rolid-ui/src/app.rs:588
+#: crates/rolid-ui/src/app.rs:530
 msgid "Cannot load the profiles: {error}"
 msgstr "Kan ikke indlæse profilerne: {error}"
 
-#: crates/rolid-ui/src/app.rs:595
+#: crates/rolid-ui/src/app.rs:537
 msgid "Cannot load the workspace: {error}"
 msgstr "Kan ikke indlæse arbejdsområdet: {error}"
 
-#: crates/rolid-ui/src/app.rs:657
-#: crates/rolid-ui/src/app.rs:709
+#: crates/rolid-ui/src/app.rs:664
+#: crates/rolid-ui/src/app.rs:716
 msgid "Settings: {error}"
 msgstr "Indstillinger: {error}"
 
-#: crates/rolid-ui/src/app.rs:691
+#: crates/rolid-ui/src/app.rs:698
 msgid "System font: {error}. The built-in {font} is used."
 msgstr "Systemskrifttype: {error}. Den indbyggede {font} bruges."
 
-#: crates/rolid-ui/src/app.rs:1135
+#: crates/rolid-ui/src/app.rs:1142
 msgid "{error}. On a production server overwriting is not repeated by itself after an outage: check the state and press “Try again”."
 msgstr "{error}. På en produktionsserver gentages overskrivning ikke af sig selv efter et udfald: kontrollér tilstanden, og tryk på »Prøv igen«."
 
-#: crates/rolid-ui/src/app.rs:1151
+#: crates/rolid-ui/src/app.rs:1158
 msgid "{title}: {error}. The source stayed where it was."
 msgstr "{title}: {error}. Kilden blev, hvor den var."
 
-#: crates/rolid-ui/src/app.rs:1153
+#: crates/rolid-ui/src/app.rs:1160
 msgid "Copying: {error}"
 msgstr "Kopiering: {error}"
 
-#: crates/rolid-ui/src/app.rs:1380
+#: crates/rolid-ui/src/app.rs:1387
 msgid "Cannot copy into an archive"
 msgstr "Kan ikke kopiere ind i et arkiv"
 
-#: crates/rolid-ui/src/app.rs:1455
+#: crates/rolid-ui/src/app.rs:1462
 msgid "{n} item → {target}"
 msgid_plural "{n} items → {target}"
 msgstr[0] "{n} element → {target}"
 msgstr[1] "{n} elementer → {target}"
 
-#: crates/rolid-ui/src/app.rs:1557
+#: crates/rolid-ui/src/app.rs:1564
 msgid "canceled in the queue"
 msgstr "annulleret i køen"
 
-#: crates/rolid-ui/src/app.rs:1592
+#: crates/rolid-ui/src/app.rs:1599
 msgid "⚡ waiting for the connection to come back (attempt {n}/{max})"
 msgstr "⚡ venter på, at forbindelsen vender tilbage (forsøg {n}/{max})"
 
-#: crates/rolid-ui/src/app.rs:1630
+#: crates/rolid-ui/src/app.rs:1637
 msgid "{n} unfinished transfer (.filepart) in the target was not resumed: it cannot be confirmed that it belongs to the same source file (path, size, time). It was left untouched. To start over, copy again with “Overwrite”."
 msgid_plural "{n} unfinished transfers (.filepart) in the target were not resumed: it cannot be confirmed that they belong to the same source files (path, size, time). They were left untouched. To start over, copy again with “Overwrite”."
 msgstr[0] "{n} ufærdig overførsel (.filepart) i målet blev ikke genoptaget: det kan ikke bekræftes, at den hører til den samme kildefil (sti, størrelse, tid). Den blev ikke rørt. Kopiér igen med “Overskriv” for at starte forfra."
 msgstr[1] "{n} ufærdige overførsler (.filepart) i målet blev ikke genoptaget: det kan ikke bekræftes, at de hører til de samme kildefiler (sti, størrelse, tid). De blev ikke rørt. Kopiér igen med “Overskriv” for at starte forfra."
 
-#: crates/rolid-ui/src/app.rs:1636
-#: crates/rolid-ui/src/app.rs:3064
-#: crates/rolid-ui/src/app.rs:3074
-#: crates/rolid-ui/src/app.rs:3093
+#: crates/rolid-ui/src/app.rs:1643
+#: crates/rolid-ui/src/app.rs:3071
+#: crates/rolid-ui/src/app.rs:3081
+#: crates/rolid-ui/src/app.rs:3100
 msgid "E.g. {path}"
 msgstr "F.eks. {path}"
 
-#: crates/rolid-ui/src/app.rs:1714
+#: crates/rolid-ui/src/app.rs:1721
 msgid "Moving to the trash: {what}"
 msgstr "Flytter til papirkurven: {what}"
 
-#: crates/rolid-ui/src/app.rs:1716
+#: crates/rolid-ui/src/app.rs:1723
 msgid "Deleting: {what}"
 msgstr "Sletter: {what}"
 
-#: crates/rolid-ui/src/app.rs:1737
+#: crates/rolid-ui/src/app.rs:1744
 msgid "{n} item deleted"
 msgid_plural "{n} items deleted"
 msgstr[0] "{n} element slettet"
 msgstr[1] "{n} elementer slettet"
 
-#: crates/rolid-ui/src/app.rs:2097
+#: crates/rolid-ui/src/app.rs:2104
 msgid "Cannot create a folder in search results."
 msgstr "Kan ikke oprette en mappe i søgeresultater."
 
-#: crates/rolid-ui/src/app.rs:2100
+#: crates/rolid-ui/src/app.rs:2107
 msgid "Cannot create a folder in an archive"
 msgstr "Kan ikke oprette en mappe i et arkiv"
 
-#: crates/rolid-ui/src/app.rs:2125
+#: crates/rolid-ui/src/app.rs:2132
 msgid "Cannot delete from an archive"
 msgstr "Kan ikke slette fra et arkiv"
 
-#: crates/rolid-ui/src/app.rs:2312
+#: crates/rolid-ui/src/app.rs:2319
 msgid "New tab: home folder, favorites, servers, recent places (Ctrl+T)"
 msgstr "Nyt faneblad: hjemmemappe, favoritter, servere, seneste steder (Ctrl+T)"
 
-#: crates/rolid-ui/src/app.rs:2474
+#: crates/rolid-ui/src/app.rs:2481
 msgid "F4 = edit another file · click = list of edits"
 msgstr "F4 = redigér en anden fil · klik = liste over redigeringer"
 
-#: crates/rolid-ui/src/app.rs:2484
+#: crates/rolid-ui/src/app.rs:2491
 msgid "Transfers: {count}"
 msgstr "Overførsler: {count}"
 
-#: crates/rolid-ui/src/app.rs:2486
+#: crates/rolid-ui/src/app.rs:2493
 msgid "Max. speed:"
 msgstr "Maks. hastighed:"
 
-#: crates/rolid-ui/src/app.rs:2535
+#: crates/rolid-ui/src/app.rs:2542
 msgid "{done} of {n} item"
 msgid_plural "{done} of {n} items"
 msgstr[0] "{done} af {n} element"
 msgstr[1] "{done} af {n} elementer"
 
-#: crates/rolid-ui/src/app.rs:2537
+#: crates/rolid-ui/src/app.rs:2544
 msgid "⏳ waiting in the queue"
 msgstr "⏳ venter i køen"
 
-#: crates/rolid-ui/src/app.rs:2540
+#: crates/rolid-ui/src/app.rs:2547
 msgid "archive read {done} of {total}"
 msgstr "arkiv læst {done} af {total}"
 
-#: crates/rolid-ui/src/app.rs:2547
+#: crates/rolid-ui/src/app.rs:2554
 msgid "{size}/s"
 msgstr "{size}/s"
 
-#: crates/rolid-ui/src/app.rs:2548
+#: crates/rolid-ui/src/app.rs:2555
 msgid "speed: measuring"
 msgstr "hastighed: måler"
 
-#: crates/rolid-ui/src/app.rs:2555
+#: crates/rolid-ui/src/app.rs:2562
 msgid "{n} skipped"
 msgid_plural "{n} skipped"
 msgstr[0] "{n} sprunget over"
 msgstr[1] "{n} sprunget over"
 
-#: crates/rolid-ui/src/app.rs:2582
+#: crates/rolid-ui/src/app.rs:2589
 msgid "⚠ Transfer {name} failed:"
 msgstr "⚠ Overførslen {name} mislykkedes:"
 
-#: crates/rolid-ui/src/app.rs:2584
+#: crates/rolid-ui/src/app.rs:2591
 msgid "Continues where the transfer stopped"
 msgstr "Fortsætter, hvor overførslen stoppede"
 
-#: crates/rolid-ui/src/app.rs:2611
+#: crates/rolid-ui/src/app.rs:2618
 msgid "⚠ Dragging files to other programs does not work on Wayland yet."
 msgstr "⚠ Træk af filer til andre programmer virker endnu ikke på Wayland."
 
-#: crates/rolid-ui/src/app.rs:2613
+#: crates/rolid-ui/src/app.rs:2620
 msgid "What to do…"
 msgstr "Hvad gør jeg…"
 
-#: crates/rolid-ui/src/app.rs:2638
+#: crates/rolid-ui/src/app.rs:2645
 msgctxt "key bar"
 msgid "Help"
 msgstr "Hjælp"
 
-#: crates/rolid-ui/src/app.rs:2639
+#: crates/rolid-ui/src/app.rs:2646
 msgctxt "key bar"
 msgid "Rename"
 msgstr "Omdøb"
 
-#: crates/rolid-ui/src/app.rs:2640
+#: crates/rolid-ui/src/app.rs:2647
 msgctxt "key bar"
 msgid "View"
 msgstr "Vis"
 
-#: crates/rolid-ui/src/app.rs:2641
+#: crates/rolid-ui/src/app.rs:2648
 msgctxt "key bar"
 msgid "Edit"
 msgstr "Redigér"
 
-#: crates/rolid-ui/src/app.rs:2642
+#: crates/rolid-ui/src/app.rs:2649
 msgctxt "key bar"
 msgid "Copy"
 msgstr "Kopiér"
 
-#: crates/rolid-ui/src/app.rs:2643
+#: crates/rolid-ui/src/app.rs:2650
 msgctxt "key bar"
 msgid "Move"
 msgstr "Flyt"
 
-#: crates/rolid-ui/src/app.rs:2644
+#: crates/rolid-ui/src/app.rs:2651
 msgctxt "key bar"
 msgid "New folder"
 msgstr "Ny mappe"
 
-#: crates/rolid-ui/src/app.rs:2645
+#: crates/rolid-ui/src/app.rs:2652
 msgctxt "key bar"
 msgid "Delete"
 msgstr "Slet"
 
-#: crates/rolid-ui/src/app.rs:2646
+#: crates/rolid-ui/src/app.rs:2653
 msgctxt "key bar"
 msgid "Search"
 msgstr "Søg"
 
-#: crates/rolid-ui/src/app.rs:2647
+#: crates/rolid-ui/src/app.rs:2654
 msgctxt "key bar"
 msgid "Servers"
 msgstr "Servere"
 
-#: crates/rolid-ui/src/app.rs:2648
+#: crates/rolid-ui/src/app.rs:2655
 msgctxt "key bar"
 msgid "Local"
 msgstr "Lokal"
 
-#: crates/rolid-ui/src/app.rs:2649
+#: crates/rolid-ui/src/app.rs:2656
 msgctxt "key bar"
 msgid "Tab"
 msgstr "Faneblad"
 
-#: crates/rolid-ui/src/app.rs:2650
+#: crates/rolid-ui/src/app.rs:2657
 msgctxt "key bar"
 msgid "Refresh"
 msgstr "Opdatér"
 
-#: crates/rolid-ui/src/app.rs:2668
+#: crates/rolid-ui/src/app.rs:2675
 msgid "🔓 Passwords unlocked · {time}"
 msgstr "🔓 Adgangskoder låst op · {time}"
 
-#: crates/rolid-ui/src/app.rs:2669
+#: crates/rolid-ui/src/app.rs:2676
 msgid "Saved passwords are unlocked; they lock in {time} unless used again. Click to lock them now."
 msgstr "Gemte adgangskoder er låst op; de låses om {time}, hvis de ikke bruges igen. Klik for at låse dem nu."
 
-#: crates/rolid-ui/src/app.rs:2672
+#: crates/rolid-ui/src/app.rs:2679
 msgid "🔓 Passwords unlocked"
 msgstr "🔓 Adgangskoder låst op"
 
-#: crates/rolid-ui/src/app.rs:2672
+#: crates/rolid-ui/src/app.rs:2679
 msgid "Saved passwords are unlocked. Click to lock them."
 msgstr "Gemte adgangskoder er låst op. Klik for at låse dem."
 
-#: crates/rolid-ui/src/app.rs:2675
+#: crates/rolid-ui/src/app.rs:2682
 msgid "🔒 Passwords locked"
 msgstr "🔒 Adgangskoder låst"
 
-#: crates/rolid-ui/src/app.rs:2675
+#: crates/rolid-ui/src/app.rs:2682
 msgid "Saved passwords are locked. Click to unlock them."
 msgstr "Gemte adgangskoder er låst. Klik for at låse dem op."
 
-#: crates/rolid-ui/src/app.rs:2718
+#: crates/rolid-ui/src/app.rs:2725
 msgid "About and supporting the project"
 msgstr "Om projektet og støtte til det"
 
-#: crates/rolid-ui/src/app.rs:2856
+#: crates/rolid-ui/src/app.rs:2863
 msgid "Copy “{name}” to {disk}:"
 msgstr "Kopiér »{name}« til {disk}:"
 
-#: crates/rolid-ui/src/app.rs:2858
+#: crates/rolid-ui/src/app.rs:2865
 msgid "Copy {n} item to {disk}:"
 msgid_plural "Copy {n} items to {disk}:"
 msgstr[0] "Kopiér {n} element til {disk}:"
 msgstr[1] "Kopiér {n} elementer til {disk}:"
 
-#: crates/rolid-ui/src/app.rs:2889
+#: crates/rolid-ui/src/app.rs:2896
 msgid "Transfer"
 msgstr "Overførsel"
 
-#: crates/rolid-ui/src/app.rs:2892
+#: crates/rolid-ui/src/app.rs:2899
 msgid "Max. speed (all transfers together):"
 msgstr "Maks. hastighed (alle overførsler tilsammen):"
 
-#: crates/rolid-ui/src/app.rs:2896
+#: crates/rolid-ui/src/app.rs:2903
 msgid "Files are written through a temporary .filepart that is renamed when finished."
 msgstr "Filer skrives via en midlertidig .filepart, der omdøbes, når den er færdig."
 
-#: crates/rolid-ui/src/app.rs:2898
+#: crates/rolid-ui/src/app.rs:2905
 msgid "Tip: a speed limit keeps a slow line from being flooded (e.g. the server's outgoing line)."
 msgstr "Tip: en hastighedsgrænse forhindrer, at en langsom linje bliver overbelastet (f.eks. serverens udgående linje)."
 
-#: crates/rolid-ui/src/app.rs:2933
+#: crates/rolid-ui/src/app.rs:2940
 msgid "Create on production"
 msgstr "Opret på produktion"
 
-#: crates/rolid-ui/src/app.rs:2954
 #: crates/rolid-ui/src/app.rs:2961
+#: crates/rolid-ui/src/app.rs:2968
 msgid "Move to the trash"
 msgstr "Flyt til papirkurven"
 
-#: crates/rolid-ui/src/app.rs:2956
+#: crates/rolid-ui/src/app.rs:2963
 msgid "Move “{name}” to the trash?"
 msgstr "Flyt »{name}« til papirkurven?"
 
-#: crates/rolid-ui/src/app.rs:2957
+#: crates/rolid-ui/src/app.rs:2964
 msgid "Move {n} item to the trash?"
 msgid_plural "Move {n} items to the trash?"
 msgstr[0] "Flyt {n} element til papirkurven?"
 msgstr[1] "Flyt {n} elementer til papirkurven?"
 
-#: crates/rolid-ui/src/app.rs:2960
+#: crates/rolid-ui/src/app.rs:2967
 msgid "File managers show the trash and can put the files back. Shift+F8 deletes permanently."
 msgstr "Filhåndteringer viser papirkurven og kan lægge filerne tilbage. Shift+F8 sletter permanent."
 
-#: crates/rolid-ui/src/app.rs:2979
-#: crates/rolid-ui/src/app.rs:2998
+#: crates/rolid-ui/src/app.rs:2986
+#: crates/rolid-ui/src/app.rs:3005
 msgctxt "verb"
 msgid "Delete"
 msgstr "Slet"
 
-#: crates/rolid-ui/src/app.rs:2981
+#: crates/rolid-ui/src/app.rs:2988
 msgid "Permanently delete “{name}”? Folders are deleted with their contents."
 msgstr "Slette »{name}« permanent? Mapper slettes med deres indhold."
 
-#: crates/rolid-ui/src/app.rs:2982
+#: crates/rolid-ui/src/app.rs:2989
 msgid "Permanently delete “{name}” ON THE SERVER? Folders are deleted with their contents."
 msgstr "Slette »{name}« permanent PÅ SERVEREN? Mapper slettes med deres indhold."
 
-#: crates/rolid-ui/src/app.rs:2983
+#: crates/rolid-ui/src/app.rs:2990
 msgid "Permanently delete {n} item? Folders are deleted with their contents."
 msgid_plural "Permanently delete {n} items? Folders are deleted with their contents."
 msgstr[0] "Slette {n} element permanent? Mapper slettes med deres indhold."
 msgstr[1] "Slette {n} elementer permanent? Mapper slettes med deres indhold."
 
-#: crates/rolid-ui/src/app.rs:2988
+#: crates/rolid-ui/src/app.rs:2995
 msgid "Permanently delete {n} item ON THE SERVER? Folders are deleted with their contents."
 msgid_plural "Permanently delete {n} items ON THE SERVER? Folders are deleted with their contents."
 msgstr[0] "Slette {n} element permanent PÅ SERVEREN? Mapper slettes med deres indhold."
 msgstr[1] "Slette {n} elementer permanent PÅ SERVEREN? Mapper slettes med deres indhold."
 
-#: crates/rolid-ui/src/app.rs:2998
+#: crates/rolid-ui/src/app.rs:3005
 msgid "Delete on production"
 msgstr "Slet på produktion"
 
-#: crates/rolid-ui/src/app.rs:3058
+#: crates/rolid-ui/src/app.rs:3065
 msgid "⚠ The copy of {n} file differs from the source (checksum): the source was NOT deleted. Check the copy in the target."
 msgid_plural "⚠ The copies of {n} files differ from the source (checksum): the sources were NOT deleted. Check the copies in the target."
 msgstr[0] "⚠ Kopien af {n} fil afviger fra kilden (kontrolsum): kilden blev IKKE slettet. Kontrollér kopien i målet."
 msgstr[1] "⚠ Kopierne af {n} filer afviger fra kilderne (kontrolsum): kilderne blev IKKE slettet. Kontrollér kopierne i målet."
 
-#: crates/rolid-ui/src/app.rs:3068
+#: crates/rolid-ui/src/app.rs:3075
 msgid "{n} file changed in the source while it was being moved (size or modification time): it stayed in the source, the target may hold an older version."
 msgid_plural "{n} files changed in the source while they were being moved (size or modification time): they stayed in the source, the target may hold older versions."
 msgstr[0] "{n} fil blev ændret i kilden, mens den blev flyttet (størrelse eller ændringstid): den blev i kilden, målet kan have en ældre version."
 msgstr[1] "{n} filer blev ændret i kilden, mens de blev flyttet (størrelse eller ændringstid): de blev i kilden, målet kan have ældre versioner."
 
-#: crates/rolid-ui/src/app.rs:3079
+#: crates/rolid-ui/src/app.rs:3086
 msgid "The move finished, but {files} and {dirs} stayed in the source (skipped by the choice for existing files, links, or files changed during the move)."
 msgstr "Flytningen blev fuldført, men {files} og {dirs} blev i kilden (sprunget over pga. valget for eksisterende filer, links eller filer ændret under flytningen)."
 
-#: crates/rolid-ui/src/app.rs:3082
+#: crates/rolid-ui/src/app.rs:3089
 #: crates/rolid-ui/src/pane.rs:1989
 msgid "{n} folder"
 msgid_plural "{n} folders"
 msgstr[0] "{n} mappe"
 msgstr[1] "{n} mapper"
 
-#: crates/rolid-ui/src/app.rs:3085
+#: crates/rolid-ui/src/app.rs:3092
 msgid "The move finished, but {n} file stayed in the source (skipped by the choice for existing files, links, or files changed during the move)."
 msgid_plural "The move finished, but {n} files stayed in the source (skipped by the choice for existing files, links, or files changed during the move)."
 msgstr[0] "Flytningen blev fuldført, men {n} fil blev i kilden (sprunget over pga. valget for eksisterende filer, links eller filer ændret under flytningen)."
 msgstr[1] "Flytningen blev fuldført, men {n} filer blev i kilden (sprunget over pga. valget for eksisterende filer, links eller filer ændret under flytningen)."
 
-#: crates/rolid-ui/src/app.rs:3129
+#: crates/rolid-ui/src/app.rs:3136
 msgid "Resume an interrupted transfer (.filepart of the same source file)"
 msgstr "Genoptag en afbrudt overførsel (.filepart fra den samme kildefil)"
 
-#: crates/rolid-ui/src/app.rs:3133
+#: crates/rolid-ui/src/app.rs:3140
 msgid "{choice}  ⚠ existing files will be overwritten"
 msgstr "{choice}  ⚠ eksisterende filer overskrives"
 
-#: crates/rolid-ui/src/app.rs:3142
+#: crates/rolid-ui/src/app.rs:3149
 msgid "Choose what to do with existing files: nothing is preselected."
 msgstr "Vælg, hvad der skal ske med eksisterende filer: intet er forvalgt."
 
-#: crates/rolid-ui/src/app.rs:3181
+#: crates/rolid-ui/src/app.rs:3188
 msgid "cannot be moved to the trash: the disk {disk} has no trash this program may use ({why}). Nothing was deleted; Shift+F8 deletes permanently."
 msgstr "kan ikke flyttes til papirkurven: disken {disk} har ingen papirkurv, programmet må bruge ({why}). Intet blev slettet; Shift+F8 sletter permanent."
 
-#: crates/rolid-ui/src/app.rs:3362
+#: crates/rolid-ui/src/app.rs:3369
 msgid "{file}: {error}"
 msgstr "{file}: {error}"
 
-#: crates/rolid-ui/src/app.rs:3363
+#: crates/rolid-ui/src/app.rs:3370
 msgid "{file} cannot be read ({error}). The defaults are used; the file is kept as {backup}."
 msgstr "{file} kan ikke læses ({error}). Standardindstillingerne bruges; filen er gemt som {backup}."
 
-#: crates/rolid-ui/src/app.rs:3369
+#: crates/rolid-ui/src/app.rs:3376
 msgid "{file} is partly damaged ({error}). What can be read is used, without: {items}. The file is kept as {backup}."
 msgstr "{file} er delvist beskadiget ({error}). Det, der kan læses, bruges, uden: {items}. Filen er gemt som {backup}."
 
-#: crates/rolid-ui/src/app.rs:3377
+#: crates/rolid-ui/src/app.rs:3384
 msgid "line {number}"
 msgstr "linje {number}"
 
-#: crates/rolid-ui/src/app.rs:3390
+#: crates/rolid-ui/src/app.rs:3397
 msgid "unlimited"
 msgstr "ubegrænset"
 
-#: crates/rolid-ui/src/app.rs:3429
+#: crates/rolid-ui/src/app.rs:3436
 msgid "Exact value (drag, or double-click and type)"
 msgstr "Nøjagtig værdi (træk, eller dobbeltklik og skriv)"
 

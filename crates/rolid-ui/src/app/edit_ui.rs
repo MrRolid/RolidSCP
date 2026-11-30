@@ -1548,7 +1548,7 @@ impl App {
                         dialog::warn(ui, tr!("⚠ Production server – it will be confirmed once more."), true);
                     }
                     let b = dialog::buttons(ui, [
-                        dialog::btn(Role::Upload, tr!("Upload to server")).default(true),
+                        dialog::confirm(Role::Upload, tr!("Upload to server"), prod),
                         dialog::btn(Role::Close, tr!("Not now")),
                     ]);
                     if b[0] {
