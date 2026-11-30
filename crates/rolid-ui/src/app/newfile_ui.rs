@@ -20,6 +20,14 @@ pub struct NewFile {
     started: bool,
 }
 
+impl NewFile {
+    /// The name typed (tests).
+    #[cfg(test)]
+    pub(super) fn set_name(&mut self, name: &str) {
+        self.name = name.into();
+    }
+}
+
 /// What a typed name means in the folder.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NameState {

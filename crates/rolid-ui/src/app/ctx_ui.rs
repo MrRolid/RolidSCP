@@ -236,6 +236,15 @@ impl App {
         }));
     }
 
+    /// The permissions dialog continued with `mode` (tests).
+    #[cfg(test)]
+    pub(super) fn plan_perms_for_test(&mut self, mode: u32) {
+        let Dialog::Perms(f) = std::mem::replace(&mut self.dialog, Dialog::None) else { return };
+        let mut f = *f;
+        f.edit = PermEdit::from_modes(&[mode]);
+        self.start_perms_plan(f);
+    }
+
     /// Plan in the background (folders' contents can take a while on a server).
     fn start_perms_plan(&mut self, f: PermsForm) {
         let Some(p) = self.pane(f.at) else { return };

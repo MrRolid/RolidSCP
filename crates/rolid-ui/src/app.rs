@@ -18,6 +18,8 @@ mod fbar;
 mod link_ui;
 mod menu;
 mod newfile_ui;
+#[cfg(test)]
+mod production_enter_tests;
 mod places;
 mod refresh;
 mod rename_ui;
@@ -515,67 +517,7 @@ impl App {
         std::thread::spawn(rolid_view::syntax::preload);
         // Applications for "Open with" are read in the background.
         rolid_edit::apps::AppDb::preload();
-        let (tx, rx) = std::sync::mpsc::channel();
-        let mut app = Self {
-            rt: rt.clone(),
-            tx,
-            rx,
-            ctx: cc.egui_ctx.clone(),
-            sides: [Side::default(), Side::default()],
-            active_side: 0,
-            next_id: 1,
-            switching: None,
-            menu_keys: Default::default(),
-            renaming: None,
-            dialog: Dialog::None,
-            disks: Default::default(),
-            jobs: Vec::new(),
-            failed_jobs: Vec::new(),
-            job_kinds: HashMap::new(),
-            links: link_ui::LinksState::default(),
-            last_error: None,
-            notice: None,
-            wayland_note: false,
-            wayland_note_shown: false,
-            last_title: String::new(),
-            profiles: Profiles::default(),
-            transfer_slots: Arc::new(tokio::sync::Semaphore::new(MAX_PARALLEL_TRANSFERS)),
-            saved_workspace: String::new(),
-            places: rolid_config::Places::default(),
-            last_save_check: Instant::now(),
-            last_shared_check: Instant::now(),
-            search_history: Vec::new(),
-            settings: rolid_config::Settings::default(),
-            donate_btc: menu::DONATE_BTC[0],
-            rate_limit: Arc::new(RateLimit::default()),
-            auth_prompts: Vec::new(),
-            vault: vault_ui::VaultState::new(),
-            edits: edit_ui::EditsState::default(),
-            auto: refresh::AutoRefresh::default(),
-            drop: drop_ui::DropState::default(),
-            thumbs: crate::pane::thumbs::Thumbs::new(rt.clone(), cc.egui_ctx.clone()),
-            inner_drag: None,
-            drag_out: None,
-            drag_temps: Vec::new(),
-            x11_win: None,
-            folder_pick: None,
-            viewers: viewer::Viewers::default(),
-            settings_win: None,
-            tab_menu_kb: None,
-            x11: None,
-            x11_tried: false,
-            drag_log: None,
-            eta: HashMap::new(),
-            x11_why: None,
-            frame_stats: std::env::var_os("ROLIDSCP_FRAME_STATS").filter(|v| v == "1").map(|_| FrameStats {
-                since: Instant::now(),
-                frames: 0,
-                total: Duration::ZERO,
-                max: Duration::ZERO,
-            }),
-            font_desc: String::new(),
-            scale_logged: false,
-        };
+        let mut app = Self::blank(&cc.egui_ctx, rt);
         app.load_settings();
         app.load_search_history();
         app.edits_startup();
@@ -609,6 +551,71 @@ impl App {
         app.activate_tab(1 - s, app.sides[1 - s].active);
         app.activate_tab(s, app.sides[s].active);
         app
+    }
+
+    /// The program's state before anything is read from the disk.
+    fn blank(ctx: &egui::Context, rt: tokio::runtime::Handle) -> Self {
+        let (tx, rx) = std::sync::mpsc::channel();
+        Self {
+            rt: rt.clone(),
+            tx,
+            rx,
+            ctx: ctx.clone(),
+            sides: [Side::default(), Side::default()],
+            active_side: 0,
+            next_id: 1,
+            switching: None,
+            menu_keys: Default::default(),
+            renaming: None,
+            dialog: Dialog::None,
+            disks: Default::default(),
+            jobs: Vec::new(),
+            failed_jobs: Vec::new(),
+            job_kinds: HashMap::new(),
+            links: link_ui::LinksState::default(),
+            last_error: None,
+            notice: None,
+            wayland_note: false,
+            wayland_note_shown: false,
+            last_title: String::new(),
+            profiles: Profiles::default(),
+            transfer_slots: Arc::new(tokio::sync::Semaphore::new(MAX_PARALLEL_TRANSFERS)),
+            saved_workspace: String::new(),
+            places: rolid_config::Places::default(),
+            last_save_check: Instant::now(),
+            last_shared_check: Instant::now(),
+            search_history: Vec::new(),
+            settings: rolid_config::Settings::default(),
+            donate_btc: menu::DONATE_BTC[0],
+            rate_limit: Arc::new(RateLimit::default()),
+            auth_prompts: Vec::new(),
+            vault: vault_ui::VaultState::new(),
+            edits: edit_ui::EditsState::default(),
+            auto: refresh::AutoRefresh::default(),
+            drop: drop_ui::DropState::default(),
+            thumbs: crate::pane::thumbs::Thumbs::new(rt.clone(), ctx.clone()),
+            inner_drag: None,
+            drag_out: None,
+            drag_temps: Vec::new(),
+            x11_win: None,
+            folder_pick: None,
+            viewers: viewer::Viewers::default(),
+            settings_win: None,
+            tab_menu_kb: None,
+            x11: None,
+            x11_tried: false,
+            drag_log: None,
+            eta: HashMap::new(),
+            x11_why: None,
+            frame_stats: std::env::var_os("ROLIDSCP_FRAME_STATS").filter(|v| v == "1").map(|_| FrameStats {
+                since: Instant::now(),
+                frames: 0,
+                total: Duration::ZERO,
+                max: Duration::ZERO,
+            }),
+            font_desc: String::new(),
+            scale_logged: false,
+        }
     }
 
     fn id(&mut self) -> u64 {
