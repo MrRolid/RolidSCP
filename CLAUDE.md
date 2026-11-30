@@ -29,8 +29,8 @@ they report.
 
 - Only with a throwaway HOME and XDG folders, in the scratchpad or `target/`,
   with Xvfb or a nested compositor; never with the real HOME. This includes
-  "harmless" runs such as `--version`: the program has no such option, it starts
-  and writes its log. The hook refuses such commands.
+  "harmless" runs such as `--version`: since 0.9.2 it creates nothing (ADR 0015),
+  but the rule has no exception for it. The hook refuses such commands.
 - `cargo run` and `cargo test` get `target/test-home` from `.cargo/config.toml`;
   `crates/rolid-config/tests/test_home.rs` fails if that is lost. Do not remove it.
 - The scripts in `scripts/bench` and `scripts/compat` make their own HOME.

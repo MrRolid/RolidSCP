@@ -403,3 +403,11 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   RolidSCP-<version>-x86_64.AppImage`) : il trouve la version la plus récente sur GitHub et ne
   télécharge que les parties qui ont changé. La nouvelle AppImage est enregistrée à côté de
   l’ancienne sous le nom de la version ; l’ancienne reste.
+
+## Ligne de commande
+
+- `rolidscp --version` (ou `-V`) affiche la version et le commit à partir duquel elle a été
+  construite, puis quitte.
+- `rolidscp --help` (ou `-h`) affiche les options et quitte.
+- Aucune des deux n'ouvre de fenêtre ni ne crée de fichier (ni journal, ni réglages). Toute autre
+  option ou argument affiche une erreur et quitte avec le code 2 au lieu de lancer le programme.

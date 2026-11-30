@@ -364,3 +364,10 @@ det er markeret), knapperne og dialogerne deres navne.
   RolidSCP-<version>-x86_64.AppImage`): den finder den nyeste udgivelse på GitHub og henter kun de
   dele, der er ændret. Den nye AppImage-fil gemmes ved siden af den gamle under udgivelsens navn;
   den gamle bliver.
+
+## Kommandolinje
+
+- `rolidscp --version` (eller `-V`) viser versionen og det commit, den er bygget fra, og afslutter.
+- `rolidscp --help` (eller `-h`) viser tilvalgene og afslutter.
+- Ingen af dem åbner et vindue eller opretter en fil (ingen log, ingen indstillinger). Ethvert andet
+  tilvalg eller argument viser en fejl og afslutter med kode 2 i stedet for at starte programmet.

@@ -44,7 +44,6 @@ fn walk(dir: &Path) -> Vec<std::path::PathBuf> {
 }
 
 #[test]
-#[ignore = "tests first (0.9.2): command line options, ADR 0015"]
 fn version_and_help_print_and_leave_home_empty() {
     for (args, code, out) in [(&["--version"][..], 0, "RolidSCP "), (&["--help"], 0, "--version")] {
         let home = tempfile::tempdir().unwrap();
@@ -56,7 +55,6 @@ fn version_and_help_print_and_leave_home_empty() {
 }
 
 #[test]
-#[ignore = "tests first (0.9.2): command line options, ADR 0015"]
 fn an_unknown_option_ends_with_2_and_leaves_home_empty() {
     let home = tempfile::tempdir().unwrap();
     let (got, stdout, stderr) = run(home.path(), &["--verison"]);

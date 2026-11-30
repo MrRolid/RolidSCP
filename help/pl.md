@@ -371,3 +371,10 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   RolidSCP-<wersja>-x86_64.AppImage`): znajduje on najnowsze wydanie na GitHubie i pobiera tylko te
   części, które się zmieniły. Nowy AppImage zapisuje się obok starego pod nazwą wydania; stary
   zostaje.
+
+## Wiersz poleceń
+
+- `rolidscp --version` (lub `-V`) wypisuje wersję i commit, z którego ją zbudowano, i kończy.
+- `rolidscp --help` (lub `-h`) wypisuje opcje i kończy.
+- Żadna z nich nie otwiera okna ani nie tworzy żadnego pliku (ani logu, ani ustawień). Każda inna
+  opcja lub argument wypisuje błąd i kończy z kodem 2 zamiast uruchamiać program.

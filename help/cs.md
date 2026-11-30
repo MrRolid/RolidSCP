@@ -343,3 +343,10 @@ označená), tlačítka a dialogy své názvy.
 - AppImage lze aktualizovat programem AppImageUpdate (nebo `appimageupdatetool
   RolidSCP-<verze>-x86_64.AppImage`): najde nejnovější vydání na GitHubu a stáhne jen části, které
   se změnily. Nový AppImage se uloží vedle původního pod názvem vydání, původní zůstane.
+
+## Příkazová řádka
+
+- `rolidscp --version` (nebo `-V`) vypíše verzi a commit, ze kterého je sestavená, a skončí.
+- `rolidscp --help` (nebo `-h`) vypíše volby a skončí.
+- Ani jedna neotevře okno ani nevytvoří žádný soubor (žádný log, žádná nastavení). Jiná volba nebo
+  argument vypíše chybu a skončí s kódem 2, místo aby program spustila.
