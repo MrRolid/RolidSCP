@@ -134,7 +134,7 @@ impl Profiles {
             key_path: p.key_path.clone(),
             jump,
             ssh_config: None,
-            proxy_command: None,
+            proxy_command: p.proxy_command.clone().filter(|c| !c.trim().is_empty()),
         }
     }
 
@@ -1105,17 +1105,51 @@ pub fn approved_commands_path() -> PathBuf {
     state_dir().join("approved_commands.toml")
 }
 
+#[derive(Deserialize, Default)]
+struct ApprovedCommands {
+    #[serde(default)]
+    approved: Vec<ApprovedCommand>,
+}
+
+#[derive(Deserialize)]
+struct ApprovedCommand {
+    text: String,
+}
+
 /// Has the user confirmed exactly this command?
 pub fn command_approved(path: &Path, command: &str) -> bool {
-    let _ = (path, command);
-    false
+    let Ok(f) = std::fs::File::open(path) else { return false };
+    // Another running copy may be adding an entry right now.
+    if f.lock_shared().is_err() {
+        return false;
+    }
+    let mut text = String::new();
+    if std::io::Read::read_to_string(&mut &f, &mut text).is_err() {
+        return false;
+    }
+    toml::from_str::<ApprovedCommands>(&text).is_ok_and(|a| a.approved.iter().any(|c| c.text == command))
 }
 
 /// Remember that the user confirmed exactly this command (another running
 /// copy may add its own at the same time: nothing is lost).
 pub fn approve_command(path: &Path, command: &str) -> Result<(), String> {
-    let _ = (path, command);
-    Ok(())
+    if command_approved(path, command) {
+        return Ok(());
+    }
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    let mut opts = std::fs::OpenOptions::new();
+    opts.create(true).append(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    let mut f = opts.open(path).map_err(|e| e.to_string())?;
+    f.lock().map_err(|e| e.to_string())?;
+    let entry = format!("[[approved]]\ntext = {}\n\n", toml::Value::String(command.to_owned()));
+    f.write_all(entry.as_bytes()).and_then(|()| f.sync_all()).map_err(|e| e.to_string())
 }
 
 /// Write atomically (temp file in the same directory + rename), readable only by the owner.
@@ -1402,7 +1436,6 @@ pub mod secrets {
 #[cfg(test)]
 mod tests {
     #[test]
-    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
     fn a_command_is_approved_only_in_its_exact_text() {
         use super::*;
         let d = tempfile::tempdir().unwrap();
@@ -1423,7 +1456,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
     fn two_copies_approving_at_once_lose_nothing() {
         use super::*;
         let d = tempfile::tempdir().unwrap();
@@ -1446,7 +1478,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
     fn the_command_of_a_saved_server_reaches_its_target() {
         use super::*;
         let mut ps = Profiles::default();

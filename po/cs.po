@@ -164,63 +164,63 @@ msgstr "pevný odkaz míří mimo cílovou složku"
 msgid "the archive is damaged: {error}"
 msgstr "archiv je poškozený: {error}"
 
-#: crates/rolid-config/src/lib.rs:292
+#: crates/rolid-config/src/lib.rs:301
 msgctxt "thumbnail"
 msgid "small"
 msgstr "malé"
 
-#: crates/rolid-config/src/lib.rs:293
+#: crates/rolid-config/src/lib.rs:302
 msgctxt "thumbnail"
 msgid "medium"
 msgstr "střední"
 
-#: crates/rolid-config/src/lib.rs:294
+#: crates/rolid-config/src/lib.rs:303
 msgctxt "thumbnail"
 msgid "large"
 msgstr "velké"
 
-#: crates/rolid-config/src/lib.rs:682
+#: crates/rolid-config/src/lib.rs:691
 msgctxt "hinting"
 msgid "Strong"
 msgstr "Silný"
 
-#: crates/rolid-config/src/lib.rs:683
+#: crates/rolid-config/src/lib.rs:692
 msgctxt "hinting"
 msgid "Medium"
 msgstr "Střední"
 
-#: crates/rolid-config/src/lib.rs:684
+#: crates/rolid-config/src/lib.rs:693
 msgctxt "hinting"
 msgid "Off"
 msgstr "Vypnutý"
 
-#: crates/rolid-config/src/lib.rs:709
+#: crates/rolid-config/src/lib.rs:718
 msgctxt "contrast"
 msgid "Normal"
 msgstr "Běžný"
 
-#: crates/rolid-config/src/lib.rs:710
+#: crates/rolid-config/src/lib.rs:719
 msgctxt "contrast"
 msgid "Higher"
 msgstr "Vyšší"
 
-#: crates/rolid-config/src/lib.rs:711
+#: crates/rolid-config/src/lib.rs:720
 msgctxt "contrast"
 msgid "Highest"
 msgstr "Nejvyšší"
 
-#: crates/rolid-config/src/lib.rs:739
+#: crates/rolid-config/src/lib.rs:748
 #: crates/rolid-ui/src/app/unpack_ui.rs:541
 #: crates/rolid-ui/src/app.rs:3134
 msgid "Skip existing"
 msgstr "Přeskočit existující"
 
-#: crates/rolid-config/src/lib.rs:740
+#: crates/rolid-config/src/lib.rs:749
 #: crates/rolid-ui/src/app/settings_ui.rs:167
 msgid "Overwrite only older"
 msgstr "Přepsat jen starší"
 
-#: crates/rolid-config/src/lib.rs:741
+#: crates/rolid-config/src/lib.rs:750
 #: crates/rolid-ui/src/app/archive_ui.rs:348
 #: crates/rolid-ui/src/app/checksum_ui.rs:289
 #: crates/rolid-ui/src/app/rename_ui.rs:224
@@ -229,7 +229,7 @@ msgstr "Přepsat jen starší"
 msgid "Overwrite"
 msgstr "Přepsat"
 
-#: crates/rolid-config/src/lib.rs:742
+#: crates/rolid-config/src/lib.rs:751
 msgid "No preset (choose manually)"
 msgstr "Bez předvolby (vybrat ručně)"
 
@@ -899,58 +899,67 @@ msgstr "keyboard-interactive s odpovědí uživatele"
 msgid "too many rounds of prompts"
 msgstr "příliš mnoho kol výzev"
 
-#: crates/rolid-ssh/src/lib.rs:155
+#: crates/rolid-ssh/src/lib.rs:162
 msgid "unknown server key {host}:{port} ({algorithm}) {fingerprint}"
 msgstr "neznámý klíč serveru {host}:{port} ({algorithm}) {fingerprint}"
 
-#: crates/rolid-ssh/src/lib.rs:162
+#: crates/rolid-ssh/src/lib.rs:169
 msgid "WARNING: the key of server {host}:{port} has changed compared to {file}, line {line}! It may be a man-in-the-middle attack. Connection refused."
 msgstr "VAROVÁNÍ: klíč serveru {host}:{port} se změnil oproti {file}, řádek {line}! Může jít o útok typu man-in-the-middle. Spojení odmítnuto."
 
-#: crates/rolid-ssh/src/lib.rs:169
+#: crates/rolid-ssh/src/lib.rs:176
 msgid "The key of server {host}:{port} is marked as revoked in {file}, line {line}. Connection refused."
 msgstr "Klíč serveru {host}:{port} je v {file}, řádek {line}, označený jako zneplatněný. Spojení odmítnuto."
 
-#: crates/rolid-ssh/src/lib.rs:176
+#: crates/rolid-ssh/src/lib.rs:183
 msgid "The lists of known servers disagree about server {host}:{port}: {knows}, line {knows_line}, has the key the server sent, but {other}, line {other_line}, has a different key of the same type. Connection refused. Find out from the server's administrator which key is right and delete the wrong line."
 msgstr "Seznamy známých serverů se u serveru {host}:{port} neshodují: {knows}, řádek {knows_line}, má klíč, který server poslal, ale {other}, řádek {other_line}, má jiný klíč stejného typu. Spojení odmítnuto. Zjistěte u správce serveru, který klíč je správný, a špatný řádek smažte."
 
-#: crates/rolid-ssh/src/lib.rs:185
+#: crates/rolid-ssh/src/lib.rs:192
 msgid "login failed. {report}"
 msgstr "přihlášení selhalo. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:187
+#: crates/rolid-ssh/src/lib.rs:194
 msgid "login to the jump host {server} failed. {report}"
 msgstr "přihlášení k přestupnímu serveru {server} selhalo. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:293
+#: crates/rolid-ssh/src/lib.rs:196
+msgid "~/.ssh/config reaches {host} through a command that has not been confirmed: {command}"
+msgstr "~/.ssh/config se k {host} připojuje přes příkaz, který zatím nebyl potvrzen: {command}"
+
+#: crates/rolid-ssh/src/lib.rs:305
 msgid "cannot read the list of known servers {file}: {error}. Connection refused."
 msgstr "nelze přečíst seznam známých serverů {file}: {error}. Spojení odmítnuto."
 
-#: crates/rolid-ssh/src/lib.rs:365
-#: crates/rolid-ssh/src/lib.rs:494
-#: crates/rolid-ssh/src/lib.rs:732
+#: crates/rolid-ssh/src/lib.rs:387
+#: crates/rolid-ssh/src/lib.rs:535
+#: crates/rolid-ssh/src/lib.rs:774
 msgid "the connection timed out"
 msgstr "časový limit připojení vypršel"
 
-#: crates/rolid-ssh/src/lib.rs:375
-#: crates/rolid-ssh/src/lib.rs:731
+#: crates/rolid-ssh/src/lib.rs:397
+#: crates/rolid-ssh/src/lib.rs:496
+#: crates/rolid-ssh/src/lib.rs:773
 msgid "connection failed: {error}"
 msgstr "připojení selhalo: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:386
+#: crates/rolid-ssh/src/lib.rs:408
 msgid "jump host {server}: {error}"
 msgstr "přestupní server {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:487
+#: crates/rolid-ssh/src/lib.rs:491
+msgid "a ProxyCommand and a jump host cannot be used together"
+msgstr "ProxyCommand a přestupní server nejde použít zároveň"
+
+#: crates/rolid-ssh/src/lib.rs:528
 msgid "the jump host {jump} could not connect to {server}: {error}"
 msgstr "přestupní server {jump} se nemohl spojit s {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:626
+#: crates/rolid-ssh/src/lib.rs:668
 msgid "the command on the server did not answer within {n} s"
 msgstr "příkaz na serveru neodpověděl do {n} s"
 
-#: crates/rolid-ssh/src/lib.rs:931
+#: crates/rolid-ssh/src/lib.rs:973
 msgid "{name}: unexpected answer from the server"
 msgstr "{name}: neočekávaná odpověď serveru"
 
@@ -1020,6 +1029,15 @@ msgstr "Spojení se serverem {server} je přerušené. {state}"
 #: crates/rolid-ssh/src/link.rs:717
 msgid "the connection to the server was interrupted: {error}"
 msgstr "spojení se serverem se přerušilo: {error}"
+
+#: crates/rolid-ssh/src/proxy.rs:38
+#: crates/rolid-ssh/src/proxy.rs:41
+msgid "cannot run the ProxyCommand: {error}"
+msgstr "ProxyCommand nelze spustit: {error}"
+
+#: crates/rolid-ssh/src/proxy.rs:72
+msgid "{error}; the ProxyCommand wrote: {output}"
+msgstr "{error}; ProxyCommand vypsal: {output}"
 
 #: crates/rolid-ui/src/app/archdir_ui.rs:50
 msgid "{action}: the archive is open read-only, it cannot be written to."
@@ -1091,8 +1109,8 @@ msgid "The file is encrypted in the archive."
 msgstr "Soubor je v archivu zašifrovaný."
 
 #: crates/rolid-ui/src/app/archdir_ui.rs:381
-#: crates/rolid-ui/src/app/session.rs:410
-#: crates/rolid-ui/src/app/session.rs:1314
+#: crates/rolid-ui/src/app/session.rs:430
+#: crates/rolid-ui/src/app/session.rs:1379
 #: crates/rolid-ui/src/app/unpack_ui.rs:432
 #: crates/rolid-ui/src/app/unpack_ui.rs:840
 msgid "Password:"
@@ -1295,7 +1313,7 @@ msgid "Calculate checksums"
 msgstr "Spočítat kontrolní součty"
 
 #: crates/rolid-ui/src/app/checksum_ui.rs:151
-#: crates/rolid-ui/src/app/session.rs:1410
+#: crates/rolid-ui/src/app/session.rs:1496
 msgid "Options"
 msgstr "Volby"
 
@@ -1381,7 +1399,7 @@ msgstr "Uložit do souboru"
 
 #: crates/rolid-ui/src/app/checksum_ui.rs:248
 #: crates/rolid-ui/src/app/newfile_ui.rs:87
-#: crates/rolid-ui/src/app/session.rs:1290
+#: crates/rolid-ui/src/app/session.rs:1355
 #: crates/rolid-ui/src/app.rs:2930
 msgid "Name:"
 msgstr "Název:"
@@ -1497,7 +1515,7 @@ msgid "Permissions are not available here (the system does not report them)."
 msgstr "Práva tu nejsou k dispozici (systém je neuvádí)."
 
 #: crates/rolid-ui/src/app/ctx_ui.rs:215
-#: crates/rolid-ui/src/app/edit_ui.rs:1655
+#: crates/rolid-ui/src/app/edit_ui.rs:1656
 #: crates/rolid-ui/src/app/unpack_ui.rs:364
 #: crates/rolid-ui/src/pane.rs:196
 msgid "“{name}”"
@@ -1542,7 +1560,7 @@ msgstr[2] "Přeskočí se {n} položek (budou v souhrnu na konci):"
 #: crates/rolid-ui/src/app/drop_ui.rs:581
 #: crates/rolid-ui/src/app/newfile_ui.rs:109
 #: crates/rolid-ui/src/app/rename_ui.rs:365
-#: crates/rolid-ui/src/app/terminal_ui.rs:162
+#: crates/rolid-ui/src/app/terminal_ui.rs:228
 #: crates/rolid-ui/src/app.rs:2880
 #: crates/rolid-ui/src/app.rs:2939
 #: crates/rolid-ui/src/app.rs:3004
@@ -2247,8 +2265,8 @@ msgstr[1] "Nahrát sem: {n} položky"
 msgstr[2] "Nahrát sem: {n} položek"
 
 #: crates/rolid-ui/src/app/drop_ui.rs:571
-#: crates/rolid-ui/src/app/edit_ui.rs:1633
-#: crates/rolid-ui/src/app/edit_ui.rs:1710
+#: crates/rolid-ui/src/app/edit_ui.rs:1634
+#: crates/rolid-ui/src/app/edit_ui.rs:1711
 msgid "Upload"
 msgstr "Nahrát"
 
@@ -2383,66 +2401,66 @@ msgstr "nenahráno: {reason}"
 msgid "{error} (Settings → External editor…)"
 msgstr "{error} (Nastavení → Externí editor…)"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:410
+#: crates/rolid-ui/src/app/edit_ui.rs:411
 msgid "recovered after a crash"
 msgstr "obnoveno po pádu"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:438
+#: crates/rolid-ui/src/app/edit_ui.rs:439
 msgid "A file in an archive cannot be edited (it can be opened with Enter)"
 msgstr "Soubor v archivu nelze upravit (otevřít ho jde Enter)"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:448
+#: crates/rolid-ui/src/app/edit_ui.rs:449
 msgid "F4 edits files – it does nothing on a folder."
 msgstr "F4 upravuje soubory – na složce nic nedělá."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:493
+#: crates/rolid-ui/src/app/edit_ui.rs:494
 msgid "{path}: cannot be started: {error}"
 msgstr "{path}: nejde spustit: {error}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:504
+#: crates/rolid-ui/src/app/edit_ui.rs:505
 msgid "application “{id}” is not in the system"
 msgstr "aplikace „{id}“ v systému není"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:532
+#: crates/rolid-ui/src/app/edit_ui.rs:533
 msgid "A file in an archive cannot be edited"
 msgstr "Soubor v archivu nelze upravit"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:574
-#: crates/rolid-ui/src/app/edit_ui.rs:580
-#: crates/rolid-ui/src/app/edit_ui.rs:648
-#: crates/rolid-ui/src/app/edit_ui.rs:653
+#: crates/rolid-ui/src/app/edit_ui.rs:575
+#: crates/rolid-ui/src/app/edit_ui.rs:581
+#: crates/rolid-ui/src/app/edit_ui.rs:649
+#: crates/rolid-ui/src/app/edit_ui.rs:654
 msgid "Cannot start editing: {error}"
 msgstr "Úpravu nejde začít: {error}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:782
+#: crates/rolid-ui/src/app/edit_ui.rs:783
 msgid "Cannot download the file for editing: {error}"
 msgstr "Soubor nejde stáhnout k úpravě: {error}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:801
+#: crates/rolid-ui/src/app/edit_ui.rs:802
 msgid "a file of the same name was created on the server in the meantime"
 msgstr "na serveru mezitím vznikl soubor stejného jména"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:803
+#: crates/rolid-ui/src/app/edit_ui.rs:804
 msgid "the file has changed on the server in the meantime"
 msgstr "soubor se na serveru mezitím změnil"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:808
+#: crates/rolid-ui/src/app/edit_ui.rs:809
 msgid "waiting for confirmation (production server)"
 msgstr "čeká na potvrzení (produkční server)"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:814
+#: crates/rolid-ui/src/app/edit_ui.rs:815
 msgid "Cannot find out the state of the file on the server: {error}"
 msgstr "Stav souboru na serveru nejde zjistit: {error}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:863
+#: crates/rolid-ui/src/app/edit_ui.rs:864
 msgid "Upload failed: {error} – trying again ({n} of {max})"
 msgstr "Nahrání selhalo: {error} – zkouším znovu ({n} z {max})"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:876
+#: crates/rolid-ui/src/app/edit_ui.rs:877
 msgid "Upload failed: {error}"
 msgstr "Nahrání selhalo: {error}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:878
+#: crates/rolid-ui/src/app/edit_ui.rs:879
 msgid ""
 "The edited file “{name}” could not be uploaded to the server: {error}\n"
 "The changes are kept in the local copy. Try “Upload again” in Edited files."
@@ -2450,250 +2468,250 @@ msgstr ""
 "Upravený soubor „{name}“ se nepodařilo nahrát na server: {error}\n"
 "Změny zůstávají v místní kopii. Zkus „Nahrát znovu“ v Upravovaných souborech."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:913
+#: crates/rolid-ui/src/app/edit_ui.rs:914
 msgid "Cannot watch the file for changes: {error}"
 msgstr "Změny souboru nejde sledovat: {error}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:938
+#: crates/rolid-ui/src/app/edit_ui.rs:939
 msgid "The edited file “{name}” was just being uploaded to its original location. The next save will go to {path}; check that the newest content is there."
 msgstr "Upravovaný soubor „{name}“ se právě nahrával do původního umístění. Další uložení půjde do {path}; zkontroluj, že tam je nejnovější obsah."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1049
+#: crates/rolid-ui/src/app/edit_ui.rs:1050
 msgid "changed – waiting for the decision about uploading"
 msgstr "změněno – čeká na rozhodnutí o nahrání"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1151
+#: crates/rolid-ui/src/app/edit_ui.rs:1152
 msgid "The upload did not succeed even after {n} restored connection – try “Upload again”"
 msgid_plural "The upload did not succeed even after {n} restored connections – try “Upload again”"
 msgstr[0] "Nahrání se ani po {n} obnovení spojení nepovedlo – zkus „Nahrát znovu“"
 msgstr[1] "Nahrání se ani po {n} obnoveních spojení nepovedlo – zkus „Nahrát znovu“"
 msgstr[2] "Nahrání se ani po {n} obnoveních spojení nepovedlo – zkus „Nahrát znovu“"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1255
+#: crates/rolid-ui/src/app/edit_ui.rs:1256
 msgid "Quitting canceled: the edit could not be uploaded (see Edited files)."
 msgstr "Ukončení zrušeno: úpravu se nepodařilo nahrát (viz Upravované soubory)."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1310
+#: crates/rolid-ui/src/app/edit_ui.rs:1311
 msgid "⏫ Uploading…"
 msgstr "⏫ Nahrávám…"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1312
+#: crates/rolid-ui/src/app/edit_ui.rs:1313
 msgid "⚠ Edits: {n} file – not uploaded"
 msgid_plural "⚠ Edits: {n} files – not uploaded"
 msgstr[0] "⚠ Úpravy: {n} soubor – nenahráno"
 msgstr[1] "⚠ Úpravy: {n} soubory – nenahráno"
 msgstr[2] "⚠ Úpravy: {n} souborů – nenahráno"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1319
+#: crates/rolid-ui/src/app/edit_ui.rs:1320
 msgid "✎ Editing: {n} file · uploaded at {time}"
 msgid_plural "✎ Editing: {n} files · uploaded at {time}"
 msgstr[0] "✎ Upravuje se: {n} soubor · nahráno v {time}"
 msgstr[1] "✎ Upravuje se: {n} soubory · nahráno v {time}"
 msgstr[2] "✎ Upravuje se: {n} souborů · nahráno v {time}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1325
+#: crates/rolid-ui/src/app/edit_ui.rs:1326
 msgid "✎ Editing: {n} file"
 msgid_plural "✎ Editing: {n} files"
 msgstr[0] "✎ Upravuje se: {n} soubor"
 msgstr[1] "✎ Upravuje se: {n} soubory"
 msgstr[2] "✎ Upravuje se: {n} souborů"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1332
+#: crates/rolid-ui/src/app/edit_ui.rs:1333
 msgid "Edited files (F4) – list, upload again, end"
 msgstr "Upravované soubory (F4) – seznam, nahrát znovu, ukončit"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1341
+#: crates/rolid-ui/src/app/edit_ui.rs:1342
 msgid "Edited files"
 msgstr "Upravované soubory"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1348
+#: crates/rolid-ui/src/app/edit_ui.rs:1349
 msgid "No file is being edited. Select a file and press F4."
 msgstr "Žádný soubor se neupravuje. Vyber soubor a stiskni F4."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1362
-#: crates/rolid-ui/src/app/edit_ui.rs:1441
-#: crates/rolid-ui/src/app/edit_ui.rs:1520
+#: crates/rolid-ui/src/app/edit_ui.rs:1363
+#: crates/rolid-ui/src/app/edit_ui.rs:1442
+#: crates/rolid-ui/src/app/edit_ui.rs:1521
 msgid "Open in editor"
 msgstr "Otevřít v editoru"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1365
+#: crates/rolid-ui/src/app/edit_ui.rs:1366
 msgid "Upload again"
 msgstr "Nahrát znovu"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1368
+#: crates/rolid-ui/src/app/edit_ui.rs:1369
 msgid "End editing"
 msgstr "Ukončit úpravu"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1376
+#: crates/rolid-ui/src/app/edit_ui.rs:1377
 msgid "Every save in the editor is uploaded to the server automatically. Ending deletes the temporary copy."
 msgstr "Každé uložení v editoru se samo nahraje na server. Ukončení smaže dočasnou kopii."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1408
+#: crates/rolid-ui/src/app/edit_ui.rs:1409
 msgid "Large file"
 msgstr "Velký soubor"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1411
+#: crates/rolid-ui/src/app/edit_ui.rs:1412
 msgid "“{name}” is {size}. Editing a large file in the editor may be slow and the download will take a while."
 msgstr "„{name}“ má {size}. Úprava velkého souboru v editoru může být pomalá a stahování potrvá."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1417
+#: crates/rolid-ui/src/app/edit_ui.rs:1418
 msgid "“{name}” is {size}. Editing a large file in the editor may be slow."
 msgstr "„{name}“ má {size}. Úprava velkého souboru v editoru může být pomalá."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1419
+#: crates/rolid-ui/src/app/edit_ui.rs:1420
 msgid "Edit anyway"
 msgstr "Přesto upravit"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1431
+#: crates/rolid-ui/src/app/edit_ui.rs:1432
 msgid "Run the program?"
 msgstr "Spustit program?"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1435
+#: crates/rolid-ui/src/app/edit_ui.rs:1436
 msgid "“{name}” {reason}. Enter does not run it by itself."
 msgstr "„{name}“ {reason}. Enter ho nespouští sám od sebe."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1437
+#: crates/rolid-ui/src/app/edit_ui.rs:1438
 msgid "Run it only if you know what it does. You can look at it safely in the text editor."
 msgstr "Spusť ho jen tehdy, když víš, co dělá. Prohlédnout si ho jde bezpečně v textovém editoru."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1439
+#: crates/rolid-ui/src/app/edit_ui.rs:1440
 msgid "Run"
 msgstr "Spustit"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1439
+#: crates/rolid-ui/src/app/edit_ui.rs:1440
 msgid "Open with the default application"
 msgstr "Otevřít výchozí aplikací"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1462
-#: crates/rolid-ui/src/app/edit_ui.rs:1483
+#: crates/rolid-ui/src/app/edit_ui.rs:1463
+#: crates/rolid-ui/src/app/edit_ui.rs:1484
 msgid "Binary file"
 msgstr "Binární soubor"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1465
+#: crates/rolid-ui/src/app/edit_ui.rs:1466
 msgid "“{name}” looks like a binary file (it contains zero bytes). The text editor may damage it."
 msgstr "„{name}“ vypadá jako binární soubor (obsahuje nulové bajty). Textový editor ho může poškodit."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1467
-#: crates/rolid-ui/src/app/edit_ui.rs:1492
+#: crates/rolid-ui/src/app/edit_ui.rs:1468
+#: crates/rolid-ui/src/app/edit_ui.rs:1493
 msgid "Open anyway"
 msgstr "Přesto otevřít"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1486
+#: crates/rolid-ui/src/app/edit_ui.rs:1487
 msgid "“{name}” looks like a binary file (it contains zero bytes). The text editor may damage it and saving would upload it to the server."
 msgstr "„{name}“ vypadá jako binární soubor (obsahuje nulové bajty). Textový editor ho může poškodit a uložení by se nahrálo na server."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1506
+#: crates/rolid-ui/src/app/edit_ui.rs:1507
 msgid "⚠ A file from the server can run something"
 msgstr "⚠ Soubor ze serveru může něco spustit"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1509
+#: crates/rolid-ui/src/app/edit_ui.rs:1510
 msgid "“{name}” ({location}) {reason}."
 msgstr "„{name}“ ({location}) {reason}."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1513
+#: crates/rolid-ui/src/app/edit_ui.rs:1514
 msgid "Opening it with an application other than the text editor may run its content on this computer. It is safe to look at it in the text editor."
 msgstr "Otevřít ho jinou aplikací než textovým editorem může spustit jeho obsah na tomto počítači. Bezpečné je prohlédnout si ho v textovém editoru."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1521
+#: crates/rolid-ui/src/app/edit_ui.rs:1522
 msgid "Open anyway ({app})"
 msgstr "Přesto otevřít ({app})"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1545
+#: crates/rolid-ui/src/app/edit_ui.rs:1546
 msgid "The file has changed"
 msgstr "Soubor se změnil"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1549
+#: crates/rolid-ui/src/app/edit_ui.rs:1550
 msgid "“{name}” opened from {location} has changed in the application. Upload the change to the server?"
 msgstr "„{name}“ otevřený z {location} se v aplikaci změnil. Nahrát změnu na server?"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1555
+#: crates/rolid-ui/src/app/edit_ui.rs:1556
 msgid "Before uploading, it is checked whether the file has changed on the server in the meantime."
 msgstr "Před nahráním se zkontroluje, jestli se soubor na serveru mezitím nezměnil."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1558
+#: crates/rolid-ui/src/app/edit_ui.rs:1559
 msgid "⚠ Production server – it will be confirmed once more."
 msgstr "⚠ Produkční server – bude se ještě potvrzovat."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1561
+#: crates/rolid-ui/src/app/edit_ui.rs:1562
 msgid "Upload to server"
 msgstr "Nahrát na server"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1562
-#: crates/rolid-ui/src/app/edit_ui.rs:1633
+#: crates/rolid-ui/src/app/edit_ui.rs:1563
+#: crates/rolid-ui/src/app/edit_ui.rs:1634
 #: crates/rolid-ui/src/app/vault_ui.rs:820
 msgid "Not now"
 msgstr "Teď ne"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1570
+#: crates/rolid-ui/src/app/edit_ui.rs:1571
 msgid "change not uploaded (can be uploaded from the list of edits)"
 msgstr "změna nenahrána (lze nahrát ze seznamu úprav)"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1582
+#: crates/rolid-ui/src/app/edit_ui.rs:1583
 msgid "The file has changed on the server"
 msgstr "Soubor se na serveru změnil"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1584
+#: crates/rolid-ui/src/app/edit_ui.rs:1585
 msgid "A file “{name}” ({location}) was created on the server in the meantime (it is {size}). Your new file has not been uploaded yet."
 msgstr "Na serveru mezitím vznikl soubor „{name}“ ({location}) o velikosti {size}. Váš nový soubor zatím nahraný není."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1592
+#: crates/rolid-ui/src/app/edit_ui.rs:1593
 msgid "“{name}” ({location}) has changed on the server since you opened it (it is now {size}). Your edit has not been uploaded yet."
 msgstr "„{name}“ ({location}) se na serveru změnil od chvíle, kdy jsi ho otevřel(a) (teď má {size}). Tvoje úprava zatím nahraná není."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1602
-#: crates/rolid-ui/src/app/edit_ui.rs:1693
+#: crates/rolid-ui/src/app/edit_ui.rs:1603
+#: crates/rolid-ui/src/app/edit_ui.rs:1694
 msgid "⚠ Production server."
 msgstr "⚠ Produkční server."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1605
+#: crates/rolid-ui/src/app/edit_ui.rs:1606
 msgid "Overwrite the version on the server"
 msgstr "Přepsat verzi na serveru"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1606
+#: crates/rolid-ui/src/app/edit_ui.rs:1607
 msgid "Save alongside under another name"
 msgstr "Uložit vedle pod jiným názvem"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1631
+#: crates/rolid-ui/src/app/edit_ui.rs:1632
 msgid "⚠ Upload to the production server?"
 msgstr "⚠ Nahrát na produkční server?"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1632
+#: crates/rolid-ui/src/app/edit_ui.rs:1633
 msgid "The saved edit of “{name}” will be uploaded to {location}."
 msgstr "Uložená úprava „{name}“ se nahraje na {location}."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1650
+#: crates/rolid-ui/src/app/edit_ui.rs:1651
 msgid "Changes not uploaded"
 msgstr "Nenahrané změny"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1653
+#: crates/rolid-ui/src/app/edit_ui.rs:1654
 msgid "These edited files are not on the server yet: {names}."
 msgstr "Tyto upravené soubory ještě nejsou na serveru: {names}."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1659
+#: crates/rolid-ui/src/app/edit_ui.rs:1660
 msgid "Upload and close the tab"
 msgstr "Nahrát a zavřít záložku"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1659
+#: crates/rolid-ui/src/app/edit_ui.rs:1660
 msgid "Discard changes and close"
 msgstr "Zahodit změny a zavřít"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1660
+#: crates/rolid-ui/src/app/edit_ui.rs:1661
 msgid "Upload and quit"
 msgstr "Nahrát a ukončit"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1660
+#: crates/rolid-ui/src/app/edit_ui.rs:1661
 msgid "Quit without uploading"
 msgstr "Ukončit bez nahrání"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1661
+#: crates/rolid-ui/src/app/edit_ui.rs:1662
 msgid "Upload and end editing"
 msgstr "Nahrát a ukončit úpravu"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1661
+#: crates/rolid-ui/src/app/edit_ui.rs:1662
 msgid "Discard changes"
 msgstr "Zahodit změny"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1666
+#: crates/rolid-ui/src/app/edit_ui.rs:1667
 #: crates/rolid-ui/src/app/menu.rs:299
 #: crates/rolid-ui/src/app/places.rs:150
 #: crates/rolid-ui/src/app/places.rs:166
@@ -2702,27 +2720,27 @@ msgstr "Zahodit změny"
 msgid "Back"
 msgstr "Zpět"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1680
+#: crates/rolid-ui/src/app/edit_ui.rs:1681
 msgid "Unsaved edits were left after a crash"
 msgstr "Po pádu zůstaly neuložené úpravy"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1683
+#: crates/rolid-ui/src/app/edit_ui.rs:1684
 msgid "“{name}” ({user}@{host}:{path}) was edited in an application that did not end properly. This version is not on the server."
 msgstr "„{name}“ ({user}@{host}:{path}) byl upravený v aplikaci, která neskončila správně. Tahle verze na serveru není."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1696
+#: crates/rolid-ui/src/app/edit_ui.rs:1697
 msgid "Open folder"
 msgstr "Otevřít složku"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1708
+#: crates/rolid-ui/src/app/edit_ui.rs:1709
 msgid "Esc = decide later (it asks again at the next start)."
 msgstr "Esc = rozhodnout později (při příštím spuštění se zeptá znovu)."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1710
+#: crates/rolid-ui/src/app/edit_ui.rs:1711
 msgid "Connects to the server and uploads (with a conflict check)"
 msgstr "Připojí se k serveru a nahraje (s kontrolou konfliktu)"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1711
+#: crates/rolid-ui/src/app/edit_ui.rs:1712
 msgid "Discard"
 msgstr "Zahodit"
 
@@ -2802,7 +2820,7 @@ msgid "Enter credentials…"
 msgstr "Zadat údaje…"
 
 #: crates/rolid-ui/src/app/link_ui.rs:466
-#: crates/rolid-ui/src/app/session.rs:1262
+#: crates/rolid-ui/src/app/session.rs:1327
 #: crates/rolid-ui/src/app/viewer/text/find.rs:241
 #: crates/rolid-ui/src/app/viewer/text.rs:479
 #: crates/rolid-ui/src/app.rs:2579
@@ -2814,26 +2832,26 @@ msgstr "Zrušit"
 msgid "{error} (the server asks for more information)"
 msgstr "{error} (server se ptá na další údaje)"
 
-#: crates/rolid-ui/src/app/link_ui.rs:598
+#: crates/rolid-ui/src/app/link_ui.rs:606
 msgid "{m} min {s} s"
 msgstr "{m} min {s} s"
 
-#: crates/rolid-ui/src/app/link_ui.rs:600
+#: crates/rolid-ui/src/app/link_ui.rs:608
 msgid "{h} h {m} min"
 msgstr "{h} h {m} min"
 
-#: crates/rolid-ui/src/app/link_ui.rs:602
+#: crates/rolid-ui/src/app/link_ui.rs:610
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} den"
 msgstr[1] "{n} dny"
 msgstr[2] "{n} dní"
 
-#: crates/rolid-ui/src/app/link_ui.rs:610
+#: crates/rolid-ui/src/app/link_ui.rs:618
 msgid "The clock of server {server} is {diff} ahead of this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "Hodiny serveru {server} jdou o {diff} napřed oproti tomuto počítači. Časy souborů na něm změněných jsou posunuté o tolik a volba „Přepsat jen starší“ může rozhodnout špatně."
 
-#: crates/rolid-ui/src/app/link_ui.rs:616
+#: crates/rolid-ui/src/app/link_ui.rs:624
 msgid "The clock of server {server} is {diff} behind this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "Hodiny serveru {server} jdou o {diff} pozadu oproti tomuto počítači. Časy souborů na něm změněných jsou posunuté o tolik a volba „Přepsat jen starší“ může rozhodnout špatně."
 
@@ -2926,7 +2944,7 @@ msgid "New folder"
 msgstr "Nová složka"
 
 #: crates/rolid-ui/src/app/menu.rs:135
-#: crates/rolid-ui/src/app/session.rs:1276
+#: crates/rolid-ui/src/app/session.rs:1341
 #: crates/rolid-ui/src/pane/views.rs:335
 msgid "Delete"
 msgstr "Smazat"
@@ -4372,7 +4390,7 @@ msgid "Text in the file:"
 msgstr "Text v souboru:"
 
 #: crates/rolid-ui/src/app/search.rs:304
-#: crates/rolid-ui/src/app/session.rs:1318
+#: crates/rolid-ui/src/app/session.rs:1383
 msgid "optional"
 msgstr "nepovinné"
 
@@ -4464,341 +4482,373 @@ msgstr "Jen při hledání na lokálním disku"
 msgid "Search"
 msgstr "Hledat"
 
-#: crates/rolid-ui/src/app/session.rs:291
+#: crates/rolid-ui/src/app/session.rs:276
+msgid "A proxy command and “Connect through” cannot be used together (OpenSSH does not allow it either): remove one of them."
+msgstr "Příkaz proxy a „Připojit přes“ nejde použít zároveň (OpenSSH to také nedovolí): jedno z nich odstraňte."
+
+#: crates/rolid-ui/src/app/session.rs:311
 msgid "Invalid port"
 msgstr "Neplatný port"
 
-#: crates/rolid-ui/src/app/session.rs:294
+#: crates/rolid-ui/src/app/session.rs:314
 msgid "Fill in the server and the user"
 msgstr "Vyplň server a uživatele"
 
-#: crates/rolid-ui/src/app/session.rs:311
-#: crates/rolid-ui/src/app/session.rs:318
+#: crates/rolid-ui/src/app/session.rs:331
+#: crates/rolid-ui/src/app/session.rs:338
 msgid "directly"
 msgstr "přímo"
 
-#: crates/rolid-ui/src/app/session.rs:314
+#: crates/rolid-ui/src/app/session.rs:334
 msgid "(deleted server)"
 msgstr "(smazaný server)"
 
-#: crates/rolid-ui/src/app/session.rs:326
+#: crates/rolid-ui/src/app/session.rs:346
 msgid "It goes through this server itself."
 msgstr "Vede přes tento server samotný."
 
-#: crates/rolid-ui/src/app/session.rs:327
+#: crates/rolid-ui/src/app/session.rs:347
 msgid "Too many jump hosts one after another (at most {n})."
 msgstr "Příliš mnoho přestupních serverů za sebou (nejvýš {n})."
 
-#: crates/rolid-ui/src/app/session.rs:346
+#: crates/rolid-ui/src/app/session.rs:366
 msgid "From ~/.ssh/config"
 msgstr "Z ~/.ssh/config"
 
-#: crates/rolid-ui/src/app/session.rs:349
+#: crates/rolid-ui/src/app/session.rs:369
 msgid "The hosts of your ~/.ssh/config, read only: the file is read again on every connection and never changed. Settings that would weaken the check of server keys are ignored, and Match exec blocks are skipped. “Save as server” makes an ordinary saved server of a host; the file then no longer changes it."
 msgstr "Hosty z vašeho ~/.ssh/config, jen ke čtení: soubor se načte znovu při každém připojení a nikdy se nemění. Nastavení, která by oslabila kontrolu klíčů serverů, se nepoužijí a bloky Match exec se přeskočí. „Uložit jako server“ udělá z hostu běžný uložený server; soubor ho pak už nemění."
 
-#: crates/rolid-ui/src/app/session.rs:390
+#: crates/rolid-ui/src/app/session.rs:410
 msgid "Host:"
 msgstr "Host:"
 
-#: crates/rolid-ui/src/app/session.rs:395
-#: crates/rolid-ui/src/app/session.rs:1297
+#: crates/rolid-ui/src/app/session.rs:415
+#: crates/rolid-ui/src/app/session.rs:1362
 msgid "Server:"
 msgstr "Server:"
 
-#: crates/rolid-ui/src/app/session.rs:399
-#: crates/rolid-ui/src/app/session.rs:1332
+#: crates/rolid-ui/src/app/session.rs:419
+#: crates/rolid-ui/src/app/session.rs:1397
 msgid "Connect through:"
 msgstr "Připojit přes:"
 
-#: crates/rolid-ui/src/app/session.rs:411
-#: crates/rolid-ui/src/app/session.rs:414
-#: crates/rolid-ui/src/app/session.rs:1330
+#: crates/rolid-ui/src/app/session.rs:431
+#: crates/rolid-ui/src/app/session.rs:434
+#: crates/rolid-ui/src/app/session.rs:1395
 msgid "optional, not saved"
 msgstr "nepovinné, neukládá se"
 
-#: crates/rolid-ui/src/app/session.rs:413
-#: crates/rolid-ui/src/app/session.rs:1329
+#: crates/rolid-ui/src/app/session.rs:433
+#: crates/rolid-ui/src/app/session.rs:1394
 msgid "Key passphrase:"
 msgstr "Heslo ke klíči:"
 
-#: crates/rolid-ui/src/app/session.rs:419
+#: crates/rolid-ui/src/app/session.rs:439
 msgid "Read only: from ~/.ssh/config. To give it a color, a start folder, a saved password or the production mark, save it as a server."
 msgstr "Jen ke čtení: z ~/.ssh/config. Chcete-li mu dát barvu, počáteční složku, uložené heslo nebo označení produkčního serveru, uložte ho jako server."
 
-#: crates/rolid-ui/src/app/session.rs:456
+#: crates/rolid-ui/src/app/session.rs:501
 msgid "Not connected: the jump host of this server is no longer among the saved servers. Choose another in Connect through."
 msgstr "Nepřipojeno: přestupní server tohoto serveru už mezi uloženými servery není. Vyberte jiný v poli Připojit přes."
 
-#: crates/rolid-ui/src/app/session.rs:480
+#: crates/rolid-ui/src/app/session.rs:525
 msgid "The connection to “{name}” uses a saved password."
 msgstr "Připojení k „{name}“ používá uložené heslo."
 
-#: crates/rolid-ui/src/app/session.rs:485
-#: crates/rolid-ui/src/app/session.rs:513
+#: crates/rolid-ui/src/app/session.rs:530
+#: crates/rolid-ui/src/app/session.rs:558
 msgid "Not connected: the saved passwords are locked (Enter or Ctrl+R = try again)"
 msgstr "Nepřipojeno: uložená hesla jsou zamčená (Enter nebo Ctrl+R = zkusit znovu)"
 
-#: crates/rolid-ui/src/app/session.rs:508
+#: crates/rolid-ui/src/app/session.rs:553
 msgid "The connection goes through the jump host “{name}”, which uses a saved password."
 msgstr "Spojení vede přes přestupní server „{name}“, který používá uložené heslo."
 
-#: crates/rolid-ui/src/app/session.rs:581
+#: crates/rolid-ui/src/app/session.rs:626
 msgid "{report}; system keyring unavailable: {error}"
 msgstr "{report}; systémová klíčenka nedostupná: {error}"
 
-#: crates/rolid-ui/src/app/session.rs:686
+#: crates/rolid-ui/src/app/session.rs:731
 msgid "Not connected: {error}  (Enter or Ctrl+R = try again)"
 msgstr "Nepřipojeno: {error}  (Enter nebo Ctrl+R = zkusit znovu)"
 
-#: crates/rolid-ui/src/app/session.rs:752
+#: crates/rolid-ui/src/app/session.rs:798
 msgid "There are no hosts in {file}."
 msgstr "V {file} nejsou žádné hosty."
 
-#: crates/rolid-ui/src/app/session.rs:869
-#: crates/rolid-ui/src/app/session.rs:928
-#: crates/rolid-ui/src/app/session.rs:995
-#: crates/rolid-ui/src/app/session.rs:1061
+#: crates/rolid-ui/src/app/session.rs:929
+#: crates/rolid-ui/src/app/session.rs:993
+#: crates/rolid-ui/src/app/session.rs:1060
+#: crates/rolid-ui/src/app/session.rs:1126
 #: crates/rolid-ui/src/app/vault_ui.rs:479
 msgid "Cannot save the profiles: {error}"
 msgstr "Profily nelze uložit: {error}"
 
-#: crates/rolid-ui/src/app/session.rs:874
+#: crates/rolid-ui/src/app/session.rs:934
 msgid "Saved as a server. Changes of ~/.ssh/config no longer change it."
 msgstr "Uloženo jako server. Změny ~/.ssh/config ho už nemění."
 
-#: crates/rolid-ui/src/app/session.rs:925
+#: crates/rolid-ui/src/app/session.rs:990
 msgid "Profile saved."
 msgstr "Profil uložen."
 
-#: crates/rolid-ui/src/app/session.rs:948
+#: crates/rolid-ui/src/app/session.rs:1013
 msgid "Password saved (protected by the master password)."
 msgstr "Heslo uloženo (chráněno hlavním heslem)."
 
-#: crates/rolid-ui/src/app/session.rs:958
+#: crates/rolid-ui/src/app/session.rs:1023
 msgid "Profile saved, the saved password did not change (the master password was not entered)."
 msgstr "Profil uložen, uložené heslo se nezměnilo (hlavní heslo nebylo zadáno)."
 
-#: crates/rolid-ui/src/app/session.rs:960
+#: crates/rolid-ui/src/app/session.rs:1025
 msgid "Profile saved without a password (the master password was not entered)."
 msgstr "Profil uložen bez hesla (hlavní heslo nebylo zadáno)."
 
-#: crates/rolid-ui/src/app/session.rs:974
+#: crates/rolid-ui/src/app/session.rs:1039
 msgid "The password did not change (the master password was not entered)."
 msgstr "Heslo se nezměnilo (hlavní heslo nebylo zadáno)."
 
-#: crates/rolid-ui/src/app/session.rs:976
+#: crates/rolid-ui/src/app/session.rs:1041
 msgid "The password was not saved (the master password was not entered)."
 msgstr "Heslo nebylo uloženo (hlavní heslo nebylo zadáno)."
 
-#: crates/rolid-ui/src/app/session.rs:1001
+#: crates/rolid-ui/src/app/session.rs:1066
 msgid "Copy created: {name}"
 msgstr "Kopie vytvořena: {name}"
 
-#: crates/rolid-ui/src/app/session.rs:1008
+#: crates/rolid-ui/src/app/session.rs:1073
 msgid "The saved password of “{name}” will be copied to the new server."
 msgstr "Uložené heslo serveru „{name}“ se zkopíruje k novému serveru."
 
-#: crates/rolid-ui/src/app/session.rs:1011
+#: crates/rolid-ui/src/app/session.rs:1076
 msgid "Copy created without a password: the original has no saved password."
 msgstr "Kopie vytvořena bez hesla: původní server nemá uložené heslo."
 
-#: crates/rolid-ui/src/app/session.rs:1017
+#: crates/rolid-ui/src/app/session.rs:1082
 #: crates/rolid-ui/src/app/vault_ui.rs:243
 msgid "Cannot save the password: {error}"
 msgstr "Heslo nelze uložit: {error}"
 
-#: crates/rolid-ui/src/app/session.rs:1026
+#: crates/rolid-ui/src/app/session.rs:1091
 msgid "Copy created with the saved password."
 msgstr "Kopie vytvořena i s uloženým heslem."
 
-#: crates/rolid-ui/src/app/session.rs:1029
+#: crates/rolid-ui/src/app/session.rs:1094
 msgid "Copy created without the password (the master password was not entered)."
 msgstr "Kopie vytvořena bez hesla (hlavní heslo nebylo zadáno)."
 
-#: crates/rolid-ui/src/app/session.rs:1051
+#: crates/rolid-ui/src/app/session.rs:1116
 msgid "This server is the jump host of {servers}. Choose another way for them first (Connect through)."
 msgstr "Tento server je přestupním serverem pro {servers}. Nejdřív jim vyberte jinou cestu (Připojit přes)."
 
-#: crates/rolid-ui/src/app/session.rs:1069
+#: crates/rolid-ui/src/app/session.rs:1134
 msgid "Profile deleted."
 msgstr "Profil smazán."
 
-#: crates/rolid-ui/src/app/session.rs:1132
+#: crates/rolid-ui/src/app/session.rs:1197
 msgid "Login – {target}"
 msgstr "Přihlášení – {target}"
 
-#: crates/rolid-ui/src/app/session.rs:1135
+#: crates/rolid-ui/src/app/session.rs:1200
 msgid "The password was not accepted. Enter it again."
 msgstr "Heslo nebylo přijato. Zadej ho znovu."
 
-#: crates/rolid-ui/src/app/session.rs:1143
+#: crates/rolid-ui/src/app/session.rs:1208
 msgid "The server asks (keyboard-interactive):"
 msgstr "Server se ptá (keyboard-interactive):"
 
-#: crates/rolid-ui/src/app/session.rs:1155
+#: crates/rolid-ui/src/app/session.rs:1220
 msgid "Send"
 msgstr "Odeslat"
 
-#: crates/rolid-ui/src/app/session.rs:1183
+#: crates/rolid-ui/src/app/session.rs:1248
 msgid "Server manager"
 msgstr "Správce serverů"
 
-#: crates/rolid-ui/src/app/session.rs:1189
+#: crates/rolid-ui/src/app/session.rs:1254
 msgid "＋ New / quick connect"
 msgstr "＋ Nový / rychlé připojení"
 
-#: crates/rolid-ui/src/app/session.rs:1197
+#: crates/rolid-ui/src/app/session.rs:1262
 msgid "No saved servers yet."
 msgstr "Zatím žádné uložené servery."
 
-#: crates/rolid-ui/src/app/session.rs:1235
+#: crates/rolid-ui/src/app/session.rs:1300
 msgid "Duplicate…"
 msgstr "Duplikovat…"
 
-#: crates/rolid-ui/src/app/session.rs:1235
+#: crates/rolid-ui/src/app/session.rs:1300
 msgid "A copy of the saved server with all its settings, under a new name. Changes in the form that are not saved are not copied."
 msgstr "Kopie uloženého serveru se všemi jeho nastaveními pod novým názvem. Neuložené změny ve formuláři se nekopírují."
 
-#: crates/rolid-ui/src/app/session.rs:1251
+#: crates/rolid-ui/src/app/session.rs:1316
 msgid "Copy the saved password too"
 msgstr "Zkopírovat i uložené heslo"
 
-#: crates/rolid-ui/src/app/session.rs:1253
+#: crates/rolid-ui/src/app/session.rs:1318
 msgid "The password is still in the system keyring of an older version: move it first (Settings → Master password)."
 msgstr "Heslo je ještě v systémové klíčence ze starší verze: nejdřív ho přesuň (Nastavení → Hlavní heslo)."
 
-#: crates/rolid-ui/src/app/session.rs:1255
+#: crates/rolid-ui/src/app/session.rs:1320
 msgid "Needs the master password."
 msgstr "Vyžaduje hlavní heslo."
 
-#: crates/rolid-ui/src/app/session.rs:1258
+#: crates/rolid-ui/src/app/session.rs:1323
 msgid "Create copy"
 msgstr "Vytvořit kopii"
 
-#: crates/rolid-ui/src/app/session.rs:1273
+#: crates/rolid-ui/src/app/session.rs:1338
 msgid "Really delete?"
 msgstr "Opravdu smazat?"
 
-#: crates/rolid-ui/src/app/session.rs:1293
+#: crates/rolid-ui/src/app/session.rs:1358
 msgid "e.g. Web production"
 msgstr "např. Web produkce"
 
-#: crates/rolid-ui/src/app/session.rs:1300
+#: crates/rolid-ui/src/app/session.rs:1365
 msgid "host or user@host:port"
 msgstr "host nebo user@host:port"
 
-#: crates/rolid-ui/src/app/session.rs:1308
+#: crates/rolid-ui/src/app/session.rs:1373
 msgid "Port:"
 msgstr "Port:"
 
-#: crates/rolid-ui/src/app/session.rs:1311
+#: crates/rolid-ui/src/app/session.rs:1376
 msgid "User:"
 msgstr "Uživatel:"
 
-#: crates/rolid-ui/src/app/session.rs:1316
+#: crates/rolid-ui/src/app/session.rs:1381
 msgid "saved (protected by the master password)"
 msgstr "uloženo (chráněno hlavním heslem)"
 
-#: crates/rolid-ui/src/app/session.rs:1317
+#: crates/rolid-ui/src/app/session.rs:1382
 msgid "saved in the system keyring (older version)"
 msgstr "uloženo v systémové klíčence (starší verze)"
 
-#: crates/rolid-ui/src/app/session.rs:1322
+#: crates/rolid-ui/src/app/session.rs:1387
 msgid "Key:"
 msgstr "Klíč:"
 
-#: crates/rolid-ui/src/app/session.rs:1325
+#: crates/rolid-ui/src/app/session.rs:1390
 msgid "default: agent, ~/.ssh/id_*"
 msgstr "výchozí: agent, ~/.ssh/id_*"
 
-#: crates/rolid-ui/src/app/session.rs:1337
+#: crates/rolid-ui/src/app/session.rs:1402
 msgid "A jump host (ProxyJump in OpenSSH): the program first connects to this saved server, with its own key or saved password, and from there to the server above. The keys of both servers are checked. The server's address is then the one the jump host sees, for example an address in its local network."
 msgstr "Přestupní server (ProxyJump v OpenSSH): program se nejdřív připojí k tomuto uloženému serveru, jeho vlastním klíčem nebo uloženým heslem, a odtud k serveru výše. Kontrolují se klíče obou serverů. Adresa serveru je pak ta, kterou vidí přestupní server, například adresa v jeho místní síti."
 
-#: crates/rolid-ui/src/app/session.rs:1343
+#: crates/rolid-ui/src/app/session.rs:1408
+msgid "Proxy command:"
+msgstr "Příkaz proxy:"
+
+#: crates/rolid-ui/src/app/session.rs:1413
+msgid "optional, e.g. nc -X connect -x proxy:3128 %h %p"
+msgstr "nepovinné, např. nc -X connect -x proxy:3128 %h %p"
+
+#: crates/rolid-ui/src/app/session.rs:1418
+msgid "ProxyCommand in OpenSSH: the connection goes through this command instead of a direct connection. It is run with sh -c on this computer; %h, %p and %r stand for the address, port and user above, %% for a percent sign. Its error output goes to the log, and it is ended when the connection ends. It cannot be used together with “Connect through”."
+msgstr "ProxyCommand v OpenSSH: spojení vede přes tento příkaz místo přímého připojení. Spouští se přes sh -c na tomto počítači; %h, %p a %r znamenají adresu, port a uživatele výše, %% znak procenta. Jeho chybový výstup jde do logu a ukončí se, když skončí spojení. Nejde použít zároveň s „Připojit přes“."
+
+#: crates/rolid-ui/src/app/session.rs:1424
 msgid "Start folder:"
 msgstr "Výchozí složka:"
 
-#: crates/rolid-ui/src/app/session.rs:1346
+#: crates/rolid-ui/src/app/session.rs:1427
 msgid "home"
 msgstr "domovská"
 
-#: crates/rolid-ui/src/app/session.rs:1350
+#: crates/rolid-ui/src/app/session.rs:1431
 msgid "Tab color:"
 msgstr "Barva záložky:"
 
-#: crates/rolid-ui/src/app/session.rs:1380
+#: crates/rolid-ui/src/app/session.rs:1461
 msgid "Do not change the tab color"
 msgstr "Neměnit barvu záložky"
 
-#: crates/rolid-ui/src/app/session.rs:1394
+#: crates/rolid-ui/src/app/session.rs:1475
 msgid "Any color (16M shades)"
 msgstr "Libovolná barva (16M odstínů)"
 
-#: crates/rolid-ui/src/app/session.rs:1413
+#: crates/rolid-ui/src/app/session.rs:1499
 msgid "Save password (protected by the master password)"
 msgstr "Uložit heslo (chráněno hlavním heslem)"
 
-#: crates/rolid-ui/src/app/session.rs:1416
+#: crates/rolid-ui/src/app/session.rs:1502
 msgid "The password is saved in an encrypted file. The first time you create a master password; after the application starts, you enter it once when a saved password is first used."
 msgstr "Heslo se uloží do šifrovaného souboru. Poprvé vytvoříš hlavní heslo, po startu aplikace ho zadáš jednou při prvním použití uloženého hesla."
 
-#: crates/rolid-ui/src/app/session.rs:1423
+#: crates/rolid-ui/src/app/session.rs:1509
 msgid "⚠ Production server (red stripe, stricter confirmations)"
 msgstr "⚠ Produkční server (červený pruh, přísnější potvrzování)"
 
-#: crates/rolid-ui/src/app/session.rs:1428
+#: crates/rolid-ui/src/app/session.rs:1514
 msgid "Unknown server: its key is neither in the program's list of known servers nor in ~/.ssh/known_hosts."
 msgstr "Neznámý server: jeho klíč není ve vlastním seznamu známých serverů programu ani v ~/.ssh/known_hosts."
 
-#: crates/rolid-ui/src/app/session.rs:1439
+#: crates/rolid-ui/src/app/session.rs:1525
 msgid "Jump host: {server}"
 msgstr "Přestupní server: {server}"
 
-#: crates/rolid-ui/src/app/session.rs:1441
+#: crates/rolid-ui/src/app/session.rs:1527
 msgid "Server: {server}"
 msgstr "Server: {server}"
 
-#: crates/rolid-ui/src/app/session.rs:1443
+#: crates/rolid-ui/src/app/session.rs:1529
 msgid "Key type: {algorithm}"
 msgstr "Typ klíče: {algorithm}"
 
-#: crates/rolid-ui/src/app/session.rs:1447
+#: crates/rolid-ui/src/app/session.rs:1533
 msgid "Trust and connect"
 msgstr "Důvěřovat a připojit"
 
-#: crates/rolid-ui/src/app/session.rs:1450
+#: crates/rolid-ui/src/app/session.rs:1536
 msgid "Check the fingerprint with the server administrator. Once confirmed, it is saved to the program's list of known servers ({file}); ~/.ssh/known_hosts is not changed."
 msgstr "Ověřte otisk u správce serveru. Po potvrzení se uloží do seznamu známých serverů programu ({file}); ~/.ssh/known_hosts se nemění."
 
-#: crates/rolid-ui/src/app/session.rs:1473
+#: crates/rolid-ui/src/app/session.rs:1553
+msgid "~/.ssh/config reaches {host} through this command. It runs on this computer with your rights: run it only if you know it."
+msgstr "~/.ssh/config se k {host} připojuje přes tento příkaz. Poběží na tomto počítači s vašimi právy: spusťte ho, jen pokud ho znáte."
+
+#: crates/rolid-ui/src/app/session.rs:1559
+msgid "Run the command and connect"
+msgstr "Spustit příkaz a připojit"
+
+#: crates/rolid-ui/src/app/session.rs:1562
+msgid "Confirmed is exactly this text. When the command in ~/.ssh/config changes, you are asked again; a reconnection never runs a changed command by itself."
+msgstr "Potvrzuje se přesně tento text. Když se příkaz v ~/.ssh/config změní, program se zeptá znovu; znovupřipojení změněný příkaz samo nikdy nespustí."
+
+#: crates/rolid-ui/src/app/session.rs:1571
+msgid "Cannot save the confirmation: {error}"
+msgstr "Potvrzení nelze uložit: {error}"
+
+#: crates/rolid-ui/src/app/session.rs:1584
 msgid "Connecting…"
 msgstr "Připojuji…"
 
-#: crates/rolid-ui/src/app/session.rs:1477
+#: crates/rolid-ui/src/app/session.rs:1588
 msgid "Save as server"
 msgstr "Uložit jako server"
 
-#: crates/rolid-ui/src/app/session.rs:1478
+#: crates/rolid-ui/src/app/session.rs:1589
 msgid "Save profile"
 msgstr "Uložit profil"
 
-#: crates/rolid-ui/src/app/session.rs:1481
+#: crates/rolid-ui/src/app/session.rs:1592
 msgid "Connect"
 msgstr "Připojit"
 
-#: crates/rolid-ui/src/app/session.rs:1549
+#: crates/rolid-ui/src/app/session.rs:1660
 msgid "Cannot save the workspace: {error}"
 msgstr "Pracovní prostor nelze uložit: {error}"
 
-#: crates/rolid-ui/src/app/session.rs:1597
-#: crates/rolid-ui/src/app/session.rs:1610
+#: crates/rolid-ui/src/app/session.rs:1708
+#: crates/rolid-ui/src/app/session.rs:1721
 msgid "{name} (copy)"
 msgstr "{name} (kopie)"
 
-#: crates/rolid-ui/src/app/session.rs:1602
-#: crates/rolid-ui/src/app/session.rs:1616
+#: crates/rolid-ui/src/app/session.rs:1713
+#: crates/rolid-ui/src/app/session.rs:1727
 msgid "{name} (copy {n})"
 msgstr "{name} (kopie {n})"
 
@@ -5182,31 +5232,35 @@ msgstr "Není vybraná žádná složka (odkazy na složky se nepočítají)."
 msgid "Folder sizes ({count}): {place}"
 msgstr "Velikost složek ({count}): {place}"
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:83
+#: crates/rolid-ui/src/app/terminal_ui.rs:56
+msgid "The ProxyCommand of {host} in ~/.ssh/config has not been confirmed yet: connect to it in a panel first and confirm the command."
+msgstr "ProxyCommand hostu {host} v ~/.ssh/config zatím nebyl potvrzen: nejdřív se k němu připojte v panelu a příkaz potvrďte."
+
+#: crates/rolid-ui/src/app/terminal_ui.rs:149
 msgid "The saved password for “{name}” will be passed to the terminal."
 msgstr "Uložené heslo k „{name}“ se předá terminálu."
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:106
+#: crates/rolid-ui/src/app/terminal_ui.rs:172
 msgid "Cannot open a terminal on the server: the ssh program is not installed."
 msgstr "Terminál na serveru nelze otevřít: program ssh není nainstalovaný."
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:132
+#: crates/rolid-ui/src/app/terminal_ui.rs:198
 msgid "Cannot open a terminal: {error}"
 msgstr "Terminál nelze otevřít: {error}"
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:138
+#: crates/rolid-ui/src/app/terminal_ui.rs:204
 msgid "No terminal program found. Set the TERMINAL environment variable or install one (e.g. xterm)."
 msgstr "Nenašel se žádný terminál. Nastavte proměnnou prostředí TERMINAL nebo nějaký nainstalujte (např. xterm)."
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:160
+#: crates/rolid-ui/src/app/terminal_ui.rs:226
 msgid "Terminal on a production server"
 msgstr "Terminál na produkčním serveru"
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:161
+#: crates/rolid-ui/src/app/terminal_ui.rs:227
 msgid "“{name}” is a production server. Commands typed in the terminal take effect immediately."
 msgstr "„{name}“ je produkční server. Příkazy zadané v terminálu se projeví okamžitě."
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:163
+#: crates/rolid-ui/src/app/terminal_ui.rs:229
 msgid "Open terminal"
 msgstr "Otevřít terminál"
 
@@ -6920,37 +6974,37 @@ msgstr "Přestupní servery hostu {host} v ~/.ssh/config tvoří smyčku."
 msgid "{host} in ~/.ssh/config has too many jump hosts."
 msgstr "{host} v ~/.ssh/config má příliš mnoho přestupních serverů."
 
-#: crates/rolid-ui/src/ssh_hosts.rs:116
-msgid "{host} uses ProxyCommand, which this version cannot use yet."
-msgstr "{host} používá ProxyCommand, který tato verze zatím neumí."
-
-#: crates/rolid-ui/src/ssh_hosts.rs:171
+#: crates/rolid-ui/src/ssh_hosts.rs:172
 msgid "a “Match exec” block was skipped: it would run a command"
 msgstr "blok „Match exec“ byl přeskočen: spouštěl by příkaz"
 
-#: crates/rolid-ui/src/ssh_hosts.rs:172
+#: crates/rolid-ui/src/ssh_hosts.rs:173
 msgid "a “Match {criterion}” block was skipped: not supported"
 msgstr "blok „Match {criterion}“ byl přeskočen: není podporován"
 
-#: crates/rolid-ui/src/ssh_hosts.rs:174
+#: crates/rolid-ui/src/ssh_hosts.rs:175
 msgid "“{setting}” ignored: it would weaken the check of server keys"
 msgstr "„{setting}“ nepoužito: oslabilo by kontrolu klíčů serverů"
 
-#: crates/rolid-ui/src/ssh_hosts.rs:176
+#: crates/rolid-ui/src/ssh_hosts.rs:177
 msgid "“{keyword}” is not used by RolidSCP"
 msgstr "„{keyword}“ RolidSCP nepoužívá"
 
-#: crates/rolid-ui/src/ssh_hosts.rs:177
+#: crates/rolid-ui/src/ssh_hosts.rs:178
 msgid "line not understood: {reason}"
 msgstr "řádek nesrozumitelný: {reason}"
 
-#: crates/rolid-ui/src/ssh_hosts.rs:178
+#: crates/rolid-ui/src/ssh_hosts.rs:179
 msgid "cannot read the file: {error}"
 msgstr "soubor nelze přečíst: {error}"
 
-#: crates/rolid-ui/src/ssh_hosts.rs:179
+#: crates/rolid-ui/src/ssh_hosts.rs:180
 msgid "Include nested too deep (a loop?)"
 msgstr "Include vnořené příliš hluboko (smyčka?)"
+
+#: crates/rolid-ui/src/ssh_hosts.rs:228
+msgid "{host} uses a ProxyCommand that has not been confirmed yet: connect to it first and confirm the command, then save it."
+msgstr "{host} používá ProxyCommand, který zatím nebyl potvrzen: nejdřív se připojte a příkaz potvrďte, pak ho uložte."
 
 #: crates/rolid-ui/src/startup_error.rs:55
 msgid ""

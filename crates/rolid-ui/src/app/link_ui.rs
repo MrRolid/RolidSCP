@@ -570,6 +570,10 @@ pub(super) fn params_for(
         known_hosts_read: crate::terminal::ssh_known_hosts().into_iter().collect(),
         known_hosts_system: rolid_ssh::hostkeys::SYSTEM_KNOWN_HOSTS.iter().map(Into::into).collect(),
         prompter: prompter.clone(),
+        // Typed by the user in the program: runs without a question (ADR 0012).
+        proxy_command: t.proxy_command.as_deref().map(str::trim).filter(|c| !c.is_empty() && !c.eq_ignore_ascii_case("none")).map(|c| {
+            rolid_ssh::ProxyCommand { command: rolid_ssh::ssh_config::expand_proxy_command(c, &t.host, t.port, &t.user), approved: true }
+        }),
         ..Default::default()
     };
     // Hosts of ~/.ssh/config take their other settings from the file, read
@@ -663,7 +667,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
     fn the_command_of_a_saved_server_is_expanded_and_runs_without_a_question() {
         let t = RemoteTarget {
             profile: Some("p".into()),

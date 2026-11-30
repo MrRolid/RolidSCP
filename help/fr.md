@@ -229,7 +229,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   serveurs enregistrés dans le gestionnaire de serveurs) : les entrées `Host` de votre
   `~/.ssh/config` sans caractères génériques, en lecture seule. Le fichier est relu à l'ouverture du
   gestionnaire et à chaque connexion, et n'est jamais modifié. Sont repris `HostName`, `Port`,
-  `User`, `IdentityFile`, `IdentitiesOnly`, `ProxyJump`, `HostKeyAlias`, `ConnectTimeout`,
+  `User`, `IdentityFile`, `IdentitiesOnly`, `ProxyJump`, `ProxyCommand` (voir plus bas), `HostKeyAlias`, `ConnectTimeout`,
   `UserKnownHostsFile` et `GlobalKnownHostsFile` (lus seulement), avec `Host`, `Match` (`host`,
   `originalhost`, `user`, `localuser`, `all`) et `Include`, comme dans OpenSSH. Un bloc `Match exec`
   est ignoré (il exécuterait une commande), et les réglages qui affaibliraient la vérification des
@@ -238,6 +238,16 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   autres mots-clés vont seulement dans le journal. **Enregistrer comme serveur** fait de l'hôte (et
   de ses serveurs de rebond) un serveur enregistré ordinaire ; le fichier ne le modifie plus. Les
   serveurs enregistrés ne reprennent jamais rien du fichier.
+- **Commande de proxy** (ProxyCommand dans OpenSSH) : un serveur enregistré peut être atteint par
+  une commande au lieu d'une connexion directe, par exemple `nc -X connect -x proxy:3128 %h %p`.
+  Elle est lancée avec `sh -c` sur cet ordinateur (`%h`, `%p`, `%r` sont l'adresse, le port et
+  l'utilisateur, `%%` un signe pourcent), sa sortie d'erreur va dans le journal et explique une
+  connexion échouée, et elle est arrêtée quand la connexion se termine. Une commande saisie dans le
+  gestionnaire de serveurs est lancée sans question. Un `ProxyCommand` de `~/.ssh/config` est
+  affiché entièrement rempli et n'est lancé qu'après votre confirmation ; c'est exactement ce texte
+  qui est retenu, et si le fichier le change, la question est reposée (une reconnexion ne lance
+  jamais d'elle-même une commande modifiée). Une commande de proxy et **Se connecter via**
+  s'excluent, comme dans OpenSSH.
 - La clé du serveur est vérifiée dans deux listes : la liste des serveurs connus propre au
   programme (`~/.config/rolidscp/known_hosts`) et `~/.ssh/known_hosts`, que le programme lit seulement
   et ne modifie jamais. Une nouvelle clé n'est ajoutée à la liste du programme qu'après confirmation

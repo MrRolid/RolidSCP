@@ -199,13 +199,22 @@ om det er merket), knappene og dialogene sine navn.
   under de lagrede serverne i serverbehandleren): `Host`-oppføringene i din `~/.ssh/config` uten
   jokertegn, bare for lesing. Filen leses på nytt når behandleren åpnes og ved hver tilkobling, og
   den endres aldri. Brukt blir `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`,
-  `ProxyJump`, `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` og `GlobalKnownHostsFile` (bare
+  `ProxyJump`, `ProxyCommand` (se nedenfor), `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` og `GlobalKnownHostsFile` (bare
   lest), med `Host`, `Match` (`host`, `originalhost`, `user`, `localuser`, `all`) og `Include`, som i
   OpenSSH. En `Match exec`-blokk hoppes over (den ville kjøre en kommando), og innstillinger som ville
   svekke kontrollen av servernøkler (`StrictHostKeyChecking no`, `UserKnownHostsFile /dev/null`, gamle
   algoritmer lagt til med `+`), ignoreres: verten viser ⚠ og hva som ble utelatt. Andre nøkkelord
   skrives bare i loggen. **Lagre som server** gjør verten (og hoppserverne dens) til en vanlig lagret
   server; filen endrer den ikke lenger. Lagrede servere tar aldri noe fra filen.
+- **Proxykommando** (ProxyCommand i OpenSSH): en lagret server kan nås gjennom en kommando i stedet
+  for en direkte tilkobling, for eksempel `nc -X connect -x proxy:3128 %h %p`. Den kjøres med
+  `sh -c` på denne datamaskinen (`%h`, `%p`, `%r` er adresse, port og bruker, `%%` et
+  prosenttegn), feilutdataene går i loggen og forklarer en mislykket tilkobling, og den avsluttes
+  når tilkoblingen slutter. En kommando du skriver i serverbehandleren, kjøres uten spørsmål. En
+  `ProxyCommand` fra `~/.ssh/config` vises med alt utfylt og kjøres først etter at du bekrefter
+  den; nøyaktig den teksten huskes, og når filen endrer den, blir du spurt igjen (en ny tilkobling
+  kjører aldri en endret kommando av seg selv). En proxykommando og **Koble til via** utelukker
+  hverandre, som i OpenSSH.
 - Servernøkkelen kontrolleres mot to lister: programmets egen liste over kjente servere
   (`~/.config/rolidscp/known_hosts`) og `~/.ssh/known_hosts`, som programmet bare leser og aldri
   endrer. En ny nøkkel legges i programmets egen liste først når du har bekreftet fingeravtrykket; en

@@ -62,7 +62,6 @@ fn alive(pid: u32) -> bool {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
 async fn an_approved_command_carries_the_connection_and_ends_with_it() {
     if !have_python() {
         eprintln!("SKIP: no python3");
@@ -84,7 +83,6 @@ async fn an_approved_command_carries_the_connection_and_ends_with_it() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
 async fn a_command_not_approved_is_not_run() {
     let dir = common::tmpdir("proxy-no");
     let marker = dir.join("ran");
@@ -99,7 +97,6 @@ async fn a_command_not_approved_is_not_run() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
 async fn a_failing_command_says_what_it_wrote() {
     let dir = common::tmpdir("proxy-fail");
     let cmd = "echo 'proxy.example.com: no route' >&2; exit 3".to_string();
@@ -111,7 +108,6 @@ async fn a_failing_command_says_what_it_wrote() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
 async fn a_command_and_a_jump_host_exclude_each_other() {
     let dir = common::tmpdir("proxy-jump");
     let marker = dir.join("ran");

@@ -22,6 +22,7 @@ pub mod link;
 #[cfg(target_os = "linux")]
 pub mod netwatch;
 pub mod ssh_config;
+mod proxy;
 mod upload;
 pub use auth::{KbdPrompter, KbdRequest};
 pub use link::{Attempt, Link, LinkState, NeedUser, RemoteFs};
@@ -451,6 +452,8 @@ pub struct SshConnection {
     /// The connection to the jump host this one goes through (kept open as
     /// long as this one).
     via: Option<Arc<SshConnection>>,
+    /// The `ProxyCommand` carrying this connection, ended with it.
+    _proxy: Option<Arc<proxy::Child>>,
 }
 
 impl SshConnection {
@@ -484,7 +487,24 @@ impl SshConnection {
             alive: alive.clone(),
         };
         let deadline = tokio::time::Instant::now() + p.connect_timeout.unwrap_or(CONNECT_TIMEOUT);
+        if p.proxy_command.is_some() && p.via.is_some() {
+            return Err(SshError::Other(txt!("a ProxyCommand and a jump host cannot be used together")));
+        }
+        let mut proxy = None;
         let (mut handle, peer, via) = match &p.via {
+            None if p.proxy_command.is_some() => {
+                let pc = p.proxy_command.as_ref().ok_or_else(|| SshError::Other(txt!("connection failed: {error}", error = "no command")))?;
+                if !pc.approved {
+                    return Err(SshError::ProxyCommandNotApproved { host: p.host.clone(), command: pc.command.clone() });
+                }
+                let (stream, child) = proxy::spawn(&pc.command)?;
+                let child = Arc::new(child);
+                proxy = Some(child.clone());
+                match handshake(config, stream, handler, deadline, p, &verdict).await {
+                    Ok(h) => (h, None, None),
+                    Err(e) => return Err(child.explain(e).await),
+                }
+            }
             None => {
                 // The TCP connection is opened here (not by russh) to learn which of
                 // the addresses of the name it went to.
@@ -528,6 +548,7 @@ impl SshConnection {
             peer,
             alive,
             via,
+            _proxy: proxy,
         })
     }
 

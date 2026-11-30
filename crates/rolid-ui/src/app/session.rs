@@ -204,8 +204,10 @@ pub struct ConnectForm {
     /// A host of that group is selected (its alias) instead of a saved server.
     pub ssh_host: Option<String>,
     /// `ProxyCommand` of the saved server, as typed (ADR 0012).
-    #[allow(dead_code)] // tests first: read once implemented
     pub proxy_command: String,
+    /// A `ProxyCommand` of `~/.ssh/config` waits for the user's consent:
+    /// (server, the exact command).
+    pub proxy_consent: Option<(String, String)>,
 }
 
 impl ConnectForm {
@@ -242,6 +244,8 @@ impl ConnectForm {
         self.color = p.color.as_deref().and_then(Rgb::from_hex);
         self.production = p.production;
         self.jump = p.jump.clone();
+        self.proxy_command = p.proxy_command.clone().unwrap_or_default();
+        self.proxy_consent = None;
         self.error = None;
         self.info = None;
         self.unknown_host = None;
@@ -267,9 +271,15 @@ impl ConnectForm {
 
     /// Why the route cannot be saved: a `ProxyCommand` and a jump host
     /// exclude each other (ADR 0012).
-    #[allow(dead_code)] // tests first: used once implemented
     fn route_error(&self) -> Option<String> {
-        None
+        (self.proxy_opt().is_some() && self.jump.is_some()).then(|| {
+            tr!("A proxy command and “Connect through” cannot be used together (OpenSSH does not allow it either): remove one of them.")
+        })
+    }
+
+    /// The proxy command as it is saved: `None` for an empty field.
+    fn proxy_opt(&self) -> Option<String> {
+        Some(self.proxy_command.trim().to_owned()).filter(|c| !c.is_empty())
     }
 
     /// Selects a host of `~/.ssh/config`: the form shows it read only.
@@ -730,7 +740,7 @@ impl App {
                     // except for a changed host key, which must never be "accepted" here.
                     // Network errors (server down, timeout) only show in the panel;
                     // Enter / Ctrl+R retries.
-                    if matches!(e, SshError::AuthFailed(_) | SshError::UnknownHostKey { .. }) {
+                    if matches!(e, SshError::AuthFailed(_) | SshError::UnknownHostKey { .. } | SshError::ProxyCommandNotApproved { .. }) {
                         self.open_connect_for(at, Some(&meta.target));
                     }
                 }
@@ -741,6 +751,7 @@ impl App {
                             SshError::UnknownHostKey { host, port, algorithm, fingerprint } => {
                                 f.unknown_host = Some((host, port, algorithm, fingerprint));
                             }
+                            SshError::ProxyCommandNotApproved { host, command } => f.proxy_consent = Some((host, command)),
                             other => f.error = Some(rolid_i18n::t(&other.text())),
                         }
                     }
@@ -806,6 +817,10 @@ impl App {
         if let Some(alias) = f.ssh_host.clone() {
             return self.submit_ssh_host(&alias);
         }
+        if let Some(e) = f.route_error() {
+            f.error = Some(e);
+            return;
+        }
         let (host, port, user) = match f.normalize() {
             Ok(v) => v,
             Err(e) => {
@@ -831,7 +846,7 @@ impl App {
                 key_path: f.key_path_opt(),
                 jump: f.jump.as_deref().and_then(|id| self.profiles.get(id)).map(|j| Box::new(self.profiles.target(j))),
                 ssh_config: None,
-                proxy_command: None,
+                proxy_command: f.proxy_opt(),
             },
             name: profile
                 .as_ref()
@@ -896,7 +911,16 @@ impl App {
                 return;
             }
         };
-        let new = crate::ssh_hosts::to_profiles(&cfg, &env, &target, alias, &self.profiles.list);
+        let file = rolid_config::approved_commands_path();
+        let new = match crate::ssh_hosts::to_profiles(&cfg, &env, &target, alias, &self.profiles.list, &|c| rolid_config::command_approved(&file, c)) {
+            Ok(n) => n,
+            Err(e) => {
+                if let Dialog::Connect(f) = &mut self.dialog {
+                    f.error = Some(e);
+                }
+                return;
+            }
+        };
         let Some(own) = new.last().cloned() else { return };
         for p in new {
             self.profiles.upsert(p);
@@ -916,6 +940,10 @@ impl App {
         let Dialog::Connect(f) = &mut self.dialog else {
             return;
         };
+        if let Some(e) = f.route_error() {
+            f.error = Some(e);
+            return;
+        }
         let (host, port, user) = match f.normalize() {
             Ok(v) => v,
             Err(e) => {
@@ -945,7 +973,7 @@ impl App {
             save_password: f.save_password && old.as_ref().is_some_and(|o| o.save_password),
             password_store: old.as_ref().map(|o| o.password_store).unwrap_or_default(),
             jump: f.jump.clone().filter(|j| self.profiles.route_problem(&id, j).is_none()),
-            proxy_command: None,
+            proxy_command: f.proxy_opt(),
         };
         f.selected = Some(id.clone());
         f.error = None;
@@ -1377,6 +1405,22 @@ impl App {
                                 );
                             });
                             ui.end_row();
+                            ui.label(tr!("Proxy command:"));
+                            ui.horizontal(|ui| {
+                                ui.add_enabled(
+                                    f.jump.is_none() || !f.proxy_command.trim().is_empty(),
+                                    egui::TextEdit::singleline(&mut f.proxy_command)
+                                        .hint_text(tr!("optional, e.g. nc -X connect -x proxy:3128 %h %p"))
+                                        .desired_width(300.0),
+                                );
+                                dialog::help(
+                                    ui,
+                                    tr!(
+                                        "ProxyCommand in OpenSSH: the connection goes through this command instead of a direct connection. It is run with sh -c on this computer; %h, %p and %r stand for the address, port and user above, %% for a percent sign. Its error output goes to the log, and it is ended when the connection ends. It cannot be used together with “Connect through”."
+                                    ),
+                                );
+                            });
+                            ui.end_row();
                             ui.label(tr!("Start folder:"));
                             ui.add(
                                 egui::TextEdit::singleline(&mut f.start_path)
@@ -1503,6 +1547,31 @@ impl App {
                     act = Some(Box::new(|a: &mut App| a.submit_connect()));
                 }
             }
+            if let Some((host, command)) = f.proxy_consent.clone() {
+                dialog::warn(
+                    ui,
+                    tr!("~/.ssh/config reaches {host} through this command. It runs on this computer with your rights: run it only if you know it.", host = host),
+                    false,
+                );
+                ui.monospace(command.as_str());
+                let run = ui
+                    .horizontal(|ui| {
+                        let r = crate::look::btn(Role::Trust, tr!("Run the command and connect")).ui(ui).clicked();
+                        dialog::help(
+                            ui,
+                            tr!("Confirmed is exactly this text. When the command in ~/.ssh/config changes, you are asked again; a reconnection never runs a changed command by itself."),
+                        );
+                        r
+                    })
+                    .inner;
+                if run {
+                    f.proxy_consent = None;
+                    match rolid_config::approve_command(&rolid_config::approved_commands_path(), &command) {
+                        Ok(()) => act = Some(Box::new(|a: &mut App| a.submit_connect())),
+                        Err(e) => f.error = Some(tr!("Cannot save the confirmation: {error}", error = e)),
+                    }
+                }
+            }
             if let Some(e) = &f.error {
                 dialog::warn(ui, e.as_str(), true);
             }
@@ -1520,7 +1589,7 @@ impl App {
                 None => dialog::btn(Role::Save, tr!("Save profile")),
             };
             let b = dialog::buttons(ui, [
-                dialog::btn(Role::Connect, tr!("Connect")).default(true).enabled(!f.busy && f.unknown_host.is_none()),
+                dialog::btn(Role::Connect, tr!("Connect")).default(true).enabled(!f.busy && f.unknown_host.is_none() && f.proxy_consent.is_none()),
                 save,
                 dialog::close(),
             ]);
@@ -1720,7 +1789,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
     fn a_proxy_command_and_a_jump_host_cannot_be_saved_together() {
         let mut f = ConnectForm { proxy_command: "nc %h %p".into(), ..Default::default() };
         assert!(f.route_error().is_none());

@@ -219,7 +219,7 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   servidores guardados en el gestor de servidores): las entradas `Host` de su `~/.ssh/config` sin
   comodines, solo lectura. El archivo se vuelve a leer al abrir el gestor y en cada conexión, y nunca
   se modifica. Se usan `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`, `ProxyJump`,
-  `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` y `GlobalKnownHostsFile` (solo leídos), con
+  `ProxyCommand` (véase abajo), `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` y `GlobalKnownHostsFile` (solo leídos), con
   `Host`, `Match` (`host`, `originalhost`, `user`, `localuser`, `all`) e `Include`, como en OpenSSH.
   Un bloque `Match exec` se omite (ejecutaría un comando), y los ajustes que debilitarían la
   comprobación de las claves del servidor (`StrictHostKeyChecking no`, `UserKnownHostsFile
@@ -227,6 +227,15 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   fuera. Las demás palabras clave solo van al registro. **Guardar como servidor** convierte el host
   (y sus servidores de salto) en un servidor guardado normal; el archivo ya no lo cambia. Los
   servidores guardados nunca toman nada del archivo.
+- **Comando de proxy** (ProxyCommand en OpenSSH): a un servidor guardado se puede llegar mediante un
+  comando en lugar de una conexión directa, por ejemplo `nc -X connect -x proxy:3128 %h %p`. Se
+  ejecuta con `sh -c` en este equipo (`%h`, `%p`, `%r` son la dirección, el puerto y el usuario,
+  `%%` un signo de porcentaje), su salida de errores va al registro y explica una conexión fallida,
+  y se termina cuando termina la conexión. Un comando que escriba en el gestor de servidores se
+  ejecuta sin preguntar. Un `ProxyCommand` de `~/.ssh/config` se muestra con todo rellenado y solo
+  se ejecuta después de que lo confirme; se recuerda exactamente ese texto y, si el archivo lo
+  cambia, se le vuelve a preguntar (una reconexión nunca ejecuta por sí sola un comando cambiado).
+  Un comando de proxy y **Conectar a través de** se excluyen, como en OpenSSH.
 - La clave del servidor se comprueba con dos listas: la lista propia de servidores conocidos del
   programa (`~/.config/rolidscp/known_hosts`) y `~/.ssh/known_hosts`, que el programa solo lee y nunca
   cambia. Una clave nueva solo se añade a la lista del programa después de que usted confirme su

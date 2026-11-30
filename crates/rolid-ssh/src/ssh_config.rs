@@ -485,8 +485,26 @@ impl Tokens<'_> {
 /// A `ProxyCommand` of a saved server with `%h %p %r %%` replaced, as
 /// OpenSSH does (ADR 0012).
 pub fn expand_proxy_command(command: &str, host: &str, port: u16, user: &str) -> String {
-    let _ = (host, port, user);
-    command.to_owned()
+    let mut out = String::new();
+    let mut it = command.chars().peekable();
+    while let Some(c) = it.next() {
+        if c != '%' {
+            out.push(c);
+            continue;
+        }
+        match it.peek() {
+            Some('%') => out.push('%'),
+            Some('h') => out.push_str(host),
+            Some('p') => out.push_str(&port.to_string()),
+            Some('r') => out.push_str(user),
+            _ => {
+                out.push('%');
+                continue;
+            }
+        }
+        it.next();
+    }
+    out
 }
 
 /// `HostName` knows only `%h` (the name given) and `%%`.
@@ -916,7 +934,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
     fn a_proxy_command_of_a_saved_server_is_expanded_as_openssh_does() {
         assert_eq!(expand_proxy_command("nc -X 5 -x proxy:1080 %h %p # %r 100%%", "srv.example.com", 2200, "alex"), "nc -X 5 -x proxy:1080 srv.example.com 2200 # alex 100%");
         assert_eq!(expand_proxy_command("x %q %", "h", 22, "u"), "x %q %", "unknown tokens stay");

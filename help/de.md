@@ -220,7 +220,7 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   den gespeicherten Servern in der Serververwaltung): die `Host`-Einträge Ihrer `~/.ssh/config` ohne
   Platzhalter, nur lesend. Die Datei wird beim Öffnen der Verwaltung und bei jeder Verbindung neu
   gelesen und nie geändert. Übernommen werden `HostName`, `Port`, `User`, `IdentityFile`,
-  `IdentitiesOnly`, `ProxyJump`, `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` und
+  `IdentitiesOnly`, `ProxyJump`, `ProxyCommand` (siehe unten), `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` und
   `GlobalKnownHostsFile` (nur gelesen), mit `Host`, `Match` (`host`, `originalhost`, `user`,
   `localuser`, `all`) und `Include`, wie in OpenSSH. Ein `Match exec`-Block wird übersprungen (er
   würde einen Befehl ausführen), und Einstellungen, die die Prüfung der Serverschlüssel schwächen
@@ -229,6 +229,16 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   kommen nur ins Protokoll. **Als Server speichern** macht aus dem Host (und seinen Sprungservern)
   einen gewöhnlichen gespeicherten Server; die Datei ändert ihn danach nicht mehr. Gespeicherte
   Server übernehmen nie etwas aus der Datei.
+- **Proxy-Befehl** (ProxyCommand in OpenSSH): Ein gespeicherter Server kann statt direkt über einen
+  Befehl erreicht werden, zum Beispiel `nc -X connect -x proxy:3128 %h %p`. Er wird mit `sh -c`
+  auf diesem Computer ausgeführt (`%h`, `%p`, `%r` sind Adresse, Port und Benutzer, `%%` ein
+  Prozentzeichen), seine Fehlerausgabe kommt ins Protokoll und erklärt eine fehlgeschlagene
+  Verbindung, und er wird beendet, wenn die Verbindung endet. Ein Befehl, den Sie in der
+  Serververwaltung eingeben, läuft ohne Rückfrage. Ein `ProxyCommand` aus `~/.ssh/config` wird
+  vollständig ausgefüllt angezeigt und läuft erst nach Ihrer Bestätigung; genau dieser Text wird
+  gemerkt, und ändert ihn die Datei, werden Sie erneut gefragt (eine Wiederverbindung führt einen
+  geänderten Befehl nie von selbst aus). Ein Proxy-Befehl und **Verbinden über** schließen sich aus,
+  wie in OpenSSH.
 - Der Serverschlüssel wird mit zwei Listen abgeglichen: der eigenen Liste bekannter Server des
   Programms (`~/.config/rolidscp/known_hosts`) und `~/.ssh/known_hosts`, die das Programm nur liest
   und nie ändert. Ein neuer Schlüssel kommt erst in die eigene Liste, nachdem sein Fingerabdruck

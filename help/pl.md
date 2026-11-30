@@ -205,7 +205,7 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   serwerami w menedżerze serwerów): wpisy `Host` z Twojego `~/.ssh/config` bez symboli
   wieloznacznych, tylko do odczytu. Plik jest czytany ponownie przy otwarciu menedżera i przy każdym
   połączeniu i nigdy nie jest zmieniany. Używane są `HostName`, `Port`, `User`, `IdentityFile`,
-  `IdentitiesOnly`, `ProxyJump`, `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile`
+  `IdentitiesOnly`, `ProxyJump`, `ProxyCommand` (zob. niżej), `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile`
   i `GlobalKnownHostsFile` (tylko czytane), z `Host`, `Match` (`host`, `originalhost`, `user`,
   `localuser`, `all`) i `Include`, jak w OpenSSH. Blok `Match exec` jest pomijany (uruchomiłby
   polecenie), a ustawienia, które osłabiłyby sprawdzanie kluczy serwerów (`StrictHostKeyChecking no`,
@@ -213,6 +213,15 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   i co pominięto. Pozostałe słowa kluczowe trafiają tylko do logu. **Zapisz jako serwer** robi
   z hosta (i jego serwerów pośredniczących) zwykły zapisany serwer; plik już go nie zmienia. Zapisane
   serwery nigdy nic nie biorą z pliku.
+- **Polecenie proxy** (ProxyCommand w OpenSSH): z zapisanym serwerem można się łączyć przez
+  polecenie zamiast bezpośrednio, na przykład `nc -X connect -x proxy:3128 %h %p`. Jest
+  uruchamiane przez `sh -c` na tym komputerze (`%h`, `%p`, `%r` to adres, port i użytkownik, `%%`
+  znak procentu), jego wyjście błędów trafia do logu i wyjaśnia nieudane połączenie, a samo
+  polecenie kończy się wraz z połączeniem. Polecenie wpisane w menedżerze serwerów uruchamia się bez
+  pytania. `ProxyCommand` z `~/.ssh/config` jest pokazywany w pełni uzupełniony i uruchamia się
+  dopiero po Twoim potwierdzeniu; zapamiętywany jest dokładnie ten tekst, a gdy plik go zmieni,
+  pytanie pojawi się ponownie (ponowne połączenie nigdy samo nie uruchomi zmienionego polecenia).
+  Polecenie proxy i **Połącz przez** wykluczają się, jak w OpenSSH.
 - Klucz serwera jest sprawdzany na dwóch listach: własnej liście znanych serwerów programu
   (`~/.config/rolidscp/known_hosts`) i w `~/.ssh/known_hosts`, który program tylko czyta i nigdy nie
   zmienia. Nowy klucz trafia na listę programu dopiero po potwierdzeniu jego odcisku; zmieniony klucz

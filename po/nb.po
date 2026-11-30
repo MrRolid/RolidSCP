@@ -165,63 +165,63 @@ msgstr "den harde lenken peker utenfor målmappen"
 msgid "the archive is damaged: {error}"
 msgstr "arkivet er skadet: {error}"
 
-#: crates/rolid-config/src/lib.rs:292
+#: crates/rolid-config/src/lib.rs:301
 msgctxt "thumbnail"
 msgid "small"
 msgstr "små"
 
-#: crates/rolid-config/src/lib.rs:293
+#: crates/rolid-config/src/lib.rs:302
 msgctxt "thumbnail"
 msgid "medium"
 msgstr "middels"
 
-#: crates/rolid-config/src/lib.rs:294
+#: crates/rolid-config/src/lib.rs:303
 msgctxt "thumbnail"
 msgid "large"
 msgstr "store"
 
-#: crates/rolid-config/src/lib.rs:682
+#: crates/rolid-config/src/lib.rs:691
 msgctxt "hinting"
 msgid "Strong"
 msgstr "Sterk"
 
-#: crates/rolid-config/src/lib.rs:683
+#: crates/rolid-config/src/lib.rs:692
 msgctxt "hinting"
 msgid "Medium"
 msgstr "Middels"
 
-#: crates/rolid-config/src/lib.rs:684
+#: crates/rolid-config/src/lib.rs:693
 msgctxt "hinting"
 msgid "Off"
 msgstr "Av"
 
-#: crates/rolid-config/src/lib.rs:709
+#: crates/rolid-config/src/lib.rs:718
 msgctxt "contrast"
 msgid "Normal"
 msgstr "Normal"
 
-#: crates/rolid-config/src/lib.rs:710
+#: crates/rolid-config/src/lib.rs:719
 msgctxt "contrast"
 msgid "Higher"
 msgstr "Høyere"
 
-#: crates/rolid-config/src/lib.rs:711
+#: crates/rolid-config/src/lib.rs:720
 msgctxt "contrast"
 msgid "Highest"
 msgstr "Høyest"
 
-#: crates/rolid-config/src/lib.rs:739
+#: crates/rolid-config/src/lib.rs:748
 #: crates/rolid-ui/src/app/unpack_ui.rs:541
 #: crates/rolid-ui/src/app.rs:3134
 msgid "Skip existing"
 msgstr "Hopp over eksisterende"
 
-#: crates/rolid-config/src/lib.rs:740
+#: crates/rolid-config/src/lib.rs:749
 #: crates/rolid-ui/src/app/settings_ui.rs:167
 msgid "Overwrite only older"
 msgstr "Overskriv bare eldre"
 
-#: crates/rolid-config/src/lib.rs:741
+#: crates/rolid-config/src/lib.rs:750
 #: crates/rolid-ui/src/app/archive_ui.rs:348
 #: crates/rolid-ui/src/app/checksum_ui.rs:289
 #: crates/rolid-ui/src/app/rename_ui.rs:224
@@ -230,7 +230,7 @@ msgstr "Overskriv bare eldre"
 msgid "Overwrite"
 msgstr "Overskriv"
 
-#: crates/rolid-config/src/lib.rs:742
+#: crates/rolid-config/src/lib.rs:751
 msgid "No preset (choose manually)"
 msgstr "Ingen forhåndsvalg (velg manuelt)"
 
@@ -893,58 +893,67 @@ msgstr "keyboard-interactive med brukerens svar"
 msgid "too many rounds of prompts"
 msgstr "for mange runder med spørsmål"
 
-#: crates/rolid-ssh/src/lib.rs:155
+#: crates/rolid-ssh/src/lib.rs:162
 msgid "unknown server key {host}:{port} ({algorithm}) {fingerprint}"
 msgstr "ukjent servernøkkel {host}:{port} ({algorithm}) {fingerprint}"
 
-#: crates/rolid-ssh/src/lib.rs:162
+#: crates/rolid-ssh/src/lib.rs:169
 msgid "WARNING: the key of server {host}:{port} has changed compared to {file}, line {line}! It may be a man-in-the-middle attack. Connection refused."
 msgstr "ADVARSEL: nøkkelen til serveren {host}:{port} er endret sammenlignet med {file}, linje {line}! Det kan være et mellommannsangrep. Tilkoblingen er avvist."
 
-#: crates/rolid-ssh/src/lib.rs:169
+#: crates/rolid-ssh/src/lib.rs:176
 msgid "The key of server {host}:{port} is marked as revoked in {file}, line {line}. Connection refused."
 msgstr "Nøkkelen til serveren {host}:{port} er merket som tilbakekalt i {file}, linje {line}. Tilkoblingen er avvist."
 
-#: crates/rolid-ssh/src/lib.rs:176
+#: crates/rolid-ssh/src/lib.rs:183
 msgid "The lists of known servers disagree about server {host}:{port}: {knows}, line {knows_line}, has the key the server sent, but {other}, line {other_line}, has a different key of the same type. Connection refused. Find out from the server's administrator which key is right and delete the wrong line."
 msgstr "Listene over kjente servere er uenige om serveren {host}:{port}: {knows}, linje {knows_line}, har nøkkelen serveren sendte, men {other}, linje {other_line}, har en annen nøkkel av samme type. Tilkoblingen er avvist. Spør serverens administrator hvilken nøkkel som er riktig, og slett den gale linjen."
 
-#: crates/rolid-ssh/src/lib.rs:185
+#: crates/rolid-ssh/src/lib.rs:192
 msgid "login failed. {report}"
 msgstr "innlogging mislyktes. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:187
+#: crates/rolid-ssh/src/lib.rs:194
 msgid "login to the jump host {server} failed. {report}"
 msgstr "innlogging på hoppserveren {server} mislyktes. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:293
+#: crates/rolid-ssh/src/lib.rs:196
+msgid "~/.ssh/config reaches {host} through a command that has not been confirmed: {command}"
+msgstr "~/.ssh/config når {host} gjennom en kommando som ikke er bekreftet: {command}"
+
+#: crates/rolid-ssh/src/lib.rs:305
 msgid "cannot read the list of known servers {file}: {error}. Connection refused."
 msgstr "kan ikke lese listen over kjente servere {file}: {error}. Tilkoblingen er avvist."
 
-#: crates/rolid-ssh/src/lib.rs:365
-#: crates/rolid-ssh/src/lib.rs:494
-#: crates/rolid-ssh/src/lib.rs:732
+#: crates/rolid-ssh/src/lib.rs:387
+#: crates/rolid-ssh/src/lib.rs:535
+#: crates/rolid-ssh/src/lib.rs:774
 msgid "the connection timed out"
 msgstr "tidsavbrudd for tilkoblingen"
 
-#: crates/rolid-ssh/src/lib.rs:375
-#: crates/rolid-ssh/src/lib.rs:731
+#: crates/rolid-ssh/src/lib.rs:397
+#: crates/rolid-ssh/src/lib.rs:496
+#: crates/rolid-ssh/src/lib.rs:773
 msgid "connection failed: {error}"
 msgstr "tilkoblingen mislyktes: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:386
+#: crates/rolid-ssh/src/lib.rs:408
 msgid "jump host {server}: {error}"
 msgstr "hoppserver {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:487
+#: crates/rolid-ssh/src/lib.rs:491
+msgid "a ProxyCommand and a jump host cannot be used together"
+msgstr "en ProxyCommand og en hoppserver kan ikke brukes sammen"
+
+#: crates/rolid-ssh/src/lib.rs:528
 msgid "the jump host {jump} could not connect to {server}: {error}"
 msgstr "hoppserveren {jump} kunne ikke koble til {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:626
+#: crates/rolid-ssh/src/lib.rs:668
 msgid "the command on the server did not answer within {n} s"
 msgstr "kommandoen på serveren svarte ikke innen {n} s"
 
-#: crates/rolid-ssh/src/lib.rs:931
+#: crates/rolid-ssh/src/lib.rs:973
 msgid "{name}: unexpected answer from the server"
 msgstr "{name}: uventet svar fra serveren"
 
@@ -1014,6 +1023,15 @@ msgstr "Tilkoblingen til serveren {server} er brutt. {state}"
 #: crates/rolid-ssh/src/link.rs:717
 msgid "the connection to the server was interrupted: {error}"
 msgstr "tilkoblingen til serveren ble brutt: {error}"
+
+#: crates/rolid-ssh/src/proxy.rs:38
+#: crates/rolid-ssh/src/proxy.rs:41
+msgid "cannot run the ProxyCommand: {error}"
+msgstr "ProxyCommand kan ikke kjøres: {error}"
+
+#: crates/rolid-ssh/src/proxy.rs:72
+msgid "{error}; the ProxyCommand wrote: {output}"
+msgstr "{error}; ProxyCommand skrev: {output}"
 
 #: crates/rolid-ui/src/app/archdir_ui.rs:50
 msgid "{action}: the archive is open read-only, it cannot be written to."
@@ -1085,8 +1103,8 @@ msgid "The file is encrypted in the archive."
 msgstr "Filen er kryptert i arkivet."
 
 #: crates/rolid-ui/src/app/archdir_ui.rs:381
-#: crates/rolid-ui/src/app/session.rs:410
-#: crates/rolid-ui/src/app/session.rs:1314
+#: crates/rolid-ui/src/app/session.rs:430
+#: crates/rolid-ui/src/app/session.rs:1379
 #: crates/rolid-ui/src/app/unpack_ui.rs:432
 #: crates/rolid-ui/src/app/unpack_ui.rs:840
 msgid "Password:"
@@ -1287,7 +1305,7 @@ msgid "Calculate checksums"
 msgstr "Beregn kontrollsummer"
 
 #: crates/rolid-ui/src/app/checksum_ui.rs:151
-#: crates/rolid-ui/src/app/session.rs:1410
+#: crates/rolid-ui/src/app/session.rs:1496
 msgid "Options"
 msgstr "Alternativer"
 
@@ -1369,7 +1387,7 @@ msgstr "Lagre til fil"
 
 #: crates/rolid-ui/src/app/checksum_ui.rs:248
 #: crates/rolid-ui/src/app/newfile_ui.rs:87
-#: crates/rolid-ui/src/app/session.rs:1290
+#: crates/rolid-ui/src/app/session.rs:1355
 #: crates/rolid-ui/src/app.rs:2930
 msgid "Name:"
 msgstr "Navn:"
@@ -1481,7 +1499,7 @@ msgid "Permissions are not available here (the system does not report them)."
 msgstr "Rettigheter er ikke tilgjengelige her (systemet oppgir dem ikke)."
 
 #: crates/rolid-ui/src/app/ctx_ui.rs:215
-#: crates/rolid-ui/src/app/edit_ui.rs:1655
+#: crates/rolid-ui/src/app/edit_ui.rs:1656
 #: crates/rolid-ui/src/app/unpack_ui.rs:364
 #: crates/rolid-ui/src/pane.rs:196
 msgid "“{name}”"
@@ -1524,7 +1542,7 @@ msgstr[1] "{n} elementer hoppes over (vises i sammendraget til slutt):"
 #: crates/rolid-ui/src/app/drop_ui.rs:581
 #: crates/rolid-ui/src/app/newfile_ui.rs:109
 #: crates/rolid-ui/src/app/rename_ui.rs:365
-#: crates/rolid-ui/src/app/terminal_ui.rs:162
+#: crates/rolid-ui/src/app/terminal_ui.rs:228
 #: crates/rolid-ui/src/app.rs:2880
 #: crates/rolid-ui/src/app.rs:2939
 #: crates/rolid-ui/src/app.rs:3004
@@ -2225,8 +2243,8 @@ msgstr[0] "Last opp hit: {n} element"
 msgstr[1] "Last opp hit: {n} elementer"
 
 #: crates/rolid-ui/src/app/drop_ui.rs:571
-#: crates/rolid-ui/src/app/edit_ui.rs:1633
-#: crates/rolid-ui/src/app/edit_ui.rs:1710
+#: crates/rolid-ui/src/app/edit_ui.rs:1634
+#: crates/rolid-ui/src/app/edit_ui.rs:1711
 msgid "Upload"
 msgstr "Last opp"
 
@@ -2357,66 +2375,66 @@ msgstr "ikke lastet opp: {reason}"
 msgid "{error} (Settings → External editor…)"
 msgstr "{error} (Innstillinger → Eksternt redigeringsprogram …)"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:410
+#: crates/rolid-ui/src/app/edit_ui.rs:411
 msgid "recovered after a crash"
 msgstr "gjenopprettet etter et krasj"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:438
+#: crates/rolid-ui/src/app/edit_ui.rs:439
 msgid "A file in an archive cannot be edited (it can be opened with Enter)"
 msgstr "En fil i et arkiv kan ikke redigeres (den kan åpnes med Enter)"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:448
+#: crates/rolid-ui/src/app/edit_ui.rs:449
 msgid "F4 edits files – it does nothing on a folder."
 msgstr "F4 redigerer filer – den gjør ingenting på en mappe."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:493
+#: crates/rolid-ui/src/app/edit_ui.rs:494
 msgid "{path}: cannot be started: {error}"
 msgstr "{path}: kan ikke startes: {error}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:504
+#: crates/rolid-ui/src/app/edit_ui.rs:505
 msgid "application “{id}” is not in the system"
 msgstr "programmet «{id}» finnes ikke i systemet"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:532
+#: crates/rolid-ui/src/app/edit_ui.rs:533
 msgid "A file in an archive cannot be edited"
 msgstr "En fil i et arkiv kan ikke redigeres"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:574
-#: crates/rolid-ui/src/app/edit_ui.rs:580
-#: crates/rolid-ui/src/app/edit_ui.rs:648
-#: crates/rolid-ui/src/app/edit_ui.rs:653
+#: crates/rolid-ui/src/app/edit_ui.rs:575
+#: crates/rolid-ui/src/app/edit_ui.rs:581
+#: crates/rolid-ui/src/app/edit_ui.rs:649
+#: crates/rolid-ui/src/app/edit_ui.rs:654
 msgid "Cannot start editing: {error}"
 msgstr "Kan ikke starte redigering: {error}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:782
+#: crates/rolid-ui/src/app/edit_ui.rs:783
 msgid "Cannot download the file for editing: {error}"
 msgstr "Kan ikke laste ned filen for redigering: {error}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:801
+#: crates/rolid-ui/src/app/edit_ui.rs:802
 msgid "a file of the same name was created on the server in the meantime"
 msgstr "en fil med samme navn er blitt opprettet på serveren i mellomtiden"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:803
+#: crates/rolid-ui/src/app/edit_ui.rs:804
 msgid "the file has changed on the server in the meantime"
 msgstr "filen er endret på serveren i mellomtiden"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:808
+#: crates/rolid-ui/src/app/edit_ui.rs:809
 msgid "waiting for confirmation (production server)"
 msgstr "venter på bekreftelse (produksjonsserver)"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:814
+#: crates/rolid-ui/src/app/edit_ui.rs:815
 msgid "Cannot find out the state of the file on the server: {error}"
 msgstr "Kan ikke finne ut tilstanden til filen på serveren: {error}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:863
+#: crates/rolid-ui/src/app/edit_ui.rs:864
 msgid "Upload failed: {error} – trying again ({n} of {max})"
 msgstr "Opplasting mislyktes: {error} – prøver igjen ({n} av {max})"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:876
+#: crates/rolid-ui/src/app/edit_ui.rs:877
 msgid "Upload failed: {error}"
 msgstr "Opplasting mislyktes: {error}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:878
+#: crates/rolid-ui/src/app/edit_ui.rs:879
 msgid ""
 "The edited file “{name}” could not be uploaded to the server: {error}\n"
 "The changes are kept in the local copy. Try “Upload again” in Edited files."
@@ -2424,246 +2442,246 @@ msgstr ""
 "Den redigerte filen «{name}» kunne ikke lastes opp til serveren: {error}\n"
 "Endringene er beholdt i den lokale kopien. Prøv «Last opp igjen» i Redigerte filer."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:913
+#: crates/rolid-ui/src/app/edit_ui.rs:914
 msgid "Cannot watch the file for changes: {error}"
 msgstr "Kan ikke overvåke filen for endringer: {error}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:938
+#: crates/rolid-ui/src/app/edit_ui.rs:939
 msgid "The edited file “{name}” was just being uploaded to its original location. The next save will go to {path}; check that the newest content is there."
 msgstr "Den redigerte filen «{name}» ble akkurat lastet opp til sin opprinnelige plassering. Neste lagring går til {path}; sjekk at det nyeste innholdet er der."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1049
+#: crates/rolid-ui/src/app/edit_ui.rs:1050
 msgid "changed – waiting for the decision about uploading"
 msgstr "endret – venter på beslutning om opplasting"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1151
+#: crates/rolid-ui/src/app/edit_ui.rs:1152
 msgid "The upload did not succeed even after {n} restored connection – try “Upload again”"
 msgid_plural "The upload did not succeed even after {n} restored connections – try “Upload again”"
 msgstr[0] "Opplastingen lyktes ikke selv etter {n} gjenopprettet tilkobling – prøv «Last opp igjen»"
 msgstr[1] "Opplastingen lyktes ikke selv etter {n} gjenopprettede tilkoblinger – prøv «Last opp igjen»"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1255
+#: crates/rolid-ui/src/app/edit_ui.rs:1256
 msgid "Quitting canceled: the edit could not be uploaded (see Edited files)."
 msgstr "Avslutning avbrutt: endringen kunne ikke lastes opp (se Redigerte filer)."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1310
+#: crates/rolid-ui/src/app/edit_ui.rs:1311
 msgid "⏫ Uploading…"
 msgstr "⏫ Laster opp …"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1312
+#: crates/rolid-ui/src/app/edit_ui.rs:1313
 msgid "⚠ Edits: {n} file – not uploaded"
 msgid_plural "⚠ Edits: {n} files – not uploaded"
 msgstr[0] "⚠ Endringer: {n} fil – ikke lastet opp"
 msgstr[1] "⚠ Endringer: {n} filer – ikke lastet opp"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1319
+#: crates/rolid-ui/src/app/edit_ui.rs:1320
 msgid "✎ Editing: {n} file · uploaded at {time}"
 msgid_plural "✎ Editing: {n} files · uploaded at {time}"
 msgstr[0] "✎ Redigerer: {n} fil · lastet opp kl. {time}"
 msgstr[1] "✎ Redigerer: {n} filer · lastet opp kl. {time}"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1325
+#: crates/rolid-ui/src/app/edit_ui.rs:1326
 msgid "✎ Editing: {n} file"
 msgid_plural "✎ Editing: {n} files"
 msgstr[0] "✎ Redigerer: {n} fil"
 msgstr[1] "✎ Redigerer: {n} filer"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1332
+#: crates/rolid-ui/src/app/edit_ui.rs:1333
 msgid "Edited files (F4) – list, upload again, end"
 msgstr "Redigerte filer (F4) – liste, last opp igjen, avslutt"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1341
+#: crates/rolid-ui/src/app/edit_ui.rs:1342
 msgid "Edited files"
 msgstr "Redigerte filer"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1348
+#: crates/rolid-ui/src/app/edit_ui.rs:1349
 msgid "No file is being edited. Select a file and press F4."
 msgstr "Ingen fil redigeres. Merk en fil og trykk F4."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1362
-#: crates/rolid-ui/src/app/edit_ui.rs:1441
-#: crates/rolid-ui/src/app/edit_ui.rs:1520
+#: crates/rolid-ui/src/app/edit_ui.rs:1363
+#: crates/rolid-ui/src/app/edit_ui.rs:1442
+#: crates/rolid-ui/src/app/edit_ui.rs:1521
 msgid "Open in editor"
 msgstr "Åpne i redigeringsprogram"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1365
+#: crates/rolid-ui/src/app/edit_ui.rs:1366
 msgid "Upload again"
 msgstr "Last opp igjen"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1368
+#: crates/rolid-ui/src/app/edit_ui.rs:1369
 msgid "End editing"
 msgstr "Avslutt redigering"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1376
+#: crates/rolid-ui/src/app/edit_ui.rs:1377
 msgid "Every save in the editor is uploaded to the server automatically. Ending deletes the temporary copy."
 msgstr "Hver lagring i redigeringsprogrammet lastes automatisk opp til serveren. Avslutning sletter den midlertidige kopien."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1408
+#: crates/rolid-ui/src/app/edit_ui.rs:1409
 msgid "Large file"
 msgstr "Stor fil"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1411
+#: crates/rolid-ui/src/app/edit_ui.rs:1412
 msgid "“{name}” is {size}. Editing a large file in the editor may be slow and the download will take a while."
 msgstr "«{name}» er {size}. Redigering av en stor fil kan gå tregt, og nedlastingen vil ta litt tid."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1417
+#: crates/rolid-ui/src/app/edit_ui.rs:1418
 msgid "“{name}” is {size}. Editing a large file in the editor may be slow."
 msgstr "«{name}» er {size}. Redigering av en stor fil kan gå tregt."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1419
+#: crates/rolid-ui/src/app/edit_ui.rs:1420
 msgid "Edit anyway"
 msgstr "Rediger likevel"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1431
+#: crates/rolid-ui/src/app/edit_ui.rs:1432
 msgid "Run the program?"
 msgstr "Kjøre programmet?"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1435
+#: crates/rolid-ui/src/app/edit_ui.rs:1436
 msgid "“{name}” {reason}. Enter does not run it by itself."
 msgstr "«{name}» {reason}. Enter kjører det ikke av seg selv."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1437
+#: crates/rolid-ui/src/app/edit_ui.rs:1438
 msgid "Run it only if you know what it does. You can look at it safely in the text editor."
 msgstr "Kjør det bare hvis du vet hva det gjør. Du kan trygt se på det i tekstredigeringsprogrammet."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1439
+#: crates/rolid-ui/src/app/edit_ui.rs:1440
 msgid "Run"
 msgstr "Kjør"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1439
+#: crates/rolid-ui/src/app/edit_ui.rs:1440
 msgid "Open with the default application"
 msgstr "Åpne med standardprogrammet"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1462
-#: crates/rolid-ui/src/app/edit_ui.rs:1483
+#: crates/rolid-ui/src/app/edit_ui.rs:1463
+#: crates/rolid-ui/src/app/edit_ui.rs:1484
 msgid "Binary file"
 msgstr "Binærfil"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1465
+#: crates/rolid-ui/src/app/edit_ui.rs:1466
 msgid "“{name}” looks like a binary file (it contains zero bytes). The text editor may damage it."
 msgstr "«{name}» ser ut som en binærfil (den inneholder nullbyte). Tekstredigeringsprogrammet kan skade den."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1467
-#: crates/rolid-ui/src/app/edit_ui.rs:1492
+#: crates/rolid-ui/src/app/edit_ui.rs:1468
+#: crates/rolid-ui/src/app/edit_ui.rs:1493
 msgid "Open anyway"
 msgstr "Åpne likevel"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1486
+#: crates/rolid-ui/src/app/edit_ui.rs:1487
 msgid "“{name}” looks like a binary file (it contains zero bytes). The text editor may damage it and saving would upload it to the server."
 msgstr "«{name}» ser ut som en binærfil (den inneholder nullbyte). Tekstredigeringsprogrammet kan skade den, og lagring ville laste den opp til serveren."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1506
+#: crates/rolid-ui/src/app/edit_ui.rs:1507
 msgid "⚠ A file from the server can run something"
 msgstr "⚠ En fil fra serveren kan kjøre noe"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1509
+#: crates/rolid-ui/src/app/edit_ui.rs:1510
 msgid "“{name}” ({location}) {reason}."
 msgstr "«{name}» ({location}) {reason}."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1513
+#: crates/rolid-ui/src/app/edit_ui.rs:1514
 msgid "Opening it with an application other than the text editor may run its content on this computer. It is safe to look at it in the text editor."
 msgstr "Hvis den åpnes med et annet program enn tekstredigeringsprogrammet, kan innholdet bli kjørt på denne datamaskinen. Det er trygt å se på den i tekstredigeringsprogrammet."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1521
+#: crates/rolid-ui/src/app/edit_ui.rs:1522
 msgid "Open anyway ({app})"
 msgstr "Åpne likevel ({app})"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1545
+#: crates/rolid-ui/src/app/edit_ui.rs:1546
 msgid "The file has changed"
 msgstr "Filen er endret"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1549
+#: crates/rolid-ui/src/app/edit_ui.rs:1550
 msgid "“{name}” opened from {location} has changed in the application. Upload the change to the server?"
 msgstr "«{name}» åpnet fra {location} er endret i programmet. Laste opp endringen til serveren?"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1555
+#: crates/rolid-ui/src/app/edit_ui.rs:1556
 msgid "Before uploading, it is checked whether the file has changed on the server in the meantime."
 msgstr "Før opplasting sjekkes det om filen er endret på serveren i mellomtiden."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1558
+#: crates/rolid-ui/src/app/edit_ui.rs:1559
 msgid "⚠ Production server – it will be confirmed once more."
 msgstr "⚠ Produksjonsserver – det må bekreftes én gang til."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1561
+#: crates/rolid-ui/src/app/edit_ui.rs:1562
 msgid "Upload to server"
 msgstr "Last opp til serveren"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1562
-#: crates/rolid-ui/src/app/edit_ui.rs:1633
+#: crates/rolid-ui/src/app/edit_ui.rs:1563
+#: crates/rolid-ui/src/app/edit_ui.rs:1634
 #: crates/rolid-ui/src/app/vault_ui.rs:820
 msgid "Not now"
 msgstr "Ikke nå"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1570
+#: crates/rolid-ui/src/app/edit_ui.rs:1571
 msgid "change not uploaded (can be uploaded from the list of edits)"
 msgstr "endringen er ikke lastet opp (kan lastes opp fra listen over endringer)"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1582
+#: crates/rolid-ui/src/app/edit_ui.rs:1583
 msgid "The file has changed on the server"
 msgstr "Filen er endret på serveren"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1584
+#: crates/rolid-ui/src/app/edit_ui.rs:1585
 msgid "A file “{name}” ({location}) was created on the server in the meantime (it is {size}). Your new file has not been uploaded yet."
 msgstr "En fil «{name}» ({location}) er blitt opprettet på serveren i mellomtiden (den er {size}). Den nye filen din er ikke lastet opp ennå."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1592
+#: crates/rolid-ui/src/app/edit_ui.rs:1593
 msgid "“{name}” ({location}) has changed on the server since you opened it (it is now {size}). Your edit has not been uploaded yet."
 msgstr "«{name}» ({location}) er endret på serveren siden du åpnet den (den er nå {size}). Endringen din er ikke lastet opp ennå."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1602
-#: crates/rolid-ui/src/app/edit_ui.rs:1693
+#: crates/rolid-ui/src/app/edit_ui.rs:1603
+#: crates/rolid-ui/src/app/edit_ui.rs:1694
 msgid "⚠ Production server."
 msgstr "⚠ Produksjonsserver."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1605
+#: crates/rolid-ui/src/app/edit_ui.rs:1606
 msgid "Overwrite the version on the server"
 msgstr "Overskriv versjonen på serveren"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1606
+#: crates/rolid-ui/src/app/edit_ui.rs:1607
 msgid "Save alongside under another name"
 msgstr "Lagre ved siden av med et annet navn"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1631
+#: crates/rolid-ui/src/app/edit_ui.rs:1632
 msgid "⚠ Upload to the production server?"
 msgstr "⚠ Laste opp til produksjonsserveren?"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1632
+#: crates/rolid-ui/src/app/edit_ui.rs:1633
 msgid "The saved edit of “{name}” will be uploaded to {location}."
 msgstr "Den lagrede endringen av «{name}» blir lastet opp til {location}."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1650
+#: crates/rolid-ui/src/app/edit_ui.rs:1651
 msgid "Changes not uploaded"
 msgstr "Endringer ikke lastet opp"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1653
+#: crates/rolid-ui/src/app/edit_ui.rs:1654
 msgid "These edited files are not on the server yet: {names}."
 msgstr "Disse redigerte filene er ikke på serveren ennå: {names}."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1659
+#: crates/rolid-ui/src/app/edit_ui.rs:1660
 msgid "Upload and close the tab"
 msgstr "Last opp og lukk fanen"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1659
+#: crates/rolid-ui/src/app/edit_ui.rs:1660
 msgid "Discard changes and close"
 msgstr "Forkast endringer og lukk"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1660
+#: crates/rolid-ui/src/app/edit_ui.rs:1661
 msgid "Upload and quit"
 msgstr "Last opp og avslutt"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1660
+#: crates/rolid-ui/src/app/edit_ui.rs:1661
 msgid "Quit without uploading"
 msgstr "Avslutt uten å laste opp"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1661
+#: crates/rolid-ui/src/app/edit_ui.rs:1662
 msgid "Upload and end editing"
 msgstr "Last opp og avslutt redigering"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1661
+#: crates/rolid-ui/src/app/edit_ui.rs:1662
 msgid "Discard changes"
 msgstr "Forkast endringer"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1666
+#: crates/rolid-ui/src/app/edit_ui.rs:1667
 #: crates/rolid-ui/src/app/menu.rs:299
 #: crates/rolid-ui/src/app/places.rs:150
 #: crates/rolid-ui/src/app/places.rs:166
@@ -2672,27 +2690,27 @@ msgstr "Forkast endringer"
 msgid "Back"
 msgstr "Tilbake"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1680
+#: crates/rolid-ui/src/app/edit_ui.rs:1681
 msgid "Unsaved edits were left after a crash"
 msgstr "Ulagrede endringer ble liggende etter et krasj"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1683
+#: crates/rolid-ui/src/app/edit_ui.rs:1684
 msgid "“{name}” ({user}@{host}:{path}) was edited in an application that did not end properly. This version is not on the server."
 msgstr "«{name}» ({user}@{host}:{path}) ble redigert i et program som ikke ble avsluttet riktig. Denne versjonen er ikke på serveren."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1696
+#: crates/rolid-ui/src/app/edit_ui.rs:1697
 msgid "Open folder"
 msgstr "Åpne mappe"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1708
+#: crates/rolid-ui/src/app/edit_ui.rs:1709
 msgid "Esc = decide later (it asks again at the next start)."
 msgstr "Esc = avgjør senere (det spørres igjen ved neste oppstart)."
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1710
+#: crates/rolid-ui/src/app/edit_ui.rs:1711
 msgid "Connects to the server and uploads (with a conflict check)"
 msgstr "Kobler til serveren og laster opp (med konfliktsjekk)"
 
-#: crates/rolid-ui/src/app/edit_ui.rs:1711
+#: crates/rolid-ui/src/app/edit_ui.rs:1712
 msgid "Discard"
 msgstr "Forkast"
 
@@ -2772,7 +2790,7 @@ msgid "Enter credentials…"
 msgstr "Skriv inn legitimasjon …"
 
 #: crates/rolid-ui/src/app/link_ui.rs:466
-#: crates/rolid-ui/src/app/session.rs:1262
+#: crates/rolid-ui/src/app/session.rs:1327
 #: crates/rolid-ui/src/app/viewer/text/find.rs:241
 #: crates/rolid-ui/src/app/viewer/text.rs:479
 #: crates/rolid-ui/src/app.rs:2579
@@ -2784,25 +2802,25 @@ msgstr "Avbryt"
 msgid "{error} (the server asks for more information)"
 msgstr "{error} (serveren ber om mer informasjon)"
 
-#: crates/rolid-ui/src/app/link_ui.rs:598
+#: crates/rolid-ui/src/app/link_ui.rs:606
 msgid "{m} min {s} s"
 msgstr "{m} min {s} s"
 
-#: crates/rolid-ui/src/app/link_ui.rs:600
+#: crates/rolid-ui/src/app/link_ui.rs:608
 msgid "{h} h {m} min"
 msgstr "{h} t {m} min"
 
-#: crates/rolid-ui/src/app/link_ui.rs:602
+#: crates/rolid-ui/src/app/link_ui.rs:610
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} dag"
 msgstr[1] "{n} dager"
 
-#: crates/rolid-ui/src/app/link_ui.rs:610
+#: crates/rolid-ui/src/app/link_ui.rs:618
 msgid "The clock of server {server} is {diff} ahead of this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "Klokken på serveren {server} går {diff} for fort i forhold til denne datamaskinen. Tidene på filer som endres der, er like mye feil, og «Overskriv bare eldre» kan velge feil."
 
-#: crates/rolid-ui/src/app/link_ui.rs:616
+#: crates/rolid-ui/src/app/link_ui.rs:624
 msgid "The clock of server {server} is {diff} behind this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "Klokken på serveren {server} går {diff} for sakte i forhold til denne datamaskinen. Tidene på filer som endres der, er like mye feil, og «Overskriv bare eldre» kan velge feil."
 
@@ -2895,7 +2913,7 @@ msgid "New folder"
 msgstr "Ny mappe"
 
 #: crates/rolid-ui/src/app/menu.rs:135
-#: crates/rolid-ui/src/app/session.rs:1276
+#: crates/rolid-ui/src/app/session.rs:1341
 #: crates/rolid-ui/src/pane/views.rs:335
 msgid "Delete"
 msgstr "Slett"
@@ -4335,7 +4353,7 @@ msgid "Text in the file:"
 msgstr "Tekst i filen:"
 
 #: crates/rolid-ui/src/app/search.rs:304
-#: crates/rolid-ui/src/app/session.rs:1318
+#: crates/rolid-ui/src/app/session.rs:1383
 msgid "optional"
 msgstr "valgfritt"
 
@@ -4427,341 +4445,373 @@ msgstr "Bare ved søk på en lokal disk"
 msgid "Search"
 msgstr "Søk"
 
-#: crates/rolid-ui/src/app/session.rs:291
+#: crates/rolid-ui/src/app/session.rs:276
+msgid "A proxy command and “Connect through” cannot be used together (OpenSSH does not allow it either): remove one of them."
+msgstr "En proxykommando og «Koble til via» kan ikke brukes sammen (OpenSSH tillater det heller ikke): fjern en av dem."
+
+#: crates/rolid-ui/src/app/session.rs:311
 msgid "Invalid port"
 msgstr "Ugyldig port"
 
-#: crates/rolid-ui/src/app/session.rs:294
+#: crates/rolid-ui/src/app/session.rs:314
 msgid "Fill in the server and the user"
 msgstr "Fyll inn server og bruker"
 
-#: crates/rolid-ui/src/app/session.rs:311
-#: crates/rolid-ui/src/app/session.rs:318
+#: crates/rolid-ui/src/app/session.rs:331
+#: crates/rolid-ui/src/app/session.rs:338
 msgid "directly"
 msgstr "direkte"
 
-#: crates/rolid-ui/src/app/session.rs:314
+#: crates/rolid-ui/src/app/session.rs:334
 msgid "(deleted server)"
 msgstr "(slettet server)"
 
-#: crates/rolid-ui/src/app/session.rs:326
+#: crates/rolid-ui/src/app/session.rs:346
 msgid "It goes through this server itself."
 msgstr "Den går gjennom denne serveren selv."
 
-#: crates/rolid-ui/src/app/session.rs:327
+#: crates/rolid-ui/src/app/session.rs:347
 msgid "Too many jump hosts one after another (at most {n})."
 msgstr "For mange hoppservere etter hverandre (høyst {n})."
 
-#: crates/rolid-ui/src/app/session.rs:346
+#: crates/rolid-ui/src/app/session.rs:366
 msgid "From ~/.ssh/config"
 msgstr "Fra ~/.ssh/config"
 
-#: crates/rolid-ui/src/app/session.rs:349
+#: crates/rolid-ui/src/app/session.rs:369
 msgid "The hosts of your ~/.ssh/config, read only: the file is read again on every connection and never changed. Settings that would weaken the check of server keys are ignored, and Match exec blocks are skipped. “Save as server” makes an ordinary saved server of a host; the file then no longer changes it."
 msgstr "Vertene i din ~/.ssh/config, bare for lesing: filen leses på nytt ved hver tilkobling og endres aldri. Innstillinger som ville svekke kontrollen av servernøkler, ignoreres, og Match exec-blokker hoppes over. «Lagre som server» gjør en vert til en vanlig lagret server; filen endrer den ikke lenger."
 
-#: crates/rolid-ui/src/app/session.rs:390
+#: crates/rolid-ui/src/app/session.rs:410
 msgid "Host:"
 msgstr "Vert:"
 
-#: crates/rolid-ui/src/app/session.rs:395
-#: crates/rolid-ui/src/app/session.rs:1297
+#: crates/rolid-ui/src/app/session.rs:415
+#: crates/rolid-ui/src/app/session.rs:1362
 msgid "Server:"
 msgstr "Server:"
 
-#: crates/rolid-ui/src/app/session.rs:399
-#: crates/rolid-ui/src/app/session.rs:1332
+#: crates/rolid-ui/src/app/session.rs:419
+#: crates/rolid-ui/src/app/session.rs:1397
 msgid "Connect through:"
 msgstr "Koble til via:"
 
-#: crates/rolid-ui/src/app/session.rs:411
-#: crates/rolid-ui/src/app/session.rs:414
-#: crates/rolid-ui/src/app/session.rs:1330
+#: crates/rolid-ui/src/app/session.rs:431
+#: crates/rolid-ui/src/app/session.rs:434
+#: crates/rolid-ui/src/app/session.rs:1395
 msgid "optional, not saved"
 msgstr "valgfritt, lagres ikke"
 
-#: crates/rolid-ui/src/app/session.rs:413
-#: crates/rolid-ui/src/app/session.rs:1329
+#: crates/rolid-ui/src/app/session.rs:433
+#: crates/rolid-ui/src/app/session.rs:1394
 msgid "Key passphrase:"
 msgstr "Nøkkelens passfrase:"
 
-#: crates/rolid-ui/src/app/session.rs:419
+#: crates/rolid-ui/src/app/session.rs:439
 msgid "Read only: from ~/.ssh/config. To give it a color, a start folder, a saved password or the production mark, save it as a server."
 msgstr "Bare for lesing: fra ~/.ssh/config. Lagre den som server for å gi den en farge, en startmappe, et lagret passord eller produksjonsmerket."
 
-#: crates/rolid-ui/src/app/session.rs:456
+#: crates/rolid-ui/src/app/session.rs:501
 msgid "Not connected: the jump host of this server is no longer among the saved servers. Choose another in Connect through."
 msgstr "Ikke tilkoblet: hoppserveren til denne serveren finnes ikke lenger blant de lagrede serverne. Velg en annen i Koble til via."
 
-#: crates/rolid-ui/src/app/session.rs:480
+#: crates/rolid-ui/src/app/session.rs:525
 msgid "The connection to “{name}” uses a saved password."
 msgstr "Tilkoblingen til «{name}» bruker et lagret passord."
 
-#: crates/rolid-ui/src/app/session.rs:485
-#: crates/rolid-ui/src/app/session.rs:513
+#: crates/rolid-ui/src/app/session.rs:530
+#: crates/rolid-ui/src/app/session.rs:558
 msgid "Not connected: the saved passwords are locked (Enter or Ctrl+R = try again)"
 msgstr "Ikke tilkoblet: de lagrede passordene er låst (Enter eller Ctrl+R = prøv igjen)"
 
-#: crates/rolid-ui/src/app/session.rs:508
+#: crates/rolid-ui/src/app/session.rs:553
 msgid "The connection goes through the jump host “{name}”, which uses a saved password."
 msgstr "Tilkoblingen går gjennom hoppserveren «{name}», som bruker et lagret passord."
 
-#: crates/rolid-ui/src/app/session.rs:581
+#: crates/rolid-ui/src/app/session.rs:626
 msgid "{report}; system keyring unavailable: {error}"
 msgstr "{report}; systemets nøkkelring er utilgjengelig: {error}"
 
-#: crates/rolid-ui/src/app/session.rs:686
+#: crates/rolid-ui/src/app/session.rs:731
 msgid "Not connected: {error}  (Enter or Ctrl+R = try again)"
 msgstr "Ikke tilkoblet: {error}  (Enter eller Ctrl+R = prøv igjen)"
 
-#: crates/rolid-ui/src/app/session.rs:752
+#: crates/rolid-ui/src/app/session.rs:798
 msgid "There are no hosts in {file}."
 msgstr "Det er ingen verter i {file}."
 
-#: crates/rolid-ui/src/app/session.rs:869
-#: crates/rolid-ui/src/app/session.rs:928
-#: crates/rolid-ui/src/app/session.rs:995
-#: crates/rolid-ui/src/app/session.rs:1061
+#: crates/rolid-ui/src/app/session.rs:929
+#: crates/rolid-ui/src/app/session.rs:993
+#: crates/rolid-ui/src/app/session.rs:1060
+#: crates/rolid-ui/src/app/session.rs:1126
 #: crates/rolid-ui/src/app/vault_ui.rs:479
 msgid "Cannot save the profiles: {error}"
 msgstr "Kan ikke lagre profilene: {error}"
 
-#: crates/rolid-ui/src/app/session.rs:874
+#: crates/rolid-ui/src/app/session.rs:934
 msgid "Saved as a server. Changes of ~/.ssh/config no longer change it."
 msgstr "Lagret som server. Endringer i ~/.ssh/config endrer den ikke lenger."
 
-#: crates/rolid-ui/src/app/session.rs:925
+#: crates/rolid-ui/src/app/session.rs:990
 msgid "Profile saved."
 msgstr "Profilen er lagret."
 
-#: crates/rolid-ui/src/app/session.rs:948
+#: crates/rolid-ui/src/app/session.rs:1013
 msgid "Password saved (protected by the master password)."
 msgstr "Passordet er lagret (beskyttet av hovedpassordet)."
 
-#: crates/rolid-ui/src/app/session.rs:958
+#: crates/rolid-ui/src/app/session.rs:1023
 msgid "Profile saved, the saved password did not change (the master password was not entered)."
 msgstr "Profilen er lagret, det lagrede passordet ble ikke endret (hovedpassordet ble ikke oppgitt)."
 
-#: crates/rolid-ui/src/app/session.rs:960
+#: crates/rolid-ui/src/app/session.rs:1025
 msgid "Profile saved without a password (the master password was not entered)."
 msgstr "Profilen er lagret uten passord (hovedpassordet ble ikke oppgitt)."
 
-#: crates/rolid-ui/src/app/session.rs:974
+#: crates/rolid-ui/src/app/session.rs:1039
 msgid "The password did not change (the master password was not entered)."
 msgstr "Passordet ble ikke endret (hovedpassordet ble ikke oppgitt)."
 
-#: crates/rolid-ui/src/app/session.rs:976
+#: crates/rolid-ui/src/app/session.rs:1041
 msgid "The password was not saved (the master password was not entered)."
 msgstr "Passordet ble ikke lagret (hovedpassordet ble ikke oppgitt)."
 
-#: crates/rolid-ui/src/app/session.rs:1001
+#: crates/rolid-ui/src/app/session.rs:1066
 msgid "Copy created: {name}"
 msgstr "Kopi opprettet: {name}"
 
-#: crates/rolid-ui/src/app/session.rs:1008
+#: crates/rolid-ui/src/app/session.rs:1073
 msgid "The saved password of “{name}” will be copied to the new server."
 msgstr "Det lagrede passordet til «{name}» kopieres til den nye serveren."
 
-#: crates/rolid-ui/src/app/session.rs:1011
+#: crates/rolid-ui/src/app/session.rs:1076
 msgid "Copy created without a password: the original has no saved password."
 msgstr "Kopi opprettet uten passord: Originalen har ikke noe lagret passord."
 
-#: crates/rolid-ui/src/app/session.rs:1017
+#: crates/rolid-ui/src/app/session.rs:1082
 #: crates/rolid-ui/src/app/vault_ui.rs:243
 msgid "Cannot save the password: {error}"
 msgstr "Kan ikke lagre passordet: {error}"
 
-#: crates/rolid-ui/src/app/session.rs:1026
+#: crates/rolid-ui/src/app/session.rs:1091
 msgid "Copy created with the saved password."
 msgstr "Kopi opprettet med det lagrede passordet."
 
-#: crates/rolid-ui/src/app/session.rs:1029
+#: crates/rolid-ui/src/app/session.rs:1094
 msgid "Copy created without the password (the master password was not entered)."
 msgstr "Kopi opprettet uten passordet (hovedpassordet ble ikke skrevet inn)."
 
-#: crates/rolid-ui/src/app/session.rs:1051
+#: crates/rolid-ui/src/app/session.rs:1116
 msgid "This server is the jump host of {servers}. Choose another way for them first (Connect through)."
 msgstr "Denne serveren er hoppserver for {servers}. Velg en annen vei for dem først (Koble til via)."
 
-#: crates/rolid-ui/src/app/session.rs:1069
+#: crates/rolid-ui/src/app/session.rs:1134
 msgid "Profile deleted."
 msgstr "Profilen er slettet."
 
-#: crates/rolid-ui/src/app/session.rs:1132
+#: crates/rolid-ui/src/app/session.rs:1197
 msgid "Login – {target}"
 msgstr "Innlogging – {target}"
 
-#: crates/rolid-ui/src/app/session.rs:1135
+#: crates/rolid-ui/src/app/session.rs:1200
 msgid "The password was not accepted. Enter it again."
 msgstr "Passordet ble ikke godtatt. Skriv det inn igjen."
 
-#: crates/rolid-ui/src/app/session.rs:1143
+#: crates/rolid-ui/src/app/session.rs:1208
 msgid "The server asks (keyboard-interactive):"
 msgstr "Serveren spør (keyboard-interactive):"
 
-#: crates/rolid-ui/src/app/session.rs:1155
+#: crates/rolid-ui/src/app/session.rs:1220
 msgid "Send"
 msgstr "Send"
 
-#: crates/rolid-ui/src/app/session.rs:1183
+#: crates/rolid-ui/src/app/session.rs:1248
 msgid "Server manager"
 msgstr "Serverbehandling"
 
-#: crates/rolid-ui/src/app/session.rs:1189
+#: crates/rolid-ui/src/app/session.rs:1254
 msgid "＋ New / quick connect"
 msgstr "＋ Ny / hurtigtilkobling"
 
-#: crates/rolid-ui/src/app/session.rs:1197
+#: crates/rolid-ui/src/app/session.rs:1262
 msgid "No saved servers yet."
 msgstr "Ingen lagrede servere ennå."
 
-#: crates/rolid-ui/src/app/session.rs:1235
+#: crates/rolid-ui/src/app/session.rs:1300
 msgid "Duplicate…"
 msgstr "Dupliser …"
 
-#: crates/rolid-ui/src/app/session.rs:1235
+#: crates/rolid-ui/src/app/session.rs:1300
 msgid "A copy of the saved server with all its settings, under a new name. Changes in the form that are not saved are not copied."
 msgstr "En kopi av den lagrede serveren med alle innstillingene, under et nytt navn. Endringer i skjemaet som ikke er lagret, kopieres ikke."
 
-#: crates/rolid-ui/src/app/session.rs:1251
+#: crates/rolid-ui/src/app/session.rs:1316
 msgid "Copy the saved password too"
 msgstr "Kopier også det lagrede passordet"
 
-#: crates/rolid-ui/src/app/session.rs:1253
+#: crates/rolid-ui/src/app/session.rs:1318
 msgid "The password is still in the system keyring of an older version: move it first (Settings → Master password)."
 msgstr "Passordet ligger fortsatt i systemets nøkkelring fra en eldre versjon: flytt det først (Innstillinger → Hovedpassord)."
 
-#: crates/rolid-ui/src/app/session.rs:1255
+#: crates/rolid-ui/src/app/session.rs:1320
 msgid "Needs the master password."
 msgstr "Krever hovedpassordet."
 
-#: crates/rolid-ui/src/app/session.rs:1258
+#: crates/rolid-ui/src/app/session.rs:1323
 msgid "Create copy"
 msgstr "Opprett kopi"
 
-#: crates/rolid-ui/src/app/session.rs:1273
+#: crates/rolid-ui/src/app/session.rs:1338
 msgid "Really delete?"
 msgstr "Vil du virkelig slette?"
 
-#: crates/rolid-ui/src/app/session.rs:1293
+#: crates/rolid-ui/src/app/session.rs:1358
 msgid "e.g. Web production"
 msgstr "f.eks. Web-produksjon"
 
-#: crates/rolid-ui/src/app/session.rs:1300
+#: crates/rolid-ui/src/app/session.rs:1365
 msgid "host or user@host:port"
 msgstr "vert eller bruker@vert:port"
 
-#: crates/rolid-ui/src/app/session.rs:1308
+#: crates/rolid-ui/src/app/session.rs:1373
 msgid "Port:"
 msgstr "Port:"
 
-#: crates/rolid-ui/src/app/session.rs:1311
+#: crates/rolid-ui/src/app/session.rs:1376
 msgid "User:"
 msgstr "Bruker:"
 
-#: crates/rolid-ui/src/app/session.rs:1316
+#: crates/rolid-ui/src/app/session.rs:1381
 msgid "saved (protected by the master password)"
 msgstr "lagret (beskyttet av hovedpassordet)"
 
-#: crates/rolid-ui/src/app/session.rs:1317
+#: crates/rolid-ui/src/app/session.rs:1382
 msgid "saved in the system keyring (older version)"
 msgstr "lagret i systemets nøkkelring (eldre versjon)"
 
-#: crates/rolid-ui/src/app/session.rs:1322
+#: crates/rolid-ui/src/app/session.rs:1387
 msgid "Key:"
 msgstr "Nøkkel:"
 
-#: crates/rolid-ui/src/app/session.rs:1325
+#: crates/rolid-ui/src/app/session.rs:1390
 msgid "default: agent, ~/.ssh/id_*"
 msgstr "standard: agent, ~/.ssh/id_*"
 
-#: crates/rolid-ui/src/app/session.rs:1337
+#: crates/rolid-ui/src/app/session.rs:1402
 msgid "A jump host (ProxyJump in OpenSSH): the program first connects to this saved server, with its own key or saved password, and from there to the server above. The keys of both servers are checked. The server's address is then the one the jump host sees, for example an address in its local network."
 msgstr "En hoppserver (ProxyJump i OpenSSH): programmet kobler først til denne lagrede serveren, med dens egen nøkkel eller lagrede passord, og derfra til serveren over. Nøklene til begge serverne kontrolleres. Serverens adresse er da den hoppserveren ser, for eksempel en adresse i dens lokale nettverk."
 
-#: crates/rolid-ui/src/app/session.rs:1343
+#: crates/rolid-ui/src/app/session.rs:1408
+msgid "Proxy command:"
+msgstr "Proxykommando:"
+
+#: crates/rolid-ui/src/app/session.rs:1413
+msgid "optional, e.g. nc -X connect -x proxy:3128 %h %p"
+msgstr "valgfritt, f.eks. nc -X connect -x proxy:3128 %h %p"
+
+#: crates/rolid-ui/src/app/session.rs:1418
+msgid "ProxyCommand in OpenSSH: the connection goes through this command instead of a direct connection. It is run with sh -c on this computer; %h, %p and %r stand for the address, port and user above, %% for a percent sign. Its error output goes to the log, and it is ended when the connection ends. It cannot be used together with “Connect through”."
+msgstr "ProxyCommand i OpenSSH: tilkoblingen går gjennom denne kommandoen i stedet for en direkte tilkobling. Den kjøres med sh -c på denne datamaskinen; %h, %p og %r står for adressen, porten og brukeren over, %% for et prosenttegn. Feilutdataene går i loggen, og den avsluttes når tilkoblingen slutter. Den kan ikke brukes sammen med «Koble til via»."
+
+#: crates/rolid-ui/src/app/session.rs:1424
 msgid "Start folder:"
 msgstr "Startmappe:"
 
-#: crates/rolid-ui/src/app/session.rs:1346
+#: crates/rolid-ui/src/app/session.rs:1427
 msgid "home"
 msgstr "hjemmemappe"
 
-#: crates/rolid-ui/src/app/session.rs:1350
+#: crates/rolid-ui/src/app/session.rs:1431
 msgid "Tab color:"
 msgstr "Fanefarge:"
 
-#: crates/rolid-ui/src/app/session.rs:1380
+#: crates/rolid-ui/src/app/session.rs:1461
 msgid "Do not change the tab color"
 msgstr "Ikke endre fanefargen"
 
-#: crates/rolid-ui/src/app/session.rs:1394
+#: crates/rolid-ui/src/app/session.rs:1475
 msgid "Any color (16M shades)"
 msgstr "Valgfri farge (16M nyanser)"
 
-#: crates/rolid-ui/src/app/session.rs:1413
+#: crates/rolid-ui/src/app/session.rs:1499
 msgid "Save password (protected by the master password)"
 msgstr "Lagre passord (beskyttet av hovedpassordet)"
 
-#: crates/rolid-ui/src/app/session.rs:1416
+#: crates/rolid-ui/src/app/session.rs:1502
 msgid "The password is saved in an encrypted file. The first time you create a master password; after the application starts, you enter it once when a saved password is first used."
 msgstr "Passordet lagres i en kryptert fil. Første gang oppretter du et hovedpassord; etter at programmet er startet, skriver du det inn én gang når et lagret passord brukes første gang."
 
-#: crates/rolid-ui/src/app/session.rs:1423
+#: crates/rolid-ui/src/app/session.rs:1509
 msgid "⚠ Production server (red stripe, stricter confirmations)"
 msgstr "⚠ Produksjonsserver (rød stripe, strengere bekreftelser)"
 
-#: crates/rolid-ui/src/app/session.rs:1428
+#: crates/rolid-ui/src/app/session.rs:1514
 msgid "Unknown server: its key is neither in the program's list of known servers nor in ~/.ssh/known_hosts."
 msgstr "Ukjent server: nøkkelen finnes verken i programmets liste over kjente servere eller i ~/.ssh/known_hosts."
 
-#: crates/rolid-ui/src/app/session.rs:1439
+#: crates/rolid-ui/src/app/session.rs:1525
 msgid "Jump host: {server}"
 msgstr "Hoppserver: {server}"
 
-#: crates/rolid-ui/src/app/session.rs:1441
+#: crates/rolid-ui/src/app/session.rs:1527
 msgid "Server: {server}"
 msgstr "Server: {server}"
 
-#: crates/rolid-ui/src/app/session.rs:1443
+#: crates/rolid-ui/src/app/session.rs:1529
 msgid "Key type: {algorithm}"
 msgstr "Nøkkeltype: {algorithm}"
 
-#: crates/rolid-ui/src/app/session.rs:1447
+#: crates/rolid-ui/src/app/session.rs:1533
 msgid "Trust and connect"
 msgstr "Stol på og koble til"
 
-#: crates/rolid-ui/src/app/session.rs:1450
+#: crates/rolid-ui/src/app/session.rs:1536
 msgid "Check the fingerprint with the server administrator. Once confirmed, it is saved to the program's list of known servers ({file}); ~/.ssh/known_hosts is not changed."
 msgstr "Kontroller fingeravtrykket med serverens administrator. Når det er bekreftet, lagres det i programmets liste over kjente servere ({file}); ~/.ssh/known_hosts endres ikke."
 
-#: crates/rolid-ui/src/app/session.rs:1473
+#: crates/rolid-ui/src/app/session.rs:1553
+msgid "~/.ssh/config reaches {host} through this command. It runs on this computer with your rights: run it only if you know it."
+msgstr "~/.ssh/config når {host} gjennom denne kommandoen. Den kjører på denne datamaskinen med dine rettigheter: kjør den bare hvis du kjenner den."
+
+#: crates/rolid-ui/src/app/session.rs:1559
+msgid "Run the command and connect"
+msgstr "Kjør kommandoen og koble til"
+
+#: crates/rolid-ui/src/app/session.rs:1562
+msgid "Confirmed is exactly this text. When the command in ~/.ssh/config changes, you are asked again; a reconnection never runs a changed command by itself."
+msgstr "Det er nøyaktig denne teksten som bekreftes. Når kommandoen i ~/.ssh/config endres, blir du spurt igjen; en ny tilkobling kjører aldri en endret kommando av seg selv."
+
+#: crates/rolid-ui/src/app/session.rs:1571
+msgid "Cannot save the confirmation: {error}"
+msgstr "Bekreftelsen kan ikke lagres: {error}"
+
+#: crates/rolid-ui/src/app/session.rs:1584
 msgid "Connecting…"
 msgstr "Kobler til …"
 
-#: crates/rolid-ui/src/app/session.rs:1477
+#: crates/rolid-ui/src/app/session.rs:1588
 msgid "Save as server"
 msgstr "Lagre som server"
 
-#: crates/rolid-ui/src/app/session.rs:1478
+#: crates/rolid-ui/src/app/session.rs:1589
 msgid "Save profile"
 msgstr "Lagre profil"
 
-#: crates/rolid-ui/src/app/session.rs:1481
+#: crates/rolid-ui/src/app/session.rs:1592
 msgid "Connect"
 msgstr "Koble til"
 
-#: crates/rolid-ui/src/app/session.rs:1549
+#: crates/rolid-ui/src/app/session.rs:1660
 msgid "Cannot save the workspace: {error}"
 msgstr "Kan ikke lagre arbeidsområdet: {error}"
 
-#: crates/rolid-ui/src/app/session.rs:1597
-#: crates/rolid-ui/src/app/session.rs:1610
+#: crates/rolid-ui/src/app/session.rs:1708
+#: crates/rolid-ui/src/app/session.rs:1721
 msgid "{name} (copy)"
 msgstr "{name} (kopi)"
 
-#: crates/rolid-ui/src/app/session.rs:1602
-#: crates/rolid-ui/src/app/session.rs:1616
+#: crates/rolid-ui/src/app/session.rs:1713
+#: crates/rolid-ui/src/app/session.rs:1727
 msgid "{name} (copy {n})"
 msgstr "{name} (kopi {n})"
 
@@ -5145,31 +5195,35 @@ msgstr "Ingen mappe er merket (lenker til mapper telles ikke)."
 msgid "Folder sizes ({count}): {place}"
 msgstr "Mappestørrelser ({count}): {place}"
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:83
+#: crates/rolid-ui/src/app/terminal_ui.rs:56
+msgid "The ProxyCommand of {host} in ~/.ssh/config has not been confirmed yet: connect to it in a panel first and confirm the command."
+msgstr "ProxyCommand for {host} i ~/.ssh/config er ikke bekreftet ennå: koble til den i et panel først og bekreft kommandoen."
+
+#: crates/rolid-ui/src/app/terminal_ui.rs:149
 msgid "The saved password for “{name}” will be passed to the terminal."
 msgstr "Det lagrede passordet for «{name}» sendes til terminalen."
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:106
+#: crates/rolid-ui/src/app/terminal_ui.rs:172
 msgid "Cannot open a terminal on the server: the ssh program is not installed."
 msgstr "Kan ikke åpne en terminal på serveren: programmet ssh er ikke installert."
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:132
+#: crates/rolid-ui/src/app/terminal_ui.rs:198
 msgid "Cannot open a terminal: {error}"
 msgstr "Kan ikke åpne en terminal: {error}"
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:138
+#: crates/rolid-ui/src/app/terminal_ui.rs:204
 msgid "No terminal program found. Set the TERMINAL environment variable or install one (e.g. xterm)."
 msgstr "Fant ikke noe terminalprogram. Sett miljøvariabelen TERMINAL eller installer et (f.eks. xterm)."
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:160
+#: crates/rolid-ui/src/app/terminal_ui.rs:226
 msgid "Terminal on a production server"
 msgstr "Terminal på en produksjonsserver"
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:161
+#: crates/rolid-ui/src/app/terminal_ui.rs:227
 msgid "“{name}” is a production server. Commands typed in the terminal take effect immediately."
 msgstr "«{name}» er en produksjonsserver. Kommandoer som skrives i terminalen, virker umiddelbart."
 
-#: crates/rolid-ui/src/app/terminal_ui.rs:163
+#: crates/rolid-ui/src/app/terminal_ui.rs:229
 msgid "Open terminal"
 msgstr "Åpne terminal"
 
@@ -6852,37 +6906,37 @@ msgstr "Hoppserverne til {host} i ~/.ssh/config går i ring."
 msgid "{host} in ~/.ssh/config has too many jump hosts."
 msgstr "{host} i ~/.ssh/config har for mange hoppservere."
 
-#: crates/rolid-ui/src/ssh_hosts.rs:116
-msgid "{host} uses ProxyCommand, which this version cannot use yet."
-msgstr "{host} bruker ProxyCommand, som denne versjonen ennå ikke kan bruke."
-
-#: crates/rolid-ui/src/ssh_hosts.rs:171
+#: crates/rolid-ui/src/ssh_hosts.rs:172
 msgid "a “Match exec” block was skipped: it would run a command"
 msgstr "en «Match exec»-blokk ble hoppet over: den ville kjøre en kommando"
 
-#: crates/rolid-ui/src/ssh_hosts.rs:172
+#: crates/rolid-ui/src/ssh_hosts.rs:173
 msgid "a “Match {criterion}” block was skipped: not supported"
 msgstr "en «Match {criterion}»-blokk ble hoppet over: støttes ikke"
 
-#: crates/rolid-ui/src/ssh_hosts.rs:174
+#: crates/rolid-ui/src/ssh_hosts.rs:175
 msgid "“{setting}” ignored: it would weaken the check of server keys"
 msgstr "«{setting}» ignorert: det ville svekke kontrollen av servernøkler"
 
-#: crates/rolid-ui/src/ssh_hosts.rs:176
+#: crates/rolid-ui/src/ssh_hosts.rs:177
 msgid "“{keyword}” is not used by RolidSCP"
 msgstr "«{keyword}» brukes ikke av RolidSCP"
 
-#: crates/rolid-ui/src/ssh_hosts.rs:177
+#: crates/rolid-ui/src/ssh_hosts.rs:178
 msgid "line not understood: {reason}"
 msgstr "linjen ble ikke forstått: {reason}"
 
-#: crates/rolid-ui/src/ssh_hosts.rs:178
+#: crates/rolid-ui/src/ssh_hosts.rs:179
 msgid "cannot read the file: {error}"
 msgstr "filen kan ikke leses: {error}"
 
-#: crates/rolid-ui/src/ssh_hosts.rs:179
+#: crates/rolid-ui/src/ssh_hosts.rs:180
 msgid "Include nested too deep (a loop?)"
 msgstr "Include nøstet for dypt (en løkke?)"
+
+#: crates/rolid-ui/src/ssh_hosts.rs:228
+msgid "{host} uses a ProxyCommand that has not been confirmed yet: connect to it first and confirm the command, then save it."
+msgstr "{host} bruker en ProxyCommand som ikke er bekreftet ennå: koble til først og bekreft kommandoen, og lagre deretter."
 
 #: crates/rolid-ui/src/startup_error.rs:55
 msgid ""

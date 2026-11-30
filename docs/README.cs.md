@@ -191,8 +191,10 @@ o beta verzi.
   `ConnectTimeout`, seznamy známých serverů). Bloky `Match exec` se přeskočí a nastavení, která by
   oslabila kontrolu klíčů, se viditelně nepoužijí. „Uložit jako server“ udělá z hostu běžný uložený
   server; uložené servery ze souboru nepřebírají nic.
-- Vlastní `ProxyCommand`, proxy SOCKS a HTTP (plán 0.9.2) ani import relací z WinSCP nebo FileZilly
-  zatím podporované nejsou.
+- **Příkaz proxy** (`ProxyCommand`, od 0.9.2): k uloženému serveru se lze připojit přes příkaz
+  spuštěný přes `sh -c`, který skončí se spojením; `ProxyCommand` z `~/.ssh/config` se spustí až po
+  potvrzení jeho přesného textu. Vylučuje se s přestupním serverem, jako v OpenSSH.
+- Proxy SOCKS a HTTP (plán 0.9.2) ani import relací z WinSCP nebo FileZilly zatím podporované nejsou.
 - Uložená hesla jsou v šifrovaném trezoru (`vault.bin`, Argon2id + XChaCha20-Poly1305) za hlavním heslem.
   Zamčení trezoru (ručně nebo po nastavené době) nezavře spojení ani nezastaví přenosy; zapomene hesla
   držená pro znovupřipojení. Znovupřipojení pak zkusí nejdřív ssh-agent a klíče, a když server chce

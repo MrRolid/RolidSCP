@@ -195,13 +195,22 @@ and whether it is selected), the buttons and dialogs their names.
   saved servers in the server manager): the `Host` entries of your `~/.ssh/config` without wildcards,
   read only. The file is read again when the manager opens and on every connection, and it is never
   changed. Taken are `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`, `ProxyJump`,
-  `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` and `GlobalKnownHostsFile` (only read), with
+  `ProxyCommand` (see below), `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` and `GlobalKnownHostsFile` (only read), with
   `Host`, `Match` (`host`, `originalhost`, `user`, `localuser`, `all`) and `Include`, as in OpenSSH.
   A `Match exec` block is skipped (it would run a command), and settings that would weaken the check
   of server keys (`StrictHostKeyChecking no`, `UserKnownHostsFile /dev/null`, old algorithms added
   with `+`) are ignored: the host shows ⚠ and what was left out. Other keywords only go to the log.
   **Save as server** makes an ordinary saved server of the host (and of its jump hosts); the file no
   longer changes it. Saved servers never take anything from the file.
+- **Proxy command** (ProxyCommand in OpenSSH): a saved server can be reached through a command
+  instead of a direct connection, for example `nc -X connect -x proxy:3128 %h %p`. It runs with
+  `sh -c` on this computer (`%h`, `%p`, `%r` are the address, port and user, `%%` a percent sign),
+  its error output goes to the log and explains a failed connection, and it is ended when the
+  connection ends. A command you type in the server manager runs without a question. A
+  `ProxyCommand` from `~/.ssh/config` is shown with everything filled in and runs only after you
+  confirm it; exactly that text is remembered, and when the file changes it, you are asked again (a
+  reconnection never runs a changed command by itself). A proxy command and **Connect through**
+  exclude each other, as in OpenSSH.
 - The server's key is checked against two lists: the program's own list of known servers
   (`~/.config/rolidscp/known_hosts`) and `~/.ssh/known_hosts`, which the program only reads and never
   changes. A new key is added to the program's own list only after you confirm its fingerprint; a

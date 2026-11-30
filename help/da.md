@@ -201,13 +201,22 @@ det er markeret), knapperne og dialogerne deres navne.
   under de gemte servere i serverhåndteringen): `Host`-posterne i din `~/.ssh/config` uden jokertegn,
   kun til læsning. Filen læses igen, når håndteringen åbnes, og ved hver forbindelse, og den ændres
   aldrig. Der bruges `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`, `ProxyJump`,
-  `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` og `GlobalKnownHostsFile` (kun læst), med
+  `ProxyCommand` (se nedenfor), `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` og `GlobalKnownHostsFile` (kun læst), med
   `Host`, `Match` (`host`, `originalhost`, `user`, `localuser`, `all`) og `Include`, som i OpenSSH.
   En `Match exec`-blok springes over (den ville køre en kommando), og indstillinger, der ville svække
   kontrollen af servernøgler (`StrictHostKeyChecking no`, `UserKnownHostsFile /dev/null`, gamle
   algoritmer tilføjet med `+`), ignoreres: værten viser ⚠ og hvad der blev udeladt. Andre nøgleord
   skrives kun i loggen. **Gem som server** gør værten (og dens springservere) til en almindelig gemt
   server; filen ændrer den derefter ikke. Gemte servere tager aldrig noget fra filen.
+- **Proxykommando** (ProxyCommand i OpenSSH): en gemt server kan nås gennem en kommando i stedet
+  for en direkte forbindelse, for eksempel `nc -X connect -x proxy:3128 %h %p`. Den køres med
+  `sh -c` på denne computer (`%h`, `%p`, `%r` er adresse, port og bruger, `%%` et procenttegn),
+  dens fejloutput går i loggen og forklarer en mislykket forbindelse, og den afsluttes, når
+  forbindelsen slutter. En kommando, du skriver i serverhåndteringen, køres uden spørgsmål. En
+  `ProxyCommand` fra `~/.ssh/config` vises med alt udfyldt og køres først, når du bekræfter den;
+  præcis den tekst huskes, og når filen ændrer den, bliver du spurgt igen (en genforbindelse kører
+  aldrig selv en ændret kommando). En proxykommando og **Forbind via** udelukker hinanden, som i
+  OpenSSH.
 - Serverens nøgle kontrolleres mod to lister: programmets egen liste over kendte servere
   (`~/.config/rolidscp/known_hosts`) og `~/.ssh/known_hosts`, som programmet kun læser og aldrig
   ændrer. En ny nøgle tilføjes først til programmets egen liste, når du har bekræftet dens

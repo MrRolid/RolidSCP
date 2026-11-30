@@ -112,9 +112,6 @@ fn resolve(cfg: &Config, alias: &str, env: &Env, own_jump: bool, path: &mut Vec<
         return Err(tr!("{host} in ~/.ssh/config has too many jump hosts.", host = path[0].clone()));
     }
     let h = cfg.resolve(alias, env);
-    if h.proxy_command.is_some() {
-        return Err(tr!("{host} uses ProxyCommand, which this version cannot use yet.", host = alias));
-    }
     path.push(alias.to_owned());
     let mut prev: Option<Box<RemoteTarget>> = None;
     if own_jump {
@@ -151,8 +148,8 @@ fn resolve(cfg: &Config, alias: &str, env: &Env, own_jump: bool, path: &mut Vec<
 /// A `ProxyCommand` of the file runs only when `approved` says the user
 /// confirmed exactly its text (ADR 0012).
 pub fn apply(p: &mut ConnectParams, cfg: &Config, alias: &str, env: &Env, approved: &dyn Fn(&str) -> bool) {
-    let _ = approved;
     let h = cfg.resolve(alias, env);
+    p.proxy_command = h.proxy_command.as_ref().map(|c| rolid_ssh::ProxyCommand { command: c.clone(), approved: approved(c) });
     if !h.identity_files.is_empty() {
         p.identity_files = h.identity_files;
     }
@@ -202,18 +199,43 @@ fn shown(p: &Path, home: Option<&Path>) -> String {
 /// first key file of the host. Its jump hosts are saved too, or the saved
 /// servers already going to the same place are used. From then on the file
 /// does not change it. Returns the new servers, the host's own last.
-pub fn to_profiles(cfg: &Config, env: &Env, t: &RemoteTarget, name: &str, saved: &[Profile]) -> Vec<Profile> {
+///
+/// A saved server's command runs without a question, so a `ProxyCommand` of
+/// the file is copied only when the user has confirmed exactly it (ADR 0012).
+pub fn to_profiles(cfg: &Config, env: &Env, t: &RemoteTarget, name: &str, saved: &[Profile], approved: &dyn Fn(&str) -> bool) -> Result<Vec<Profile>, String> {
     let mut new = Vec::new();
-    save_one(cfg, env, t, Some(name), saved, &mut new);
-    new
+    save_one(cfg, env, t, Some(name), saved, &mut new, approved)?;
+    Ok(new)
 }
 
-fn save_one(cfg: &Config, env: &Env, t: &RemoteTarget, name: Option<&str>, saved: &[Profile], new: &mut Vec<Profile>) -> String {
-    let jump = t.jump.as_deref().map(|j| save_one(cfg, env, j, None, saved, new));
+fn save_one(
+    cfg: &Config,
+    env: &Env,
+    t: &RemoteTarget,
+    name: Option<&str>,
+    saved: &[Profile],
+    new: &mut Vec<Profile>,
+    approved: &dyn Fn(&str) -> bool,
+) -> Result<String, String> {
+    let jump = match t.jump.as_deref() {
+        Some(j) => Some(save_one(cfg, env, j, None, saved, new, approved)?),
+        None => None,
+    };
+    let proxy_command = match t.ssh_config.as_deref().and_then(|a| cfg.resolve(a, env).proxy_command) {
+        // Saved as typed text: its % would be read as tokens again.
+        Some(c) if approved(&c) => Some(c.replace('%', "%%")),
+        Some(_) => {
+            return Err(tr!(
+                "{host} uses a ProxyCommand that has not been confirmed yet: connect to it first and confirm the command, then save it.",
+                host = t.ssh_config.clone().unwrap_or_default()
+            ))
+        }
+        None => None,
+    };
     if name.is_none() {
         let same = |p: &&Profile| p.host == t.host && p.port == t.port && p.user == t.user && p.jump == jump;
         if let Some(p) = saved.iter().chain(new.iter()).find(same) {
-            return p.id.clone();
+            return Ok(p.id.clone());
         }
     }
     let key_path = t
@@ -230,11 +252,12 @@ fn save_one(cfg: &Config, env: &Env, t: &RemoteTarget, name: Option<&str>, saved
         user: t.user.clone(),
         key_path,
         jump,
+        proxy_command,
         ..Default::default()
     };
     let id = p.id.clone();
     new.push(p);
-    id
+    Ok(id)
 }
 
 #[cfg(test)]
@@ -373,7 +396,7 @@ mod tests {
         let e = env(d.path());
         let cfg = Config::read(&write(d.path(), FILE), &e);
         let t = target(&cfg, "web", &e).unwrap();
-        let new = to_profiles(&cfg, &e, &t, "web", &[]);
+        let new = to_profiles(&cfg, &e, &t, "web", &[], &|_| false).unwrap();
         assert_eq!(new.len(), 2);
         let (jump, web) = (&new[0], &new[1]);
         assert_eq!((jump.host.as_str(), jump.port, jump.user.as_str()), ("bastion.example.net", 2222, "jump"));
@@ -382,13 +405,12 @@ mod tests {
         assert_eq!(web.jump.as_deref(), Some(jump.id.as_str()));
         // A saved server going to the jump host already: used, not copied.
         let existing = new[0].clone();
-        let again = to_profiles(&cfg, &e, &t, "web 2", std::slice::from_ref(&existing));
+        let again = to_profiles(&cfg, &e, &t, "web 2", std::slice::from_ref(&existing), &|_| false).unwrap();
         assert_eq!(again.len(), 1);
         assert_eq!(again[0].jump.as_deref(), Some(existing.id.as_str()));
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
     fn a_proxy_command_of_the_file_runs_only_in_its_confirmed_text() {
         let d = tempfile::tempdir().unwrap();
         let e = env(d.path());
@@ -401,5 +423,9 @@ mod tests {
         assert_eq!(p.proxy_command, Some(rolid_ssh::ProxyCommand { command: expanded.into(), approved: false }));
         apply(&mut p, &cfg, "p", &e, &|c| c == expanded);
         assert_eq!(p.proxy_command, Some(rolid_ssh::ProxyCommand { command: expanded.into(), approved: true }));
+        // Saved as a server (where it runs without a question) only once confirmed.
+        assert!(to_profiles(&cfg, &e, &t, "p", &[], &|_| false).is_err());
+        let saved = to_profiles(&cfg, &e, &t, "p", &[], &|c| c == expanded).unwrap();
+        assert_eq!(saved[0].proxy_command.as_deref(), Some(expanded));
     }
 }

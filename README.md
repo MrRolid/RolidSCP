@@ -201,8 +201,11 @@ use it on data that matters: RolidSCP is beta software.
   `HostKeyAlias`, `ConnectTimeout`, the lists of known servers). `Match exec` blocks are skipped and
   settings that would weaken the key check are ignored, visibly. "Save as server" turns a host into
   an ordinary saved server; saved servers never take anything from the file.
-- `ProxyCommand` of your own, SOCKS and HTTP proxies (planned for 0.9.2) and importing sessions
-  from WinSCP or FileZilla are not supported yet.
+- **Proxy command** (`ProxyCommand`, since 0.9.2): a saved server can be reached through a command
+  run with `sh -c`, ended with the connection; a `ProxyCommand` of `~/.ssh/config` runs only after
+  you confirm its exact text. It excludes a jump host, as in OpenSSH.
+- SOCKS and HTTP proxies (planned for 0.9.2) and importing sessions from WinSCP or FileZilla are not
+  supported yet.
 - Saved passwords are in an encrypted vault (`vault.bin`, Argon2id + XChaCha20-Poly1305) behind a
   master password. Locking the vault (by hand or after the set time) does not close connections or
   stop transfers; it forgets the passwords kept for reconnecting. A reconnect then tries ssh-agent

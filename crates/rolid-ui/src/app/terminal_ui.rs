@@ -44,13 +44,38 @@ fn ssh_target_in(
     env: &rolid_ssh::ssh_config::Env,
     approved: &dyn Fn(&str) -> bool,
 ) -> Result<(SshTarget, Vec<std::path::PathBuf>), String> {
-    let _ = approved;
+    // The command ssh is given: a saved server's as typed (ssh expands its
+    // % tokens), the file's only in the confirmed text, its % doubled.
+    let command = |t: &rolid_config::RemoteTarget| -> Result<Option<String>, String> {
+        let Some(alias) = &t.ssh_config else {
+            return Ok(t.proxy_command.clone().filter(|c| !c.trim().is_empty() && !c.trim().eq_ignore_ascii_case("none")));
+        };
+        match cfg.resolve(alias, env).proxy_command {
+            None => Ok(None),
+            Some(c) if approved(&c) => Ok(Some(c.replace('%', "%%"))),
+            Some(_) => Err(tr!(
+                "The ProxyCommand of {host} in ~/.ssh/config has not been confirmed yet: connect to it in a panel first and confirm the command.",
+                host = alias.clone()
+            )),
+        }
+    };
     let mut user_lists: Option<Vec<std::path::PathBuf>> = None;
     let mut global: Option<Vec<std::path::PathBuf>> = None;
     if let Some(alias) = &t.ssh_config {
         let h = cfg.resolve(alias, env);
         user_lists = h.user_known_hosts;
         global = h.global_known_hosts;
+    }
+    let mut jumps = Vec::new();
+    for j in t.jumps() {
+        jumps.push(SshHop {
+            host: j.host.clone(),
+            port: j.port,
+            user: j.user.clone(),
+            key: j.key_path.clone(),
+            alias: j.ssh_config.clone(),
+            proxy_command: command(j)?,
+        });
     }
     let known_hosts = match user_lists {
         Some(l) => std::iter::once(terminal::own_known_hosts()).chain(l).collect(),
@@ -62,14 +87,10 @@ fn ssh_target_in(
         user: t.user.clone(),
         key: t.key_path.clone(),
         path,
-        jumps: t
-            .jumps()
-            .iter()
-            .map(|j| SshHop { host: j.host.clone(), port: j.port, user: j.user.clone(), key: j.key_path.clone(), alias: j.ssh_config.clone() })
-            .collect(),
+        jumps,
         alias: t.ssh_config.clone(),
         global_known_hosts: global,
-        proxy_command: None,
+        proxy_command: command(t)?,
     };
     Ok((target, known_hosts))
 }
@@ -240,7 +261,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): ProxyCommand in the terminal, ADR 0012"]
     fn the_terminal_runs_a_command_of_the_file_only_when_confirmed() {
         use rolid_ssh::ssh_config::{Config, Env};
         let env = Env { home: "/home/alex".into(), local_user: "alex".into() };
