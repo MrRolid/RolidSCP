@@ -7,7 +7,7 @@
 #   scripts/release/appimage-update-check.sh <old version> <expected new version> <empty folder>
 #   e.g.  appimage-update-check.sh 0.8.19 0.8.20 ~/aiu-test
 #
-# Changes nothing outside the folder; needs curl, sha256sum and (for the
+# Changes nothing outside the folder (temporary files go to its tmp/ too); needs curl, sha256sum and (for the
 # signature) gpg. The tool runs with --appimage-extract-and-run, so FUSE is
 # not needed. Run it after the new release is published.
 set -euo pipefail
@@ -25,7 +25,10 @@ if [ -n "$(ls -A)" ]; then
     echo "$DIR is not empty" >&2
     exit 1
 fi
-mkdir old new
+mkdir old new tmp
+# --appimage-extract-and-run unpacks the tool into TMPDIR and keeps it there
+# for the next run: keep it inside the folder, so deleting the folder is all.
+export TMPDIR=$PWD/tmp
 dl() { curl -fsSL --retry 3 -o "$2" "$1"; }
 
 echo "== the tool"
