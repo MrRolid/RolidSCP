@@ -163,6 +163,8 @@ tests are run again.
     when the desktop hid its target window at the release (KWin).
   - Found by the two-copies test: two copies trusting server keys at the same moment could add an
     empty line to the list (harmless). Fixed; the kill test now covers the trash too.
+  - Network cable pulled out on the test machine, 30 s and 5 min, during a 12 GiB upload through it
+    as the jump host: both times connected again through the jump host by itself, SHA-256 equal.
 - **0.9.2 SSH config and proxies:**
   - `~/.ssh/config`.
   - SOCKS5 and HTTP CONNECT proxies and `ProxyCommand`, also when they come from `~/.ssh/config`.
