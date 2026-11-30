@@ -3483,7 +3483,30 @@ mod preset_tests {
         assert_eq!(initial_conflict(s.copy_preset(), false), Some(Conflict::Overwrite));
         // Moves to a server compare checksums before deleting the source.
         assert!(rename_ui::verify_by_default(true));
-        assert!(!rename_ui::verify_by_default(false));
+    }
+
+    /// ADR 0020: a move between local folders (maybe two disks) checks the
+    /// copy by checksum by default too, and the choice is offered.
+    #[test]
+    #[ignore = "tests first (0.9.2): move verification by default, ADR 0020"]
+    fn a_move_between_local_folders_verifies_by_default() {
+        use std::sync::Arc;
+        let rt = crate::runtime();
+        let ctx = egui::Context::default();
+        let mut app = App::blank(&ctx, rt.handle().clone());
+        let dirs = [tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap()];
+        std::fs::write(dirs[0].path().join("f"), "x").unwrap();
+        let mut refs = Vec::new();
+        for (side, d) in dirs.iter().enumerate() {
+            let p = crate::pane::Pane::new(Arc::new(rolid_local::LocalFs), d.path().to_string_lossy().into_owned());
+            refs.push(app.push_tab(side, p, None, None));
+        }
+        let item = crate::pane::Target { dir: dirs[0].path().to_string_lossy().into_owned(), name: "f".into(), label: "f".into(), size: 1 };
+        app.open_move(refs[0], refs[1], dirs[1].path().to_string_lossy().into_owned(), vec![item]);
+        let Dialog::Move(f) = &app.dialog else { panic!("no move dialog") };
+        assert!(f.verify, "a local move does not verify by default");
+        assert!(rename_ui::verify_by_default(false));
+        assert!(rename_ui::verify_offered(f), "the choice is not shown for a local move");
     }
 }
 

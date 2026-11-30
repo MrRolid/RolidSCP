@@ -399,7 +399,7 @@ impl App {
                 }
                 conflict_choice(ui, &mut f.conflict, clock_note.as_deref());
             });
-            if f.by_copy {
+            if verify_offered(f) {
                 ui.horizontal(|ui| {
                     ui.checkbox(&mut f.verify, tr!("Verify by checksum before deleting the source"));
                     dialog::help(
@@ -532,6 +532,11 @@ impl App {
             verify,
         });
     }
+}
+
+/// Whether the move dialog shows "Verify by checksum before deleting the source".
+pub(super) fn verify_offered(f: &MoveForm) -> bool {
+    f.by_copy
 }
 
 /// "Verify by checksum before deleting the source" is on by default for moves
