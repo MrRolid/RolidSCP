@@ -8,7 +8,7 @@
 # second how much of the file has arrived, and what the program logs about
 # its connection. When the copy is whole it is compared by SHA-256.
 #
-#   scripts/bench/outage.sh [-d up|down] [-g GIB] [-l KIB_S] [-m MINUTES] BASE REMOTE_DIR OUT_DIR -- PROGRAM
+#   scripts/bench/outage.sh [-d up|down] [-g GIB] [-l KIB_S] [-m MINUTES] [-p PLAN] BASE REMOTE_DIR OUT_DIR -- PROGRAM
 #
 # BASE        an empty or missing folder here (the program's home, the source
 #             or the copy; deleted at the end)
@@ -19,6 +19,13 @@
 # GIB         size of the file (default 6), KIB_S the speed limit (default
 #             20480), MINUTES the most it may take (default 40)
 # PROGRAM     the program to start
+# PLAN        the outages by hand, timed by this script instead of "a fifth":
+#             WAIT:LENGTH,... in seconds, WAIT after the start of the transfer
+#             (then after the cable is back), LENGTH out. "180:30,240:300" =
+#             out for 30 s three minutes in, then 4 minutes later out for 5 min.
+#             At each moment a line "CUE: PULL THE CABLE OUT NOW" or "CUE: PLUG
+#             THE CABLE BACK IN NOW" is printed (a minute before: "CUE: in 60 s
+#             ..."), for whoever passes it on, and written to OUT_DIR/cues.tsv.
 #
 # The server, from the environment (nothing is written to ~/.ssh; the host
 # key must be in BIG_KNOWN_HOSTS already):
@@ -37,13 +44,14 @@
 # (scripts/bench/xinput.py). Processes are stopped by the PIDs they were
 # started with.
 set -euo pipefail
-WAY=up GIB=6 LIMIT=20480 MINUTES=40
-while getopts "d:g:l:m:" o; do
-  case $o in d) WAY=$OPTARG ;; g) GIB=$OPTARG ;; l) LIMIT=$OPTARG ;; m) MINUTES=$OPTARG ;; *) exit 2 ;; esac
+WAY=up GIB=6 LIMIT=20480 MINUTES=40 PLAN=
+while getopts "d:g:l:m:p:" o; do
+  case $o in d) WAY=$OPTARG ;; g) GIB=$OPTARG ;; l) LIMIT=$OPTARG ;; m) MINUTES=$OPTARG ;; p) PLAN=$OPTARG ;; *) exit 2 ;; esac
 done
 shift $((OPTIND - 1))
-[ $# -ge 5 ] && [ "$4" = -- ] || { sed -n '2,31p' "$0"; exit 2; }
+[ $# -ge 5 ] && [ "$4" = -- ] || { sed -n '2,45p' "$0"; exit 2; }
 case $WAY in up | down) ;; *) echo "-d up or -d down" >&2; exit 2 ;; esac
+[[ -z $PLAN || $PLAN =~ ^[0-9]+:[0-9]+(,[0-9]+:[0-9]+)*$ ]] || { echo "-p WAIT:LENGTH,... in seconds" >&2; exit 2; }
 : "${BIG_HOST:?}" "${BIG_USER:?}" "${BIG_KEY:?}" "${BIG_KNOWN_HOSTS:?}"
 BIG_PORT=${BIG_PORT:-22}
 BASE=$(realpath -m "$1"); RDIR=$2; OUT=$(realpath -m "$3"); PROGRAM=$(realpath "$5")
@@ -52,7 +60,7 @@ SIZE=$((GIB * 1024 * 1024 * 1024))
 case $RDIR in /*) ;; *) echo "REMOTE_DIR must be absolute" >&2; exit 2 ;; esac
 if [ -e "$BASE" ] && [ -n "$(ls -A "$BASE")" ]; then echo "$BASE is not empty" >&2; exit 1; fi
 mkdir -p "$BASE" "$OUT"
-rm -f "$OUT/action"
+rm -f "$OUT/action" "$OUT/cues.tsv"
 note() { echo "== $(date +%T) $*" >&2; }
 result() { echo -e "$1\t$2\t$3" | tee -a "$OUT/result.tsv"; }
 
@@ -167,13 +175,35 @@ result outage.size "$SIZE" B
 
 echo -e "time\tseconds\tbytes\tlog_lost\tlog_restored" >"$OUT/progress.tsv"
 t0=$(date +%s); acted=; done_at=; shots=0
+# The cues of the plan: "seconds after t0<TAB>text", in order.
+CUES=()
+if [ -n "$PLAN" ]; then
+  at=0; n=0
+  for step in ${PLAN//,/ }; do
+    n=$((n + 1)); wait_s=${step%%:*}; len=${step##*:}; at=$((at + wait_s))
+    [ "$wait_s" -ge 60 ] && CUES+=("$((at - 60))	in 60 s: pull the cable out (outage $n, $len s)")
+    CUES+=("$at	PULL THE CABLE OUT NOW (outage $n, $len s)")
+    at=$((at + len))
+    CUES+=("$at	PLUG THE CABLE BACK IN NOW (outage $n over)")
+  done
+  echo -e "time\tseconds\tcue" >"$OUT/cues.tsv"
+  note "plan: $PLAN (the cues follow as CUE: lines)"
+fi
+cue=0
 while :; do
   now=$(date +%s)
+  while [ "$cue" -lt "${#CUES[@]}" ] && [ "${CUES[$cue]%%	*}" -le $((now - t0)) ]; do
+    text=${CUES[$cue]#*	}
+    note "CUE: $text"
+    echo -e "$(date +%T)\t$((now - t0))\t$text" >>"$OUT/cues.tsv"
+    if [ -z "$acted" ] && [[ $text == PULL* ]]; then acted=$now; date +%T >"$OUT/action"; shot action; fi
+    cue=$((cue + 1))
+  done
   kill -0 "$APID" 2>/dev/null || { note "the program ended"; break; }
   got=$(size_now)
   lost=$(grep -c "connection .* lost" "$LOG" || true); back=$(grep -cE "connection .* restored" "$LOG" || true)
   echo -e "$(date +%T)\t$((now - t0))\t$got\t$lost\t$back" >>"$OUT/progress.tsv"
-  if [ -z "$acted" ] && [ "$got" -ge $((SIZE / 5)) ]; then
+  if [ -z "$PLAN" ] && [ -z "$acted" ] && [ "$got" -ge $((SIZE / 5)) ]; then
     acted=$now; date +%T >"$OUT/action"
     note "ACTION NOW (a fifth of the file is there)"
     shot action

@@ -55,6 +55,9 @@ ln -s usr/bin/rolidscp "$APPDIR/AppRun"
 # The libraries for systems that lack them (see the top of this file).
 LIBDIR=$APPDIR/usr/lib/rolidscp
 mkdir -p "$LIBDIR" "$APPDIR/usr/share/licenses/rolidscp/bundled"
+# package=version of every bundled library, for a rebuild with the same ones (CI).
+PKGLIST=target/appimage/bundled-packages.txt
+: > "$PKGLIST"
 # An empty keyboard data folder for systems without one (bundled_libs::prepare_env).
 mkdir -p "$APPDIR/usr/share/rolidscp/xkb"
 for lib in $(sed -n '/^pub const LIBS/,/^];/p' crates/rolid-ui/src/bundled_libs.rs | grep -oE 'lib[A-Za-z0-9_-]+\.so\.[0-9]+'); do
@@ -77,7 +80,9 @@ for lib in $(sed -n '/^pub const LIBS/,/^];/p' crates/rolid-ui/src/bundled_libs.
     # With the version: a security update of the system package between two
     # builds changes the AppImage (the reproducibility check then says why).
     echo "bundled $lib ($pkg $(dpkg-query -W -f '${Version}' "$pkg" 2>/dev/null))"
+    echo "$pkg=$(dpkg-query -W -f '${Version}' "$pkg")" >> "$PKGLIST"
 done
+sort -u -o "$PKGLIST" "$PKGLIST"
 
 SQUASHFS=$STAGE/rolidscp.squashfs
 rm -f "$SQUASHFS"

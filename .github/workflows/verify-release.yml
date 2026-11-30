@@ -1,0 +1,69 @@
+# After the release build of a tag: the published release checked from outside,
+# as a user would (scripts/release/check-published.sh: the files, the text, the
+# tag, the signature with the release key, the checksums), and the AppImage of
+# the release before updated to it with AppImageUpdate
+# (scripts/release/appimage-update-check.sh). Can also be started by hand for a
+# version. The same checks run on the test machine with
+# scripts/release/verify-release.sh.
+name: Verify release
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version to check, e.g. 0.9.1"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: The published release
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       startsWith(github.event.workflow_run.head_branch, 'v'))
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Version
+        id: version
+        env:
+          INPUT: ${{ inputs.version }}
+          TAG: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          V=${INPUT:-${TAG#v}}
+          if ! [[ $V =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::not a version: $V"
+            exit 1
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+      # The scripts of the default branch, all tags (the release notes and the key
+      # are read from the tag itself).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: The published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.version.outputs.version }}
+        run: scripts/release/check-published.sh "$V" "$RUNNER_TEMP/published"
+
+      - name: The AppImage update from the release before
+        env:
+          V: ${{ steps.version.outputs.version }}
+        run: |
+          PREV=$(git tag -l 'v*' --sort=-v:refname | grep -A1 -x "v$V" | sed -n 2p | sed 's/^v//')
+          if [ -z "$PREV" ]; then
+            echo "::error::no release before $V"
+            exit 1
+          fi
+          bash scripts/release/appimage-update-check.sh "$PREV" "$V" "$RUNNER_TEMP/update"
+          echo "### Release $V verified: files, signature, checksums, update from $PREV" >> "$GITHUB_STEP_SUMMARY"

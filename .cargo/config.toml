@@ -1,0 +1,10 @@
+# `cargo run` and `cargo test` never see the real home folder: the program and
+# the tests write their settings, logs, trash and known servers here instead
+# (target/test-home, deleted with `cargo clean`). Only for processes cargo
+# starts; an installed rolidscp uses the real home as usual.
+[env]
+HOME = { value = "target/test-home", relative = true, force = true }
+XDG_CONFIG_HOME = { value = "target/test-home/.config", relative = true, force = true }
+XDG_DATA_HOME = { value = "target/test-home/.local/share", relative = true, force = true }
+XDG_STATE_HOME = { value = "target/test-home/.local/state", relative = true, force = true }
+XDG_CACHE_HOME = { value = "target/test-home/.cache", relative = true, force = true }

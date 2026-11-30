@@ -1,0 +1,3 @@
+#!/bin/sh
+# See scripts/dev/git_checks.py.
+exec python3 "$(git rev-parse --show-toplevel)/scripts/dev/git_checks.py" pre-commit
