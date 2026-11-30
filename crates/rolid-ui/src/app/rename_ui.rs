@@ -50,8 +50,6 @@ pub(super) struct MoveForm {
     pub(super) conflict: Option<Conflict>,
     pub(super) src_production: bool,
     pub(super) dst_production: bool,
-    /// Through the transfer queue (another disk or server), not a rename.
-    pub(super) by_copy: bool,
     /// Compare the copy with the source by checksum before the source is deleted.
     pub(super) verify: bool,
     pub(super) focus: bool,
@@ -284,10 +282,6 @@ impl App {
         }
         let target = if items.len() == 1 { dst.fs.join(&dest, &items[0].name) } else { dest };
         let dst_production = dst.remote.as_ref().is_some_and(|r| r.production);
-        let by_copy = match (backend_key(src), backend_key(dst)) {
-            (Some(a), Some(b)) => a != b,
-            _ => true,
-        };
         let form = MoveForm {
             from,
             to,
@@ -296,9 +290,8 @@ impl App {
             conflict: initial_conflict(self.settings.copy_preset(), dst_production),
             src_production: src.remote.as_ref().is_some_and(|r| r.production),
             dst_production,
-            by_copy,
-            // On a server the copy is checked before the source goes.
-            verify: verify_by_default(dst.fs.is_remote()),
+            // The copy is checked before the source goes (ADR 0020).
+            verify: verify_by_default(),
             focus: true,
             error: None,
         };
@@ -399,16 +392,16 @@ impl App {
                 }
                 conflict_choice(ui, &mut f.conflict, clock_note.as_deref());
             });
-            if verify_offered(f) {
-                ui.horizontal(|ui| {
-                    ui.checkbox(&mut f.verify, tr!("Verify by checksum before deleting the source"));
-                    dialog::help(
-                        ui,
-                        tr!("After the copy, the source and the copy are read again and their checksums (BLAKE3) compared; the source is deleted only when they match. \
-                             Takes as long as reading both once more. On by default when moving to a server."),
-                    );
-                });
-            }
+            // Also on the same disk or server: a rename that fails (another
+            // file system) becomes a copy (ADR 0020).
+            ui.horizontal(|ui| {
+                ui.checkbox(&mut f.verify, tr!("Verify by checksum before deleting the source"));
+                dialog::help(
+                    ui,
+                    tr!("When the files have to be copied (another disk or server), the source and the copy are read again afterwards and their checksums (BLAKE3) compared; the source is deleted only when they match. \
+                         Takes as long as reading both once more. A rename on the same disk copies nothing and checks nothing. On by default."),
+                );
+            });
             let label = if production { tr!("Move on production") } else { tr!("Move") };
             let b = dialog::buttons(ui, [
                 dialog::confirm(Role::Move, label, production).enabled(f.conflict.is_some()),
@@ -534,13 +527,9 @@ impl App {
     }
 }
 
-/// Whether the move dialog shows "Verify by checksum before deleting the source".
-pub(super) fn verify_offered(f: &MoveForm) -> bool {
-    f.by_copy
-}
-
-/// "Verify by checksum before deleting the source" is on by default for moves
-/// to a server (from the disk or from another server).
-pub(super) fn verify_by_default(to_server: bool) -> bool {
-    to_server
+/// "Verify by checksum before deleting the source" is on by default for every
+/// move (ADR 0020); a rename does not use it. It is not saved: a user who
+/// turns it off turns it off for that move.
+pub(super) fn verify_by_default() -> bool {
+    true
 }

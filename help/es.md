@@ -125,8 +125,8 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   libre en el servidor.
 - Mover entre discos o servidores elimina un archivo de origen solo si no cambió durante la
   transferencia (tamaño y fecha de modificación) y la copia tiene el mismo tamaño. Con **Verificar
-  con suma de comprobación antes de eliminar el origen** (activado por defecto al mover a un
-  servidor) ambos se vuelven a leer y se comparan antes; una diferencia se avisa y el origen se
+  con suma de comprobación antes de eliminar el origen** (activado por defecto, también entre
+  discos locales) ambos se vuelven a leer y se comparan antes; una diferencia se avisa y el origen se
   queda.
 - **F2** o **Shift+F6** renombra directamente en la lista: se selecciona el nombre sin la extensión,
   **Enter** confirma, **Esc** cancela.

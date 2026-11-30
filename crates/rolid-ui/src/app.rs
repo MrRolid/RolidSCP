@@ -3481,14 +3481,13 @@ mod preset_tests {
         assert_eq!(initial_conflict(ConflictPreset::Newer, true), Some(Conflict::Newer));
         // Elsewhere the setting holds.
         assert_eq!(initial_conflict(s.copy_preset(), false), Some(Conflict::Overwrite));
-        // Moves to a server compare checksums before deleting the source.
-        assert!(rename_ui::verify_by_default(true));
+        // Moves compare checksums before deleting the source (ADR 0020).
+        assert!(rename_ui::verify_by_default());
     }
 
     /// ADR 0020: a move between local folders (maybe two disks) checks the
     /// copy by checksum by default too, and the choice is offered.
     #[test]
-    #[ignore = "tests first (0.9.2): move verification by default, ADR 0020"]
     fn a_move_between_local_folders_verifies_by_default() {
         use std::sync::Arc;
         let rt = crate::runtime();
@@ -3505,8 +3504,6 @@ mod preset_tests {
         app.open_move(refs[0], refs[1], dirs[1].path().to_string_lossy().into_owned(), vec![item]);
         let Dialog::Move(f) = &app.dialog else { panic!("no move dialog") };
         assert!(f.verify, "a local move does not verify by default");
-        assert!(rename_ui::verify_by_default(false));
-        assert!(rename_ui::verify_offered(f), "the choice is not shown for a local move");
     }
 }
 

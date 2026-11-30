@@ -118,7 +118,7 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   na serwerze.
 - Przenoszenie między dyskami lub serwerami usuwa plik źródłowy tylko wtedy, gdy nie zmienił się
   podczas transferu (rozmiar i czas modyfikacji), a kopia ma ten sam rozmiar. Z opcją **Sprawdź sumą
-  kontrolną przed usunięciem źródła** (domyślnie włączona przy przenoszeniu na serwer) oba pliki są
+  kontrolną przed usunięciem źródła** (domyślnie włączona, także między dyskami lokalnymi) oba pliki są
   najpierw ponownie odczytywane i porównywane; różnica jest zgłaszana, a źródło zostaje.
 - **F2** lub **Shift+F6** zmienia nazwę bezpośrednio na liście: nazwa bez rozszerzenia jest
   zaznaczona, **Enter** potwierdza, **Esc** anuluje.

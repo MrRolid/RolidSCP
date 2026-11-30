@@ -224,7 +224,7 @@ msgstr "Sobrescribir solo más antiguos"
 #: crates/rolid-config/src/lib.rs:736
 #: crates/rolid-ui/src/app/archive_ui.rs:348
 #: crates/rolid-ui/src/app/checksum_ui.rs:289
-#: crates/rolid-ui/src/app/rename_ui.rs:226
+#: crates/rolid-ui/src/app/rename_ui.rs:224
 #: crates/rolid-ui/src/app/unpack_ui.rs:543
 #: crates/rolid-ui/src/app.rs:3135
 msgid "Overwrite"
@@ -893,58 +893,58 @@ msgstr "keyboard-interactive con la respuesta del usuario"
 msgid "too many rounds of prompts"
 msgstr "demasiadas rondas de preguntas"
 
-#: crates/rolid-ssh/src/lib.rs:142
+#: crates/rolid-ssh/src/lib.rs:145
 msgid "unknown server key {host}:{port} ({algorithm}) {fingerprint}"
 msgstr "clave de servidor desconocida {host}:{port} ({algorithm}) {fingerprint}"
 
-#: crates/rolid-ssh/src/lib.rs:149
+#: crates/rolid-ssh/src/lib.rs:152
 msgid "WARNING: the key of server {host}:{port} has changed compared to {file}, line {line}! It may be a man-in-the-middle attack. Connection refused."
 msgstr "ADVERTENCIA: ¡la clave del servidor {host}:{port} ha cambiado respecto a {file}, línea {line}! Puede ser un ataque de intermediario. Conexión rechazada."
 
-#: crates/rolid-ssh/src/lib.rs:156
+#: crates/rolid-ssh/src/lib.rs:159
 msgid "The key of server {host}:{port} is marked as revoked in {file}, line {line}. Connection refused."
 msgstr "La clave del servidor {host}:{port} está marcada como revocada en {file}, línea {line}. Conexión rechazada."
 
-#: crates/rolid-ssh/src/lib.rs:163
+#: crates/rolid-ssh/src/lib.rs:166
 msgid "The lists of known servers disagree about server {host}:{port}: {knows}, line {knows_line}, has the key the server sent, but {other}, line {other_line}, has a different key of the same type. Connection refused. Find out from the server's administrator which key is right and delete the wrong line."
 msgstr "Las listas de servidores conocidos no coinciden sobre el servidor {host}:{port}: {knows}, línea {knows_line}, tiene la clave que envió el servidor, pero {other}, línea {other_line}, tiene otra clave del mismo tipo. Conexión rechazada. Pregunte al administrador del servidor qué clave es la correcta y borre la línea equivocada."
 
-#: crates/rolid-ssh/src/lib.rs:172
+#: crates/rolid-ssh/src/lib.rs:175
 msgid "login failed. {report}"
 msgstr "error de inicio de sesión. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:174
+#: crates/rolid-ssh/src/lib.rs:177
 msgid "login to the jump host {server} failed. {report}"
 msgstr "falló el inicio de sesión en el servidor de salto {server}. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:275
+#: crates/rolid-ssh/src/lib.rs:279
 msgid "cannot read the list of known servers {file}: {error}. Connection refused."
 msgstr "no se puede leer la lista de servidores conocidos {file}: {error}. Conexión rechazada."
 
-#: crates/rolid-ssh/src/lib.rs:335
-#: crates/rolid-ssh/src/lib.rs:458
-#: crates/rolid-ssh/src/lib.rs:696
+#: crates/rolid-ssh/src/lib.rs:347
+#: crates/rolid-ssh/src/lib.rs:471
+#: crates/rolid-ssh/src/lib.rs:709
 msgid "the connection timed out"
 msgstr "se agotó el tiempo de conexión"
 
-#: crates/rolid-ssh/src/lib.rs:345
-#: crates/rolid-ssh/src/lib.rs:695
+#: crates/rolid-ssh/src/lib.rs:357
+#: crates/rolid-ssh/src/lib.rs:708
 msgid "connection failed: {error}"
 msgstr "error de conexión: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:356
+#: crates/rolid-ssh/src/lib.rs:368
 msgid "jump host {server}: {error}"
 msgstr "servidor de salto {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:451
+#: crates/rolid-ssh/src/lib.rs:464
 msgid "the jump host {jump} could not connect to {server}: {error}"
 msgstr "el servidor de salto {jump} no pudo conectar con {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:590
+#: crates/rolid-ssh/src/lib.rs:603
 msgid "the command on the server did not answer within {n} s"
 msgstr "el comando en el servidor no respondió en {n} s"
 
-#: crates/rolid-ssh/src/lib.rs:895
+#: crates/rolid-ssh/src/lib.rs:908
 msgid "{name}: unexpected answer from the server"
 msgstr "{name}: respuesta inesperada del servidor"
 
@@ -1522,7 +1522,7 @@ msgstr[1] "Se omitirán {n} elementos (se indican en el resumen final):"
 #: crates/rolid-ui/src/app/ctx_ui.rs:436
 #: crates/rolid-ui/src/app/drop_ui.rs:581
 #: crates/rolid-ui/src/app/newfile_ui.rs:109
-#: crates/rolid-ui/src/app/rename_ui.rs:372
+#: crates/rolid-ui/src/app/rename_ui.rs:365
 #: crates/rolid-ui/src/app/terminal_ui.rs:162
 #: crates/rolid-ui/src/app.rs:2879
 #: crates/rolid-ui/src/app.rs:2938
@@ -2257,7 +2257,7 @@ msgid "Large transfer (more than {files} files or {size})."
 msgstr "Transferencia grande (más de {files} archivos o {size})."
 
 #: crates/rolid-ui/src/app/drop_ui.rs:594
-#: crates/rolid-ui/src/app/rename_ui.rs:387
+#: crates/rolid-ui/src/app/rename_ui.rs:380
 #: crates/rolid-ui/src/app/unpack_ui.rs:527
 #: crates/rolid-ui/src/app.rs:2881
 msgid "Existing files"
@@ -2783,25 +2783,25 @@ msgstr "Cancelar"
 msgid "{error} (the server asks for more information)"
 msgstr "{error} (el servidor pide más información)"
 
-#: crates/rolid-ui/src/app/link_ui.rs:586
+#: crates/rolid-ui/src/app/link_ui.rs:587
 msgid "{m} min {s} s"
 msgstr "{m} min {s} s"
 
-#: crates/rolid-ui/src/app/link_ui.rs:588
+#: crates/rolid-ui/src/app/link_ui.rs:589
 msgid "{h} h {m} min"
 msgstr "{h} h {m} min"
 
-#: crates/rolid-ui/src/app/link_ui.rs:590
+#: crates/rolid-ui/src/app/link_ui.rs:591
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} día"
 msgstr[1] "{n} días"
 
-#: crates/rolid-ui/src/app/link_ui.rs:598
+#: crates/rolid-ui/src/app/link_ui.rs:599
 msgid "The clock of server {server} is {diff} ahead of this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "El reloj del servidor {server} va {diff} adelantado respecto a este equipo. Las fechas de los archivos modificados en él están desfasadas lo mismo, y «Sobrescribir solo más antiguos» puede decidir mal."
 
-#: crates/rolid-ui/src/app/link_ui.rs:604
+#: crates/rolid-ui/src/app/link_ui.rs:605
 msgid "The clock of server {server} is {diff} behind this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "El reloj del servidor {server} va {diff} atrasado respecto a este equipo. Las fechas de los archivos modificados en él están desfasadas lo mismo, y «Sobrescribir solo más antiguos» puede decidir mal."
 
@@ -2881,8 +2881,8 @@ msgstr "Mover al otro panel"
 
 #: crates/rolid-ui/src/app/menu.rs:124
 #: crates/rolid-ui/src/app/places.rs:189
-#: crates/rolid-ui/src/app/rename_ui.rs:187
-#: crates/rolid-ui/src/app/rename_ui.rs:195
+#: crates/rolid-ui/src/app/rename_ui.rs:185
+#: crates/rolid-ui/src/app/rename_ui.rs:193
 #: crates/rolid-ui/src/pane/views.rs:334
 msgid "Rename"
 msgstr "Renombrar"
@@ -4116,101 +4116,101 @@ msgstr "Color personalizado (16M tonos)"
 msgid "Hex:"
 msgstr "Hex:"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:119
+#: crates/rolid-ui/src/app/rename_ui.rs:117
 msgid "Renaming “{from}” to “{to}” failed: {error}"
 msgstr "Error al renombrar «{from}» a «{to}»: {error}"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:188
+#: crates/rolid-ui/src/app/rename_ui.rs:186
 msgid "“{from}”  →  “{to}”"
 msgstr "«{from}»  →  «{to}»"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:190
+#: crates/rolid-ui/src/app/rename_ui.rs:188
 msgid "⚠ This is a PRODUCTION server."
 msgstr "⚠ Este es un servidor de PRODUCCIÓN."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:194
+#: crates/rolid-ui/src/app/rename_ui.rs:192
 msgid "Really rename on the production server? (Enter does not confirm here.)"
 msgstr "¿Renombrar realmente en el servidor de producción? (Enter no confirma aquí.)"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:205
+#: crates/rolid-ui/src/app/rename_ui.rs:203
 msgid "“{name}” already exists in this folder (a folder)."
 msgstr "«{name}» ya existe en esta carpeta (una carpeta)."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:207
+#: crates/rolid-ui/src/app/rename_ui.rs:205
 msgid "“{name}” already exists in this folder (a file)."
 msgstr "«{name}» ya existe en esta carpeta (un archivo)."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:213
+#: crates/rolid-ui/src/app/rename_ui.rs:211
 msgid "A folder cannot be renamed over an existing item. Choose a different name."
 msgstr "Una carpeta no se puede renombrar sobre un elemento existente. Elija otro nombre."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:215
+#: crates/rolid-ui/src/app/rename_ui.rs:213
 msgid "A file cannot overwrite a folder. Choose a different name."
 msgstr "Un archivo no puede sobrescribir una carpeta. Elija otro nombre."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:224
+#: crates/rolid-ui/src/app/rename_ui.rs:222
 msgid "File “{name}” already exists in this folder. Overwrite it?"
 msgstr "El archivo «{name}» ya existe en esta carpeta. ¿Sobrescribirlo?"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:225
+#: crates/rolid-ui/src/app/rename_ui.rs:223
 msgid "An overwritten file cannot be restored. Enter does not confirm here."
 msgstr "Un archivo sobrescrito no se puede recuperar. Enter no confirma aquí."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:270
+#: crates/rolid-ui/src/app/rename_ui.rs:268
 msgid "Cannot move out of an archive (it is read-only), only copy out of it: opening Copy (F5)."
 msgstr "No se puede mover fuera de un archivo comprimido (es de solo lectura), solo copiar: se abre Copiar (F5)."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:275
+#: crates/rolid-ui/src/app/rename_ui.rs:273
 #: crates/rolid-ui/src/app.rs:1384
 msgid "The target panel shows search results: open a folder in it first."
 msgstr "El panel de destino muestra resultados de búsqueda: abra antes una carpeta en él."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:278
+#: crates/rolid-ui/src/app/rename_ui.rs:276
 msgid "Cannot move into an archive"
 msgstr "No se puede mover a un archivo comprimido"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:327
-#: crates/rolid-ui/src/app/rename_ui.rs:412
+#: crates/rolid-ui/src/app/rename_ui.rs:320
+#: crates/rolid-ui/src/app/rename_ui.rs:405
 #: crates/rolid-ui/src/app/vault_ui.rs:819
 msgid "Move"
 msgstr "Mover"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:329
+#: crates/rolid-ui/src/app/rename_ui.rs:322
 msgid "Move “{name}” to {disk}:"
 msgstr "Mover «{name}» a {disk}:"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:331
+#: crates/rolid-ui/src/app/rename_ui.rs:324
 msgid "Move {n} item to {disk}:"
 msgid_plural "Move {n} items to {disk}:"
 msgstr[0] "Mover {n} elemento a {disk}:"
 msgstr[1] "Mover {n} elementos a {disk}:"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:337
+#: crates/rolid-ui/src/app/rename_ui.rs:330
 msgid "On the same disk or server the items are only renamed. Otherwise they are copied through the transfer queue and the source is deleted only after a successful finish (a file that does not have the same size in the target stays)."
 msgstr "En el mismo disco o servidor los elementos solo se renombran. Si no, se copian mediante la cola de transferencias y el origen se elimina solo tras terminar correctamente (un archivo que no tenga el mismo tamaño en el destino se conserva)."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:351
+#: crates/rolid-ui/src/app/rename_ui.rs:344
 #: crates/rolid-ui/src/app.rs:2873
 msgid "Browse…"
 msgstr "Examinar…"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:356
+#: crates/rolid-ui/src/app/rename_ui.rs:349
 msgid "The end of the path is the name the item will have in the target (you can change it). A slash at the end = into that folder under the same name."
 msgstr "El final de la ruta es el nombre que tendrá el elemento en el destino (puede cambiarlo). Una barra al final = dentro de esa carpeta con el mismo nombre."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:363
+#: crates/rolid-ui/src/app/rename_ui.rs:356
 msgid "⚠ Both the source and the target are PRODUCTION servers."
 msgstr "⚠ Tanto el origen como el destino son servidores de PRODUCCIÓN."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:364
+#: crates/rolid-ui/src/app/rename_ui.rs:357
 msgid "⚠ The source is a PRODUCTION server: the files will disappear from it."
 msgstr "⚠ El origen es un servidor de PRODUCCIÓN: los archivos desaparecerán de él."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:365
+#: crates/rolid-ui/src/app/rename_ui.rs:358
 msgid "⚠ The target is a PRODUCTION server."
 msgstr "⚠ El destino es un servidor de PRODUCCIÓN."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:392
+#: crates/rolid-ui/src/app/rename_ui.rs:385
 #: crates/rolid-ui/src/app/unpack_ui.rs:532
 #: crates/rolid-ui/src/app.rs:2886
 msgid "⚠ {n} item already exists in the target. What to do with existing files?"
@@ -4218,27 +4218,27 @@ msgid_plural "⚠ {n} items already exist in the target. What to do with existin
 msgstr[0] "⚠ {n} elemento ya existe en el destino. ¿Qué hacer con los archivos existentes?"
 msgstr[1] "⚠ {n} elementos ya existen en el destino. ¿Qué hacer con los archivos existentes?"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:404
+#: crates/rolid-ui/src/app/rename_ui.rs:398
 msgid "Verify by checksum before deleting the source"
 msgstr "Verificar con suma de comprobación antes de eliminar el origen"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:407
-msgid "After the copy, the source and the copy are read again and their checksums (BLAKE3) compared; the source is deleted only when they match. Takes as long as reading both once more. On by default when moving to a server."
-msgstr "Tras la copia se vuelven a leer el origen y la copia y se comparan sus sumas de comprobación (BLAKE3); el origen se elimina solo si coinciden. Tarda lo mismo que leer ambos una vez más. Activado por defecto al mover a un servidor."
+#: crates/rolid-ui/src/app/rename_ui.rs:401
+msgid "When the files have to be copied (another disk or server), the source and the copy are read again afterwards and their checksums (BLAKE3) compared; the source is deleted only when they match. Takes as long as reading both once more. A rename on the same disk copies nothing and checks nothing. On by default."
+msgstr "Cuando hay que copiar los archivos (otro disco u otro servidor), después se vuelven a leer el origen y la copia y se comparan sus sumas de comprobación (BLAKE3); el origen solo se borra si coinciden. Tarda lo mismo que leer ambos una vez más. Un cambio de nombre en el mismo disco no copia ni comprueba nada. Activado de forma predeterminada."
 
-#: crates/rolid-ui/src/app/rename_ui.rs:412
+#: crates/rolid-ui/src/app/rename_ui.rs:405
 msgid "Move on production"
 msgstr "Mover en producción"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:473
+#: crates/rolid-ui/src/app/rename_ui.rs:466
 msgid "Moving “{name}”: {error}"
 msgstr "Moviendo «{name}»: {error}"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:510
+#: crates/rolid-ui/src/app/rename_ui.rs:503
 msgid "Moving {name} → {target}"
 msgstr "Moviendo {name} → {target}"
 
-#: crates/rolid-ui/src/app/rename_ui.rs:512
+#: crates/rolid-ui/src/app/rename_ui.rs:505
 msgid "Moving {n} item → {target}"
 msgid_plural "Moving {n} items → {target}"
 msgstr[0] "Moviendo {n} elemento → {target}"
@@ -4712,17 +4712,17 @@ msgstr "Conectar"
 msgid "Save profile"
 msgstr "Guardar perfil"
 
-#: crates/rolid-ui/src/app/session.rs:1342
+#: crates/rolid-ui/src/app/session.rs:1348
 msgid "Cannot save the workspace: {error}"
 msgstr "No se puede guardar el espacio de trabajo: {error}"
 
-#: crates/rolid-ui/src/app/session.rs:1390
-#: crates/rolid-ui/src/app/session.rs:1403
+#: crates/rolid-ui/src/app/session.rs:1396
+#: crates/rolid-ui/src/app/session.rs:1409
 msgid "{name} (copy)"
 msgstr "{name} (copia)"
 
-#: crates/rolid-ui/src/app/session.rs:1395
-#: crates/rolid-ui/src/app/session.rs:1409
+#: crates/rolid-ui/src/app/session.rs:1401
+#: crates/rolid-ui/src/app/session.rs:1415
 msgid "{name} (copy {n})"
 msgstr "{name} (copia {n})"
 

@@ -116,8 +116,8 @@ o beta verzi.
   ignorují. Složky dostanou práva, ale ne čas; vlastník se nekopíruje.
 - Přesun mezi různými disky nebo servery je kopie a následné smazání zdrojů. Zdroje se smažou jen po
   úspěchu celé kopie a každý soubor jen tehdy, když má pořád velikost a čas změny z doby čtení a cíl má
-  stejnou velikost. S volbou *Před smazáním zdroje ověřit kontrolním součtem* (při přesunu na server
-  výchozí zapnuto, v dialogu přesunu jde vypnout) se oba soubory nejdřív znovu přečtou a porovnají se
+  stejnou velikost. S volbou *Před smazáním zdroje ověřit kontrolním součtem* (ve výchozím stavu
+  zapnuto, od 0.9.2 i mezi místními disky, v dialogu přesunu jde vypnout) se oba soubory nejdřív znovu přečtou a porovnají se
   jejich součty BLAKE3. Soubor, který se změnil nebo jehož kopie se liší, zůstane ve zdroji a konec
   přesunu to ohlásí. Změnu ve stejné sekundě, která zachová velikost, pozná jen kontrolní součet. Když
   kopie selže, nic se nesmaže; už zkopírované soubory v cíli zůstanou.

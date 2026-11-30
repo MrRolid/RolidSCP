@@ -125,8 +125,8 @@ use it on data that matters: RolidSCP is beta software.
 - A move between different disks or servers is a copy followed by deleting the sources. The sources
   are deleted only when the whole copy succeeded, and each file only when its size and modification
   time are still those it had when it was read, and the target has the same size. With *Verify by
-  checksum before deleting the source* (on by default when moving to a server, can be turned off in
-  the move dialog) both files are read again and their BLAKE3 checksums compared first. A file that
+  checksum before deleting the source* (on by default, also between local disks since 0.9.2, can be
+  turned off in the move dialog) both files are read again and their BLAKE3 checksums compared first. A file that
   changed or whose copy differs stays in the source, and the end of the move says so. A change
   within the same second that keeps the size is noticed only by the checksum. When the copy fails,
   nothing is deleted; files already copied stay in the target.

@@ -114,7 +114,7 @@ om det er merket), knappene og dialogene sine navn.
   "Failure"; programmet ser da på den ledige plassen på serveren.
 - Flytting mellom disker eller servere sletter en kildefil bare når den ikke ble endret under
   overføringen (størrelse og endringstid) og kopien har samme størrelse. Med **Kontroller med
-  kontrollsum før kilden slettes** (slått på som standard ved flytting til en server) leses begge på
+  kontrollsum før kilden slettes** (slått på som standard, også mellom lokale disker) leses begge på
   nytt og sammenlignes først; en forskjell meldes, og kilden blir.
 - **F2** eller **Shift+F6** gir nytt navn direkte i listen: navnet uten filendelse er merket,
   **Enter** bekrefter, **Esc** avbryter.

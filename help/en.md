@@ -114,7 +114,7 @@ and whether it is selected), the buttons and dialogs their names.
   reports only "Failure"; the program then looks at the free space on the server to tell.
 - Moving between disks or servers deletes a source file only when it did not change during the
   transfer (size and modification time) and the copy has the same size. With **Verify by checksum
-  before deleting the source** (on by default when moving to a server) both are read again and
+  before deleting the source** (on by default, also between local disks) both are read again and
   compared first; a difference is reported and the source stays.
 - **F2** or **Shift+F6** renames right in the list: the name without the extension is selected,
   **Enter** confirms, **Esc** cancels.

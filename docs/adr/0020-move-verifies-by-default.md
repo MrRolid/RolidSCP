@@ -15,7 +15,10 @@ reason was not recorded.
 - The box starts **on** for every move that copies: to and from a server, between servers and
   between local disks.
 - A move that is a **rename** on the same file system (or on the same server) copies nothing and
-  so checks nothing; the box is shown greyed out there.
+  so checks nothing. The box is still shown there: whether a rename works is known only when it is
+  tried (two folders on one disk can be on two file systems), and a rename that fails becomes a
+  copy, which the box then checks. Up to 0.9.1 the box was not shown at all for a move between
+  two local folders, so such a move to another disk could not be checked.
 - The box is chosen per move and was never saved, so there is no older setting to keep: a user
   who turns it off turns it off for that move.
 

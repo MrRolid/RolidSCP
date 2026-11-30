@@ -110,7 +110,7 @@ označená), tlačítka a dialogy své názvy.
   program se pak podívá na volné místo na serveru.
 - Přesun mezi disky nebo servery smaže zdrojový soubor, jen když se během přenosu nezměnil (velikost
   a čas změny) a kopie má stejnou velikost. S volbou **Před smazáním zdroje ověřit kontrolním
-  součtem** (při přesunu na server výchozí zapnuto) se navíc oba znovu přečtou a porovnají; při
+  součtem** (ve výchozím stavu zapnuto, i mezi místními disky) se navíc oba znovu přečtou a porovnají; při
   rozdílu to program ohlásí a zdroj zůstane.
 - **F2** nebo **Shift+F6** přejmenuje přímo v seznamu: název bez přípony je vybraný, **Enter**
   potvrdí, **Esc** zruší.

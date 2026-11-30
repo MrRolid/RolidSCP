@@ -131,8 +131,8 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   libre sur le serveur.
 - Un déplacement entre disques ou serveurs ne supprime un fichier source que s’il n’a pas changé
   pendant le transfert (taille et date de modification) et que la copie a la même taille. Avec
-  **Vérifier par somme de contrôle avant de supprimer la source** (activé par défaut lors d’un
-  déplacement vers un serveur), les deux sont d’abord relus et comparés ; une différence est
+  **Vérifier par somme de contrôle avant de supprimer la source** (activé par défaut, aussi entre
+  disques locaux), les deux sont d’abord relus et comparés ; une différence est
   signalée et la source reste.
 - **F2** ou **Shift+F6** renomme directement dans la liste : le nom sans l'extension est sélectionné,
   **Enter** confirme, **Esc** annule.

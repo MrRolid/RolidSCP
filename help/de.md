@@ -125,8 +125,8 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   hat. Ein Server meldet oft nur „Failure“; das Programm prüft dann den freien Platz auf dem Server.
 - Verschieben zwischen Datenträgern oder Servern löscht eine Quelldatei nur, wenn sie sich während
   der Übertragung nicht geändert hat (Größe und Änderungszeit) und die Kopie dieselbe Größe hat. Mit
-  **Vor dem Löschen der Quelle per Prüfsumme prüfen** (beim Verschieben auf einen Server
-  standardmäßig an) werden beide zuvor erneut gelesen und verglichen; ein Unterschied wird gemeldet
+  **Vor dem Löschen der Quelle per Prüfsumme prüfen** (standardmäßig an, auch zwischen
+  lokalen Laufwerken) werden beide zuvor erneut gelesen und verglichen; ein Unterschied wird gemeldet
   und die Quelle bleibt.
 - **F2** oder **Shift+F6** benennt direkt in der Liste um: Der Name ohne Erweiterung ist markiert,
   **Enter** bestätigt, **Esc** bricht ab.
