@@ -227,6 +227,11 @@ pub fn decide(found: &[(PathBuf, Found)]) -> Verdict {
 
 /// Add the key of a server to the program's own list (never to `~/.ssh/known_hosts`).
 pub fn learn(path: &Path, host: &str, port: u16, key: &PublicKey) -> std::io::Result<()> {
+    learn_name(path, &host_port(host, port), key)
+}
+
+/// [`learn`] under a name as it is written in the list (`HostKeyAlias`).
+pub fn learn_name(path: &Path, name: &str, key: &PublicKey) -> std::io::Result<()> {
     use std::os::unix::fs::OpenOptionsExt;
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
@@ -246,7 +251,7 @@ pub fn learn(path: &Path, host: &str, port: u16, key: &PublicKey) -> std::io::Re
     if last[0] != b'\n' {
         text.push('\n');
     }
-    text.push_str(&format!("{} {line}\n", host_port(host, port)));
+    text.push_str(&format!("{name} {line}\n"));
     f.write_all(text.as_bytes())?;
     f.sync_all()
 }

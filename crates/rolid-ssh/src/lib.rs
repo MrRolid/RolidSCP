@@ -227,6 +227,7 @@ struct ClientHandler {
     known_hosts: Option<PathBuf>,
     known_hosts_read: Vec<PathBuf>,
     known_hosts_system: Vec<PathBuf>,
+    host_key_alias: Option<String>,
     verdict: Arc<Mutex<Option<HostKeyVerdict>>>,
     alive: Arc<Alive>,
 }
@@ -280,7 +281,10 @@ impl client::Handler for ClientHandler {
             // Host certificates are not supported yet.
             return Ok(false);
         };
-        let name = hostkeys::host_port(&self.host, self.port);
+        let name = match &self.host_key_alias {
+            Some(a) => a.clone(),
+            None => hostkeys::host_port(&self.host, self.port),
+        };
         let mut found = Vec::new();
         for p in self.known_hosts.iter().chain(&self.known_hosts_read) {
             match hostkeys::read(p) {
@@ -312,7 +316,11 @@ impl client::Handler for ClientHandler {
                 if self.accept_fingerprint.as_deref() == Some(fingerprint.as_str()) {
                     match &self.known_hosts {
                         Some(p) => {
-                            if let Err(e) = hostkeys::learn(p, &self.host, self.port, key) {
+                            let learned = match &self.host_key_alias {
+                                Some(a) => hostkeys::learn_name(p, a, key),
+                                None => hostkeys::learn(p, &self.host, self.port, key),
+                            };
+                            if let Err(e) = learned {
                                 tracing_warn(&format!("cannot write {}: {e}", p.display()));
                             }
                         }
@@ -382,7 +390,7 @@ fn jump_error(j: &ConnectParams, e: SshError) -> SshError {
 
 /// The key types the lists of known servers have for the server of `p`.
 fn known_types(p: &ConnectParams) -> Vec<keys::Algorithm> {
-    let name = hostkeys::host_port(&p.host, p.port);
+    let name = p.host_key_alias.clone().unwrap_or_else(|| hostkeys::host_port(&p.host, p.port));
     let mut v = Vec::new();
     for f in p.known_hosts.iter().chain(&p.known_hosts_read).chain(&p.known_hosts_system) {
         for a in hostkeys::known_types(&hostkeys::read(f).unwrap_or_default(), &name) {
@@ -401,6 +409,10 @@ fn tracing_warn(msg: &str) {
 /// How long a short check command on the server may run (see
 /// [`SshConnection::exec_probe`]).
 pub const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// How long a connection may take until the server answered, unless
+/// `ConnectTimeout` says otherwise.
+pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
 
 /// An authenticated SSH connection. Cheap to clone; multiple panels/tabs can
 /// share one connection (each opens its own channels).
@@ -446,10 +458,11 @@ impl SshConnection {
             known_hosts: p.known_hosts.clone(),
             known_hosts_read: p.known_hosts_read.clone(),
             known_hosts_system: p.known_hosts_system.clone(),
+            host_key_alias: p.host_key_alias.clone(),
             verdict: verdict.clone(),
             alive: alive.clone(),
         };
-        let deadline = tokio::time::Instant::now() + Duration::from_secs(20);
+        let deadline = tokio::time::Instant::now() + p.connect_timeout.unwrap_or(CONNECT_TIMEOUT);
         let (mut handle, peer, via) = match &p.via {
             None => {
                 // The TCP connection is opened here (not by russh) to learn which of

@@ -174,21 +174,24 @@ async fn a_system_list_that_cannot_be_read_is_skipped() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): HostKeyAlias, ADR 0010"]
 async fn a_host_key_alias_checks_and_saves_the_key_under_the_alias() {
     let dir = common::tmpdir("kh-alias");
-    let srv = common::start(common::ServerSpec::password_only(PW), &dir).await;
     let k = common::host_key().public_key().to_openssh().unwrap();
     let own = dir.join("own");
-    // Known under the alias only, not under the address and port.
+    // Known under the alias only, not under the address and port (one
+    // server per connection: the test server takes one).
+    let srv = common::start(common::ServerSpec::password_only(PW), &dir).await;
     std::fs::write(&own, format!("nas.example.com {k}\n")).unwrap();
     let mut p = params(srv.port, &own, &dir.join("none"), None);
     p.host_key_alias = Some("nas.example.com".into());
     SshConnection::connect(&p).await.map(|_| ()).expect("known under the alias");
     // Without the alias the same server is unknown.
-    p.host_key_alias = None;
-    assert!(matches!(SshConnection::connect(&p).await.map(|_| ()), Err(SshError::UnknownHostKey { .. })));
+    let srv = common::start(common::ServerSpec::password_only(PW), &dir).await;
+    let p = params(srv.port, &own, &dir.join("none"), None);
+    let r = SshConnection::connect(&p).await.map(|_| ());
+    assert!(matches!(r, Err(SshError::UnknownHostKey { .. })), "{r:?}");
     // An accepted key goes to the list under the alias.
+    let srv = common::start(common::ServerSpec::password_only(PW), &dir).await;
     let fresh = dir.join("fresh");
     let mut p = params(srv.port, &fresh, &dir.join("none"), Some(srv.fingerprint.clone()));
     p.host_key_alias = Some("other.example.com".into());
@@ -198,7 +201,6 @@ async fn a_host_key_alias_checks_and_saves_the_key_under_the_alias() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): ConnectTimeout, ADR 0010"]
 async fn connect_timeout_limits_a_server_that_never_answers() {
     // Takes the connection but never says anything.
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

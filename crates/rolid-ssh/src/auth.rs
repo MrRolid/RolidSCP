@@ -210,6 +210,8 @@ fn outcome(r: AuthResult) -> Outcome {
 fn load_keys(p: &ConnectParams, report: &mut Report) -> Result<Vec<(PathBuf, keys::PrivateKey)>, SshError> {
     let files: Vec<PathBuf> = match &p.key_path {
         Some(k) => vec![k.clone()],
+        // IdentityFile of ~/.ssh/config: instead of the default keys, as in OpenSSH.
+        None if !p.identity_files.is_empty() => p.identity_files.iter().filter(|f| f.exists()).cloned().collect(),
         None if p.skip_default_keys => vec![],
         None => std::env::home_dir()
             .map(|h| {
@@ -555,7 +557,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): IdentityFile, ADR 0010"]
     fn identity_files_are_tried_and_missing_ones_skipped() {
         let d = tempfile::tempdir().unwrap();
         let (a, b) = (d.path().join("id_a"), d.path().join("id_b"));
