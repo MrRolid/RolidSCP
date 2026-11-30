@@ -423,10 +423,35 @@ fn ssh_host_ui(ui: &mut egui::Ui, f: &mut ConnectForm) {
     }
 }
 
+/// The local user: `$USER`, `$LOGNAME`, `$USERNAME`, else the name of this
+/// process's user in `/etc/passwd` (as OpenSSH, which does not need the
+/// variables).
 pub fn default_user() -> String {
-    std::env::var("USER")
-        .or_else(|_| std::env::var("USERNAME"))
-        .unwrap_or_default()
+    for v in ["USER", "LOGNAME", "USERNAME"] {
+        if let Ok(u) = std::env::var(v) {
+            if !u.is_empty() {
+                return u;
+            }
+        }
+    }
+    passwd_name().unwrap_or_default()
+}
+
+#[cfg(unix)]
+fn passwd_name() -> Option<String> {
+    use std::os::unix::fs::MetadataExt;
+    let uid = std::fs::metadata("/proc/self").ok()?.uid().to_string();
+    let text = std::fs::read_to_string("/etc/passwd").ok()?;
+    text.lines().find_map(|l| {
+        let mut f = l.split(':');
+        let (name, _, id) = (f.next()?, f.next()?, f.next()?);
+        (id == uid).then(|| name.to_owned())
+    })
+}
+
+#[cfg(not(unix))]
+fn passwd_name() -> Option<String> {
+    None
 }
 
 impl App {
@@ -1406,7 +1431,12 @@ impl App {
                     });
                 });
             });
-            ui.add_enabled_ui(!f.busy && f.ssh_host.is_none(), |ui| {
+            // A host of ~/.ssh/config has none of these until it is saved.
+            let options = f.ssh_host.is_none();
+            ui.add_enabled_ui(!f.busy, |ui| {
+                if !options {
+                    return;
+                }
                 let heading = tr!("Options");
                 dialog::group(ui, &heading, |ui| {
                     ui.horizontal(|ui| {

@@ -178,10 +178,19 @@ pub fn note_text(n: &Note) -> String {
         NoteKind::Unreadable(e) => tr!("cannot read the file: {error}", error = e.clone()),
         NoteKind::IncludeTooDeep => tr!("Include nested too deep (a loop?)"),
     };
+    let file = shown(&n.file, dirs::home_dir().as_deref());
     if n.line > 0 {
-        format!("{}:{}: {what}", n.file.display(), n.line)
+        format!("{file}:{}: {what}", n.line)
     } else {
-        format!("{}: {what}", n.file.display())
+        format!("{file}: {what}")
+    }
+}
+
+/// A path under the home folder as `~/…`.
+fn shown(p: &Path, home: Option<&Path>) -> String {
+    match home.and_then(|h| p.strip_prefix(h).ok()) {
+        Some(rest) => format!("~/{}", rest.display()),
+        None => p.display().to_string(),
     }
 }
 
@@ -344,6 +353,14 @@ mod tests {
         assert_eq!(p.known_hosts, Some(own), "accepted keys still go to the program's own list");
         assert_eq!(p.known_hosts_read, [d.path().join(".ssh/k_hosts")], "UserKnownHostsFile replaces ~/.ssh/known_hosts, read only");
         assert_eq!(p.known_hosts_system, [PathBuf::from("/etc/ssh/k_global")]);
+    }
+
+    #[test]
+    fn files_under_home_are_shown_with_a_tilde() {
+        let home = Path::new("/home/alex");
+        assert_eq!(shown(Path::new("/home/alex/.ssh/config"), Some(home)), "~/.ssh/config");
+        assert_eq!(shown(Path::new("/etc/ssh/ssh_config"), Some(home)), "/etc/ssh/ssh_config");
+        assert_eq!(shown(Path::new("/home/alexandra/x"), Some(home)), "/home/alexandra/x");
     }
 
     #[test]
