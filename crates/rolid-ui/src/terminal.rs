@@ -114,6 +114,14 @@ pub struct SshTarget {
     pub path: String,
     /// The jump hosts, the nearest to the server first.
     pub jumps: Vec<SshHop>,
+    /// A host of `~/.ssh/config`: `ssh <alias>` with the file (ADR 0011);
+    /// `None`: a saved server, `ssh -F /dev/null` with every option given.
+    #[allow(dead_code)] // tests first: read once implemented
+    pub alias: Option<String>,
+    /// The system-wide lists of known servers, when the file names others
+    /// (`GlobalKnownHostsFile`); `None`: [`rolid_ssh::hostkeys::SYSTEM_KNOWN_HOSTS`].
+    #[allow(dead_code)] // tests first: read once implemented
+    pub global_known_hosts: Option<Vec<PathBuf>>,
 }
 
 /// A jump host on the way to the server.
@@ -123,6 +131,9 @@ pub struct SshHop {
     pub port: u16,
     pub user: String,
     pub key: Option<String>,
+    /// A host of `~/.ssh/config` (see [`SshTarget::alias`]).
+    #[allow(dead_code)] // tests first: read once implemented
+    pub alias: Option<String>,
 }
 
 /// `host:port` for `ssh -W` (an IPv6 address in brackets).
@@ -437,7 +448,7 @@ mod tests {
 
     #[test]
     fn the_proxy_command_quotes_for_sh_and_doubles_percent() {
-        let hop = |h: &str, p: u16, k: Option<&str>| SshHop { host: h.into(), port: p, user: "it's me".into(), key: k.map(Into::into) };
+        let hop = |h: &str, p: u16, k: Option<&str>| SshHop { host: h.into(), port: p, user: "it's me".into(), key: k.map(Into::into), alias: None };
         let kh = [PathBuf::from("/c/50%/kh")];
         let one = proxy_command(&[hop("jump.example", 2200, Some("/k/my key"))], ("10.0.0.5", 22), &kh);
         assert_eq!(
@@ -479,6 +490,7 @@ mod tests {
             port: s.port,
             user: s.user.clone(),
             key: Some(s.client_key.display().to_string()),
+            alias: None,
         };
         for jumps in [vec![hop(&b)], vec![hop(&b), hop(&c)]] {
             let t = SshTarget {
@@ -488,6 +500,8 @@ mod tests {
                 key: Some(a.client_key.display().to_string()),
                 path: "/".into(),
                 jumps,
+                alias: None,
+                global_known_hosts: None,
             };
             let mut cmd = ssh_command(&t, std::slice::from_ref(&kh), None);
             // Instead of the login shell: say where we are.
@@ -504,7 +518,7 @@ mod tests {
         }
         // A jump host whose key is not known: refused, never asked.
         std::fs::write(&kh, std::fs::read_to_string(&a.known_hosts).unwrap()).unwrap();
-        let t = SshTarget { host: "127.0.0.1".into(), port: a.port, user: a.user.clone(), key: Some(a.client_key.display().to_string()), path: "/".into(), jumps: vec![hop(&b)] };
+        let t = SshTarget { host: "127.0.0.1".into(), port: a.port, user: a.user.clone(), key: Some(a.client_key.display().to_string()), path: "/".into(), jumps: vec![hop(&b)], alias: None, global_known_hosts: None };
         let mut cmd = ssh_command(&t, std::slice::from_ref(&kh), None);
         *cmd.last_mut().unwrap() = "echo arrived".into();
         cmd.retain(|x| x != "-t");
@@ -515,18 +529,98 @@ mod tests {
 
     #[test]
     fn the_terminal_reads_the_system_lists_too() {
-        let t = SshTarget { host: "srv".into(), port: 22, user: "u".into(), key: None, path: "/".into(), jumps: Vec::new() };
+        let t = SshTarget { host: "srv".into(), port: 22, user: "u".into(), key: None, path: "/".into(), jumps: Vec::new(), alias: None, global_known_hosts: None };
         let joined = ssh_command(&t, &[PathBuf::from("/c/kh")], None).join(" ");
         assert!(joined.contains(r#"GlobalKnownHostsFile="/etc/ssh/ssh_known_hosts" "/etc/ssh/ssh_known_hosts2""#), "{joined}");
         assert!(!joined.contains("KnownHostsFile=/dev/null"), "{joined}");
-        let hop = SshHop { host: "jump".into(), port: 22, user: "u".into(), key: None };
+        let hop = SshHop { host: "jump".into(), port: 22, user: "u".into(), key: None, alias: None };
         let proxy = proxy_command(&[hop], ("srv", 22), &[PathBuf::from("/c/kh")]);
         assert!(proxy.contains("/etc/ssh/ssh_known_hosts2") && !proxy.contains("KnownHostsFile=/dev/null"), "{proxy}");
     }
 
     #[test]
+    #[ignore = "tests first (0.9.2): the terminal goes the way of the panel, ADR 0011"]
+    fn a_saved_server_does_not_read_ssh_config() {
+        let hop = SshHop { host: "jump.example.com".into(), port: 22, user: "u".into(), key: None, alias: None };
+        let t = SshTarget { host: "srv.example.com".into(), port: 22, user: "u".into(), key: None, path: "/".into(), jumps: vec![hop], alias: None, global_known_hosts: None };
+        let c = ssh_command(&t, &[PathBuf::from("/c/kh")], None);
+        assert_eq!(&c[..4], ["ssh", "-F", "/dev/null", "-t"], "{c:?}");
+        let proxy = c.iter().find(|a| a.starts_with("ProxyCommand=")).unwrap();
+        assert!(proxy.starts_with("ProxyCommand='ssh' '-F' '/dev/null' "), "{proxy}");
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.2): the terminal goes the way of the panel, ADR 0011"]
+    fn a_host_of_ssh_config_goes_by_its_alias_with_the_strict_check() {
+        let t = SshTarget {
+            host: "web.example.com".into(),
+            port: 2222,
+            user: "deploy".into(),
+            key: None,
+            path: "/".into(),
+            jumps: Vec::new(),
+            alias: Some("web".into()),
+            global_known_hosts: Some(vec![PathBuf::from("/etc/ssh/web_hosts")]),
+        };
+        let c = ssh_command(&t, &[PathBuf::from("/c/kh")], None);
+        let joined = c.join(" ");
+        assert!(!c.iter().any(|a| a == "-F" || a == "-p" || a == "-l" || a == "-i"), "the file says these: {c:?}");
+        assert_eq!(c[c.len() - 2], "web");
+        assert!(joined.contains("StrictHostKeyChecking=yes"), "{joined}");
+        assert!(joined.contains(r#"UserKnownHostsFile="/c/kh""#), "{joined}");
+        assert!(joined.contains(r#"GlobalKnownHostsFile="/etc/ssh/web_hosts""#), "{joined}");
+    }
+
+    /// OpenSSH itself resolves the command (`ssh -G`, nothing is connected):
+    /// the options of the command line win over the file, and the jump hosts
+    /// of the file are replaced by the program's own `ssh -W` chain, so a
+    /// `StrictHostKeyChecking no` of the file cannot reach them either.
+    #[test]
+    #[ignore = "tests first (0.9.2): the terminal goes the way of the panel, ADR 0011"]
+    fn openssh_takes_the_programs_options_over_the_file() {
+        if find_program("ssh").is_none() {
+            eprintln!("SKIP: no ssh");
+            return;
+        }
+        let d = tempfile::tempdir().unwrap();
+        let cfg = d.path().join("config");
+        std::fs::write(
+            &cfg,
+            "Host web\n  HostName web.example.com\n  ProxyJump bastion\n  StrictHostKeyChecking no\n  UserKnownHostsFile /dev/null\n\
+             Host bastion\n  HostName bastion.example.net\n  StrictHostKeyChecking no\n",
+        )
+        .unwrap();
+        let hop = SshHop { host: "bastion.example.net".into(), port: 22, user: "alex".into(), key: None, alias: Some("bastion".into()) };
+        let t = SshTarget {
+            host: "web.example.com".into(),
+            port: 22,
+            user: "alex".into(),
+            key: None,
+            path: "/".into(),
+            jumps: vec![hop],
+            alias: Some("web".into()),
+            global_known_hosts: None,
+        };
+        let kh = d.path().join("kh");
+        let mut c = ssh_command(&t, std::slice::from_ref(&kh), None);
+        c.pop();
+        c.retain(|a| a != "-t");
+        // Only for the test: this file instead of ~/.ssh/config, and print.
+        c.splice(1..1, ["-G".to_string(), "-F".to_string(), cfg.display().to_string()]);
+        let out = std::process::Command::new(&c[0]).args(&c[1..]).stdin(std::process::Stdio::null()).output().unwrap();
+        let text = String::from_utf8_lossy(&out.stdout).to_lowercase();
+        let value = |k: &str| text.lines().find_map(|l| l.strip_prefix(&format!("{k} "))).unwrap_or("").to_string();
+        assert_eq!(value("hostname"), "web.example.com", "{text}");
+        assert_eq!(value("stricthostkeychecking"), "true");
+        assert_eq!(value("userknownhostsfile"), kh.display().to_string().to_lowercase());
+        assert_eq!(value("proxyjump"), "", "the file's ProxyJump is not used");
+        let proxy = value("proxycommand");
+        assert!(proxy.contains("stricthostkeychecking=yes") && proxy.contains("'bastion'") && proxy.contains("web.example.com:22"), "{proxy}");
+    }
+
+    #[test]
     fn ssh_command_has_no_password() {
-        let t = SshTarget { host: "srv".into(), port: 2222, user: "u".into(), key: Some("/k/id".into()), path: "/var/www/it's".into(), jumps: Vec::new() };
+        let t = SshTarget { host: "srv".into(), port: 2222, user: "u".into(), key: Some("/k/id".into()), path: "/var/www/it's".into(), jumps: Vec::new(), alias: None, global_known_hosts: None };
         let kh = [PathBuf::from("/c/rolid scp/known_hosts"), PathBuf::from("/h/.ssh/known_hosts")];
         let c = ssh_command(&t, &kh, Some((Path::new("/usr/bin/rolidscp"), Path::new("/run/x/s"), "tok")));
         let joined = c.join(" ");

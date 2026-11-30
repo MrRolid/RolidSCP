@@ -56,8 +56,10 @@ impl App {
                     .target
                     .jumps()
                     .iter()
-                    .map(|j| SshHop { host: j.host.clone(), port: j.port, user: j.user.clone(), key: j.key_path.clone() })
+                    .map(|j| SshHop { host: j.host.clone(), port: j.port, user: j.user.clone(), key: j.key_path.clone(), alias: None })
                     .collect(),
+                alias: None,
+                global_known_hosts: None,
             },
             profiles: std::iter::once(r.target.profile.clone()).chain(r.target.jumps().iter().map(|j| j.profile.clone())).collect(),
             name,
