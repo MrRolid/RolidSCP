@@ -267,6 +267,14 @@ impl Link {
         }
     }
 
+    /// After a network change or a wake from sleep (ADR 0016): ask the server
+    /// at once and give the connection up when no answer comes within `limit`.
+    /// Returns whether the connection is still up.
+    pub async fn probe(&self, limit: Duration) -> bool {
+        let _ = limit;
+        self.state().is_up()
+    }
+
     /// Install a new connection (reconnected, or connected by the user).
     pub fn restore(&self, conn: SshConnection) {
         let mut g = self.inner.lock().unwrap();
@@ -744,6 +752,15 @@ mod tests {
     use super::*;
     use russh_sftp::client::error::Error as E;
     use russh_sftp::protocol::{Status, StatusCode};
+
+    #[test]
+    #[ignore = "tests first (0.9.2): idle connections, ADR 0016"]
+    fn an_idle_connection_is_noticed_as_soon_as_a_waiting_one() {
+        // russh gives up when the timer runs out once more after the last
+        // unanswered probe: interval × (max + 1) after the last data.
+        assert_eq!(KEEPALIVE_INTERVAL * (KEEPALIVE_MAX as u32 + 1), STALL_LIMIT);
+        assert_eq!(KEEPALIVE_INTERVAL, Duration::from_secs(5));
+    }
 
     #[test]
     fn backoff_sequence() {

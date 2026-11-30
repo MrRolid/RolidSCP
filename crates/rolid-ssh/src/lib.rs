@@ -19,6 +19,7 @@ pub mod auth;
 pub mod clock;
 pub mod hostkeys;
 pub mod link;
+pub mod netwatch;
 mod upload;
 pub use auth::{KbdPrompter, KbdRequest};
 pub use link::{Attempt, Link, LinkState, NeedUser, RemoteFs};
