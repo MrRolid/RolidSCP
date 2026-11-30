@@ -20,7 +20,6 @@ async fn env(name: &str, keepalive: Option<(Duration, usize)>) -> Option<(sshd::
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "tests first (0.9.2): idle connections, ADR 0016"]
 async fn an_idle_connection_on_a_dead_line_is_lost_within_the_stall_limit() {
     // The program's own keepalive (no override).
     let Some((_srv, proxy, link)) = env("idle", None).await else { return };
@@ -36,7 +35,6 @@ async fn an_idle_connection_on_a_dead_line_is_lost_within_the_stall_limit() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "tests first (0.9.2): idle connections, ADR 0016"]
 async fn a_probe_gives_up_a_dead_connection_at_once() {
     // A keepalive of 3 minutes: only the probe can notice it in time.
     let Some((_srv, proxy, link)) = env("probe-dead", Some((Duration::from_secs(60), 3))).await else { return };

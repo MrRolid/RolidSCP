@@ -205,6 +205,10 @@ označená), tlačítka a dialogy své názvy.
   se naváže znovu (krátká zkouška po 5 sekundách odliší pomalý server od mrtvé linky). V prvních
   třech minutách po výpadku se to zkouší každých pár sekund, pak každých 10 sekund, po deseti
   minutách každých 30 sekund. Nahrávání pokračuje od poslední části, kterou server potvrdil.
+- Hlídá se i spojení, na které nic nečeká (nečinné okno): když server 15 sekund neodpoví, bere se
+  jako ztracené a naváže se znovu. Po změně sítě (jiná Wi-Fi, zapojený nebo vytažený kabel, VPN) a po
+  probuzení počítače se program zeptá všech serverů hned a spojení, které do 5 sekund neodpoví,
+  naváže znovu.
 - Totéž platí, když je síťový kabel na několik minut vytažený nebo server usne: program to zkouší
   dál a přenos pokračuje, jakmile je server znovu dostupný.
 - Na serveru bez shellu nebo bez některých nástrojů (`du`, `find`, `df`, `sha256sum`, třeba BusyBox

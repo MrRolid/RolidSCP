@@ -215,6 +215,10 @@ om det er merket), knappene og dialogene sine navn.
   server fra en død linje). De første tre minuttene etter et brudd prøves det med noen få sekunders
   mellomrom, deretter hvert 10. sekund, etter ti minutter hvert 30. sekund. En opplasting fortsetter
   fra den siste delen serveren bekreftet.
+- En forbindelse som ingenting venter på (et vindu i ro), sjekkes også: svarer ikke serveren på
+  15 sekunder, regnes den som tapt og opprettes på nytt. Etter en endring i nettverket (et annet
+  Wi-Fi, en kabel satt i eller tatt ut, en VPN) og når datamaskinen våkner fra hvilemodus, spørres
+  alle servere med en gang, og en forbindelse som ikke svarer innen 5 sekunder, opprettes på nytt.
 - Det samme gjelder når nettverkskabelen er trukket ut i flere minutter eller serveren går i
   hvilemodus: programmet fortsetter å prøve, og overføringen fortsetter så snart serveren kan nås
   igjen.

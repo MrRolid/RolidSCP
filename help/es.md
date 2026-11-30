@@ -235,6 +235,11 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   distingue un servidor lento de una línea muerta). En los tres primeros minutos tras un corte se
   intenta cada pocos segundos, luego cada 10 segundos y, pasados diez minutos, cada 30 segundos. Una
   subida continúa desde la última parte que el servidor confirmó.
+- También se vigila una conexión que nada espera (una ventana inactiva): si el servidor no responde
+  durante 15 segundos, se da por perdida y se vuelve a establecer. Tras un cambio de red (otra Wi-Fi,
+  un cable conectado o desconectado, una VPN) y cuando el equipo despierta de la suspensión, se
+  pregunta a todos los servidores en el acto, y una conexión que no responde en 5 segundos se vuelve a
+  establecer.
 - Lo mismo vale cuando el cable de red está desconectado durante minutos o el servidor se suspende:
   el programa sigue intentándolo y la transferencia continúa en cuanto el servidor vuelve a estar
   accesible.

@@ -21,6 +21,11 @@ tracing = "0.1"
 zeroize = "1.9.1"
 tokio = { version = "1.54.1", features = ["fs", "io-util", "rt", "net", "sync", "time", "macros"] }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# Network changes (netlink) and wakes from sleep (CLOCK_BOOTTIME), ADR 0016;
+# the version the UI already uses.
+rustix = { version = "1.1.6", features = ["net", "time"] }
+
 [dev-dependencies]
 rolid-local = { path = "../rolid-local" }
 rolid-edit = { path = "../rolid-edit" }

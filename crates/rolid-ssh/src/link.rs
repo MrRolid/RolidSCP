@@ -25,14 +25,17 @@ use tokio::io::{AsyncRead, AsyncWrite};
 
 use crate::{SftpFs, SshConnection};
 
-/// SSH keepalive: a probe every 15 s…
-pub const KEEPALIVE_INTERVAL: Duration = Duration::from_secs(15);
-/// …and the connection counts as dead after 3 unanswered probes.
-pub const KEEPALIVE_MAX: usize = 3;
+/// SSH keepalive: a probe after 5 s without anything from the server…
+pub const KEEPALIVE_INTERVAL: Duration = Duration::from_secs(5);
+/// …and russh gives the connection up when the interval runs out once more
+/// after this many unanswered probes: 5 s × (2 + 1) = 15 s, the same as
+/// [`STALL_LIMIT`] (ADR 0016). Up to 0.9.1 it was 15 s × 3, which russh made
+/// 60 s, not the 45 s the comments said.
+pub const KEEPALIVE_MAX: usize = 2;
 
 /// A transfer that gets nothing from the server for this long (no data, no
 /// answer to a ping sent after a third of it) counts the connection as dead
-/// and it is made again at once. The keepalive alone needs 45 s; a line that is
+/// and it is made again at once. The keepalive alone needed 60 s up to 0.9.1; a line that is
 /// up only for moments between outages (8 s up, 30 s down) was never used.
 pub const STALL_LIMIT: Duration = Duration::from_secs(15);
 
@@ -271,8 +274,13 @@ impl Link {
     /// at once and give the connection up when no answer comes within `limit`.
     /// Returns whether the connection is still up.
     pub async fn probe(&self, limit: Duration) -> bool {
-        let _ = limit;
-        self.state().is_up()
+        let Some((gen, conn)) = self.current() else { return false };
+        if conn.answers_within(limit).await {
+            return true;
+        }
+        conn.abandon();
+        self.mark_lost(gen, txt!("the server did not answer within {seconds} s", seconds = limit.as_secs().to_string()));
+        false
     }
 
     /// Install a new connection (reconnected, or connected by the user).
@@ -754,7 +762,6 @@ mod tests {
     use russh_sftp::protocol::{Status, StatusCode};
 
     #[test]
-    #[ignore = "tests first (0.9.2): idle connections, ADR 0016"]
     fn an_idle_connection_is_noticed_as_soon_as_a_waiting_one() {
         // russh gives up when the timer runs out once more after the last
         // unanswered probe: interval × (max + 1) after the last data.

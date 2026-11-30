@@ -6,13 +6,16 @@
 ## Context
 
 Up to 0.9.1 an idle connection (no operation waiting) was noticed as lost only by the keepalive,
-after up to 45 s (15 s × 3), while a waiting operation was noticed after 15 s (the stall check,
-0007). An idle window showed a dead server as connected for most of a minute.
+documented as 45 s (15 s × 3), while a waiting operation was noticed after 15 s (the stall check,
+0007). An idle window showed a dead server as connected for most of a minute. The test written for this
+record measured 60 s, not 45 s: russh gives a connection up when the interval runs out once more
+after the last unanswered probe, so the time is interval × (max + 1).
 
 ## Decision
 
-- The keepalive probes every **5 s**; **3** unanswered probes (15 s) make the connection lost.
-  The limit is the same as the stall check of 0007.
+- The keepalive probes after **5 s** without anything from the server; the connection is lost
+  **15 s** after the last data (`KEEPALIVE_MAX` = 2, as russh counts). The limit is the same as
+  the stall check of 0007. Test: `crates/rolid-ssh/tests/idle.rs`.
 - After a **change of the network** (an address or a route added or removed, seen through
   netlink) and after the computer **wakes from sleep** (the monotonic and the wall clock
   drift apart by more than a few seconds, or the system's sleep signal), every connection gets a
@@ -33,7 +36,8 @@ after up to 45 s (15 s × 3), while a waiting operation was noticed after 15 s (
 
 ## What breaks if it is simplified
 
-- Going back to 15 s × 3: an idle window shows a dead server as connected for 45 s.
+- Going back to 15 s × 3: an idle window shows a dead server as connected for 60 s.
+- Setting `KEEPALIVE_MAX` to 3 "because the decision says 3 probes": 20 s, as russh counts.
 - Dropping the ping after a network change: after a switch of Wi-Fi the first operation waits
   for the stall check instead of reconnecting at once.
 - Making the connection lost on a network change without a ping: a change of an unrelated

@@ -38,8 +38,8 @@ The name in code is given where it differs from the word users read.
   channel; searching, folder sizes and checksums on the server use exec channels.
 - **Channel window**: how much the server may send on one channel before the program confirms
   it. 8 MiB. See [ADR 0006](adr/0006-ssh-channel-window.md).
-- **Keepalive**: a probe the program sends on an idle connection every 5 s. Three unanswered
-  probes (15 s) make the connection lost. After a network change or a wake from sleep a ping is
+- **Keepalive**: a probe the program sends after 5 s without anything from the server. 15 s
+  without an answer make the connection lost. After a network change or a wake from sleep a ping is
   sent at once. See [ADR 0016](adr/0016-idle-connections-noticed-in-15-s.md).
 - **Stall**: a transfer that receives nothing from the server for 15 s, a ping after 5 s
   included. A stall makes the connection lost at once, sooner than the keepalive.

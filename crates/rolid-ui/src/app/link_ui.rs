@@ -43,6 +43,31 @@ pub struct LinksState {
     /// An error line that appeared while a connection was lost (a failed
     /// operation because of the loss): cleared when the connection is back.
     error_during_loss: Option<String>,
+    /// [`DOUBTS`] when the connections were last checked because of it.
+    doubts_seen: u64,
+}
+
+/// Network changes and wakes from sleep seen so far in this process (ADR 0016).
+static DOUBTS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Starts watching for network changes and wakes, once per process.
+fn watch_network(ctx: &egui::Context) {
+    #[cfg(target_os = "linux")]
+    {
+        static WATCH: std::sync::Once = std::sync::Once::new();
+        WATCH.call_once(|| {
+            let ctx = ctx.clone();
+            let r = rolid_ssh::netwatch::start(move |_| {
+                DOUBTS.fetch_add(1, Ordering::SeqCst);
+                ctx.request_repaint();
+            });
+            if let Err(e) = r {
+                tracing::warn!("network changes are not watched: {e}");
+            }
+        });
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = ctx;
 }
 
 impl LinksState {
@@ -128,6 +153,21 @@ impl App {
         let mut restored = Vec::new();
         let mut waiting = false;
         let vault_open = self.vault.open.is_some();
+        // After a network change or a wake: ask every server at once instead
+        // of waiting for the keepalive (ADR 0016).
+        watch_network(ctx);
+        let doubts = DOUBTS.load(Ordering::SeqCst);
+        if doubts != self.links.doubts_seen {
+            self.links.doubts_seen = doubts;
+            for e in self.links.map.values().filter(|e| e.link.state().is_up()) {
+                let (link, ctx) = (e.link.clone(), ctx.clone());
+                self.rt.spawn(async move {
+                    if !link.probe(rolid_ssh::PROBE_TIMEOUT).await {
+                        ctx.request_repaint();
+                    }
+                });
+            }
+        }
         for (key, e) in &mut self.links.map {
             e.link.check();
             let st = e.link.state();

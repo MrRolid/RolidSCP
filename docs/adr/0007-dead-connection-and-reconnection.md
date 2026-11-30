@@ -18,7 +18,7 @@ windows when the line was up.
 ## Decision
 
 - **Keepalive**: a probe every 15 s on every connection; 3 unanswered probes (45 s) make the
-  connection lost.
+  connection lost. (Measured in 0.9.2: russh needed 60 s; replaced by 0016.)
 - **Stall**: while an operation waits for the server, 15 s without anything from it (a ping is
   sent after 5 s, to tell a slow server from a dead line) make the connection lost at once.
 - A closed channel, EOF and the library's timeouts also mean a lost connection. Operations

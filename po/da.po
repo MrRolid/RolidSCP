@@ -893,121 +893,125 @@ msgstr "keyboard-interactive med brugerens svar"
 msgid "too many rounds of prompts"
 msgstr "for mange runder med forespørgsler"
 
-#: crates/rolid-ssh/src/lib.rs:140
+#: crates/rolid-ssh/src/lib.rs:142
 msgid "unknown server key {host}:{port} ({algorithm}) {fingerprint}"
 msgstr "ukendt servernøgle {host}:{port} ({algorithm}) {fingerprint}"
 
-#: crates/rolid-ssh/src/lib.rs:147
+#: crates/rolid-ssh/src/lib.rs:149
 msgid "WARNING: the key of server {host}:{port} has changed compared to {file}, line {line}! It may be a man-in-the-middle attack. Connection refused."
 msgstr "ADVARSEL: nøglen til serveren {host}:{port} er ændret i forhold til {file}, linje {line}! Det kan være et man-in-the-middle-angreb. Forbindelsen er afvist."
 
-#: crates/rolid-ssh/src/lib.rs:154
+#: crates/rolid-ssh/src/lib.rs:156
 msgid "The key of server {host}:{port} is marked as revoked in {file}, line {line}. Connection refused."
 msgstr "Nøglen til serveren {host}:{port} er markeret som tilbagekaldt i {file}, linje {line}. Forbindelsen er afvist."
 
-#: crates/rolid-ssh/src/lib.rs:161
+#: crates/rolid-ssh/src/lib.rs:163
 msgid "The lists of known servers disagree about server {host}:{port}: {knows}, line {knows_line}, has the key the server sent, but {other}, line {other_line}, has a different key of the same type. Connection refused. Find out from the server's administrator which key is right and delete the wrong line."
 msgstr "Listerne over kendte servere er uenige om serveren {host}:{port}: {knows}, linje {knows_line}, har nøglen, serveren sendte, men {other}, linje {other_line}, har en anden nøgle af samme type. Forbindelsen er afvist. Spørg serverens administrator, hvilken nøgle der er rigtig, og slet den forkerte linje."
 
-#: crates/rolid-ssh/src/lib.rs:170
+#: crates/rolid-ssh/src/lib.rs:172
 msgid "login failed. {report}"
 msgstr "login mislykkedes. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:172
+#: crates/rolid-ssh/src/lib.rs:174
 msgid "login to the jump host {server} failed. {report}"
 msgstr "login på springserveren {server} mislykkedes. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:273
+#: crates/rolid-ssh/src/lib.rs:275
 msgid "cannot read the list of known servers {file}: {error}. Connection refused."
 msgstr "kan ikke læse listen over kendte servere {file}: {error}. Forbindelsen er afvist."
 
-#: crates/rolid-ssh/src/lib.rs:333
-#: crates/rolid-ssh/src/lib.rs:456
-#: crates/rolid-ssh/src/lib.rs:685
+#: crates/rolid-ssh/src/lib.rs:335
+#: crates/rolid-ssh/src/lib.rs:458
+#: crates/rolid-ssh/src/lib.rs:696
 msgid "the connection timed out"
 msgstr "forbindelsen fik timeout"
 
-#: crates/rolid-ssh/src/lib.rs:343
-#: crates/rolid-ssh/src/lib.rs:684
+#: crates/rolid-ssh/src/lib.rs:345
+#: crates/rolid-ssh/src/lib.rs:695
 msgid "connection failed: {error}"
 msgstr "forbindelsen mislykkedes: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:354
+#: crates/rolid-ssh/src/lib.rs:356
 msgid "jump host {server}: {error}"
 msgstr "springserver {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:449
+#: crates/rolid-ssh/src/lib.rs:451
 msgid "the jump host {jump} could not connect to {server}: {error}"
 msgstr "springserveren {jump} kunne ikke forbinde til {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:579
+#: crates/rolid-ssh/src/lib.rs:590
 msgid "the command on the server did not answer within {n} s"
 msgstr "kommandoen på serveren svarede ikke inden for {n} s"
 
-#: crates/rolid-ssh/src/lib.rs:884
+#: crates/rolid-ssh/src/lib.rs:895
 msgid "{name}: unexpected answer from the server"
 msgstr "{name}: uventet svar fra serveren"
 
-#: crates/rolid-ssh/src/link.rs:107
+#: crates/rolid-ssh/src/link.rs:110
 msgid "the server does not respond (timeout)"
 msgstr "serveren svarer ikke (timeout)"
 
-#: crates/rolid-ssh/src/link.rs:108
+#: crates/rolid-ssh/src/link.rs:111
 msgid "the server's listing of the folder does not end (more than {count} entries): it was stopped"
 msgstr "serverens visning af mappen slutter ikke (mere end {count} elementer): den blev stoppet"
 
-#: crates/rolid-ssh/src/link.rs:112
-#: crates/rolid-ssh/src/link.rs:114
-#: crates/rolid-ssh/src/link.rs:514
+#: crates/rolid-ssh/src/link.rs:115
+#: crates/rolid-ssh/src/link.rs:117
+#: crates/rolid-ssh/src/link.rs:530
 msgid "connection interrupted: {error}"
 msgstr "forbindelsen blev afbrudt: {error}"
 
-#: crates/rolid-ssh/src/link.rs:151
+#: crates/rolid-ssh/src/link.rs:154
 msgid "connected"
 msgstr "forbundet"
 
-#: crates/rolid-ssh/src/link.rs:153
+#: crates/rolid-ssh/src/link.rs:156
 msgid "Reconnecting (attempt {attempt})…"
 msgstr "Genopretter forbindelsen (forsøg {attempt})…"
 
-#: crates/rolid-ssh/src/link.rs:157
+#: crates/rolid-ssh/src/link.rs:160
 msgid "Connection lost – reconnecting (attempt {attempt} in {secs} s)"
 msgstr "Forbindelsen er tabt – genopretter (forsøg {attempt} om {secs} s)"
 
-#: crates/rolid-ssh/src/link.rs:160
+#: crates/rolid-ssh/src/link.rs:163
 msgid "Unlock the saved passwords to restore the connection"
 msgstr "Lås de gemte adgangskoder op for at genoprette forbindelsen"
 
-#: crates/rolid-ssh/src/link.rs:163
+#: crates/rolid-ssh/src/link.rs:166
 msgid "Enter the login details to restore the connection"
 msgstr "Indtast loginoplysningerne for at genoprette forbindelsen"
 
-#: crates/rolid-ssh/src/link.rs:166
+#: crates/rolid-ssh/src/link.rs:169
 msgid "The connection cannot be restored: the server key needs to be verified"
 msgstr "Forbindelsen kan ikke genoprettes: servernøglen skal verificeres"
 
-#: crates/rolid-ssh/src/link.rs:168
+#: crates/rolid-ssh/src/link.rs:171
 msgid "Disconnected (reconnecting stopped)"
 msgstr "Afbrudt (genopretning stoppet)"
 
-#: crates/rolid-ssh/src/link.rs:265
-#: crates/rolid-ssh/src/link.rs:534
+#: crates/rolid-ssh/src/link.rs:268
+#: crates/rolid-ssh/src/link.rs:550
 msgid "the connection to the server was interrupted"
 msgstr "forbindelsen til serveren blev afbrudt"
 
-#: crates/rolid-ssh/src/link.rs:411
+#: crates/rolid-ssh/src/link.rs:282
+msgid "the server did not answer within {seconds} s"
+msgstr "serveren svarede ikke inden for {seconds} s"
+
+#: crates/rolid-ssh/src/link.rs:427
 msgid "nothing came from the server for {seconds} s"
 msgstr "intet kom fra serveren i {seconds} s"
 
-#: crates/rolid-ssh/src/link.rs:437
+#: crates/rolid-ssh/src/link.rs:453
 msgid "The connection to server {server} is interrupted ({error}). {state}"
 msgstr "Forbindelsen til serveren {server} er afbrudt ({error}). {state}"
 
-#: crates/rolid-ssh/src/link.rs:443
+#: crates/rolid-ssh/src/link.rs:459
 msgid "The connection to server {server} is interrupted. {state}"
 msgstr "Forbindelsen til serveren {server} er afbrudt. {state}"
 
-#: crates/rolid-ssh/src/link.rs:701
+#: crates/rolid-ssh/src/link.rs:717
 msgid "the connection to the server was interrupted: {error}"
 msgstr "forbindelsen til serveren blev afbrudt: {error}"
 
@@ -2723,15 +2727,15 @@ msgstr "Dobbeltklik eller → åbner en mappe, Tilbage går et niveau op."
 msgid "Select"
 msgstr "Vælg"
 
-#: crates/rolid-ui/src/app/link_ui.rs:302
+#: crates/rolid-ui/src/app/link_ui.rs:342
 msgid "⚠ The clock of {server} is {diff} ahead: files changed on it look newer than they are."
 msgstr "⚠ Uret på {server} går {diff} for hurtigt: filer, der ændres der, ser nyere ud, end de er."
 
-#: crates/rolid-ui/src/app/link_ui.rs:304
+#: crates/rolid-ui/src/app/link_ui.rs:344
 msgid "⚠ The clock of {server} is {diff} behind: files changed on it look older than they are."
 msgstr "⚠ Uret på {server} går {diff} for langsomt: filer, der ændres der, ser ældre ud, end de er."
 
-#: crates/rolid-ui/src/app/link_ui.rs:336
+#: crates/rolid-ui/src/app/link_ui.rs:376
 msgid ""
 "Replacing a file on {server} was cut off (lost connection or crash). The original file was put back under its name; the new version did not arrive, copy or save it again:\n"
 "{files}"
@@ -2739,7 +2743,7 @@ msgstr ""
 "Udskiftningen af en fil på {server} blev afbrudt (mistet forbindelse eller nedbrud). Den oprindelige fil blev lagt tilbage under sit navn; den nye version nåede ikke frem, kopiér eller gem den igen:\n"
 "{files}"
 
-#: crates/rolid-ui/src/app/link_ui.rs:344
+#: crates/rolid-ui/src/app/link_ui.rs:384
 msgid ""
 "Replacing a file on {server} was cut off (lost connection or crash). The new version had arrived complete and is now in place:\n"
 "{files}"
@@ -2747,24 +2751,24 @@ msgstr ""
 "Udskiftningen af en fil på {server} blev afbrudt (mistet forbindelse eller nedbrud). Den nye version var nået helt frem og er nu på plads:\n"
 "{files}"
 
-#: crates/rolid-ui/src/app/link_ui.rs:397
+#: crates/rolid-ui/src/app/link_ui.rs:437
 msgid "Connect now"
 msgstr "Forbind nu"
 
-#: crates/rolid-ui/src/app/link_ui.rs:405
+#: crates/rolid-ui/src/app/link_ui.rs:445
 #: crates/rolid-ui/src/app/menu.rs:250
 msgid "Unlock…"
 msgstr "Lås op…"
 
-#: crates/rolid-ui/src/app/link_ui.rs:410
+#: crates/rolid-ui/src/app/link_ui.rs:450
 msgid "The saved password is needed to restore the connection."
 msgstr "Den gemte adgangskode skal bruges for at genoprette forbindelsen."
 
-#: crates/rolid-ui/src/app/link_ui.rs:420
+#: crates/rolid-ui/src/app/link_ui.rs:460
 msgid "Enter credentials…"
 msgstr "Indtast loginoplysninger…"
 
-#: crates/rolid-ui/src/app/link_ui.rs:426
+#: crates/rolid-ui/src/app/link_ui.rs:466
 #: crates/rolid-ui/src/app/session.rs:1075
 #: crates/rolid-ui/src/app/viewer/text/find.rs:241
 #: crates/rolid-ui/src/app/viewer/text.rs:479
@@ -2773,29 +2777,29 @@ msgstr "Indtast loginoplysninger…"
 msgid "Cancel"
 msgstr "Annullér"
 
-#: crates/rolid-ui/src/app/link_ui.rs:489
+#: crates/rolid-ui/src/app/link_ui.rs:529
 msgid "{error} (the server asks for more information)"
 msgstr "{error} (serveren beder om flere oplysninger)"
 
-#: crates/rolid-ui/src/app/link_ui.rs:546
+#: crates/rolid-ui/src/app/link_ui.rs:586
 msgid "{m} min {s} s"
 msgstr "{m} min. {s} s"
 
-#: crates/rolid-ui/src/app/link_ui.rs:548
+#: crates/rolid-ui/src/app/link_ui.rs:588
 msgid "{h} h {m} min"
 msgstr "{h} t. {m} min."
 
-#: crates/rolid-ui/src/app/link_ui.rs:550
+#: crates/rolid-ui/src/app/link_ui.rs:590
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} dag"
 msgstr[1] "{n} dage"
 
-#: crates/rolid-ui/src/app/link_ui.rs:558
+#: crates/rolid-ui/src/app/link_ui.rs:598
 msgid "The clock of server {server} is {diff} ahead of this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "Uret på serveren {server} går {diff} for hurtigt i forhold til denne computer. Tidspunkterne for filer, der ændres der, er lige så meget forkerte, og »Overskriv kun ældre« kan vælge forkert."
 
-#: crates/rolid-ui/src/app/link_ui.rs:564
+#: crates/rolid-ui/src/app/link_ui.rs:604
 msgid "The clock of server {server} is {diff} behind this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "Uret på serveren {server} går {diff} for langsomt i forhold til denne computer. Tidspunkterne for filer, der ændres der, er lige så meget forkerte, og »Overskriv kun ældre« kan vælge forkert."
 

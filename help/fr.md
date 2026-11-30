@@ -245,6 +245,10 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   distingue un serveur lent d'une ligne morte). Dans les trois premières minutes après une coupure,
   une tentative a lieu toutes les quelques secondes, puis toutes les 10 secondes, et après dix
   minutes toutes les 30 secondes. Un envoi reprend à la dernière partie confirmée par le serveur.
+- Une connexion que rien n'attend (une fenêtre inactive) est surveillée aussi : quand le serveur ne
+  répond pas pendant 15 secondes, elle est considérée comme perdue et rétablie. Après un changement
+  de réseau (autre Wi-Fi, câble branché ou débranché, VPN) et au réveil de l'ordinateur, tous les
+  serveurs sont interrogés aussitôt, et une connexion qui ne répond pas en 5 secondes est rétablie.
 - Il en va de même quand le câble réseau est débranché pendant plusieurs minutes ou que le serveur
   se met en veille : le programme continue d’essayer, et le transfert reprend dès que le serveur est
   de nouveau joignable.

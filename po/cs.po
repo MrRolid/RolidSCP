@@ -899,121 +899,125 @@ msgstr "keyboard-interactive s odpovědí uživatele"
 msgid "too many rounds of prompts"
 msgstr "příliš mnoho kol výzev"
 
-#: crates/rolid-ssh/src/lib.rs:140
+#: crates/rolid-ssh/src/lib.rs:142
 msgid "unknown server key {host}:{port} ({algorithm}) {fingerprint}"
 msgstr "neznámý klíč serveru {host}:{port} ({algorithm}) {fingerprint}"
 
-#: crates/rolid-ssh/src/lib.rs:147
+#: crates/rolid-ssh/src/lib.rs:149
 msgid "WARNING: the key of server {host}:{port} has changed compared to {file}, line {line}! It may be a man-in-the-middle attack. Connection refused."
 msgstr "VAROVÁNÍ: klíč serveru {host}:{port} se změnil oproti {file}, řádek {line}! Může jít o útok typu man-in-the-middle. Spojení odmítnuto."
 
-#: crates/rolid-ssh/src/lib.rs:154
+#: crates/rolid-ssh/src/lib.rs:156
 msgid "The key of server {host}:{port} is marked as revoked in {file}, line {line}. Connection refused."
 msgstr "Klíč serveru {host}:{port} je v {file}, řádek {line}, označený jako zneplatněný. Spojení odmítnuto."
 
-#: crates/rolid-ssh/src/lib.rs:161
+#: crates/rolid-ssh/src/lib.rs:163
 msgid "The lists of known servers disagree about server {host}:{port}: {knows}, line {knows_line}, has the key the server sent, but {other}, line {other_line}, has a different key of the same type. Connection refused. Find out from the server's administrator which key is right and delete the wrong line."
 msgstr "Seznamy známých serverů se u serveru {host}:{port} neshodují: {knows}, řádek {knows_line}, má klíč, který server poslal, ale {other}, řádek {other_line}, má jiný klíč stejného typu. Spojení odmítnuto. Zjistěte u správce serveru, který klíč je správný, a špatný řádek smažte."
 
-#: crates/rolid-ssh/src/lib.rs:170
+#: crates/rolid-ssh/src/lib.rs:172
 msgid "login failed. {report}"
 msgstr "přihlášení selhalo. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:172
+#: crates/rolid-ssh/src/lib.rs:174
 msgid "login to the jump host {server} failed. {report}"
 msgstr "přihlášení k přestupnímu serveru {server} selhalo. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:273
+#: crates/rolid-ssh/src/lib.rs:275
 msgid "cannot read the list of known servers {file}: {error}. Connection refused."
 msgstr "nelze přečíst seznam známých serverů {file}: {error}. Spojení odmítnuto."
 
-#: crates/rolid-ssh/src/lib.rs:333
-#: crates/rolid-ssh/src/lib.rs:456
-#: crates/rolid-ssh/src/lib.rs:685
+#: crates/rolid-ssh/src/lib.rs:335
+#: crates/rolid-ssh/src/lib.rs:458
+#: crates/rolid-ssh/src/lib.rs:696
 msgid "the connection timed out"
 msgstr "časový limit připojení vypršel"
 
-#: crates/rolid-ssh/src/lib.rs:343
-#: crates/rolid-ssh/src/lib.rs:684
+#: crates/rolid-ssh/src/lib.rs:345
+#: crates/rolid-ssh/src/lib.rs:695
 msgid "connection failed: {error}"
 msgstr "připojení selhalo: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:354
+#: crates/rolid-ssh/src/lib.rs:356
 msgid "jump host {server}: {error}"
 msgstr "přestupní server {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:449
+#: crates/rolid-ssh/src/lib.rs:451
 msgid "the jump host {jump} could not connect to {server}: {error}"
 msgstr "přestupní server {jump} se nemohl spojit s {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:579
+#: crates/rolid-ssh/src/lib.rs:590
 msgid "the command on the server did not answer within {n} s"
 msgstr "příkaz na serveru neodpověděl do {n} s"
 
-#: crates/rolid-ssh/src/lib.rs:884
+#: crates/rolid-ssh/src/lib.rs:895
 msgid "{name}: unexpected answer from the server"
 msgstr "{name}: neočekávaná odpověď serveru"
 
-#: crates/rolid-ssh/src/link.rs:107
+#: crates/rolid-ssh/src/link.rs:110
 msgid "the server does not respond (timeout)"
 msgstr "server neodpovídá (časový limit)"
 
-#: crates/rolid-ssh/src/link.rs:108
+#: crates/rolid-ssh/src/link.rs:111
 msgid "the server's listing of the folder does not end (more than {count} entries): it was stopped"
 msgstr "výpis složky ze serveru nekončí (víc než {count} položek): byl zastaven"
 
-#: crates/rolid-ssh/src/link.rs:112
-#: crates/rolid-ssh/src/link.rs:114
-#: crates/rolid-ssh/src/link.rs:514
+#: crates/rolid-ssh/src/link.rs:115
+#: crates/rolid-ssh/src/link.rs:117
+#: crates/rolid-ssh/src/link.rs:530
 msgid "connection interrupted: {error}"
 msgstr "spojení přerušeno: {error}"
 
-#: crates/rolid-ssh/src/link.rs:151
+#: crates/rolid-ssh/src/link.rs:154
 msgid "connected"
 msgstr "připojeno"
 
-#: crates/rolid-ssh/src/link.rs:153
+#: crates/rolid-ssh/src/link.rs:156
 msgid "Reconnecting (attempt {attempt})…"
 msgstr "Znovu se připojuje (pokus {attempt})…"
 
-#: crates/rolid-ssh/src/link.rs:157
+#: crates/rolid-ssh/src/link.rs:160
 msgid "Connection lost – reconnecting (attempt {attempt} in {secs} s)"
 msgstr "Spojení ztraceno – znovu se připojuje (pokus {attempt} za {secs} s)"
 
-#: crates/rolid-ssh/src/link.rs:160
+#: crates/rolid-ssh/src/link.rs:163
 msgid "Unlock the saved passwords to restore the connection"
 msgstr "Pro obnovení spojení je potřeba odemknout uložená hesla"
 
-#: crates/rolid-ssh/src/link.rs:163
+#: crates/rolid-ssh/src/link.rs:166
 msgid "Enter the login details to restore the connection"
 msgstr "Pro obnovení spojení je potřeba zadat údaje"
 
-#: crates/rolid-ssh/src/link.rs:166
+#: crates/rolid-ssh/src/link.rs:169
 msgid "The connection cannot be restored: the server key needs to be verified"
 msgstr "Spojení nejde obnovit: klíč serveru je potřeba ověřit"
 
-#: crates/rolid-ssh/src/link.rs:168
+#: crates/rolid-ssh/src/link.rs:171
 msgid "Disconnected (reconnecting stopped)"
 msgstr "Odpojeno (obnovování zastaveno)"
 
-#: crates/rolid-ssh/src/link.rs:265
-#: crates/rolid-ssh/src/link.rs:534
+#: crates/rolid-ssh/src/link.rs:268
+#: crates/rolid-ssh/src/link.rs:550
 msgid "the connection to the server was interrupted"
 msgstr "spojení se serverem se přerušilo"
 
-#: crates/rolid-ssh/src/link.rs:411
+#: crates/rolid-ssh/src/link.rs:282
+msgid "the server did not answer within {seconds} s"
+msgstr "server neodpověděl do {seconds} s"
+
+#: crates/rolid-ssh/src/link.rs:427
 msgid "nothing came from the server for {seconds} s"
 msgstr "ze serveru nic nepřišlo {seconds} s"
 
-#: crates/rolid-ssh/src/link.rs:437
+#: crates/rolid-ssh/src/link.rs:453
 msgid "The connection to server {server} is interrupted ({error}). {state}"
 msgstr "Spojení se serverem {server} je přerušené ({error}). {state}"
 
-#: crates/rolid-ssh/src/link.rs:443
+#: crates/rolid-ssh/src/link.rs:459
 msgid "The connection to server {server} is interrupted. {state}"
 msgstr "Spojení se serverem {server} je přerušené. {state}"
 
-#: crates/rolid-ssh/src/link.rs:701
+#: crates/rolid-ssh/src/link.rs:717
 msgid "the connection to the server was interrupted: {error}"
 msgstr "spojení se serverem se přerušilo: {error}"
 
@@ -2753,15 +2757,15 @@ msgstr "Dvojklik nebo → otevře složku, Backspace jde o úroveň výš."
 msgid "Select"
 msgstr "Vybrat"
 
-#: crates/rolid-ui/src/app/link_ui.rs:302
+#: crates/rolid-ui/src/app/link_ui.rs:342
 msgid "⚠ The clock of {server} is {diff} ahead: files changed on it look newer than they are."
 msgstr "⚠ Hodiny serveru {server} jdou o {diff} napřed: soubory na něm změněné vypadají novější, než jsou."
 
-#: crates/rolid-ui/src/app/link_ui.rs:304
+#: crates/rolid-ui/src/app/link_ui.rs:344
 msgid "⚠ The clock of {server} is {diff} behind: files changed on it look older than they are."
 msgstr "⚠ Hodiny serveru {server} jdou o {diff} pozadu: soubory na něm změněné vypadají starší, než jsou."
 
-#: crates/rolid-ui/src/app/link_ui.rs:336
+#: crates/rolid-ui/src/app/link_ui.rs:376
 msgid ""
 "Replacing a file on {server} was cut off (lost connection or crash). The original file was put back under its name; the new version did not arrive, copy or save it again:\n"
 "{files}"
@@ -2769,7 +2773,7 @@ msgstr ""
 "Výměna souboru na {server} byla přerušena (ztráta spojení nebo pád). Původní soubor byl vrácen pod svůj název; nová verze nedorazila, zkopíruj nebo ulož ji znovu:\n"
 "{files}"
 
-#: crates/rolid-ui/src/app/link_ui.rs:344
+#: crates/rolid-ui/src/app/link_ui.rs:384
 msgid ""
 "Replacing a file on {server} was cut off (lost connection or crash). The new version had arrived complete and is now in place:\n"
 "{files}"
@@ -2777,24 +2781,24 @@ msgstr ""
 "Výměna souboru na {server} byla přerušena (ztráta spojení nebo pád). Nová verze dorazila celá a je teď na místě:\n"
 "{files}"
 
-#: crates/rolid-ui/src/app/link_ui.rs:397
+#: crates/rolid-ui/src/app/link_ui.rs:437
 msgid "Connect now"
 msgstr "Připojit teď"
 
-#: crates/rolid-ui/src/app/link_ui.rs:405
+#: crates/rolid-ui/src/app/link_ui.rs:445
 #: crates/rolid-ui/src/app/menu.rs:250
 msgid "Unlock…"
 msgstr "Odemknout…"
 
-#: crates/rolid-ui/src/app/link_ui.rs:410
+#: crates/rolid-ui/src/app/link_ui.rs:450
 msgid "The saved password is needed to restore the connection."
 msgstr "Pro obnovení spojení je potřeba uložené heslo."
 
-#: crates/rolid-ui/src/app/link_ui.rs:420
+#: crates/rolid-ui/src/app/link_ui.rs:460
 msgid "Enter credentials…"
 msgstr "Zadat údaje…"
 
-#: crates/rolid-ui/src/app/link_ui.rs:426
+#: crates/rolid-ui/src/app/link_ui.rs:466
 #: crates/rolid-ui/src/app/session.rs:1075
 #: crates/rolid-ui/src/app/viewer/text/find.rs:241
 #: crates/rolid-ui/src/app/viewer/text.rs:479
@@ -2803,30 +2807,30 @@ msgstr "Zadat údaje…"
 msgid "Cancel"
 msgstr "Zrušit"
 
-#: crates/rolid-ui/src/app/link_ui.rs:489
+#: crates/rolid-ui/src/app/link_ui.rs:529
 msgid "{error} (the server asks for more information)"
 msgstr "{error} (server se ptá na další údaje)"
 
-#: crates/rolid-ui/src/app/link_ui.rs:546
+#: crates/rolid-ui/src/app/link_ui.rs:586
 msgid "{m} min {s} s"
 msgstr "{m} min {s} s"
 
-#: crates/rolid-ui/src/app/link_ui.rs:548
+#: crates/rolid-ui/src/app/link_ui.rs:588
 msgid "{h} h {m} min"
 msgstr "{h} h {m} min"
 
-#: crates/rolid-ui/src/app/link_ui.rs:550
+#: crates/rolid-ui/src/app/link_ui.rs:590
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} den"
 msgstr[1] "{n} dny"
 msgstr[2] "{n} dní"
 
-#: crates/rolid-ui/src/app/link_ui.rs:558
+#: crates/rolid-ui/src/app/link_ui.rs:598
 msgid "The clock of server {server} is {diff} ahead of this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "Hodiny serveru {server} jdou o {diff} napřed oproti tomuto počítači. Časy souborů na něm změněných jsou posunuté o tolik a volba „Přepsat jen starší“ může rozhodnout špatně."
 
-#: crates/rolid-ui/src/app/link_ui.rs:564
+#: crates/rolid-ui/src/app/link_ui.rs:604
 msgid "The clock of server {server} is {diff} behind this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "Hodiny serveru {server} jdou o {diff} pozadu oproti tomuto počítači. Časy souborů na něm změněných jsou posunuté o tolik a volba „Přepsat jen starší“ může rozhodnout špatně."
 

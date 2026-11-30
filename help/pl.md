@@ -220,6 +220,10 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   serwer od martwej linii). W pierwszych trzech minutach po zerwaniu próby są co kilka sekund, potem
   co 10 sekund, a po dziesięciu minutach co 30 sekund. Wysyłanie wznawia się od ostatniej części
   potwierdzonej przez serwer.
+- Sprawdzane jest też połączenie, na które nic nie czeka (bezczynne okno): gdy serwer przez
+  15 sekund nie odpowiada, uznaje się je za utracone i nawiązuje ponownie. Po zmianie sieci (inna
+  sieć Wi-Fi, podłączony lub odłączony kabel, VPN) i po wybudzeniu komputera wszystkie serwery są
+  pytane od razu, a połączenie, które nie odpowie w ciągu 5 sekund, jest nawiązywane ponownie.
 - To samo dotyczy sytuacji, gdy kabel sieciowy jest wyjęty na kilka minut albo serwer przechodzi w
   stan uśpienia: program próbuje dalej, a transfer jest kontynuowany, gdy tylko serwer znów jest
   osiągalny.

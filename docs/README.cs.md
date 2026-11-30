@@ -753,7 +753,8 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
 
 ## Přerušené spojení
 
-- Spojení se hlídá keepalivem (15 s, po 3 nezodpovězených je mrtvé). Rozpadlé spojení se pozná i podle
+- Spojení se hlídá keepalivem (po 5 s ticha, mrtvé je po 15 s), po změně sítě a po probuzení počítače
+  se program serveru zeptá hned. Rozpadlé spojení se pozná i podle
   uzavřeného kanálu, EOF nebo timeoutu – hlásí se jako ztráta spojení, ne jako chyba souboru.
 - Panely a záložky odpojeného serveru zešednou (⚡) a nahoře je lišta „Spojení ztraceno – znovu se
   připojuje (pokus N za X s)“ s tlačítky **Připojit teď** a **Zrušit**. Operace v odpojeném panelu hned

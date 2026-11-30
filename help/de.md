@@ -238,6 +238,11 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   langsamen Server von einer toten Leitung). In den ersten drei Minuten nach einem Ausfall wird es
   alle paar Sekunden versucht, dann alle 10 Sekunden, nach zehn Minuten alle 30 Sekunden. Ein
   Hochladen setzt beim letzten Teil fort, den der Server bestätigt hat.
+- Auch eine Verbindung, auf die nichts wartet (ein ruhendes Fenster), wird geprüft: Antwortet der
+  Server 15 Sekunden lang nicht, gilt sie als verloren und wird neu aufgebaut. Nach einer Änderung des
+  Netzwerks (anderes WLAN, Kabel ein- oder ausgesteckt, VPN) und wenn der Rechner aus dem
+  Ruhezustand erwacht, werden alle Server sofort gefragt; eine Verbindung, die nicht innerhalb von
+  5 Sekunden antwortet, wird neu aufgebaut.
 - Das gilt auch, wenn das Netzwerkkabel für Minuten gezogen ist oder der Server in den Ruhezustand
   geht: Das Programm versucht es weiter, und die Übertragung geht weiter, sobald der Server wieder
   erreichbar ist.

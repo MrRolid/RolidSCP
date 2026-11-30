@@ -210,6 +210,10 @@ and whether it is selected), the buttons and dialogs their names.
   dead line). In the first three minutes after a drop-out it is tried every few seconds, then every
   10 seconds, after ten minutes every 30 seconds. An upload continues from the last part the server
   confirmed.
+- A connection nothing waits for (an idle window) is checked too: when the server does not answer
+  for 15 seconds, it is taken as lost and made again. After a change of the network (another Wi-Fi,
+  a cable plugged in or out, a VPN) and when the computer wakes from sleep, every server is asked at
+  once, and a connection that does not answer within 5 seconds is made again.
 - The same holds when the network cable is pulled out for minutes or the server goes to sleep: the
   program keeps trying, and the transfer continues as soon as the server can be reached again.
 - On a server without a shell or without some tools (`du`, `find`, `df`, `sha256sum`, for example

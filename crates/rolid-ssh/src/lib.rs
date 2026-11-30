@@ -19,6 +19,7 @@ pub mod auth;
 pub mod clock;
 pub mod hostkeys;
 pub mod link;
+#[cfg(target_os = "linux")]
 pub mod netwatch;
 mod upload;
 pub use auth::{KbdPrompter, KbdRequest};
@@ -48,7 +49,7 @@ pub struct ConnectParams {
     /// Do not try `~/.ssh/id_*` (tests, explicit choice).
     pub skip_default_keys: bool,
     /// Keepalive (interval, unanswered probes before the connection counts as
-    /// dead); default [`link::KEEPALIVE_INTERVAL`] × [`link::KEEPALIVE_MAX`].
+    /// dead); default [`link::KEEPALIVE_INTERVAL`] and [`link::KEEPALIVE_MAX`].
     pub keepalive: Option<(Duration, usize)>,
     /// A transfer that gets nothing from the server for this long counts the
     /// connection as dead; default [`link::STALL_LIMIT`].
@@ -515,6 +516,15 @@ impl SshConnection {
             )
             .await;
         });
+    }
+
+    /// Pings the server and waits at most `limit` for the answer.
+    pub async fn answers_within(&self, limit: Duration) -> bool {
+        let ok = tokio::time::timeout(limit, self.handle.send_ping()).await.is_ok_and(|r| r.is_ok()) && !self.is_closed();
+        if ok {
+            self.alive.heard();
+        }
+        ok
     }
 
     /// Both are the same connection (not just to the same server).
@@ -1074,7 +1084,7 @@ mod tests {
         let slowest = SFTP_BYTES_IN_FLIGHT / SFTP_REQUEST_TIMEOUT.as_secs();
         assert!(slowest < 64 * 1024, "only lines over {slowest} B/s finish in time");
         // …while a dead connection is still noticed by the keepalive sooner.
-        let keepalive = link::KEEPALIVE_INTERVAL * link::KEEPALIVE_MAX as u32;
+        let keepalive = link::KEEPALIVE_INTERVAL * (link::KEEPALIVE_MAX as u32 + 1);
         assert!(keepalive < SFTP_REQUEST_TIMEOUT);
         // And a fast line far away still has enough on the way (0.1 s round trip, 30 MB/s).
         assert!(SFTP_READS_IN_FLIGHT as u64 * 255 * 1024 >= 3 * 1024 * 1024);

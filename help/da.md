@@ -217,6 +217,10 @@ det er markeret), knapperne og dialogerne deres navne.
   server fra en død linje). I de første tre minutter efter et udfald forsøges det med få sekunders
   mellemrum, derefter hvert 10. sekund, efter ti minutter hvert 30. sekund. En upload fortsætter fra
   den sidste del, serveren bekræftede.
+- En forbindelse, som intet venter på (et vindue i ro), kontrolleres også: svarer serveren ikke i
+  15 sekunder, regnes den som tabt og oprettes igen. Efter en ændring af netværket (et andet Wi-Fi,
+  et kabel sat i eller taget ud, en VPN) og når computeren vågner fra dvale, spørges alle servere med
+  det samme, og en forbindelse, der ikke svarer inden for 5 sekunder, oprettes igen.
 - Det samme gælder, når netværkskablet er trukket ud i flere minutter, eller serveren går i dvale:
   programmet bliver ved med at prøve, og overførslen fortsætter, så snart serveren kan nås igen.
 - På en server uden shell eller uden visse værktøjer (`du`, `find`, `df`, `sha256sum`, for eksempel
