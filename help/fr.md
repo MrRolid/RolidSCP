@@ -395,7 +395,8 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   paramètres et les mots de passe enregistrés par une fenêtre apparaissent dans l'autre en quelques
   secondes, et si les deux les modifient, rien n'est perdu (là où les deux ont modifié la même
   chose, la modification la plus récente l'emporte). Chaque fenêtre enregistre ses propres onglets ;
-  la fenêtre fermée en dernier décide des onglets ouverts la prochaine fois.
+  la fenêtre fermée en dernier décide des onglets ouverts la prochaine fois. Les dossiers favoris
+  ajoutés ou retirés dans une fenêtre le restent quand l'autre fenêtre enregistre.
 - **Un fichier de paramètres endommagé** (modifié à la main, tronqué) ne coûte pas tout ce qu'il
   contient : ce qui peut être lu est utilisé, le reste est cité dans la ligne d'erreur, et le
   fichier tel qu'il était est conservé à côté sous `<nom>.damaged`. Revenir à une version antérieure

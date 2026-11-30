@@ -364,7 +364,8 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   zapisane w jednym oknie pojawiają się w drugim w ciągu kilku sekund, a gdy oba je zmieniają, nic
   nie ginie (tam, gdzie oba zmieniły to samo, obowiązuje późniejsza zmiana). Każde okno zapisuje
   własne karty; o tym, które karty otworzą się następnym razem, decyduje okno zamknięte jako
-  ostatnie.
+  ostatnie. Ulubione foldery dodane lub usunięte w jednym oknie pozostają takie, gdy drugie okno
+  zapisuje.
 - **Uszkodzony plik ustawień** (edytowany ręcznie, ucięty) nie kosztuje wszystkiego, co zawiera:
   używane jest to, co da się odczytać, resztę wymienia wiersz błędu, a plik w pierwotnym stanie
   zostaje obok jako `<nazwa>.damaged`. Powrót do starszej wersji i z powrotem zachowuje ustawienia

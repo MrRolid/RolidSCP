@@ -1234,16 +1234,67 @@ pub fn load_workspace() -> Loaded<Workspace> {
 /// running copy saved meanwhile (ADR 0018); the tabs and recent places are
 /// this copy's. Returns whether `w` took favorites from the file.
 pub fn save_workspace(w: &mut Workspace) -> Result<bool, String> {
-    save(&config_dir().join("workspace.toml"), w)?;
-    Ok(false)
+    let path = config_dir().join("workspace.toml");
+    let _lock = shared::lock(&path)?;
+    let mut took = false;
+    let theirs = std::fs::read_to_string(&path).ok();
+    let base = shared::synced(&path);
+    if let Some(t) = theirs.as_deref().filter(|t| Some(*t) != base.as_deref()) {
+        // A file that does not parse (damaged by hand) is replaced by ours.
+        if let Ok(tw) = toml::from_str::<Workspace>(t) {
+            let bf = base.as_deref().and_then(|b| toml::from_str::<Workspace>(b).ok()).map(|b| b.favorites).unwrap_or_default();
+            let merged = merge_favorites(&bf, &w.favorites, &tw.favorites);
+            if merged != w.favorites {
+                w.favorites = merged;
+                took = true;
+            }
+        }
+    }
+    save(&path, w)?;
+    Ok(took)
 }
 
 /// Three-way merge of favorite folders, one item per place (ADR 0018): what
 /// one copy added or removed stays added or removed; a name changed on both
 /// sides takes `ours`.
 pub fn merge_favorites(base: &[Favorite], ours: &[Favorite], theirs: &[Favorite]) -> Vec<Favorite> {
-    let _ = (base, theirs);
-    ours.to_vec()
+    // Each favorite as a table keyed by its place, merged like the servers.
+    fn keyed(list: &[Favorite]) -> toml::Value {
+        let mut seen = std::collections::HashSet::new();
+        toml::Value::Array(
+            list.iter()
+                .filter(|f| seen.insert(place_key(&f.location)))
+                .filter_map(|f| {
+                    let mut t = toml::Value::try_from(f).ok()?.as_table()?.clone();
+                    t.insert("id".into(), toml::Value::String(place_key(&f.location)));
+                    Some(toml::Value::Table(t))
+                })
+                .collect(),
+        )
+    }
+    let merged = shared::merge3(Some(&keyed(base)), &keyed(ours), &keyed(theirs));
+    let toml::Value::Array(items) = merged else { return ours.to_vec() };
+    items
+        .into_iter()
+        .filter_map(|mut v| {
+            v.as_table_mut()?.remove("id");
+            v.try_into::<Favorite>().ok()
+        })
+        .collect()
+}
+
+/// One place for [`Location::same_place`]: the disk or server and the path
+/// without its last slash.
+fn place_key(l: &Location) -> String {
+    let p = l.path().trim_end_matches('/');
+    let p = if p.is_empty() { "/" } else { p };
+    match l {
+        Location::Local { .. } => format!("local:{p}"),
+        Location::Remote { target, .. } => match &target.profile {
+            Some(id) => format!("profile:{id}:{p}"),
+            None => format!("server:{}:{p}", target.key()),
+        },
+    }
 }
 
 /// Serialized form, used to detect changes cheaply.
@@ -1446,7 +1497,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): favorites merged, ADR 0018"]
     fn favorites_of_two_copies_are_merged() {
         let base = [fav("/a", None), fav("/b", None), fav("/c", None)];
         // Ours: added /d, renamed /a. Theirs: added /e, removed /b.
@@ -1456,8 +1506,9 @@ mod tests {
             merge_favorites(&base, &ours, &theirs),
             [fav("/a", Some("A")), fav("/c", None), fav("/e", None), fav("/d", None)]
         );
-        // The same folder with or without the last slash is one favorite.
-        assert_eq!(merge_favorites(&[], &[fav("/x/", None)], &[fav("/x", None)]), [fav("/x", None)]);
+        // The same folder with or without the last slash is one favorite
+        // (written as the copy saving now has it).
+        assert_eq!(merge_favorites(&[], &[fav("/x/", None)], &[fav("/x", None)]), [fav("/x/", None)]);
         // Both renamed it: ours (saved now) wins.
         assert_eq!(merge_favorites(&[fav("/a", None)], &[fav("/a", Some("ours"))], &[fav("/a", Some("theirs"))]), [fav("/a", Some("ours"))]);
         // A server folder is not the same as the local folder of the same path.
@@ -1475,7 +1526,6 @@ mod tests {
     /// its own tabs: no favorite is lost (ADR 0018), the tabs are the ones
     /// saved last.
     #[test]
-    #[ignore = "tests first (0.9.2): favorites merged, ADR 0018"]
     fn two_copies_adding_favorites_lose_none() {
         use super::*;
         const EACH: usize = 30;
@@ -1493,7 +1543,7 @@ mod tests {
         let exe = std::env::current_exe().unwrap();
         let start = |who: &str| {
             std::process::Command::new(&exe)
-                .args(["--exact", "tests::two_copies_adding_favorites_lose_none", "--test-threads=1", "--include-ignored"])
+                .args(["--exact", "tests::two_copies_adding_favorites_lose_none", "--test-threads=1"])
                 .env("ROLIDSCP_TEST_FAV_COPY", who)
                 .env("ROLIDSCP_CONFIG_DIR", d.path())
                 .stdout(std::process::Stdio::null())

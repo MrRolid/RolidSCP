@@ -381,7 +381,8 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   y las contraseñas guardadas que guarda una ventana aparecen en la otra en pocos segundos, y si
   ambas los cambian no se pierde nada (donde ambas cambiaron lo mismo, vale el cambio posterior).
   Cada ventana guarda sus propias pestañas; la ventana que se cierra en último lugar decide qué
-  pestañas se abren la próxima vez.
+  pestañas se abren la próxima vez. Las carpetas favoritas añadidas o quitadas en una ventana siguen
+  así cuando la otra ventana guarda.
 - **Un archivo de ajustes dañado** (editado a mano, cortado) no cuesta todo lo que contiene: se usa
   lo que se puede leer, el resto se nombra en la línea de error y el archivo tal como estaba se
   conserva al lado como `<nombre>.damaged`. Volver a una versión anterior y regresar conserva los

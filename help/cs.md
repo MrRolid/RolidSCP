@@ -338,7 +338,8 @@ označená), tlačítka a dialogy své názvy.
 - **Program spuštěný dvakrát:** obě okna spolupracují. Servery, nastavení a uložená hesla, která
   jedno okno uloží, se do několika sekund objeví i ve druhém, a když je mění obě, nic se neztratí
   (kde obě změnila totéž, platí pozdější změna). Panely si ukládá každé okno samo; které se otevřou
-  příště, určí okno zavřené jako poslední.
+  příště, určí okno zavřené jako poslední. Oblíbené složky přidané nebo odebrané v jednom okně
+  takové zůstanou, i když pak uloží druhé okno.
 - **Poškozený soubor nastavení** (upravený ručně, useknutý) nestojí všechno, co v něm je: použije
   se, co jde přečíst, zbytek vyjmenuje chybový řádek a soubor v původním stavu zůstane vedle jako
   `<jméno>.damaged`. Návrat ke starší verzi a zpět nastavení zachová (vyzkoušeno až po 0.8.13); od

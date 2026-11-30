@@ -348,7 +348,8 @@ and whether it is selected), the buttons and dialogs their names.
 - **The program started twice:** the two windows work together. Servers, settings and saved
   passwords that one window saves appear in the other within a few seconds, and when both change
   them nothing is lost (where both changed the same thing, the later change counts). Each window
-  saves its own tabs; the window closed last decides which tabs open next time.
+  saves its own tabs; the window closed last decides which tabs open next time. Favorite folders
+  added or removed in one window stay so when the other window saves.
 - **A damaged settings file** (edited by hand, cut off) does not cost everything in it: what can be
   read is used, the rest is named in the error line, and the file as it was is kept next to it as
   `<name>.damaged`. Going back to an older version and returning keeps the settings (tested back to

@@ -356,7 +356,8 @@ det er markeret), knapperne og dialogerne deres navne.
   adgangskoder, som det ene vindue gemmer, vises i det andet inden for få sekunder, og når begge
   ændrer dem, går intet tabt (hvor begge har ændret det samme, gælder den seneste ændring). Hvert
   vindue gemmer sine egne faner; vinduet, der lukkes sidst, bestemmer, hvilke faner der åbnes næste
-  gang.
+  gang. Favoritmapper, der tilføjes eller fjernes i det ene vindue, forbliver sådan, når det andet
+  vindue gemmer.
 - **En beskadiget indstillingsfil** (redigeret i hånden, afkortet) koster ikke alt i den: det, der
   kan læses, bruges, resten nævnes i fejllinjen, og filen, som den var, gemmes ved siden af som
   `<navn>.damaged`. At gå tilbage til en ældre version og vende tilbage bevarer indstillingerne

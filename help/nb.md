@@ -355,7 +355,8 @@ om det er merket), knappene og dialogene sine navn.
   passord som det ene vinduet lagrer, vises i det andre i løpet av noen sekunder, og når begge
   endrer dem, går ingenting tapt (der begge har endret det samme, gjelder den siste endringen).
   Hvert vindu lagrer sine egne faner; vinduet som lukkes sist, bestemmer hvilke faner som åpnes
-  neste gang.
+  neste gang. Favorittmapper som legges til eller fjernes i det ene vinduet, forblir slik når det
+  andre vinduet lagrer.
 - **En skadet innstillingsfil** (redigert for hånd, avkortet) koster ikke alt i den: det som kan
   leses, brukes, resten nevnes i feillinjen, og filen slik den var, tas vare på ved siden av som
   `<navn>.damaged`. Å gå tilbake til en eldre versjon og tilbake igjen beholder innstillingene
