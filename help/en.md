@@ -197,6 +197,8 @@ and whether it is selected), the buttons and dialogs their names.
   changed key is refused, and so is a key marked `@revoked`. When the two lists disagree about a
   server (one has the key the server sent, the other a different one), the program does not connect
   and names both lines: ask the server's administrator which key is right and delete the wrong line.
+  The system-wide list `/etc/ssh/ssh_known_hosts`, which the administrator keeps, is read as a third
+  list (also by the terminal) and never changed; if it cannot be read, it is skipped.
 - Login tries ssh-agent, your keys, then the password. Saved passwords are kept encrypted, protected
   by a master password.
 - Saved passwords lock again a set time after their last use (Settings menu → master password, 60

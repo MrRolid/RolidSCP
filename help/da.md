@@ -203,7 +203,9 @@ det er markeret), knapperne og dialogerne deres navne.
   fingeraftryk; en ændret nøgle afvises, og det samme gør en nøgle markeret `@revoked`. Når de to
   lister er uenige om en server (den ene har nøglen, serveren sendte, den anden en anden), forbinder
   programmet ikke og viser begge linjer: spørg serverens administrator, hvilken nøgle der er rigtig,
-  og slet den forkerte linje.
+  og slet den forkerte linje. Den systemfælles liste `/etc/ssh/ssh_known_hosts`, som administratoren
+  vedligeholder, læses som en tredje liste (også af terminalen) og ændres aldrig; kan den ikke
+  læses, springes den over.
 - Login prøver ssh-agent, dine nøgler og derefter adgangskoden. Gemte adgangskoder opbevares
   krypteret, beskyttet af en hovedadgangskode.
 - Gemte adgangskoder låses igen en valgt tid efter sidste brug (menuen Indstillinger → hovedadgangskode,

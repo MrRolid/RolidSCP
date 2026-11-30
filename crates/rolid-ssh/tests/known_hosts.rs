@@ -150,7 +150,6 @@ async fn system_case(name: &str, own: Option<&str>, system: &str) -> (Result<(),
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): system known hosts, ADR 0019"]
 async fn a_key_in_the_system_list_only_is_enough_and_nothing_is_written() {
     let (r, own, sys) = system_case("system-only", None, "SERVER\n").await;
     r.expect("connect");
@@ -159,7 +158,6 @@ async fn a_key_in_the_system_list_only_is_enough_and_nothing_is_written() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): system known hosts, ADR 0019"]
 async fn the_system_list_disagreeing_with_the_own_list_is_refused() {
     let (r, _, _) = system_case("system-disagree", Some("SERVER\n"), "OTHER\n").await;
     match r {
@@ -169,7 +167,6 @@ async fn the_system_list_disagreeing_with_the_own_list_is_refused() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): system known hosts, ADR 0019"]
 async fn a_system_list_that_cannot_be_read_is_skipped() {
     // The user cannot fix a system file: it does not block the connection.
     let (r, _, _) = system_case("system-unreadable", Some("SERVER\n"), "FOLDER").await;

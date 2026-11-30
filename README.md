@@ -184,8 +184,8 @@ use it on data that matters: RolidSCP is beta software.
   `ssh-keygen -R <host> -f ~/.config/rolidscp/known_hosts` (or without `-f` for `~/.ssh/known_hosts`).
   The key types already known for a server are asked for first, so a server that adds an Ed25519 key
   is not taken for an unknown one. Up to 0.9.0 trusted keys were added to `~/.ssh/known_hosts`; they
-  stay there and still count. `/etc/ssh/ssh_known_hosts`, `@cert-authority` and host certificates are
-  not supported.
+  stay there and still count. The system-wide `/etc/ssh/ssh_known_hosts` is read too, never written
+  (from 0.9.2). `@cert-authority` and host certificates are not supported.
 - Login with ssh-agent, a key file (OpenSSH format; PuTTY `.ppk` is read by the SSH library, but not
   yet covered by our tests), the default keys `~/.ssh/id_ed25519`,
   `id_ecdsa`, `id_rsa`, a password or keyboard-interactive.

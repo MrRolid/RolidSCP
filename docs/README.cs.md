@@ -174,8 +174,8 @@ o beta verzi.
   `ssh-keygen -R <server> -f ~/.config/rolidscp/known_hosts` (bez `-f` pro `~/.ssh/known_hosts`).
   Typy klíčů, které program u serveru už zná, si řekne jako první, takže server, který přidá klíč
   Ed25519, nevypadá jako neznámý. Do 0.9.0 se potvrzené klíče přidávaly do `~/.ssh/known_hosts`;
-  zůstávají tam a dál platí. `/etc/ssh/ssh_known_hosts`, `@cert-authority` ani certifikáty serverů
-  podporované nejsou.
+  zůstávají tam a dál platí. Celosystémový `/etc/ssh/ssh_known_hosts` se od 0.9.2 také čte, nikdy se
+  do něj nezapisuje. `@cert-authority` ani certifikáty serverů podporované nejsou.
 - Přihlášení přes ssh-agent, soubor s klíčem (formát OpenSSH; PuTTY `.ppk` načte knihovna SSH, ale naše
   testy ho zatím nepokrývají), výchozí klíče `~/.ssh/id_ed25519`, `id_ecdsa`, `id_rsa`, heslo nebo
   keyboard-interactive.

@@ -231,7 +231,9 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   de son empreinte ; une clé modifiée est refusée, de même qu'une clé marquée `@revoked`. Quand les
   deux listes ne s'accordent pas sur un serveur (l'une a la clé envoyée par le serveur, l'autre une
   clé différente), le programme ne se connecte pas et indique les deux lignes : demandez à
-  l'administrateur du serveur quelle clé est la bonne et supprimez la mauvaise ligne.
+  l'administrateur du serveur quelle clé est la bonne et supprimez la mauvaise ligne. La liste du
+  système `/etc/ssh/ssh_known_hosts`, tenue par l'administrateur, est lue comme troisième liste
+  (aussi par le terminal) et jamais modifiée ; si elle ne peut pas être lue, elle est ignorée.
 - La connexion essaie ssh-agent, vos clés, puis le mot de passe. Les mots de passe enregistrés sont
   conservés chiffrés, protégés par un mot de passe principal.
 - Les mots de passe enregistrés se verrouillent à nouveau après un délai réglable depuis leur dernière

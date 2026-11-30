@@ -207,6 +207,9 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   jest odrzucany, podobnie jak klucz oznaczony `@revoked`. Gdy obie listy nie zgadzają się co do
   serwera (jedna ma klucz wysłany przez serwer, druga inny), program się nie łączy i podaje oba
   wiersze: zapytaj administratora serwera, który klucz jest właściwy, i usuń błędny wiersz.
+  Ogólnosystemowa lista `/etc/ssh/ssh_known_hosts`, prowadzona przez administratora, jest czytana
+  jako trzecia (także przez terminal) i nigdy nie jest zmieniana; jeśli nie da się jej odczytać,
+  jest pomijana.
 - Logowanie próbuje kolejno ssh-agent, Twoje klucze, a potem hasło. Zapisane hasła są przechowywane
   w postaci zaszyfrowanej, chronione hasłem głównym.
 - Zapisane hasła blokują się ponownie po ustawionym czasie od ostatniego użycia (menu Ustawienia → hasło

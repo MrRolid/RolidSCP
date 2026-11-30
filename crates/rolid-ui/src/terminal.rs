@@ -143,7 +143,7 @@ fn proxy_command(hops: &[SshHop], dest: (&str, u16), known_hosts: &[PathBuf]) ->
     let mut argv: Vec<String> = vec!["ssh".into(), "-p".into(), j.port.to_string(), "-l".into(), j.user.clone()];
     argv.extend(["-o".into(), "StrictHostKeyChecking=yes".into()]);
     argv.extend(["-o".into(), known_hosts_option(known_hosts)]);
-    argv.extend(["-o".into(), "GlobalKnownHostsFile=/dev/null".into()]);
+    argv.extend(["-o".into(), global_known_hosts_option()]);
     if let Some(k) = &j.key {
         argv.extend(["-i".into(), k.clone()]);
     }
@@ -184,6 +184,13 @@ fn known_hosts_option(files: &[PathBuf]) -> String {
     format!("UserKnownHostsFile={}", quoted.join(" "))
 }
 
+/// `GlobalKnownHostsFile=…`: the system-wide lists, read as OpenSSH reads
+/// them (ADR 0019).
+fn global_known_hosts_option() -> String {
+    let files: Vec<PathBuf> = rolid_ssh::hostkeys::SYSTEM_KNOWN_HOSTS.iter().map(PathBuf::from).collect();
+    format!("Global{}", known_hosts_option(&files).trim_start_matches("User"))
+}
+
 /// `ssh` with the application's host key checking, into `t.path` with a login shell.
 /// `askpass`: (helper program, socket, token) when a password is offered.
 pub fn ssh_command(t: &SshTarget, known_hosts: &[PathBuf], askpass: Option<(&Path, &Path, &str)>) -> Vec<String> {
@@ -200,7 +207,7 @@ pub fn ssh_command(t: &SshTarget, known_hosts: &[PathBuf], askpass: Option<(&Pat
     c.extend(["-p".into(), t.port.to_string(), "-l".into(), t.user.clone()]);
     c.extend(["-o".into(), "StrictHostKeyChecking=yes".into()]);
     c.extend(["-o".into(), known_hosts_option(known_hosts)]);
-    c.extend(["-o".into(), "GlobalKnownHostsFile=/dev/null".into()]);
+    c.extend(["-o".into(), global_known_hosts_option()]);
     if let Some(k) = &t.key {
         c.extend(["-i".into(), k.clone()]);
     }
@@ -435,7 +442,7 @@ mod tests {
         let one = proxy_command(&[hop("jump.example", 2200, Some("/k/my key"))], ("10.0.0.5", 22), &kh);
         assert_eq!(
             one,
-            r#"'ssh' '-p' '2200' '-l' 'it'\''s me' '-o' 'StrictHostKeyChecking=yes' '-o' 'UserKnownHostsFile="/c/50%%%%/kh"' '-o' 'GlobalKnownHostsFile=/dev/null' '-i' '/k/my key' '-W' '10.0.0.5:22' '--' 'jump.example'"#
+            r#"'ssh' '-p' '2200' '-l' 'it'\''s me' '-o' 'StrictHostKeyChecking=yes' '-o' 'UserKnownHostsFile="/c/50%%%%/kh"' '-o' 'GlobalKnownHostsFile="/etc/ssh/ssh_known_hosts" "/etc/ssh/ssh_known_hosts2"' '-i' '/k/my key' '-W' '10.0.0.5:22' '--' 'jump.example'"#
         );
         let two = proxy_command(&[hop("inner", 22, None), hop("outer", 22, None)], ("fe80::1", 2222), &kh);
         assert!(two.contains("'-W' '[fe80::1]:2222' '--' 'inner'"), "{two}");
@@ -507,15 +514,14 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): system known hosts, ADR 0019"]
     fn the_terminal_reads_the_system_lists_too() {
         let t = SshTarget { host: "srv".into(), port: 22, user: "u".into(), key: None, path: "/".into(), jumps: Vec::new() };
         let joined = ssh_command(&t, &[PathBuf::from("/c/kh")], None).join(" ");
         assert!(joined.contains(r#"GlobalKnownHostsFile="/etc/ssh/ssh_known_hosts" "/etc/ssh/ssh_known_hosts2""#), "{joined}");
-        assert!(!joined.contains("/dev/null"), "{joined}");
+        assert!(!joined.contains("KnownHostsFile=/dev/null"), "{joined}");
         let hop = SshHop { host: "jump".into(), port: 22, user: "u".into(), key: None };
         let proxy = proxy_command(&[hop], ("srv", 22), &[PathBuf::from("/c/kh")]);
-        assert!(proxy.contains("/etc/ssh/ssh_known_hosts2") && !proxy.contains("/dev/null"), "{proxy}");
+        assert!(proxy.contains("/etc/ssh/ssh_known_hosts2") && !proxy.contains("KnownHostsFile=/dev/null"), "{proxy}");
     }
 
     #[test]

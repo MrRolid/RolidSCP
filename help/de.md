@@ -222,7 +222,9 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   bestätigt wurde; ein geänderter Schlüssel wird abgelehnt, ebenso ein mit `@revoked` markierter.
   Sind sich beide Listen bei einem Server uneinig (eine hat den Schlüssel, den der Server schickt,
   die andere einen anderen), verbindet das Programm nicht und nennt beide Zeilen: Fragen Sie den
-  Administrator des Servers, welcher Schlüssel richtig ist, und löschen Sie die falsche Zeile.
+  Administrator des Servers, welcher Schlüssel richtig ist, und löschen Sie die falsche Zeile. Die
+  systemweite Liste `/etc/ssh/ssh_known_hosts`, die der Administrator pflegt, wird als dritte Liste
+  gelesen (auch vom Terminal) und nie geändert; lässt sie sich nicht lesen, wird sie übersprungen.
 - Die Anmeldung versucht ssh-agent, dann die eigenen Schlüssel, dann das Passwort. Gespeicherte
   Passwörter werden verschlüsselt aufbewahrt, geschützt durch ein Master-Passwort.
 - Gespeicherte Passwörter werden eine einstellbare Zeit nach ihrer letzten Verwendung wieder gesperrt

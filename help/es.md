@@ -221,7 +221,9 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   huella; una clave cambiada se rechaza, igual que una clave marcada con `@revoked`. Cuando las dos
   listas no coinciden sobre un servidor (una tiene la clave que envió el servidor, la otra una
   distinta), el programa no se conecta e indica ambas líneas: pregunte al administrador del servidor
-  qué clave es la correcta y borre la línea equivocada.
+  qué clave es la correcta y borre la línea equivocada. La lista de todo el sistema
+  `/etc/ssh/ssh_known_hosts`, que mantiene el administrador, se lee como tercera lista (también
+  desde el terminal) y nunca se cambia; si no se puede leer, se omite.
 - El inicio de sesión prueba ssh-agent, sus claves y después la contraseña. Las contraseñas
   guardadas se conservan cifradas, protegidas por una contraseña maestra.
 - Las contraseñas guardadas se vuelven a bloquear un tiempo ajustable después de su último uso (menú

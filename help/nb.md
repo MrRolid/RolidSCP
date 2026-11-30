@@ -201,7 +201,9 @@ om det er merket), knappene og dialogene sine navn.
   endret nøkkel avvises, og det samme gjør en nøkkel merket `@revoked`. Når de to listene er uenige
   om en server (den ene har nøkkelen serveren sendte, den andre en annen), kobler ikke programmet til
   og viser begge linjene: spør serverens administrator hvilken nøkkel som er riktig, og slett den
-  gale linjen.
+  gale linjen. Den systemfelles listen `/etc/ssh/ssh_known_hosts`, som administratoren
+  vedlikeholder, leses som en tredje liste (også av terminalen) og endres aldri; kan den ikke leses,
+  hoppes den over.
 - Innloggingen prøver ssh-agent, nøklene dine og deretter passordet. Lagrede passord lagres kryptert,
   beskyttet av et hovedpassord.
 - Lagrede passord låses igjen en valgt tid etter siste bruk (menyen Innstillinger → hovedpassord, 60

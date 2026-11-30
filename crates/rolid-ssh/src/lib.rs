@@ -216,6 +216,7 @@ struct ClientHandler {
     accept_fingerprint: Option<String>,
     known_hosts: Option<PathBuf>,
     known_hosts_read: Vec<PathBuf>,
+    known_hosts_system: Vec<PathBuf>,
     verdict: Arc<Mutex<Option<HostKeyVerdict>>>,
     alive: Arc<Alive>,
 }
@@ -283,6 +284,14 @@ impl client::Handler for ClientHandler {
                     *self.verdict.lock().unwrap() = Some(HostKeyVerdict::Refused(refused));
                     return Ok(false);
                 }
+            }
+        }
+        // The system-wide lists: the user cannot fix them, so one that cannot
+        // be read is skipped (ADR 0019).
+        for p in &self.known_hosts_system {
+            match hostkeys::read(p) {
+                Ok(text) => found.push((p.clone(), hostkeys::check_text(&text, &name, key))),
+                Err(e) => tracing_warn(&format!("the system list of known servers {} is skipped: {e}", p.display())),
             }
         }
         let (host, port) = (self.host.clone(), self.port);
@@ -365,7 +374,7 @@ fn jump_error(j: &ConnectParams, e: SshError) -> SshError {
 fn known_types(p: &ConnectParams) -> Vec<keys::Algorithm> {
     let name = hostkeys::host_port(&p.host, p.port);
     let mut v = Vec::new();
-    for f in p.known_hosts.iter().chain(&p.known_hosts_read) {
+    for f in p.known_hosts.iter().chain(&p.known_hosts_read).chain(&p.known_hosts_system) {
         for a in hostkeys::known_types(&hostkeys::read(f).unwrap_or_default(), &name) {
             if !v.contains(&a) {
                 v.push(a);
@@ -426,6 +435,7 @@ impl SshConnection {
             accept_fingerprint: p.accept_fingerprint.clone(),
             known_hosts: p.known_hosts.clone(),
             known_hosts_read: p.known_hosts_read.clone(),
+            known_hosts_system: p.known_hosts_system.clone(),
             verdict: verdict.clone(),
             alive: alive.clone(),
         };

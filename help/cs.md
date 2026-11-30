@@ -192,7 +192,9 @@ označená), tlačítka a dialogy své názvy.
   Nový klíč se přidá do vlastního seznamu programu jen po potvrzení otisku; změněný klíč se odmítne,
   stejně jako klíč označený `@revoked`. Když se oba seznamy u serveru neshodují (jeden má klíč, který
   server poslal, druhý jiný), program se nepřipojí a vypíše oba řádky: zeptejte se správce serveru,
-  který klíč je správný, a špatný řádek smažte.
+  který klíč je správný, a špatný řádek smažte. Celosystémový seznam `/etc/ssh/ssh_known_hosts`,
+  který spravuje správce systému, se čte jako třetí (i v terminálu) a nikdy se nemění; když ho nejde
+  přečíst, přeskočí se.
 - Přihlášení zkouší ssh-agent, vaše klíče a pak heslo. Uložená hesla jsou šifrovaná a chráněná
   hlavním heslem.
 - Uložená hesla se znovu zamknou po nastavené době od posledního použití (nabídka Nastavení → hlavní
