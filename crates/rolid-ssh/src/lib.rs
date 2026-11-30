@@ -21,6 +21,7 @@ pub mod hostkeys;
 pub mod link;
 #[cfg(target_os = "linux")]
 pub mod netwatch;
+pub mod ssh_config;
 mod upload;
 pub use auth::{KbdPrompter, KbdRequest};
 pub use link::{Attempt, Link, LinkState, NeedUser, RemoteFs};

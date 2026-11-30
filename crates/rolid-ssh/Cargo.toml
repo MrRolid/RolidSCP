@@ -27,6 +27,7 @@ tokio = { version = "1.54.1", features = ["fs", "io-util", "rt", "net", "sync", 
 rustix = { version = "1.1.6", features = ["net", "time"] }
 
 [dev-dependencies]
+tempfile = "3.27.0"
 rolid-local = { path = "../rolid-local" }
 rolid-edit = { path = "../rolid-edit" }
 rolid-search = { path = "../rolid-search" }
