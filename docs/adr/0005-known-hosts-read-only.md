@@ -1,6 +1,6 @@
 # 0005. `~/.ssh/known_hosts` is only read; the program writes its own list
 
-- Status: Accepted (0.9.1)
+- Status: Accepted (0.9.1), extended by 0019
 - Sources: `crates/rolid-ssh/src/hostkeys.rs`, `crates/rolid-ui/src/terminal.rs`
   (`known_hosts`, `known_hosts_option`), commits 05b2b1b, 9afe21a; release notes 0.9.1;
   tests `crates/rolid-ssh/tests/known_hosts.rs`
@@ -65,7 +65,8 @@ version control or manage it by hand.
 
 ## Open questions
 
-- `UserKnownHostsFile` and `GlobalKnownHostsFile` from `~/.ssh/config` are not read (0.9.2
-  decides what is taken from it).
+- `UserKnownHostsFile` and `GlobalKnownHostsFile` from `~/.ssh/config` are not read. Answered
+  (0.9.2) by 0010 and 0019: read for hosts from the file, never written.
 - The system-wide list `/etc/ssh/ssh_known_hosts` is read neither by the panels nor by the
-  terminal (it passes `GlobalKnownHostsFile=/dev/null`). Is ignoring it intended? Not recorded.
+  terminal (it passes `GlobalKnownHostsFile=/dev/null`). Answered (0.9.2) by 0019: read, never
+  written, in the panels and the terminal.

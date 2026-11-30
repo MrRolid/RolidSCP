@@ -1,6 +1,7 @@
 # 0007. Dead connection detection and reconnection times
 
-- Status: Accepted (reconnection 0.6.0; times as below 0.8.18)
+- Status: Accepted (reconnection 0.6.0; times as below 0.8.18); the keepalive times replaced by
+  0016
 - Sources: `crates/rolid-ssh/src/link.rs` (`KEEPALIVE_INTERVAL`, `KEEPALIVE_MAX`, `STALL_LIMIT`,
   `BACKOFF_SECS`, `FREQUENT_FOR`, `backoff`), `crates/rolid-ssh/src/lib.rs` (`TCP_TRY`,
   `CLOSED_POLL`), commits db768d1, b81ce44; release notes 0.8.18, 0.8.19, 0.9.1;
@@ -66,4 +67,5 @@ windows when the line was up.
 
 ## Open questions
 
-- Should an idle window notice a lost connection sooner than 45 s? (A question for 0.9.2.)
+- Should an idle window notice a lost connection sooner than 45 s? Answered (0.9.2) by 0016:
+  15 s, and at once after a network change or a wake from sleep.

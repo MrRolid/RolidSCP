@@ -1,6 +1,6 @@
 # 0004. Production servers: no Enter, no preselected Overwrite, no repeated overwrite
 
-- Status: Accepted (flag since the server manager, before 0.4; no automatic repeat 0.6.0;
+- Status: Accepted, extended by 0017 (flag since the server manager, before 0.4; no automatic repeat 0.6.0;
   confirmations 0.8.14)
 - Sources: `crates/rolid-ui/src/dialog.rs` (`confirm`), `crates/rolid-ui/src/app.rs`
   (`initial_conflict`, `auto_retry`), commit a59900c; release notes 0.8.14; the initial
@@ -52,8 +52,8 @@ A saved server can be marked as a **production server**. Then:
 
 - Enter is turned off by `dialog::confirm` in the four dialogs above. Other operations on
   production (a new file, a typed rename, permissions, deleting, the terminal) ask in their own
-  dialogs; whether Enter confirms any of them is not checked by a test. Should the rule be
-  "every dialog that changes a production server", with a test over all of them?
+  dialogs; whether Enter confirms any of them is not checked by a test. Answered (0.9.2) by
+  0017: every such dialog, with a test for each.
 
 - The analysis (0.6.0) says deleting on production is not repeated by itself either. The code of
   the retry (`auto_retry`) covers copies; whether a delete job stopped by a lost connection is

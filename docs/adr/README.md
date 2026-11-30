@@ -9,7 +9,8 @@ sources are the code, the commits and the release notes named in each one. What 
 not say is listed under "Open questions", not guessed.
 
 A record is not edited to change a decision. A new record replaces it, and the old one gets
-"Replaced by NNNN" as its status.
+"Replaced by NNNN" (or "extended by NNNN") as its status. Answering an open question is noted in
+the old record with the number of the new one.
 
 | No. | Decision | Since |
 |---|---|---|
@@ -22,6 +23,19 @@ A record is not edited to change a decision. A new record replaces it, and the o
 | [0007](0007-dead-connection-and-reconnection.md) | Dead connection detection and reconnection times | 0.6.0, 0.8.18 |
 | [0008](0008-two-running-copies-share-settings.md) | Running copies merge their saves of the shared files | 0.8.20 |
 | [0009](0009-wayland-and-xwayland.md) | On Wayland, XWayland only by a setting; native drag and drop waits for eframe | 0.9.1 |
+| [0010](0010-ssh-config-read-only-hosts.md) | `~/.ssh/config` gives a read-only group of hosts; saved servers do not depend on it | 0.9.2 |
+| [0011](0011-terminal-goes-the-way-of-the-panel.md) | The terminal goes the same way as the panel | 0.9.2 |
+| [0012](0012-proxycommand-only-from-the-user.md) | `ProxyCommand` runs only what the user wrote, and from the file only after a question | 0.9.2 |
+| [0013](0013-socks5-and-http-connect-proxies.md) | SOCKS5 and HTTP CONNECT proxies are set per saved server, never from the environment | 0.9.2 |
+| [0014](0014-several-ways-to-one-server.md) | Several ways to one server: one key, refuse on a different key, the first way first | planned 0.9.3 |
+| [0015](0015-command-line-options.md) | `--version` and `--help` print and end without starting anything | 0.9.2 |
+| [0016](0016-idle-connections-noticed-in-15-s.md) | An idle connection is noticed as lost within 15 s, and at once after a network change | 0.9.2 |
+| [0017](0017-no-enter-in-every-production-dialog.md) | Enter confirms no dialog that changes a production server | 0.9.2 |
+| [0018](0018-favorite-folders-are-merged.md) | Favorite folders are merged between running copies; tabs and recent places are not | 0.9.2 |
+| [0019](0019-system-known-hosts-read.md) | The system-wide list of known servers is read, never written | 0.9.2 |
+| [0020](0020-move-verifies-by-default.md) | A move checks the copy by checksum by default, also between local disks | 0.9.2 |
+| [0021](0021-one-word-for-one-thing.md) | One word for one thing, and the formal address in Czech | 0.9.2 |
+| [0022](0022-one-mask-syntax.md) | One mask syntax for marking, search and ignored files | planned 0.9.5 |
 
 ## Template
 

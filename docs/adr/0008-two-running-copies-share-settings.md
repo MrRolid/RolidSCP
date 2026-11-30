@@ -1,6 +1,6 @@
 # 0008. Running copies merge their saves of the shared files
 
-- Status: Accepted (0.8.20; unique server ids 0.9.0; locked known hosts 0.9.1)
+- Status: Accepted, extended by 0018 (0.8.20; unique server ids 0.9.0; locked known hosts 0.9.1)
 - Sources: `crates/rolid-config/src/shared.rs` (`lock`, `merge3`),
   `crates/rolid-config/src/lib.rs` (`write_atomic`), commits 71bcf9a, 230580d, b8405e0, 9afe21a;
   roadmap 0.8.20, 0.9.0, 0.9.1; release notes 0.9.1 ("Known problems")
@@ -61,4 +61,4 @@ servers lost all servers of one of them.
 
 - `workspace.toml` (tabs, favorite folders, recent places) is saved without the merge (`save`,
   not `sync`): the last copy to save it wins, and a favorite folder added in the other copy can be
-  lost. Is that intended? Not recorded.
+  lost. Answered (0.9.2) by 0018: favorite folders are merged, tabs and recent places are not.

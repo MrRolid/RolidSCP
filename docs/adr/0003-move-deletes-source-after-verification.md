@@ -1,6 +1,6 @@
 # 0003. A move deletes the source only after checking the copy
 
-- Status: Accepted (0.8.14; finished moves after a kill 0.8.16)
+- Status: Accepted (0.8.14; finished moves after a kill 0.8.16); the default replaced by 0020
 - Sources: `crates/rolid-core/src/copy.rs` (`delete_moved_sources`, `checksum`),
   `crates/rolid-ui/src/app/rename_ui.rs` (`verify_by_default`), commits a59900c, b252c82;
   release notes 0.8.14
@@ -56,8 +56,13 @@ their checksums match; with verification off their sources stay.
 
 ## Open questions
 
-- Why BLAKE3 and not SHA-256, which the release checks use? Speed is the likely reason, but it
-  is not recorded.
-- Why is verification off by default for a move between two local disks? Not recorded.
+- Why BLAKE3 and not SHA-256, which the release checks use? Answered (0.9.2): the original
+  reason is unknown beyond the comment of commit a59900c (0.8.14), "already in the build:
+  rolid-ui" (the checksum dialog had it since 0.8.13). Today's reason: one checksum that is
+  already built in (pure Rust, the `pure` feature, no C code), fast for large files, and the
+  check compares two files the program reads itself, so it needs no compatibility with other
+  tools. A measurement against SHA-256 was not made.
+- Why is verification off by default for a move between two local disks? The reason is not
+  recorded. Replaced (0.9.2) by 0020: on by default for every move that copies.
 - On a server the target is read back over SFTP; using the server's own checksum tool (as the
   checksum dialog does, 0.8.3) would save the download. Was this considered?

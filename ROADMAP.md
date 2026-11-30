@@ -166,30 +166,50 @@ tests are run again.
   - Network cable pulled out on the test machine, 30 s and 5 min, during a 12 GiB upload through it
     as the jump host: both times connected again through the jump host by itself, SHA-256 equal.
 - **0.9.2 SSH config and proxies:**
-  - `~/.ssh/config`.
-  - SOCKS5 and HTTP CONNECT proxies and `ProxyCommand`, also when they come from `~/.ssh/config`.
-  - Several ways to one server: a connection can have more than one address, for example one in the
-    local network and one through a jump host. They are tried in the order you set, the local network
-    first; when one does not work, the next is used. After a drop-out the program starts again from
-    the first one, and it shows which way you are connected.
-- **0.9.3 Looks:**
+  - `~/.ssh/config`: its hosts as a read-only group in the server manager, "Save as server" makes
+    a saved server of one; saved servers do not depend on the file. Only a fixed list of keywords,
+    nothing that weakens the check of server keys, no `Match exec`
+    ([ADR 0010](docs/adr/0010-ssh-config-read-only-hosts.md)).
+  - SOCKS5 and HTTP CONNECT proxies per saved server, and `ProxyCommand`, also when it comes from
+    `~/.ssh/config` (then only after you confirm the exact command)
+    ([ADR 0012](docs/adr/0012-proxycommand-only-from-the-user.md),
+    [0013](docs/adr/0013-socks5-and-http-connect-proxies.md)).
+  - The terminal (Ctrl+P) goes the same way as the panel
+    ([ADR 0011](docs/adr/0011-terminal-goes-the-way-of-the-panel.md)).
+  - `--version` and `--help` ([ADR 0015](docs/adr/0015-command-line-options.md)).
+  - A lost connection noticed within 15 s also in an idle window, and at once after a network
+    change or a wake from sleep ([ADR 0016](docs/adr/0016-idle-connections-noticed-in-15-s.md)).
+  - From the decision records: Enter confirms no dialog that changes a production server (0017),
+    favorite folders merged between running copies (0018), the system-wide known hosts read (0019),
+    a move between local disks checks the copy by default (0020), one word for one thing in the
+    messages and the formal address in Czech (0021).
+- **0.9.3 Several ways to one server:**
+  - A connection can have more than one address, for example one in the local network and one
+    through a jump host. They are tried in the order you set, the local network first; when one
+    does not work, the next is used. The server key is checked under one name on every way, and a
+    different key stops the connection instead of trying the next way. After a drop-out the
+    program starts again from the first one, and it shows which way you are connected
+    ([ADR 0014](docs/adr/0014-several-ways-to-one-server.md)).
+- **0.9.4 Looks:**
   - Dark theme and color themes built on one palette.
   - Display density: icon size, row height, font.
   - Layout: show or hide parts of the window (hiding the toolbar and the bar above the panels already
     works).
   - Custom columns: which columns, in which order.
-- **0.9.4 Control:**
+- **0.9.5 Control:**
   - Mouse and keyboard behavior.
   - Custom keyboard shortcuts.
+  - One mask syntax for marking, search and ignored files, with one table of tests; it changes how
+    some marking masks match ([ADR 0022](docs/adr/0022-one-mask-syntax.md)).
   - Ignored files by masks.
   - Your own viewer, file comparison tool and terminal (your own editor already works).
-- **0.9.5 Command line and records:**
+- **0.9.6 Command line and records:**
   - A command line under the panels: on the left the current folder, then a field for a command. In
     a local panel the command runs in the current folder, in a server panel over SSH in the current
     remote folder. The output appears in a window. On a production server the command needs a
     confirmation first. A history of commands, never with passwords in it.
-  - A log of operations you can browse.
-  - Import of saved sites from WinSCP and FileZilla.
+  - An operation log you can browse.
+  - Import of saved servers from WinSCP and FileZilla.
   - Keeping ACLs and extended attributes when copying between disks (a choice, off by default). SFTP
     cannot carry them, so to and from a server it stays as it is.
 

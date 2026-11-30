@@ -18,15 +18,29 @@ The name in code is given where it differs from the word users read.
   overwrite is not repeated by itself after a lost connection. See [ADR 0004](adr/0004-production-server.md).
 - **Jump host**: a saved server through which another saved server is reached (OpenSSH
   `ProxyJump`). The program connects to the jump host and opens a forwarded channel from there to
-  the server. At most four in a row. In the server manager: **Connect through**.
+  the server. At most four in a row. In the server manager: **Connect through**. The Czech
+  translation uses one word for it in every message (see `po/cs.po`).
+- **Host from `~/.ssh/config`**: a `Host` entry of the user's OpenSSH configuration, shown in
+  the server manager in the read-only group "From ~/.ssh/config". It is not a saved server
+  until **Save as server** copies it. See [ADR 0010](adr/0010-ssh-config-read-only-hosts.md).
+- **Proxy**: a SOCKS5 or HTTP CONNECT server through which the first connection leaving this
+  computer goes. Set per saved server, with an optional default in Settings; never taken from
+  environment variables. See [ADR 0013](adr/0013-socks5-and-http-connect-proxies.md).
+- **ProxyCommand**: an outside command that carries the connection on its input and output
+  (OpenSSH `ProxyCommand`). From `~/.ssh/config` it runs only after the user **consents** to its
+  exact expanded text. See [ADR 0012](adr/0012-proxycommand-only-from-the-user.md).
+- **Way** (planned for 0.9.3): one of several routes to one saved server (an address, or a jump
+  host). The key is checked under the saved server's name on every way. See
+  [ADR 0014](adr/0014-several-ways-to-one-server.md).
 - **Connection**: one SSH connection to one server, shared by every panel and tab showing that
   server. Code: `Link` (the shared connection with its state) around `SshConnection`.
 - **Channel**: one SSH channel inside a connection. Every panel on a server has its own SFTP
   channel; searching, folder sizes and checksums on the server use exec channels.
 - **Channel window**: how much the server may send on one channel before the program confirms
   it. 8 MiB. See [ADR 0006](adr/0006-ssh-channel-window.md).
-- **Keepalive**: a probe the program sends on an idle connection every 15 s. Three unanswered
-  probes make the connection lost.
+- **Keepalive**: a probe the program sends on an idle connection every 5 s. Three unanswered
+  probes (15 s) make the connection lost. After a network change or a wake from sleep a ping is
+  sent at once. See [ADR 0016](adr/0016-idle-connections-noticed-in-15-s.md).
 - **Stall**: a transfer that receives nothing from the server for 15 s, a ping after 5 s
   included. A stall makes the connection lost at once, sooner than the keepalive.
 - **Lost connection**: the state after the keepalive, a stall, a closed channel, EOF or a
@@ -35,17 +49,19 @@ The name in code is given where it differs from the word users read.
   `LinkState::Reconnecting`, `VfsError::ConnectionLost`.
 - **Reconnection**: making a lost connection again by itself, in the background, without a limit
   on attempts, until it succeeds, needs the user (locked passwords, a question, a server key) or
-  is stopped. UI: "reconnecting", "restore the connection". See [ADR 0007](adr/0007-dead-connection-and-reconnection.md).
-- **Drop-out**: the time a server cannot be reached (a cable out, a line down). It causes a lost
-  connection; it is not the same thing.
+  is stopped. Not "restoring the connection" or "connecting again". See [ADR 0007](adr/0007-dead-connection-and-reconnection.md).
+- **Drop-out**: the time a server cannot be reached (a cable out, a line down). It is the cause;
+  a **lost connection** is the state it leads to. Not "outage" or "interruption".
 
 ## Server keys and passwords
 
-- **Server key**: the public key a server proves itself with (host key in OpenSSH). Shown to
+- **Server key**: the public key a server proves itself with. Not "host key", except when
+  naming OpenSSH's own terms. Shown to
   the user as a **fingerprint** (SHA-256).
-- **Known servers**: the two lists server keys are checked against: the program's **own list**
-  (`~/.config/rolidscp/known_hosts`), the only one it writes, and OpenSSH's
-  **`~/.ssh/known_hosts`**, which it only reads. See [ADR 0005](adr/0005-known-hosts-read-only.md).
+- **Known servers**: the lists server keys are checked against: the program's **own list**
+  (`~/.config/rolidscp/known_hosts`), the only one it writes, OpenSSH's
+  **`~/.ssh/known_hosts`** and the **system list** `/etc/ssh/ssh_known_hosts`, which it only
+  reads. See [ADR 0005](adr/0005-known-hosts-read-only.md) and [0019](adr/0019-system-known-hosts-read.md).
 - **Unknown key**: neither list has a key of that type for the server. The user is asked.
 - **Changed key**: a list has a different key of the same type for the server. Refused.
 - **Disagreement**: one list has the key the server sent, the other a different key of the same
@@ -54,7 +70,8 @@ The name in code is given where it differs from the word users read.
 - **Master password**: the password that encrypts the saved passwords. It is not stored
   anywhere.
 - **Saved passwords**: server passwords kept in one encrypted file, `vault.bin` (Argon2id +
-  XChaCha20-Poly1305). Code: `vault`. **Locked** when the program does not hold the key to it;
+  XChaCha20-Poly1305). Code: `vault`; in messages always "saved passwords", not "password file"
+  or "the new storage". **Locked** when the program does not hold the key to it;
   **unlocked** by the master password; locked again after a set time of not being used.
 - **System keyring**: where versions 0.3 and 0.4 kept passwords. Now only read, to move them
   into the saved passwords.
@@ -68,7 +85,8 @@ The name in code is given where it differs from the word users read.
 - **Workspace**: the tabs of both panels, their locations, colors and names, saved in
   `workspace.toml` and opened again at the next start.
 - **Favorite folder**: a location the user saved to go back to (Ctrl+D, the `*` menu, the new
-  tab menu). Never called a bookmark.
+  tab menu). Never called a bookmark. Merged between running copies; tabs and recent places are
+  not. See [ADR 0018](adr/0018-favorite-folders-are-merged.md).
 - **Recent places**: locations used lately, offered in the new tab menu.
 - **Cursor**: the one item the keyboard is on.
 - **Marked items**: the items chosen for an operation (Insert, Space, Ctrl+click, Shift ranges,
@@ -86,7 +104,8 @@ The name in code is given where it differs from the word users read.
 - **Move**: on the same disk or server a rename; otherwise a copy, then the source deleted after
   the checks of [ADR 0003](adr/0003-move-deletes-source-after-verification.md).
 - **Verification**: comparing the BLAKE3 checksums of the source and the copy before a moved
-  source is deleted. On by default when the target is a server.
+  source is deleted. On by default for every move that copies; a rename checks nothing. See
+  [ADR 0020](adr/0020-move-verifies-by-default.md).
 - **Job**: one operation running in the background: a copy, a move, deleting, moving to the
   trash, changing permissions, packing, extracting.
 - **Queue**: the jobs of the window. At most three transfers run at once; further jobs wait. A
@@ -116,36 +135,39 @@ The name in code is given where it differs from the word users read.
 - **Remote edit**: F4 on a server file: a private local copy opened in the editor, uploaded
   through the queue after each save.
 - **Running copy**: one process of the program. Two running copies share the configuration
-  files. Code: instance. See [ADR 0008](adr/0008-two-running-copies-share-settings.md).
+  files. Code: instance. Not "another copy" (copy is an operation) or "another window". See [ADR 0008](adr/0008-two-running-copies-share-settings.md).
 - **Log**: the technical text file `~/.local/state/rolidscp/rolidscp.log`, in English, never
   with secrets. Not a record of operations for users.
 - **Window system**: how the window is shown: **X11**, **Wayland**, or **XWayland** (an X11
   window inside a Wayland session). See [ADR 0009](adr/0009-wayland-and-xwayland.md).
 - **Terminal**: Ctrl+P, a terminal in the panel's folder; on a server `ssh` into it, with the
   saved password passed by the **askpass helper** (the program itself, started by ssh).
+- **Command line options**: `--version` and `--help`, which print and end without creating
+  anything. See [ADR 0015](adr/0015-command-line-options.md).
 - **Release checks**: the tests run before every release: the **kill test** (`kill -9` at
   random moments), the **bad-line test** (latency, loss, drop-outs in a network namespace), the
   **two-copies test** (running copies saving at once), and when planned the **cable test** (a
   real network cable pulled out on the test machine).
 
-## Open: different words for one thing
+## Decided: one word for one thing
 
-Found while writing this glossary. Until they are decided, the words above are the ones to use.
+Found while writing this glossary; decided for 0.9.2 in [ADR 0021](adr/0021-one-word-for-one-thing.md).
+Messages, help and new release notes use the first word; released notes stay as they were.
 
-1. **Saved server or profile.** The help and most messages say "saved server"; the server
-   manager says "Save profile", "Profile saved", "Profile deleted"; the code says `Profile`.
-2. **Reconnecting, restoring the connection, connecting again.** All three are used in messages
-   and release notes for the same thing.
-3. **Drop-out, outage, interruption, lost connection.** Release notes and messages mix the cause
-   (drop-out, outage) and the state (lost, interrupted).
-4. **Saved passwords, the password file, the new storage, the vault.** The messages use the first
-   three; the code says vault.
-5. **Running copy, another window, instance.** Messages say "another window of the program" and
-   "another copy"; "copy" also means the copy operation. The code says instance.
-6. **Two kinds of masks.** Marking a group: a word without `*` or `?` matches only that exact
-   name, `[` is an ordinary character. Search: a word without `*`, `?` or `[` means "contains", and
-   `[abc]` is a set of characters. The same word "mask" means two different things.
-7. **Journal.** Besides the replace journal there are the records of part files of packing and
-   extracting (`<pid>-<n>.parts`) and the remote edit records (`.meta`). The planned "log of
-   operations" (0.9.5) must not be called a log or a journal without deciding which.
-8. **Host key, server key.** The help says host key once; the messages say server key.
+1. **Saved server**, not profile (the server manager said "Save profile"). Code: `Profile`.
+2. **Reconnection**, not restoring the connection or connecting again.
+3. **Lost connection** for the state, **drop-out** for its cause; not outage or interruption.
+4. **Saved passwords**, not the password file or the new storage. Code: `vault`.
+5. **Running copy**, not another copy or another window. Code: instance.
+6. **Mask**: today marking and search read masks differently (a bare word: exact name in
+   marking, "contains" in search; `[` ordinary in marking, a set in search). One syntax is
+   planned for 0.9.5 with tests: [ADR 0022](adr/0022-one-mask-syntax.md). Until then both meanings
+   stay.
+7. **Journal** means only the replace journal. The records of part files of packing and
+   extracting (`<pid>-<n>.parts`) are **part records**, the remote edit records (`.meta`) are
+   **edit records**. The planned browsable list of operations (0.9.6) is the **operation log**,
+   kept apart from the technical log.
+8. **Server key**, not host key.
+9. **Jump host**: one Czech word for it in every message, the one the translation already uses
+   (not the word of the initial analysis).
+10. Czech uses the formal address everywhere.

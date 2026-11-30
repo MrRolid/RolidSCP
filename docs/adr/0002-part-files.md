@@ -62,8 +62,11 @@ and wrong content.
 
 ## Open questions
 
-- Why 1 MiB as the limit for part info? The source says only that smaller files are written
-  again. A measured reason is not recorded.
+- Why 1 MiB as the limit for part info? Answered (0.9.2): the original reason is unknown; the
+  commit that set it (a59900c, 0.8.14) says only that a smaller part file is written again.
+  Today's reason: below 1 MiB writing the file again costs less than a round trip for the part
+  info file, and since 0.8.15 the same limit sorts out the small files that are sent 16 at a
+  time (`SMALL_FILE`), which gain nothing from resuming.
 - Should a resumed file be verified by checksum at the end (as a move is, 0003)? Today a copy
   with Resume relies on path, size and time only.
 - The `.filepart` name comes from WinSCP; is compatibility with WinSCP's part files intended
