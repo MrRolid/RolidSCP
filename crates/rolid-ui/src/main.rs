@@ -7,6 +7,7 @@ extern crate rolid_i18n;
 mod secret;
 mod bundled_libs;
 mod startup_error;
+mod ssh_hosts;
 mod app;
 mod archive_fs;
 mod checksum;

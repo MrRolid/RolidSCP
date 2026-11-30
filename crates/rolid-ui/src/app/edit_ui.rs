@@ -338,6 +338,7 @@ impl App {
                 port: o.meta.port,
                 user: o.meta.user.clone(),
                 key_path: o.meta.key_path.clone(),
+                ssh_config: None,
                 jump: None,
             },
         };

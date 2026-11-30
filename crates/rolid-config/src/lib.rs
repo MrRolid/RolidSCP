@@ -128,6 +128,7 @@ impl Profiles {
             user: p.user.clone(),
             key_path: p.key_path.clone(),
             jump,
+            ssh_config: None,
         }
     }
 
@@ -190,6 +191,10 @@ pub struct RemoteTarget {
     /// The jump host this server is reached through (0.9.1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub jump: Option<Box<RemoteTarget>>,
+    /// The `Host` of `~/.ssh/config` this target comes from (0.9.2, ADR
+    /// 0010): its other settings are read from the file on every connection.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ssh_config: Option<String>,
 }
 
 impl RemoteTarget {
@@ -1515,7 +1520,7 @@ mod tests {
         let remote = Favorite {
             name: None,
             location: Location::Remote {
-                target: RemoteTarget { profile: Some("p1".into()), host: "example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None },
+                target: RemoteTarget { profile: Some("p1".into()), host: "example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None },
                 path: "/a".into(),
             },
         };
@@ -1672,7 +1677,7 @@ path = "/srv"
 
     fn remote(profile: Option<&str>, host: &str, path: &str) -> Location {
         Location::Remote {
-            target: RemoteTarget { profile: profile.map(Into::into), host: host.into(), port: 22, user: "u".into(), key_path: None, jump: None },
+            target: RemoteTarget { profile: profile.map(Into::into), host: host.into(), port: 22, user: "u".into(), key_path: None, jump: None, ssh_config: None },
             path: path.into(),
         }
     }
@@ -1938,6 +1943,7 @@ path = "/srv"
                             user: "deploy".into(),
                             key_path: None,
                             jump: None,
+                            ssh_config: None,
                         },
                         path: "/var/www".into(),
                     },

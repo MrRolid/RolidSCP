@@ -47,6 +47,7 @@ fn env() -> Env {
                 user: "alex".into(),
                 key_path: None,
                 jump: None,
+                ssh_config: None,
             },
             name: Some("production".into()),
             production: true,

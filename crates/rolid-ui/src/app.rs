@@ -51,6 +51,7 @@ use crate::dialog;
 use crate::look::Role;
 use crate::pane::{human_size, text_on, Pane, PaneEvent, Row, Target};
 use session::{ConnectForm, ConnectMeta, ConnectResult};
+pub use session::default_user;
 use view_ui::columns_key;
 
 pub type TabId = u64;

@@ -670,6 +670,7 @@ impl App {
                 user,
                 key_path: f.key_path_opt(),
                 jump: f.jump.as_deref().and_then(|id| self.profiles.get(id)).map(|j| Box::new(self.profiles.target(j))),
+                ssh_config: None,
             },
             name: profile
                 .as_ref()
