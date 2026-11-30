@@ -203,6 +203,9 @@ pub struct ConnectForm {
     pub ssh: crate::ssh_hosts::Group,
     /// A host of that group is selected (its alias) instead of a saved server.
     pub ssh_host: Option<String>,
+    /// `ProxyCommand` of the saved server, as typed (ADR 0012).
+    #[allow(dead_code)] // tests first: read once implemented
+    pub proxy_command: String,
 }
 
 impl ConnectForm {
@@ -260,6 +263,13 @@ impl ConnectForm {
             ssh,
             ..Default::default()
         };
+    }
+
+    /// Why the route cannot be saved: a `ProxyCommand` and a jump host
+    /// exclude each other (ADR 0012).
+    #[allow(dead_code)] // tests first: used once implemented
+    fn route_error(&self) -> Option<String> {
+        None
     }
 
     /// Selects a host of `~/.ssh/config`: the form shows it read only.
@@ -821,6 +831,7 @@ impl App {
                 key_path: f.key_path_opt(),
                 jump: f.jump.as_deref().and_then(|id| self.profiles.get(id)).map(|j| Box::new(self.profiles.target(j))),
                 ssh_config: None,
+                proxy_command: None,
             },
             name: profile
                 .as_ref()
@@ -934,6 +945,7 @@ impl App {
             save_password: f.save_password && old.as_ref().is_some_and(|o| o.save_password),
             password_store: old.as_ref().map(|o| o.password_store).unwrap_or_default(),
             jump: f.jump.clone().filter(|j| self.profiles.route_problem(&id, j).is_none()),
+            proxy_command: None,
         };
         f.selected = Some(id.clone());
         f.error = None;
@@ -1705,6 +1717,17 @@ mod tests {
         assert!(f.password_source(true).1);
         assert!(f.password_source(true).0.is_none());
         assert_eq!(f.password_source(false), (None, false));
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
+    fn a_proxy_command_and_a_jump_host_cannot_be_saved_together() {
+        let mut f = ConnectForm { proxy_command: "nc %h %p".into(), ..Default::default() };
+        assert!(f.route_error().is_none());
+        f.jump = Some("j".into());
+        assert!(f.route_error().is_some());
+        f.proxy_command = "  ".into();
+        assert!(f.route_error().is_none(), "an empty field is no command");
     }
 }
 

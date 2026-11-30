@@ -45,6 +45,11 @@ pub struct Profile {
     /// Connect through this saved server (its id), a jump host (0.9.1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub jump: Option<String>,
+    /// Reach the server through this command, as OpenSSH's `ProxyCommand`
+    /// (0.9.2, ADR 0012); typed by the user, `%h %p %r %%` not yet replaced.
+    /// Excludes `jump`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proxy_command: Option<String>,
 }
 
 /// The most jump hosts one after another (OpenSSH has no limit; more than a
@@ -129,6 +134,7 @@ impl Profiles {
             key_path: p.key_path.clone(),
             jump,
             ssh_config: None,
+            proxy_command: None,
         }
     }
 
@@ -195,6 +201,9 @@ pub struct RemoteTarget {
     /// 0010): its other settings are read from the file on every connection.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ssh_config: Option<String>,
+    /// The `ProxyCommand` of the saved server, as typed (ADR 0012).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proxy_command: Option<String>,
 }
 
 impl RemoteTarget {
@@ -1090,6 +1099,25 @@ fn text_keeping_unknown<T: Serialize + for<'de> Deserialize<'de>>(path: &Path, v
     toml::to_string_pretty(&out).map_err(|e| e.to_string())
 }
 
+/// The `ProxyCommand`s of `~/.ssh/config` the user confirmed, each in its
+/// exact expanded text (ADR 0012).
+pub fn approved_commands_path() -> PathBuf {
+    state_dir().join("approved_commands.toml")
+}
+
+/// Has the user confirmed exactly this command?
+pub fn command_approved(path: &Path, command: &str) -> bool {
+    let _ = (path, command);
+    false
+}
+
+/// Remember that the user confirmed exactly this command (another running
+/// copy may add its own at the same time: nothing is lost).
+pub fn approve_command(path: &Path, command: &str) -> Result<(), String> {
+    let _ = (path, command);
+    Ok(())
+}
+
 /// Write atomically (temp file in the same directory + rename), readable only by the owner.
 pub fn write_atomic(path: &Path, data: &[u8]) -> Result<(), String> {
     let dir = path.parent().ok_or("bad path")?;
@@ -1373,6 +1401,60 @@ pub mod secrets {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
+    fn a_command_is_approved_only_in_its_exact_text() {
+        use super::*;
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("state/approved_commands.toml");
+        let cmd = "ssh -W 'web.example.com:22' \"gw\" # 100% \\ x";
+        assert!(!command_approved(&p, cmd));
+        approve_command(&p, cmd).unwrap();
+        assert!(command_approved(&p, cmd));
+        assert!(!command_approved(&p, "ssh -W 'web.example.com:22' \"gw\""));
+        assert!(!command_approved(&p, &format!("{cmd} ")));
+        approve_command(&p, "nc %h %p").unwrap();
+        assert!(command_approved(&p, cmd) && command_approved(&p, "nc %h %p"));
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(std::fs::metadata(&p).unwrap().permissions().mode() & 0o777, 0o600);
+        }
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
+    fn two_copies_approving_at_once_lose_nothing() {
+        use super::*;
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("approved_commands.toml");
+        std::thread::scope(|s| {
+            for t in 0..4 {
+                let p = &p;
+                s.spawn(move || {
+                    for i in 0..25 {
+                        approve_command(p, &format!("cmd {t} {i}")).unwrap();
+                    }
+                });
+            }
+        });
+        for t in 0..4 {
+            for i in 0..25 {
+                assert!(command_approved(&p, &format!("cmd {t} {i}")), "{t} {i}");
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
+    fn the_command_of_a_saved_server_reaches_its_target() {
+        use super::*;
+        let mut ps = Profiles::default();
+        ps.list.push(Profile { id: "a".into(), name: "a".into(), host: "a.example.com".into(), port: 22, user: "alex".into(), proxy_command: Some("nc %h %p".into()), ..Default::default() });
+        let t = ps.target(&ps.list[0]);
+        assert_eq!(t.proxy_command.as_deref(), Some("nc %h %p"));
+    }
+
     fn s0(d: &tempfile::TempDir) -> std::path::PathBuf {
         d.path().join("cut.toml")
     }
@@ -1520,7 +1602,7 @@ mod tests {
         let remote = Favorite {
             name: None,
             location: Location::Remote {
-                target: RemoteTarget { profile: Some("p1".into()), host: "example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None },
+                target: RemoteTarget { profile: Some("p1".into()), host: "example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None },
                 path: "/a".into(),
             },
         };
@@ -1677,7 +1759,7 @@ path = "/srv"
 
     fn remote(profile: Option<&str>, host: &str, path: &str) -> Location {
         Location::Remote {
-            target: RemoteTarget { profile: profile.map(Into::into), host: host.into(), port: 22, user: "u".into(), key_path: None, jump: None, ssh_config: None },
+            target: RemoteTarget { profile: profile.map(Into::into), host: host.into(), port: 22, user: "u".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None },
             path: path.into(),
         }
     }
@@ -1944,6 +2026,7 @@ path = "/srv"
                             key_path: None,
                             jump: None,
                             ssh_config: None,
+                            proxy_command: None,
                         },
                         path: "/var/www".into(),
                     },

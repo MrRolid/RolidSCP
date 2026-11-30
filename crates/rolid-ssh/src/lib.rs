@@ -55,6 +55,9 @@ pub struct ConnectParams {
     /// Key files to try instead of the default ones (`IdentityFile`); files
     /// that are missing or cannot be loaded are skipped with a note.
     pub identity_files: Vec<PathBuf>,
+    /// Reach the server through this command instead of TCP (ADR 0012).
+    /// Excludes `via`.
+    pub proxy_command: Option<ProxyCommand>,
     /// Answers keyboard-interactive questions the client cannot answer itself.
     pub prompter: Option<Arc<dyn KbdPrompter>>,
     /// Do not use ssh-agent (tests, explicit choice).
@@ -115,6 +118,9 @@ impl std::fmt::Debug for ConnectParams {
 
 #[derive(Debug, Clone)]
 pub enum SshError {
+    /// A `ProxyCommand` of `~/.ssh/config` the user has not confirmed yet
+    /// (exactly this text); nothing was run.
+    ProxyCommandNotApproved { host: String, command: String },
     UnknownHostKey {
         host: String,
         port: u16,
@@ -186,6 +192,11 @@ impl SshError {
             SshError::JumpAuthFailed { label, report } => {
                 txt!("login to the jump host {server} failed. {report}", server = label, report = report)
             }
+            SshError::ProxyCommandNotApproved { host, command } => txt!(
+                "~/.ssh/config reaches {host} through a command that has not been confirmed: {command}",
+                host = host,
+                command = command
+            ),
             SshError::Other(t) => t.clone(),
         }
     }
@@ -347,6 +358,16 @@ impl client::Handler for ClientHandler {
         *self.verdict.lock().unwrap() = Some(HostKeyVerdict::Refused(refused));
         Ok(false)
     }
+}
+
+/// A command that carries the connection on its standard input and output
+/// (OpenSSH's `ProxyCommand`), already expanded (`%h %p %r %%`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProxyCommand {
+    pub command: String,
+    /// Typed by the user in the program, or confirmed by them in exactly
+    /// this text. Without it the command is not run.
+    pub approved: bool,
 }
 
 /// The SSH handshake over `stream`, with the verdict of the key check as the error.

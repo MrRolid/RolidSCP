@@ -853,7 +853,7 @@ mod tests {
 
     fn remote(path: &str) -> Location {
         Location::Remote {
-            target: RemoteTarget { profile: Some("p1".into()), host: "web.example".into(), port: 22, user: "deploy".into(), key_path: None, jump: None, ssh_config: None },
+            target: RemoteTarget { profile: Some("p1".into()), host: "web.example".into(), port: 22, user: "deploy".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None },
             path: path.into(),
         }
     }

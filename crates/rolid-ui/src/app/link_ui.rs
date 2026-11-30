@@ -540,6 +540,9 @@ async fn reconnect_once(
         ) => {
             Attempt::NeedsUser(NeedUser::HostKey, e.text())
         }
+        // A ProxyCommand of ~/.ssh/config changed since it was confirmed:
+        // never run without the user.
+        Err(e @ SshError::ProxyCommandNotApproved { .. }) => Attempt::NeedsUser(NeedUser::Credentials, e.text()),
         Err(SshError::Other(m)) => Attempt::Retry(m),
     }
 }
@@ -575,7 +578,8 @@ pub(super) fn params_for(
     let mut from_file = |p: &mut ConnectParams, t: &RemoteTarget| {
         if let Some(alias) = &t.ssh_config {
             let (cfg, env) = file.get_or_insert_with(|| (crate::ssh_hosts::read(), crate::ssh_hosts::env()));
-            crate::ssh_hosts::apply(p, cfg, alias, env);
+            let file = rolid_config::approved_commands_path();
+            crate::ssh_hosts::apply(p, cfg, alias, env, &|c| rolid_config::command_approved(&file, c));
         }
     };
     let mut p = one(target, password);
@@ -627,7 +631,7 @@ mod tests {
 
     #[test]
     fn the_system_lists_are_read_for_the_server_and_its_jump_hosts() {
-        let jump = RemoteTarget { profile: None, host: "jump.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None };
+        let jump = RemoteTarget { profile: None, host: "jump.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None };
         let t = RemoteTarget { host: "srv.example.com".into(), jump: Some(Box::new(jump.clone())), ..jump };
         let p = params_for(&t, None, None, None, &[], None);
         let system: Vec<std::path::PathBuf> = rolid_ssh::hostkeys::SYSTEM_KNOWN_HOSTS.iter().map(Into::into).collect();
@@ -648,7 +652,7 @@ mod tests {
     #[test]
     fn locking_wipes_the_reconnect_passwords() {
         let mut st = LinksState::default();
-        let target = RemoteTarget { profile: Some("p".into()), host: "h".into(), port: 22, user: "u".into(), key_path: None, jump: None, ssh_config: None };
+        let target = RemoteTarget { profile: Some("p".into()), host: "h".into(), port: 22, user: "u".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None };
         for (key, pw) in [("a", Some("secret")), ("b", None)] {
             let slot = Arc::new(Mutex::new(pw.map(|p| Zeroizing::new(p.to_string()))));
             st.map.insert(key.into(), LinkEntry { link: Link::new_lost(key, "lost"), target: target.clone(), seen_gen: 0, password: slot, hops: Arc::new(Mutex::new(vec![Some(Zeroizing::new("hop".into())), None])), clock: None, clock_warned: false });
@@ -656,5 +660,24 @@ mod tests {
         assert_eq!(st.wipe_passwords(), 3);
         assert!(st.map.values().all(|e| e.password.lock().unwrap().is_none() && e.hops.lock().unwrap().is_empty()));
         assert_eq!(st.wipe_passwords(), 0);
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
+    fn the_command_of_a_saved_server_is_expanded_and_runs_without_a_question() {
+        let t = RemoteTarget {
+            profile: Some("p".into()),
+            host: "srv.example.com".into(),
+            port: 2200,
+            user: "alex".into(),
+            key_path: None,
+            jump: None,
+            ssh_config: None,
+            proxy_command: Some("nc -X connect -x proxy.example.net:3128 %h %p".into()),
+        };
+        let p = params_for(&t, None, None, None, &[], None);
+        let pc = p.proxy_command.expect("a command");
+        assert_eq!(pc.command, "nc -X connect -x proxy.example.net:3128 srv.example.com 2200");
+        assert!(pc.approved, "typed by the user in the program");
     }
 }

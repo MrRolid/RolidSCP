@@ -30,11 +30,25 @@ pub struct TermConfirm {
 /// How the terminal reaches `t` and the lists of known servers it checks:
 /// a saved server without `~/.ssh/config`, a host of the file by its name,
 /// with the lists the file names as the panel uses them (ADR 0011).
-fn ssh_target(t: &rolid_config::RemoteTarget, path: String) -> (SshTarget, Vec<std::path::PathBuf>) {
+fn ssh_target(t: &rolid_config::RemoteTarget, path: String) -> Result<(SshTarget, Vec<std::path::PathBuf>), String> {
+    let file = rolid_config::approved_commands_path();
+    ssh_target_in(t, path, &crate::ssh_hosts::read(), &crate::ssh_hosts::env(), &|c| rolid_config::command_approved(&file, c))
+}
+
+/// [`ssh_target`] with the file and the confirmed commands given. A
+/// `ProxyCommand` of the file must be confirmed in its exact text (ADR 0012).
+fn ssh_target_in(
+    t: &rolid_config::RemoteTarget,
+    path: String,
+    cfg: &rolid_ssh::ssh_config::Config,
+    env: &rolid_ssh::ssh_config::Env,
+    approved: &dyn Fn(&str) -> bool,
+) -> Result<(SshTarget, Vec<std::path::PathBuf>), String> {
+    let _ = approved;
     let mut user_lists: Option<Vec<std::path::PathBuf>> = None;
     let mut global: Option<Vec<std::path::PathBuf>> = None;
     if let Some(alias) = &t.ssh_config {
-        let h = crate::ssh_hosts::read().resolve(alias, &crate::ssh_hosts::env());
+        let h = cfg.resolve(alias, env);
         user_lists = h.user_known_hosts;
         global = h.global_known_hosts;
     }
@@ -55,8 +69,9 @@ fn ssh_target(t: &rolid_config::RemoteTarget, path: String) -> (SshTarget, Vec<s
             .collect(),
         alias: t.ssh_config.clone(),
         global_known_hosts: global,
+        proxy_command: None,
     };
-    (target, known_hosts)
+    Ok((target, known_hosts))
 }
 
 impl App {
@@ -79,7 +94,13 @@ impl App {
             return;
         };
         let name = r.name.clone().unwrap_or_else(|| format!("{}@{}", r.target.user, r.target.host));
-        let (target, known_hosts) = ssh_target(&r.target, path);
+        let (target, known_hosts) = match ssh_target(&r.target, path) {
+            Ok(x) => x,
+            Err(e) => {
+                self.last_error = Some(e);
+                return;
+            }
+        };
         let req = TermRequest {
             target,
             known_hosts,
@@ -207,14 +228,32 @@ mod tests {
 
     #[test]
     fn a_saved_server_and_a_host_of_the_file_reach_the_terminal_as_they_are() {
-        let jump = RemoteTarget { profile: Some("j".into()), host: "jump.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None };
+        let jump = RemoteTarget { profile: Some("j".into()), host: "jump.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None };
         let saved = RemoteTarget { profile: Some("s".into()), host: "srv.example.com".into(), jump: Some(Box::new(jump.clone())), ..jump.clone() };
-        let (t, kh) = ssh_target(&saved, "/".into());
+        let (t, kh) = ssh_target(&saved, "/".into()).unwrap();
         assert_eq!((t.alias.as_deref(), t.jumps[0].alias.as_deref()), (None, None));
         assert_eq!(kh, terminal::known_hosts());
         let hop = RemoteTarget { ssh_config: Some("bastion".into()), profile: None, ..jump };
         let file = RemoteTarget { ssh_config: Some("web".into()), profile: None, jump: Some(Box::new(hop)), ..saved };
-        let (t, _) = ssh_target(&file, "/".into());
+        let (t, _) = ssh_target(&file, "/".into()).unwrap();
         assert_eq!((t.alias.as_deref(), t.jumps[0].alias.as_deref()), (Some("web"), Some("bastion")));
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.2): ProxyCommand in the terminal, ADR 0012"]
+    fn the_terminal_runs_a_command_of_the_file_only_when_confirmed() {
+        use rolid_ssh::ssh_config::{Config, Env};
+        let env = Env { home: "/home/alex".into(), local_user: "alex".into() };
+        let cfg = Config::parse("Host p\n  HostName p.example.com\n  ProxyCommand nc %h %p # 100%%\n", std::path::Path::new("/home/alex/.ssh/config"), &env);
+        let t = RemoteTarget { profile: None, host: "p.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: Some("p".into()), proxy_command: None };
+        let expanded = "nc p.example.com 22 # 100%";
+        assert!(ssh_target_in(&t, "/".into(), &cfg, &env, &|_| false).is_err(), "not confirmed: no terminal");
+        let (st, _) = ssh_target_in(&t, "/".into(), &cfg, &env, &|c| c == expanded).unwrap();
+        // ssh expands % once more: the confirmed text goes with % doubled.
+        assert_eq!(st.proxy_command.as_deref(), Some("nc p.example.com 22 # 100%%"));
+        // A saved server: its command as typed.
+        let saved = RemoteTarget { ssh_config: None, profile: Some("s".into()), proxy_command: Some("nc %h %p".into()), ..t };
+        let (st, _) = ssh_target_in(&saved, "/".into(), &cfg, &env, &|_| false).unwrap();
+        assert_eq!(st.proxy_command.as_deref(), Some("nc %h %p"));
     }
 }

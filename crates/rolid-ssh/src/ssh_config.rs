@@ -482,6 +482,13 @@ impl Tokens<'_> {
     }
 }
 
+/// A `ProxyCommand` of a saved server with `%h %p %r %%` replaced, as
+/// OpenSSH does (ADR 0012).
+pub fn expand_proxy_command(command: &str, host: &str, port: u16, user: &str) -> String {
+    let _ = (host, port, user);
+    command.to_owned()
+}
+
 /// `HostName` knows only `%h` (the name given) and `%%`.
 fn expand_host_name(h: &str, alias: &str) -> String {
     h.replace("%%", "\u{0}").replace("%h", alias).replace('\u{0}', "%")
@@ -906,5 +913,12 @@ mod tests {
         std::fs::create_dir(d.path().join("dir")).unwrap();
         let c = Config::read(&d.path().join("dir"), &env);
         assert!(matches!(c.notes.as_slice(), [Note { kind: NoteKind::Unreadable(_), .. }]), "{:?}", c.notes);
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
+    fn a_proxy_command_of_a_saved_server_is_expanded_as_openssh_does() {
+        assert_eq!(expand_proxy_command("nc -X 5 -x proxy:1080 %h %p # %r 100%%", "srv.example.com", 2200, "alex"), "nc -X 5 -x proxy:1080 srv.example.com 2200 # alex 100%");
+        assert_eq!(expand_proxy_command("x %q %", "h", 22, "u"), "x %q %", "unknown tokens stay");
     }
 }

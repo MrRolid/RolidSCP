@@ -141,13 +141,17 @@ fn resolve(cfg: &Config, alias: &str, env: &Env, own_jump: bool, path: &mut Vec<
         key_path: None,
         jump: prev,
         ssh_config: Some(alias.to_owned()),
+        proxy_command: None,
     })
 }
 
 /// The settings of the file that are not in the target: key files, the
 /// name of the key, the time limit and the lists of known servers (read
 /// only).
-pub fn apply(p: &mut ConnectParams, cfg: &Config, alias: &str, env: &Env) {
+/// A `ProxyCommand` of the file runs only when `approved` says the user
+/// confirmed exactly its text (ADR 0012).
+pub fn apply(p: &mut ConnectParams, cfg: &Config, alias: &str, env: &Env, approved: &dyn Fn(&str) -> bool) {
+    let _ = approved;
     let h = cfg.resolve(alias, env);
     if !h.identity_files.is_empty() {
         p.identity_files = h.identity_files;
@@ -345,7 +349,7 @@ mod tests {
             known_hosts_system: vec![PathBuf::from("/etc/ssh/ssh_known_hosts")],
             ..Default::default()
         };
-        apply(&mut p, &cfg, "k", &e);
+        apply(&mut p, &cfg, "k", &e, &|_| false);
         assert_eq!(p.identity_files, [d.path().join(".ssh/id_k")]);
         assert!(p.skip_agent, "IdentitiesOnly");
         assert_eq!(p.host_key_alias.as_deref(), Some("k-alias"));
@@ -381,5 +385,21 @@ mod tests {
         let again = to_profiles(&cfg, &e, &t, "web 2", std::slice::from_ref(&existing));
         assert_eq!(again.len(), 1);
         assert_eq!(again[0].jump.as_deref(), Some(existing.id.as_str()));
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.2): ProxyCommand, ADR 0012"]
+    fn a_proxy_command_of_the_file_runs_only_in_its_confirmed_text() {
+        let d = tempfile::tempdir().unwrap();
+        let e = env(d.path());
+        let cfg = Config::read(&write(d.path(), "Host p\n  HostName p.example.com\n  ProxyCommand ssh -W %h:%p gw.example.org\n"), &e);
+        let t = target(&cfg, "p", &e).expect("a host with a ProxyCommand can be used");
+        assert!(t.jump.is_none());
+        let expanded = "ssh -W p.example.com:22 gw.example.org";
+        let mut p = ConnectParams::default();
+        apply(&mut p, &cfg, "p", &e, &|_| false);
+        assert_eq!(p.proxy_command, Some(rolid_ssh::ProxyCommand { command: expanded.into(), approved: false }));
+        apply(&mut p, &cfg, "p", &e, &|c| c == expanded);
+        assert_eq!(p.proxy_command, Some(rolid_ssh::ProxyCommand { command: expanded.into(), approved: true }));
     }
 }

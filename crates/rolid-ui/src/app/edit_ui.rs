@@ -347,6 +347,7 @@ impl App {
                 user: o.meta.user.clone(),
                 key_path: o.meta.key_path.clone(),
                 ssh_config: o.meta.ssh_config.clone(),
+                proxy_command: None,
                 jump: None,
             },
         };
