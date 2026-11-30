@@ -86,6 +86,9 @@ pub struct EditMeta {
     pub user: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key_path: Option<String>,
+    /// The host of `~/.ssh/config` the file came from (0.9.2, ADR 0010).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ssh_config: Option<String>,
     pub remote_path: String,
     /// File name inside the edit directory.
     pub file: String,
@@ -344,6 +347,7 @@ mod tests {
             port: 22,
             user: "u".into(),
             key_path: None,
+            ssh_config: None,
             remote_path: format!("/srv/{file}"),
             file: file.into(),
             remote_size: Some(5),

@@ -216,6 +216,19 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   einem Ausfall wird die Verbindung auf demselben Weg wiederhergestellt, und das Terminal
   (**Ctrl+P**) geht denselben Weg. Ein gespeicherter Server, über den andere gehen, lässt sich erst
   löschen, wenn diese einen anderen Weg haben.
+- **Hosts aus `~/.ssh/config`** (Menü Einstellungen → Hosts aus ~/.ssh/config, oder die Gruppe unter
+  den gespeicherten Servern in der Serververwaltung): die `Host`-Einträge Ihrer `~/.ssh/config` ohne
+  Platzhalter, nur lesend. Die Datei wird beim Öffnen der Verwaltung und bei jeder Verbindung neu
+  gelesen und nie geändert. Übernommen werden `HostName`, `Port`, `User`, `IdentityFile`,
+  `IdentitiesOnly`, `ProxyJump`, `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` und
+  `GlobalKnownHostsFile` (nur gelesen), mit `Host`, `Match` (`host`, `originalhost`, `user`,
+  `localuser`, `all`) und `Include`, wie in OpenSSH. Ein `Match exec`-Block wird übersprungen (er
+  würde einen Befehl ausführen), und Einstellungen, die die Prüfung der Serverschlüssel schwächen
+  würden (`StrictHostKeyChecking no`, `UserKnownHostsFile /dev/null`, mit `+` hinzugefügte alte
+  Algorithmen), werden ignoriert: der Host zeigt ⚠ und was weggelassen wurde. Andere Schlüsselwörter
+  kommen nur ins Protokoll. **Als Server speichern** macht aus dem Host (und seinen Sprungservern)
+  einen gewöhnlichen gespeicherten Server; die Datei ändert ihn danach nicht mehr. Gespeicherte
+  Server übernehmen nie etwas aus der Datei.
 - Der Serverschlüssel wird mit zwei Listen abgeglichen: der eigenen Liste bekannter Server des
   Programms (`~/.config/rolidscp/known_hosts`) und `~/.ssh/known_hosts`, die das Programm nur liest
   und nie ändert. Ein neuer Schlüssel kommt erst in die eigene Liste, nachdem sein Fingerabdruck

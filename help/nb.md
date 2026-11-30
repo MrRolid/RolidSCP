@@ -195,6 +195,17 @@ om det er merket), knappene og dialogene sine navn.
   av dem det gjelder. En hoppserver kan ha sin egen hoppserver (høyst fire etter hverandre). Etter et
   brudd gjenopprettes tilkoblingen samme vei, og terminalen (**Ctrl+P**) går samme vei. En lagret
   server som andre går gjennom, kan ikke slettes før de har fått en annen vei.
+- **Verter fra `~/.ssh/config`** (menyen Innstillinger → Verter fra ~/.ssh/config, eller gruppen
+  under de lagrede serverne i serverbehandleren): `Host`-oppføringene i din `~/.ssh/config` uten
+  jokertegn, bare for lesing. Filen leses på nytt når behandleren åpnes og ved hver tilkobling, og
+  den endres aldri. Brukt blir `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`,
+  `ProxyJump`, `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` og `GlobalKnownHostsFile` (bare
+  lest), med `Host`, `Match` (`host`, `originalhost`, `user`, `localuser`, `all`) og `Include`, som i
+  OpenSSH. En `Match exec`-blokk hoppes over (den ville kjøre en kommando), og innstillinger som ville
+  svekke kontrollen av servernøkler (`StrictHostKeyChecking no`, `UserKnownHostsFile /dev/null`, gamle
+  algoritmer lagt til med `+`), ignoreres: verten viser ⚠ og hva som ble utelatt. Andre nøkkelord
+  skrives bare i loggen. **Lagre som server** gjør verten (og hoppserverne dens) til en vanlig lagret
+  server; filen endrer den ikke lenger. Lagrede servere tar aldri noe fra filen.
 - Servernøkkelen kontrolleres mot to lister: programmets egen liste over kjente servere
   (`~/.config/rolidscp/known_hosts`) og `~/.ssh/known_hosts`, som programmet bare leser og aldri
   endrer. En ny nøkkel legges i programmets egen liste først når du har bekreftet fingeravtrykket; en

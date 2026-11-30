@@ -331,6 +331,10 @@ impl Proxy {
                     Ok(0) | Err(_) => return,
                     Ok(n) => n,
                 };
+                // Data read just before the line froze is held too.
+                while frozen.load(Ordering::SeqCst) {
+                    tokio::time::sleep(Duration::from_millis(20)).await;
+                }
                 if sw.write_all(&buf[..n]).await.is_err() {
                     return;
                 }
@@ -347,6 +351,9 @@ impl Proxy {
                     Ok(0) | Err(_) => return,
                     Ok(n) => n,
                 };
+                while frozen.load(Ordering::SeqCst) {
+                    tokio::time::sleep(Duration::from_millis(20)).await;
+                }
                 if cw.write_all(&buf[..n]).await.is_err() {
                     return;
                 }

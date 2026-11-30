@@ -2,13 +2,10 @@
 //! (ADR 0010). The file is read again when the manager opens and on every
 //! connection to such a host; it is never written.
 
-// Tests first: the stubs are not used yet; removed with the implementation.
-#![allow(dead_code)]
-
 use std::path::{Path, PathBuf};
 
 use rolid_config::{Profile, RemoteTarget};
-use rolid_ssh::ssh_config::{Config, Env, Note};
+use rolid_ssh::ssh_config::{Config, Env, Note, NoteKind};
 use rolid_ssh::ConnectParams;
 
 
@@ -33,6 +30,25 @@ pub fn read() -> Config {
     }
 }
 
+/// The group of the user's own `~/.ssh/config`.
+pub fn load_own() -> Group {
+    match config_path() {
+        Some(p) => load(&p, &env()),
+        None => Group::default(),
+    }
+}
+
+/// "user@host:port", with " via …" for each jump host, for the manager.
+pub fn route_text(t: &RemoteTarget) -> String {
+    let one = |t: &RemoteTarget| if t.port == 22 { format!("{}@{}", t.user, t.host) } else { format!("{}@{}:{}", t.user, t.host, t.port) };
+    let mut s = one(t);
+    for j in t.jumps() {
+        s.push_str(" ← ");
+        s.push_str(&one(j));
+    }
+    s
+}
+
 /// One host of the group.
 #[derive(Debug, Clone)]
 pub struct Entry {
@@ -54,37 +70,158 @@ pub struct Group {
 /// Reads the group from `path`; keywords the program does not take go to
 /// the log, once per read.
 pub fn load(path: &Path, env: &Env) -> Group {
-    let _ = (path, env);
-    Group::default()
+    let cfg = Config::read(path, env);
+    let mut logged: Vec<String> = Vec::new();
+    let hosts = cfg
+        .hosts()
+        .into_iter()
+        .map(|alias| {
+            let h = cfg.resolve(&alias, env);
+            let mut notes = Vec::new();
+            for n in &h.notes {
+                match &n.kind {
+                    NoteKind::Unknown(k) => {
+                        if !logged.contains(k) {
+                            tracing::info!(keyword = %k, file = %n.file.display(), line = n.line, "~/.ssh/config: keyword not used by RolidSCP");
+                            logged.push(k.clone());
+                        }
+                    }
+                    _ => notes.push(note_text(n)),
+                }
+            }
+            Entry { target: target(&cfg, &alias, env), alias, notes }
+        })
+        .collect();
+    let problems = cfg.notes.iter().map(note_text).collect();
+    Group { hosts, problems }
 }
 
 /// Where `alias` connects, with the jump hosts of `ProxyJump` (each
 /// resolved through the file too, as `ssh -J` does).
 pub fn target(cfg: &Config, alias: &str, env: &Env) -> Result<RemoteTarget, String> {
-    let _ = (cfg, alias, env);
-    Err(String::new())
+    resolve(cfg, alias, env, true, &mut Vec::new())
+}
+
+/// `ProxyJump a,b` goes as `ssh -J a,b`: `a` with its own `ProxyJump` of the
+/// file, `b` through `a` (its own `ProxyJump` does not count).
+fn resolve(cfg: &Config, alias: &str, env: &Env, own_jump: bool, path: &mut Vec<String>) -> Result<RemoteTarget, String> {
+    if path.iter().any(|a| a == alias) {
+        return Err(tr!("The jump hosts of {host} in ~/.ssh/config go in a loop.", host = path[0].clone()));
+    }
+    if path.len() >= MAX_DEPTH {
+        return Err(tr!("{host} in ~/.ssh/config has too many jump hosts.", host = path[0].clone()));
+    }
+    let h = cfg.resolve(alias, env);
+    if h.proxy_command.is_some() {
+        return Err(tr!("{host} uses ProxyCommand, which this version cannot use yet.", host = alias));
+    }
+    path.push(alias.to_owned());
+    let mut prev: Option<Box<RemoteTarget>> = None;
+    if own_jump {
+        for (i, hop) in h.proxy_jump.iter().enumerate() {
+            let mut t = resolve(cfg, &hop.host, env, i == 0, path)?;
+            if let Some(u) = &hop.user {
+                t.user = u.clone();
+            }
+            if let Some(p) = hop.port {
+                t.port = p;
+            }
+            if i > 0 {
+                t.jump = prev.take();
+            }
+            prev = Some(Box::new(t));
+        }
+    }
+    path.pop();
+    Ok(RemoteTarget {
+        profile: None,
+        host: h.host_name,
+        port: h.port,
+        user: h.user,
+        key_path: None,
+        jump: prev,
+        ssh_config: Some(alias.to_owned()),
+    })
 }
 
 /// The settings of the file that are not in the target: key files, the
 /// name of the key, the time limit and the lists of known servers (read
 /// only).
 pub fn apply(p: &mut ConnectParams, cfg: &Config, alias: &str, env: &Env) {
-    let _ = (p, cfg, alias, env);
+    let h = cfg.resolve(alias, env);
+    if !h.identity_files.is_empty() {
+        p.identity_files = h.identity_files;
+    }
+    if h.identities_only {
+        p.skip_agent = true;
+    }
+    p.host_key_alias = h.host_key_alias;
+    p.connect_timeout = h.connect_timeout;
+    if let Some(l) = h.user_known_hosts {
+        p.known_hosts_read = l;
+    }
+    if let Some(l) = h.global_known_hosts {
+        p.known_hosts_system = l;
+    }
 }
 
 /// A note in words, with the file and line.
 pub fn note_text(n: &Note) -> String {
-    let _ = n;
-    String::new()
+    let what = match &n.kind {
+        NoteKind::MatchExecSkipped => tr!("a “Match exec” block was skipped: it would run a command"),
+        NoteKind::MatchUnsupported(c) => tr!("a “Match {criterion}” block was skipped: not supported", criterion = c.clone()),
+        NoteKind::Weakening { keyword, value } => {
+            tr!("“{setting}” ignored: it would weaken the check of server keys", setting = format!("{keyword} {value}"))
+        }
+        NoteKind::Unknown(k) => tr!("“{keyword}” is not used by RolidSCP", keyword = k.clone()),
+        NoteKind::BadLine(why) => tr!("line not understood: {reason}", reason = why.clone()),
+        NoteKind::Unreadable(e) => tr!("cannot read the file: {error}", error = e.clone()),
+        NoteKind::IncludeTooDeep => tr!("Include nested too deep (a loop?)"),
+    };
+    if n.line > 0 {
+        format!("{}:{}: {what}", n.file.display(), n.line)
+    } else {
+        format!("{}: {what}", n.file.display())
+    }
 }
 
 /// "Save as server": a saved server with the address, port, user and the
 /// first key file of the host. Its jump hosts are saved too, or the saved
 /// servers already going to the same place are used. From then on the file
 /// does not change it. Returns the new servers, the host's own last.
-pub fn to_profiles(t: &RemoteTarget, name: &str, saved: &[Profile]) -> Vec<Profile> {
-    let _ = (t, name, saved);
-    Vec::new()
+pub fn to_profiles(cfg: &Config, env: &Env, t: &RemoteTarget, name: &str, saved: &[Profile]) -> Vec<Profile> {
+    let mut new = Vec::new();
+    save_one(cfg, env, t, Some(name), saved, &mut new);
+    new
+}
+
+fn save_one(cfg: &Config, env: &Env, t: &RemoteTarget, name: Option<&str>, saved: &[Profile], new: &mut Vec<Profile>) -> String {
+    let jump = t.jump.as_deref().map(|j| save_one(cfg, env, j, None, saved, new));
+    if name.is_none() {
+        let same = |p: &&Profile| p.host == t.host && p.port == t.port && p.user == t.user && p.jump == jump;
+        if let Some(p) = saved.iter().chain(new.iter()).find(same) {
+            return p.id.clone();
+        }
+    }
+    let key_path = t
+        .ssh_config
+        .as_deref()
+        .and_then(|a| cfg.resolve(a, env).identity_files.into_iter().next())
+        .map(|p| p.to_string_lossy().into_owned())
+        .or_else(|| t.key_path.clone());
+    let p = Profile {
+        id: rolid_config::new_id(),
+        name: name.map(str::to_owned).or_else(|| t.ssh_config.clone()).unwrap_or_else(|| t.host.clone()),
+        host: t.host.clone(),
+        port: t.port,
+        user: t.user.clone(),
+        key_path,
+        jump,
+        ..Default::default()
+    };
+    let id = p.id.clone();
+    new.push(p);
+    id
 }
 
 #[cfg(test)]
@@ -112,7 +249,6 @@ mod tests {
                         Host *\n  ServerAliveInterval 30\n";
 
     #[test]
-    #[ignore = "tests first (0.9.2): ~/.ssh/config in the server manager, ADR 0010"]
     fn a_host_resolves_with_its_jump_hosts_through_the_file() {
         let d = tempfile::tempdir().unwrap();
         let e = env(d.path());
@@ -126,7 +262,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): ~/.ssh/config in the server manager, ADR 0010"]
     fn a_list_of_jump_hosts_goes_as_ssh_j_does() {
         // ProxyJump a,b: b is reached through a; a with its own ProxyJump of
         // the file, b without it; user and port of the list win.
@@ -145,7 +280,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): ~/.ssh/config in the server manager, ADR 0010"]
     fn a_loop_of_jump_hosts_is_an_error_not_a_hang() {
         let d = tempfile::tempdir().unwrap();
         let e = env(d.path());
@@ -155,7 +289,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): ~/.ssh/config in the server manager, ADR 0010"]
     fn the_group_lists_the_hosts_with_what_was_skipped_or_ignored() {
         let d = tempfile::tempdir().unwrap();
         let e = env(d.path());
@@ -174,7 +307,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): ~/.ssh/config in the server manager, ADR 0010"]
     fn no_file_is_an_empty_group_and_a_broken_one_says_where() {
         let d = tempfile::tempdir().unwrap();
         let e = env(d.path());
@@ -186,7 +318,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): ~/.ssh/config in the server manager, ADR 0010"]
     fn the_connection_takes_the_other_settings_of_the_file_read_only() {
         let d = tempfile::tempdir().unwrap();
         let e = env(d.path());
@@ -216,13 +347,12 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): ~/.ssh/config in the server manager, ADR 0010"]
     fn save_as_server_copies_the_host_and_its_jump_hosts_once() {
         let d = tempfile::tempdir().unwrap();
         let e = env(d.path());
         let cfg = Config::read(&write(d.path(), FILE), &e);
         let t = target(&cfg, "web", &e).unwrap();
-        let new = to_profiles(&t, "web", &[]);
+        let new = to_profiles(&cfg, &e, &t, "web", &[]);
         assert_eq!(new.len(), 2);
         let (jump, web) = (&new[0], &new[1]);
         assert_eq!((jump.host.as_str(), jump.port, jump.user.as_str()), ("bastion.example.net", 2222, "jump"));
@@ -231,7 +361,7 @@ mod tests {
         assert_eq!(web.jump.as_deref(), Some(jump.id.as_str()));
         // A saved server going to the jump host already: used, not copied.
         let existing = new[0].clone();
-        let again = to_profiles(&t, "web 2", std::slice::from_ref(&existing));
+        let again = to_profiles(&cfg, &e, &t, "web 2", std::slice::from_ref(&existing));
         assert_eq!(again.len(), 1);
         assert_eq!(again[0].jump.as_deref(), Some(existing.id.as_str()));
     }

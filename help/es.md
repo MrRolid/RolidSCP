@@ -215,6 +215,18 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   tener su propio servidor de salto (como máximo cuatro seguidos). Tras un corte, la conexión se
   restablece por el mismo camino, y el terminal (**Ctrl+P**) va por el mismo camino. Un servidor
   guardado por el que pasan otros no se puede borrar hasta que tengan otro camino.
+- **Hosts de `~/.ssh/config`** (menú Configuración → Hosts de ~/.ssh/config, o el grupo bajo los
+  servidores guardados en el gestor de servidores): las entradas `Host` de su `~/.ssh/config` sin
+  comodines, solo lectura. El archivo se vuelve a leer al abrir el gestor y en cada conexión, y nunca
+  se modifica. Se usan `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`, `ProxyJump`,
+  `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` y `GlobalKnownHostsFile` (solo leídos), con
+  `Host`, `Match` (`host`, `originalhost`, `user`, `localuser`, `all`) e `Include`, como en OpenSSH.
+  Un bloque `Match exec` se omite (ejecutaría un comando), y los ajustes que debilitarían la
+  comprobación de las claves del servidor (`StrictHostKeyChecking no`, `UserKnownHostsFile
+  /dev/null`, algoritmos antiguos añadidos con `+`) se ignoran: el host muestra ⚠ y lo que se dejó
+  fuera. Las demás palabras clave solo van al registro. **Guardar como servidor** convierte el host
+  (y sus servidores de salto) en un servidor guardado normal; el archivo ya no lo cambia. Los
+  servidores guardados nunca toman nada del archivo.
 - La clave del servidor se comprueba con dos listas: la lista propia de servidores conocidos del
   programa (`~/.config/rolidscp/known_hosts`) y `~/.ssh/known_hosts`, que el programa solo lee y nunca
   cambia. Una clave nueva solo se añade a la lista del programa después de que usted confirme su

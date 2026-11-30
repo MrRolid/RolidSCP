@@ -187,6 +187,17 @@ označená), tlačítka a dialogy své názvy.
   server může mít vlastní přestupní server (nejvýš čtyři za sebou). Po výpadku se spojení obnoví
   stejnou cestou a stejně vede i terminál (**Ctrl+P**). Uložený server, přes který vedou jiné, nejde
   smazat, dokud jim nevyberete jinou cestu.
+- **Hosty z `~/.ssh/config`** (menu Nastavení → Hosty z ~/.ssh/config, nebo skupina pod uloženými
+  servery ve správci serverů): položky `Host` z vašeho `~/.ssh/config` bez zástupných znaků, jen ke
+  čtení. Soubor se načte znovu při otevření správce a při každém připojení a program ho nikdy nemění.
+  Použijí se `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`, `ProxyJump`,
+  `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` a `GlobalKnownHostsFile` (jen ke čtení),
+  s bloky `Host`, `Match` (`host`, `originalhost`, `user`, `localuser`, `all`) a s `Include`, jako
+  v OpenSSH. Blok `Match exec` se přeskočí (spouštěl by příkaz) a nastavení, která by oslabila
+  kontrolu klíčů serverů (`StrictHostKeyChecking no`, `UserKnownHostsFile /dev/null`, staré algoritmy
+  přidané přes `+`), se nepoužijí: host ukáže ⚠ a co bylo vynecháno. Ostatní volby jdou jen do logu.
+  **Uložit jako server** z hostu udělá běžný uložený server (i z jeho přestupních serverů); soubor ho
+  pak už nemění. Uložené servery ze souboru nepřebírají nic.
 - Klíč serveru se kontroluje proti dvěma seznamům: vlastnímu seznamu známých serverů programu
   (`~/.config/rolidscp/known_hosts`) a `~/.ssh/known_hosts`, který program jen čte a nikdy nemění.
   Nový klíč se přidá do vlastního seznamu programu jen po potvrzení otisku; změněný klíč se odmítne,

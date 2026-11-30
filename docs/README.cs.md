@@ -185,8 +185,14 @@ o beta verzi.
   přestupní server může mít vlastní (nejvýš čtyři za sebou), po výpadku se spojení obnoví stejnou
   cestou a terminál (Ctrl+P) spouští `ssh` s `ProxyCommand` přes `ssh -W` a stejně přísnou kontrolou
   klíčů. Uložený server, přes který vedou jiné, nejde smazat, dokud jim nevyberete jinou cestu.
-- `~/.ssh/config`, vlastní `ProxyCommand`, proxy SOCKS a HTTP (plán 0.9.2) ani import relací z WinSCP
-  nebo FileZilly zatím podporované nejsou.
+- **Hosty z `~/.ssh/config`** (od 0.9.2): skupina jen ke čtení ve správci serverů, načtená znovu při
+  každém připojení, s pravidly OpenSSH pro `Host`, `Match` a `Include` a jen s volbami, které určují,
+  kam a jak se připojit (`HostName`, `Port`, `User`, `IdentityFile`, `ProxyJump`, `HostKeyAlias`,
+  `ConnectTimeout`, seznamy známých serverů). Bloky `Match exec` se přeskočí a nastavení, která by
+  oslabila kontrolu klíčů, se viditelně nepoužijí. „Uložit jako server“ udělá z hostu běžný uložený
+  server; uložené servery ze souboru nepřebírají nic.
+- Vlastní `ProxyCommand`, proxy SOCKS a HTTP (plán 0.9.2) ani import relací z WinSCP nebo FileZilly
+  zatím podporované nejsou.
 - Uložená hesla jsou v šifrovaném trezoru (`vault.bin`, Argon2id + XChaCha20-Poly1305) za hlavním heslem.
   Zamčení trezoru (ručně nebo po nastavené době) nezavře spojení ani nezastaví přenosy; zapomene hesla
   držená pro znovupřipojení. Znovupřipojení pak zkusí nejdřív ssh-agent a klíče, a když server chce

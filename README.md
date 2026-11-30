@@ -195,8 +195,14 @@ use it on data that matters: RolidSCP is beta software.
   jump host can have its own (at most four in a row), a drop-out is restored the same way, and the
   terminal (Ctrl+P) uses `ssh` with a `ProxyCommand` of `ssh -W` and the same strict key check. A
   saved server others go through cannot be deleted until they get another way.
-- `~/.ssh/config`, `ProxyCommand` of your own, SOCKS and HTTP proxies (planned for 0.9.2) and
-  importing sessions from WinSCP or FileZilla are not supported yet.
+- **Hosts from `~/.ssh/config`** (since 0.9.2): a read-only group in the server manager, read again
+  on every connection, with OpenSSH's rules for `Host`, `Match` and `Include` and only the keywords
+  that decide where and how to connect (`HostName`, `Port`, `User`, `IdentityFile`, `ProxyJump`,
+  `HostKeyAlias`, `ConnectTimeout`, the lists of known servers). `Match exec` blocks are skipped and
+  settings that would weaken the key check are ignored, visibly. "Save as server" turns a host into
+  an ordinary saved server; saved servers never take anything from the file.
+- `ProxyCommand` of your own, SOCKS and HTTP proxies (planned for 0.9.2) and importing sessions
+  from WinSCP or FileZilla are not supported yet.
 - Saved passwords are in an encrypted vault (`vault.bin`, Argon2id + XChaCha20-Poly1305) behind a
   master password. Locking the vault (by hand or after the set time) does not close connections or
   stop transfers; it forgets the passwords kept for reconnecting. A reconnect then tries ssh-agent
@@ -277,7 +283,7 @@ hung network mount) waits until you cancel it.
 - SSH/SFTP via [russh](https://github.com/Eugeny/russh): strict check against the program's own list
   of known servers and `~/.ssh/known_hosts`,
   ssh-agent, keys, password, keyboard-interactive, jump hosts (a saved server connected through
-  another one). No `~/.ssh/config` yet (planned for 0.9.2).
+  another one), the hosts of `~/.ssh/config` as a read-only group (0.9.2).
 - Saved passwords live in an encrypted vault (`vault.bin`, Argon2id + XChaCha20-Poly1305) protected
   by a master password, never in plain configuration files. The vault locks again a set time after
   its last use (60 s by default, with a countdown in the status bar) and then also forgets the

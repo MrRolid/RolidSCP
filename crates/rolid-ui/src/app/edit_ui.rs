@@ -330,15 +330,23 @@ impl App {
     /// (conflict check and production confirmation as usual).
     fn adopt_orphan(&mut self, o: Orphan) {
         // The route of a saved server comes from its profile (the journal has no jump hosts).
-        let target = match o.meta.profile.as_deref().and_then(|id| self.profiles.get(id)) {
-            Some(p) if p.host == o.meta.host && p.port == o.meta.port && p.user == o.meta.user => self.profiles.target(p),
+        // A host of ~/.ssh/config: its route as the file says now, if it still
+        // goes to the same place (ADR 0010).
+        let from_file = o.meta.ssh_config.as_deref().and_then(|a| {
+            crate::ssh_hosts::target(&crate::ssh_hosts::read(), a, &crate::ssh_hosts::env())
+                .ok()
+                .filter(|t| t.host == o.meta.host && t.port == o.meta.port && t.user == o.meta.user)
+        });
+        let target = match (o.meta.profile.as_deref().and_then(|id| self.profiles.get(id)), from_file) {
+            (Some(p), _) if p.host == o.meta.host && p.port == o.meta.port && p.user == o.meta.user => self.profiles.target(p),
+            (_, Some(t)) => t,
             _ => RemoteTarget {
                 profile: o.meta.profile.clone(),
                 host: o.meta.host.clone(),
                 port: o.meta.port,
                 user: o.meta.user.clone(),
                 key_path: o.meta.key_path.clone(),
-                ssh_config: None,
+                ssh_config: o.meta.ssh_config.clone(),
                 jump: None,
             },
         };
@@ -961,6 +969,7 @@ impl App {
             port: t.port,
             user: t.user.clone(),
             key_path: t.key_path.clone(),
+            ssh_config: t.ssh_config.clone(),
             remote_path: s.remote_path.clone(),
             file: s.name.clone(),
             remote_size: s.stamp.map(|st| st.size),

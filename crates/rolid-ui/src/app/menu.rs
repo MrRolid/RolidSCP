@@ -188,6 +188,9 @@ impl App {
                 if keyed(ui, tr!("Server manager…"), "Ctrl+O") {
                     set(Box::new(|a| a.open_connect()));
                 }
+                if keyed(ui, tr!("Hosts from ~/.ssh/config…"), "") {
+                    set(Box::new(|a| a.open_ssh_hosts()));
+                }
                 if keyed(ui, tr!("Rename tab"), &tr!("double-click the tab")) {
                     set(Box::new(|a| a.start_rename_tab()));
                 }

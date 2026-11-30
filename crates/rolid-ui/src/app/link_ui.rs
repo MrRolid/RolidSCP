@@ -569,11 +569,22 @@ pub(super) fn params_for(
         prompter: prompter.clone(),
         ..Default::default()
     };
+    // Hosts of ~/.ssh/config take their other settings from the file, read
+    // again for every connection (ADR 0010).
+    let mut file: Option<(rolid_ssh::ssh_config::Config, rolid_ssh::ssh_config::Env)> = None;
+    let mut from_file = |p: &mut ConnectParams, t: &RemoteTarget| {
+        if let Some(alias) = &t.ssh_config {
+            let (cfg, env) = file.get_or_insert_with(|| (crate::ssh_hosts::read(), crate::ssh_hosts::env()));
+            crate::ssh_hosts::apply(p, cfg, alias, env);
+        }
+    };
     let mut p = one(target, password);
+    from_file(&mut p, target);
     p.key_passphrase = passphrase.map(Into::into);
     let mut via: Option<Box<ConnectParams>> = None;
     for (i, j) in target.jumps().iter().enumerate().rev() {
         let mut jp = one(j, hops.get(i).and_then(|x| x.as_deref()).map(|s| s.as_str()));
+        from_file(&mut jp, j);
         jp.via = via.take();
         via = Some(Box::new(jp));
     }

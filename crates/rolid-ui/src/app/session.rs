@@ -199,6 +199,10 @@ pub struct ConnectForm {
     pub confirm_duplicate: bool,
     /// ... copy the saved password too (off unless chosen).
     pub duplicate_password: bool,
+    /// The hosts of `~/.ssh/config`, read when the manager opened (ADR 0010).
+    pub ssh: crate::ssh_hosts::Group,
+    /// A host of that group is selected (its alias) instead of a saved server.
+    pub ssh_host: Option<String>,
 }
 
 impl ConnectForm {
@@ -221,6 +225,7 @@ impl ConnectForm {
 
     fn load_profile(&mut self, p: &Profile) {
         self.wipe_secrets();
+        self.ssh_host = None;
         self.selected = Some(p.id.clone());
         self.name = p.name.clone();
         self.host = p.host.clone();
@@ -246,13 +251,23 @@ impl ConnectForm {
     fn clear_for_new(&mut self) {
         let target = self.target;
         let user = default_user();
+        let ssh = std::mem::take(&mut self.ssh);
         *self = ConnectForm {
             target,
             port: "22".into(),
             user,
             focus: true,
+            ssh,
             ..Default::default()
         };
+    }
+
+    /// Selects a host of `~/.ssh/config`: the form shows it read only.
+    fn select_ssh_host(&mut self, alias: &str) {
+        self.clear_for_new();
+        self.focus = false;
+        self.ssh_host = Some(alias.to_owned());
+        self.name = alias.to_owned();
     }
 
     /// Accept `user@host:port` in the host field and validate.
@@ -317,6 +332,95 @@ fn jump_choice(ui: &mut egui::Ui, f: &mut ConnectForm, profiles: &rolid_config::
             }
         }
     });
+}
+
+type Act = Option<Box<dyn FnOnce(&mut App)>>;
+
+/// The group "From ~/.ssh/config" under the saved servers (ADR 0010).
+fn ssh_group_ui(ui: &mut egui::Ui, f: &mut ConnectForm, act: &mut Act) {
+    if f.ssh.hosts.is_empty() && f.ssh.problems.is_empty() {
+        return;
+    }
+    ui.add_space(8.0);
+    ui.horizontal(|ui| {
+        ui.label(egui::RichText::new(tr!("From ~/.ssh/config")).strong());
+        dialog::help(
+            ui,
+            tr!(
+                "The hosts of your ~/.ssh/config, read only: the file is read again on every connection and never changed. Settings that would weaken the check of server keys are ignored, and Match exec blocks are skipped. “Save as server” makes an ordinary saved server of a host; the file then no longer changes it."
+            ),
+        );
+    });
+    for p in &f.ssh.problems {
+        dialog::note(ui, p.as_str());
+    }
+    let mut chosen: Option<(String, bool)> = None;
+    for h in &f.ssh.hosts {
+        let sel = f.ssh_host.as_deref() == Some(h.alias.as_str());
+        let label = if h.notes.is_empty() && h.target.is_ok() { h.alias.clone() } else { format!("{} ⚠", h.alias) };
+        let b = egui::Button::new(label)
+            .stroke(if sel { Stroke::new(2.0, ui.visuals().text_color()) } else { Stroke::NONE })
+            .min_size(Vec2::new(210.0, 24.0));
+        let hover = match &h.target {
+            Ok(t) => crate::ssh_hosts::route_text(t),
+            Err(e) => e.clone(),
+        };
+        let r = ui.add(b).on_hover_text(hover);
+        if r.clicked() {
+            chosen = Some((h.alias.clone(), false));
+        }
+        if r.double_clicked() {
+            chosen = Some((h.alias.clone(), true));
+        }
+    }
+    if let Some((alias, connect)) = chosen {
+        f.select_ssh_host(&alias);
+        if connect {
+            *act = Some(Box::new(|a: &mut App| a.submit_connect()));
+        }
+    }
+}
+
+/// A host of `~/.ssh/config` in place of the form: what the file says, read
+/// only, and the password fields for this connection.
+fn ssh_host_ui(ui: &mut egui::Ui, f: &mut ConnectForm) {
+    let Some(alias) = f.ssh_host.clone() else { return };
+    let Some(h) = f.ssh.hosts.iter().find(|h| h.alias == alias).cloned() else { return };
+    dialog::form(ui, "cf-ssh", |ui| {
+        ui.label(tr!("Host:"));
+        ui.label(egui::RichText::new(&h.alias).strong());
+        ui.end_row();
+        match &h.target {
+            Ok(t) => {
+                ui.label(tr!("Server:"));
+                ui.label(if t.port == 22 { format!("{}@{}", t.user, t.host) } else { format!("{}@{}:{}", t.user, t.host, t.port) });
+                ui.end_row();
+                if t.jump.is_some() {
+                    ui.label(tr!("Connect through:"));
+                    ui.label(t.jumps().iter().map(|j| format!("{}@{}:{}", j.user, j.host, j.port)).collect::<Vec<_>>().join(" ← "));
+                    ui.end_row();
+                }
+            }
+            Err(e) => {
+                ui.label("");
+                dialog::warn(ui, e.as_str(), false);
+                ui.end_row();
+            }
+        }
+        ui.label(tr!("Password:"));
+        crate::secret::edit(ui, &mut f.password, true, &tr!("optional, not saved"), 300.0);
+        ui.end_row();
+        ui.label(tr!("Key passphrase:"));
+        crate::secret::edit(ui, &mut f.passphrase, true, &tr!("optional, not saved"), 300.0);
+        ui.end_row();
+    });
+    dialog::note(
+        ui,
+        tr!("Read only: from ~/.ssh/config. To give it a color, a start folder, a saved password or the production mark, save it as a server."),
+    );
+    for n in &h.notes {
+        dialog::warn(ui, n.as_str(), false);
+    }
 }
 
 pub fn default_user() -> String {
@@ -617,11 +721,14 @@ impl App {
             target: Some(at),
             ..Default::default()
         };
+        f.ssh = crate::ssh_hosts::load_own();
         f.clear_for_new();
         f.target = Some(at);
         if let Some(t) = target {
             if let Some(p) = t.profile.as_ref().and_then(|id| self.profiles.get(id)) {
                 f.load_profile(p);
+            } else if let Some(alias) = t.ssh_config.as_deref().filter(|a| f.ssh.hosts.iter().any(|h| h.alias == *a)) {
+                f.select_ssh_host(alias);
             } else {
                 f.host = t.host.clone();
                 f.port = t.port.to_string();
@@ -631,6 +738,21 @@ impl App {
             f.focus = false;
         }
         self.dialog = Dialog::Connect(Box::new(f));
+    }
+
+    /// The server manager with the first host of `~/.ssh/config` selected
+    /// (menu Settings → Hosts from ~/.ssh/config).
+    pub(super) fn open_ssh_hosts(&mut self) {
+        self.open_connect_for(self.active_ref(), None);
+        if let Dialog::Connect(f) = &mut self.dialog {
+            match f.ssh.hosts.first().map(|h| h.alias.clone()) {
+                Some(alias) => f.select_ssh_host(&alias),
+                None => {
+                    let file = crate::ssh_hosts::config_path().map(|p| p.display().to_string()).unwrap_or_default();
+                    f.info = Some(tr!("There are no hosts in {file}.", file = file));
+                }
+            }
+        }
     }
 
     pub(super) fn open_connect(&mut self) {
@@ -646,6 +768,9 @@ impl App {
         let Dialog::Connect(f) = &mut self.dialog else {
             return;
         };
+        if let Some(alias) = f.ssh_host.clone() {
+            return self.submit_ssh_host(&alias);
+        }
         let (host, port, user) = match f.normalize() {
             Ok(v) => v,
             Err(e) => {
@@ -688,6 +813,66 @@ impl App {
         };
         let at = f.target.unwrap_or_else(|| self.active_ref());
         self.connect(at, req);
+    }
+
+    /// Connect to a host of `~/.ssh/config`, read again now (ADR 0010).
+    fn submit_ssh_host(&mut self, alias: &str) {
+        let Dialog::Connect(f) = &mut self.dialog else {
+            return;
+        };
+        let target = match crate::ssh_hosts::target(&crate::ssh_hosts::read(), alias, &crate::ssh_hosts::env()) {
+            Ok(t) => t,
+            Err(e) => {
+                f.error = Some(e);
+                return;
+            }
+        };
+        f.busy = true;
+        f.error = None;
+        let req = ConnectRequest {
+            target,
+            name: Some(alias.to_owned()),
+            production: false,
+            color: None,
+            path: None,
+            use_saved: false,
+            store_password: false,
+            password: (!f.password.is_empty()).then(|| f.password.clone()),
+            passphrase: (!f.passphrase.is_empty()).then(|| f.passphrase.clone()),
+            accept_fingerprint: f.accept_fingerprint.clone(),
+            interactive: true,
+        };
+        let at = f.target.unwrap_or_else(|| self.active_ref());
+        self.connect(at, req);
+    }
+
+    /// "Save as server": the host of `~/.ssh/config` (and its jump hosts)
+    /// become saved servers; the new one is selected.
+    fn save_ssh_host(&mut self, alias: &str) {
+        let cfg = crate::ssh_hosts::read();
+        let env = crate::ssh_hosts::env();
+        let target = match crate::ssh_hosts::target(&cfg, alias, &env) {
+            Ok(t) => t,
+            Err(e) => {
+                if let Dialog::Connect(f) = &mut self.dialog {
+                    f.error = Some(e);
+                }
+                return;
+            }
+        };
+        let new = crate::ssh_hosts::to_profiles(&cfg, &env, &target, alias, &self.profiles.list);
+        let Some(own) = new.last().cloned() else { return };
+        for p in new {
+            self.profiles.upsert(p);
+        }
+        if let Err(e) = rolid_config::save_profiles(&mut self.profiles) {
+            self.last_error = Some(tr!("Cannot save the profiles: {error}", error = e));
+            return;
+        }
+        if let Dialog::Connect(f) = &mut self.dialog {
+            f.load_profile(&own);
+            f.info = Some(tr!("Saved as a server. Changes of ~/.ssh/config no longer change it."));
+        }
     }
 
     /// Save the dialog's values as a profile (and the password into the vault).
@@ -1041,6 +1226,7 @@ impl App {
                                     act = Some(Box::new(|a: &mut App| a.submit_connect()));
                                 }
                             }
+                            ssh_group_ui(ui, f, &mut act);
                         });
                     // Duplicating the selected profile (asks whether to copy the password).
                     if let Some(src) = f.selected.as_deref().and_then(|id| profiles.get(id)) {
@@ -1095,6 +1281,10 @@ impl App {
                 ui.add_sized([9.0, 380.0], egui::Separator::default().vertical());
                 // ---- right: form
                 ui.vertical(|ui| {
+                    if f.ssh_host.is_some() {
+                        ui.add_enabled_ui(!f.busy, |ui| ssh_host_ui(ui, f));
+                        return;
+                    }
                     ui.add_enabled_ui(!f.busy, |ui| {
                         dialog::form(ui, "cf", |ui| {
                             ui.label(tr!("Name:"));
@@ -1216,7 +1406,7 @@ impl App {
                     });
                 });
             });
-            ui.add_enabled_ui(!f.busy, |ui| {
+            ui.add_enabled_ui(!f.busy && f.ssh_host.is_none(), |ui| {
                 let heading = tr!("Options");
                 dialog::group(ui, &heading, |ui| {
                     ui.horizontal(|ui| {
@@ -1238,7 +1428,10 @@ impl App {
                 dialog::warn(ui, tr!("Unknown server: its key is neither in the program's list of known servers nor in ~/.ssh/known_hosts."), false);
                 let server = if *port == 22 { host.clone() } else { format!("{host}:{port}") };
                 // Through a jump host the unknown server may be the jump host.
-                let route = f.jump.as_deref().and_then(|id| profiles.get(id)).map(|j| profiles.target(j));
+                let route = match &f.ssh_host {
+                    Some(a) => f.ssh.hosts.iter().find(|h| h.alias == *a).and_then(|h| h.target.as_ref().ok()).and_then(|t| t.jump.as_deref().cloned()),
+                    None => f.jump.as_deref().and_then(|id| profiles.get(id)).map(|j| profiles.target(j)),
+                };
                 let is_jump = route.as_ref().is_some_and(|r| {
                     std::iter::once(r).chain(r.jumps()).any(|j| j.host == *host && j.port == *port)
                 });
@@ -1280,16 +1473,23 @@ impl App {
                     ui.label(tr!("Connecting…"));
                 });
             }
+            let save = match &f.ssh_host {
+                Some(_) => dialog::btn(Role::Save, tr!("Save as server")),
+                None => dialog::btn(Role::Save, tr!("Save profile")),
+            };
             let b = dialog::buttons(ui, [
                 dialog::btn(Role::Connect, tr!("Connect")).default(true).enabled(!f.busy && f.unknown_host.is_none()),
-                dialog::btn(Role::Save, tr!("Save profile")),
+                save,
                 dialog::close(),
             ]);
             if b[0] && act.is_none() {
                 act = Some(Box::new(|a: &mut App| a.submit_connect()));
             }
             if b[1] {
-                act = Some(Box::new(|a: &mut App| a.save_profile_from_form()));
+                act = Some(match f.ssh_host.clone() {
+                    Some(alias) => Box::new(move |a: &mut App| a.save_ssh_host(&alias)),
+                    None => Box::new(|a: &mut App| a.save_profile_from_form()),
+                });
             }
             close |= b[2];
         });

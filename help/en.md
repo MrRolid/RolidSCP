@@ -191,6 +191,17 @@ and whether it is selected), the buttons and dialogs their names.
   them it is. A jump host can have its own jump host (at most four in a row). After a drop-out the
   connection is made again the same way, and the terminal (**Ctrl+P**) goes the same way too. A
   saved server that others go through cannot be deleted until they get another way.
+- **Hosts from `~/.ssh/config`** (Settings menu → Hosts from ~/.ssh/config, or the group under the
+  saved servers in the server manager): the `Host` entries of your `~/.ssh/config` without wildcards,
+  read only. The file is read again when the manager opens and on every connection, and it is never
+  changed. Taken are `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`, `ProxyJump`,
+  `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile` and `GlobalKnownHostsFile` (only read), with
+  `Host`, `Match` (`host`, `originalhost`, `user`, `localuser`, `all`) and `Include`, as in OpenSSH.
+  A `Match exec` block is skipped (it would run a command), and settings that would weaken the check
+  of server keys (`StrictHostKeyChecking no`, `UserKnownHostsFile /dev/null`, old algorithms added
+  with `+`) are ignored: the host shows ⚠ and what was left out. Other keywords only go to the log.
+  **Save as server** makes an ordinary saved server of the host (and of its jump hosts); the file no
+  longer changes it. Saved servers never take anything from the file.
 - The server's key is checked against two lists: the program's own list of known servers
   (`~/.config/rolidscp/known_hosts`) and `~/.ssh/known_hosts`, which the program only reads and never
   changes. A new key is added to the program's own list only after you confirm its fingerprint; a

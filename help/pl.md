@@ -201,6 +201,18 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   cztery po kolei). Po zerwaniu połączenie jest odtwarzane tą samą drogą i tak samo prowadzi terminal
   (**Ctrl+P**). Zapisanego serwera, przez który prowadzą inne, nie można usunąć, dopóki nie dostaną
   innej drogi.
+- **Hosty z `~/.ssh/config`** (menu Ustawienia → Hosty z ~/.ssh/config lub grupa pod zapisanymi
+  serwerami w menedżerze serwerów): wpisy `Host` z Twojego `~/.ssh/config` bez symboli
+  wieloznacznych, tylko do odczytu. Plik jest czytany ponownie przy otwarciu menedżera i przy każdym
+  połączeniu i nigdy nie jest zmieniany. Używane są `HostName`, `Port`, `User`, `IdentityFile`,
+  `IdentitiesOnly`, `ProxyJump`, `HostKeyAlias`, `ConnectTimeout`, `UserKnownHostsFile`
+  i `GlobalKnownHostsFile` (tylko czytane), z `Host`, `Match` (`host`, `originalhost`, `user`,
+  `localuser`, `all`) i `Include`, jak w OpenSSH. Blok `Match exec` jest pomijany (uruchomiłby
+  polecenie), a ustawienia, które osłabiłyby sprawdzanie kluczy serwerów (`StrictHostKeyChecking no`,
+  `UserKnownHostsFile /dev/null`, stare algorytmy dodane przez `+`), są ignorowane: host pokazuje ⚠
+  i co pominięto. Pozostałe słowa kluczowe trafiają tylko do logu. **Zapisz jako serwer** robi
+  z hosta (i jego serwerów pośredniczących) zwykły zapisany serwer; plik już go nie zmienia. Zapisane
+  serwery nigdy nic nie biorą z pliku.
 - Klucz serwera jest sprawdzany na dwóch listach: własnej liście znanych serwerów programu
   (`~/.config/rolidscp/known_hosts`) i w `~/.ssh/known_hosts`, który program tylko czyta i nigdy nie
   zmienia. Nowy klucz trafia na listę programu dopiero po potwierdzeniu jego odcisku; zmieniony klucz
