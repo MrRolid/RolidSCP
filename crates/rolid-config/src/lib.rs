@@ -1230,8 +1230,20 @@ pub fn load_workspace() -> Loaded<Workspace> {
     }
 }
 
-pub fn save_workspace(w: &Workspace) -> Result<(), String> {
-    save(&config_dir().join("workspace.toml"), w)
+/// Save the workspace. The favorite folders are merged with what another
+/// running copy saved meanwhile (ADR 0018); the tabs and recent places are
+/// this copy's. Returns whether `w` took favorites from the file.
+pub fn save_workspace(w: &mut Workspace) -> Result<bool, String> {
+    save(&config_dir().join("workspace.toml"), w)?;
+    Ok(false)
+}
+
+/// Three-way merge of favorite folders, one item per place (ADR 0018): what
+/// one copy added or removed stays added or removed; a name changed on both
+/// sides takes `ours`.
+pub fn merge_favorites(base: &[Favorite], ours: &[Favorite], theirs: &[Favorite]) -> Vec<Favorite> {
+    let _ = (base, theirs);
+    ours.to_vec()
 }
 
 /// Serialized form, used to detect changes cheaply.
@@ -1427,6 +1439,74 @@ mod tests {
         let mut names: Vec<_> = std::fs::read_dir(d.path()).unwrap().flatten().map(|e| e.file_name().into_string().unwrap()).collect();
         names.sort();
         assert_eq!(names, ["profiles.toml", "settings.toml"]);
+    }
+
+    fn fav(path: &str, name: Option<&str>) -> Favorite {
+        Favorite { name: name.map(str::to_owned), location: Location::Local { path: path.into() } }
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.2): favorites merged, ADR 0018"]
+    fn favorites_of_two_copies_are_merged() {
+        let base = [fav("/a", None), fav("/b", None), fav("/c", None)];
+        // Ours: added /d, renamed /a. Theirs: added /e, removed /b.
+        let ours = [fav("/a", Some("A")), fav("/b", None), fav("/c", None), fav("/d", None)];
+        let theirs = [fav("/a", None), fav("/c", None), fav("/e", None)];
+        assert_eq!(
+            merge_favorites(&base, &ours, &theirs),
+            [fav("/a", Some("A")), fav("/c", None), fav("/e", None), fav("/d", None)]
+        );
+        // The same folder with or without the last slash is one favorite.
+        assert_eq!(merge_favorites(&[], &[fav("/x/", None)], &[fav("/x", None)]), [fav("/x", None)]);
+        // Both renamed it: ours (saved now) wins.
+        assert_eq!(merge_favorites(&[fav("/a", None)], &[fav("/a", Some("ours"))], &[fav("/a", Some("theirs"))]), [fav("/a", Some("ours"))]);
+        // A server folder is not the same as the local folder of the same path.
+        let remote = Favorite {
+            name: None,
+            location: Location::Remote {
+                target: RemoteTarget { profile: Some("p1".into()), host: "example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None },
+                path: "/a".into(),
+            },
+        };
+        assert_eq!(merge_favorites(&[], &[fav("/a", None)], std::slice::from_ref(&remote)), [remote, fav("/a", None)]);
+    }
+
+    /// Two running copies add favorite folders at the same time, each with
+    /// its own tabs: no favorite is lost (ADR 0018), the tabs are the ones
+    /// saved last.
+    #[test]
+    #[ignore = "tests first (0.9.2): favorites merged, ADR 0018"]
+    fn two_copies_adding_favorites_lose_none() {
+        use super::*;
+        const EACH: usize = 30;
+        if let Some(who) = std::env::var_os("ROLIDSCP_TEST_FAV_COPY") {
+            let who = who.to_string_lossy().into_owned();
+            let mut w: Workspace = load(&config_dir().join("workspace.toml")).unwrap();
+            for i in 0..EACH {
+                w.favorites.push(Favorite { name: None, location: Location::Local { path: format!("/{who}/{i}") } });
+                w.left.active = i;
+                save_workspace(&mut w).unwrap();
+            }
+            return;
+        }
+        let d = tempfile::tempdir().unwrap();
+        let exe = std::env::current_exe().unwrap();
+        let start = |who: &str| {
+            std::process::Command::new(&exe)
+                .args(["--exact", "tests::two_copies_adding_favorites_lose_none", "--test-threads=1", "--include-ignored"])
+                .env("ROLIDSCP_TEST_FAV_COPY", who)
+                .env("ROLIDSCP_CONFIG_DIR", d.path())
+                .stdout(std::process::Stdio::null())
+                .spawn()
+                .unwrap()
+        };
+        let (mut a, mut b) = (start("a"), start("b"));
+        assert!(a.wait().unwrap().success() && b.wait().unwrap().success());
+        let w: Workspace = load(&d.path().join("workspace.toml")).unwrap();
+        let mut got: Vec<&str> = w.favorites.iter().map(|f| f.location.path()).collect();
+        got.sort_unstable();
+        assert_eq!(got.len(), 2 * EACH, "favorites lost: {got:?}");
+        assert_eq!(w.left.active, EACH - 1);
     }
 
     #[test]

@@ -1334,11 +1334,17 @@ impl App {
     }
 
     pub(super) fn save_workspace_if_changed(&mut self) {
-        let ws = self.workspace_state();
+        let mut ws = self.workspace_state();
         let fp = rolid_config::workspace_fingerprint(&ws);
         if fp != self.saved_workspace {
-            match rolid_config::save_workspace(&ws) {
-                Ok(()) => self.saved_workspace = fp,
+            match rolid_config::save_workspace(&mut ws) {
+                Ok(took) => {
+                    // Favorites another running copy added or removed (ADR 0018).
+                    if took {
+                        self.places.favorites = ws.favorites.clone();
+                    }
+                    self.saved_workspace = rolid_config::workspace_fingerprint(&ws);
+                }
                 Err(e) => self.last_error = Some(tr!("Cannot save the workspace: {error}", error = e)),
             }
         }
