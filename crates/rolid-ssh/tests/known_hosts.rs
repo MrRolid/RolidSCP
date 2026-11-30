@@ -173,6 +173,51 @@ async fn a_system_list_that_cannot_be_read_is_skipped() {
     r.expect("connect");
 }
 
+#[tokio::test]
+#[ignore = "tests first (0.9.2): HostKeyAlias, ADR 0010"]
+async fn a_host_key_alias_checks_and_saves_the_key_under_the_alias() {
+    let dir = common::tmpdir("kh-alias");
+    let srv = common::start(common::ServerSpec::password_only(PW), &dir).await;
+    let k = common::host_key().public_key().to_openssh().unwrap();
+    let own = dir.join("own");
+    // Known under the alias only, not under the address and port.
+    std::fs::write(&own, format!("nas.example.com {k}\n")).unwrap();
+    let mut p = params(srv.port, &own, &dir.join("none"), None);
+    p.host_key_alias = Some("nas.example.com".into());
+    SshConnection::connect(&p).await.map(|_| ()).expect("known under the alias");
+    // Without the alias the same server is unknown.
+    p.host_key_alias = None;
+    assert!(matches!(SshConnection::connect(&p).await.map(|_| ()), Err(SshError::UnknownHostKey { .. })));
+    // An accepted key goes to the list under the alias.
+    let fresh = dir.join("fresh");
+    let mut p = params(srv.port, &fresh, &dir.join("none"), Some(srv.fingerprint.clone()));
+    p.host_key_alias = Some("other.example.com".into());
+    SshConnection::connect(&p).await.map(|_| ()).expect("accepted");
+    let text = std::fs::read_to_string(&fresh).unwrap();
+    assert!(text.starts_with("other.example.com "), "{text}");
+}
+
+#[tokio::test]
+#[ignore = "tests first (0.9.2): ConnectTimeout, ADR 0010"]
+async fn connect_timeout_limits_a_server_that_never_answers() {
+    // Takes the connection but never says anything.
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let _keep = tokio::spawn(async move {
+        let mut held = Vec::new();
+        while let Ok((s, _)) = listener.accept().await {
+            held.push(s);
+        }
+    });
+    let dir = common::tmpdir("kh-timeout");
+    let mut p = params(port, &dir.join("own"), &dir.join("none"), None);
+    p.connect_timeout = Some(std::time::Duration::from_secs(1));
+    let t = std::time::Instant::now();
+    let r = SshConnection::connect(&p).await.map(|_| ());
+    assert!(r.is_err());
+    assert!(t.elapsed() < std::time::Duration::from_secs(3), "{:?}", t.elapsed());
+}
+
 #[path = "sshd/mod.rs"]
 mod sshd;
 

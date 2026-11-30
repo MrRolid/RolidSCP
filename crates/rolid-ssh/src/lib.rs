@@ -46,6 +46,15 @@ pub struct ConnectParams {
     /// The system-wide lists (`/etc/ssh/ssh_known_hosts`, ADR 0019): read,
     /// never written; one that cannot be read is skipped, not refused.
     pub known_hosts_system: Vec<PathBuf>,
+    /// The server key is checked and saved under this name instead of the
+    /// address (`HostKeyAlias` of `~/.ssh/config`, ADR 0010).
+    pub host_key_alias: Option<String>,
+    /// How long the connection may take until the server answered (TCP and
+    /// the key exchange); default 20 s (`ConnectTimeout`).
+    pub connect_timeout: Option<Duration>,
+    /// Key files to try instead of the default ones (`IdentityFile`); files
+    /// that are missing or cannot be loaded are skipped with a note.
+    pub identity_files: Vec<PathBuf>,
     /// Answers keyboard-interactive questions the client cannot answer itself.
     pub prompter: Option<Arc<dyn KbdPrompter>>,
     /// Do not use ssh-agent (tests, explicit choice).

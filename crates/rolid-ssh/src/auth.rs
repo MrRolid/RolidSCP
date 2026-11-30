@@ -553,4 +553,26 @@ mod tests {
         assert!(matches!(keys::load_secret_key(&k, Option::None), Err(keys::Error::KeyIsEncrypted)));
         let _ = std::fs::remove_dir_all(&d);
     }
+
+    #[test]
+    #[ignore = "tests first (0.9.2): IdentityFile, ADR 0010"]
+    fn identity_files_are_tried_and_missing_ones_skipped() {
+        let d = tempfile::tempdir().unwrap();
+        let (a, b) = (d.path().join("id_a"), d.path().join("id_b"));
+        for k in [&a, &b] {
+            let ok = std::process::Command::new("ssh-keygen").args(["-q", "-t", "ed25519", "-N", "", "-f"]).arg(k).status().map(|s| s.success()).unwrap_or(false);
+            if !ok {
+                eprintln!("ssh-keygen not available, test skipped");
+                return;
+            }
+        }
+        let p = ConnectParams {
+            identity_files: vec![d.path().join("missing"), a.clone(), b.clone()],
+            skip_agent: true,
+            ..Default::default()
+        };
+        let mut report = Report::default();
+        let loaded: Vec<PathBuf> = load_keys(&p, &mut report).expect("no error for a missing file").into_iter().map(|(p, _)| p).collect();
+        assert_eq!(loaded, [a, b]);
+    }
 }
