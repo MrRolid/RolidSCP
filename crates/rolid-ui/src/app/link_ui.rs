@@ -614,6 +614,17 @@ mod tests {
     use super::*;
 
     #[test]
+    #[ignore = "tests first (0.9.2): system known hosts, ADR 0019"]
+    fn the_system_lists_are_read_for_the_server_and_its_jump_hosts() {
+        let jump = RemoteTarget { profile: None, host: "jump.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None };
+        let t = RemoteTarget { host: "srv.example.com".into(), jump: Some(Box::new(jump.clone())), ..jump };
+        let p = params_for(&t, None, None, None, &[], None);
+        let system: Vec<std::path::PathBuf> = rolid_ssh::hostkeys::SYSTEM_KNOWN_HOSTS.iter().map(Into::into).collect();
+        assert_eq!(p.known_hosts_system, system);
+        assert_eq!(p.via.as_ref().expect("jump host").known_hosts_system, system);
+    }
+
+    #[test]
     fn clock_differences_in_words() {
         assert_eq!(clock_diff(65), "1 min 5 s");
         assert_eq!(clock_diff(3600), "1 h 0 min");

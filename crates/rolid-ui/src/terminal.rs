@@ -507,6 +507,18 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "tests first (0.9.2): system known hosts, ADR 0019"]
+    fn the_terminal_reads_the_system_lists_too() {
+        let t = SshTarget { host: "srv".into(), port: 22, user: "u".into(), key: None, path: "/".into(), jumps: Vec::new() };
+        let joined = ssh_command(&t, &[PathBuf::from("/c/kh")], None).join(" ");
+        assert!(joined.contains(r#"GlobalKnownHostsFile="/etc/ssh/ssh_known_hosts" "/etc/ssh/ssh_known_hosts2""#), "{joined}");
+        assert!(!joined.contains("/dev/null"), "{joined}");
+        let hop = SshHop { host: "jump".into(), port: 22, user: "u".into(), key: None };
+        let proxy = proxy_command(&[hop], ("srv", 22), &[PathBuf::from("/c/kh")]);
+        assert!(proxy.contains("/etc/ssh/ssh_known_hosts2") && !proxy.contains("/dev/null"), "{proxy}");
+    }
+
+    #[test]
     fn ssh_command_has_no_password() {
         let t = SshTarget { host: "srv".into(), port: 2222, user: "u".into(), key: Some("/k/id".into()), path: "/var/www/it's".into(), jumps: Vec::new() };
         let kh = [PathBuf::from("/c/rolid scp/known_hosts"), PathBuf::from("/h/.ssh/known_hosts")];

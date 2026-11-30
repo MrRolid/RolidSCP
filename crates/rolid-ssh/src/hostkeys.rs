@@ -193,6 +193,9 @@ pub fn preferred(known: &[Algorithm]) -> Vec<Algorithm> {
 }
 
 /// Read a known_hosts file; a missing file is empty.
+/// The system-wide lists OpenSSH reads (ADR 0019).
+pub const SYSTEM_KNOWN_HOSTS: [&str; 2] = ["/etc/ssh/ssh_known_hosts", "/etc/ssh/ssh_known_hosts2"];
+
 pub fn read(path: &Path) -> std::io::Result<String> {
     match std::fs::read(path) {
         Ok(b) => Ok(String::from_utf8_lossy(&b).into_owned()),

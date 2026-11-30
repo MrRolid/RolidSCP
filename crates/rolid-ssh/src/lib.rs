@@ -42,6 +42,9 @@ pub struct ConnectParams {
     pub known_hosts: Option<PathBuf>,
     /// Lists only read, never written (`~/.ssh/known_hosts`). See [`hostkeys`].
     pub known_hosts_read: Vec<PathBuf>,
+    /// The system-wide lists (`/etc/ssh/ssh_known_hosts`, ADR 0019): read,
+    /// never written; one that cannot be read is skipped, not refused.
+    pub known_hosts_system: Vec<PathBuf>,
     /// Answers keyboard-interactive questions the client cannot answer itself.
     pub prompter: Option<Arc<dyn KbdPrompter>>,
     /// Do not use ssh-agent (tests, explicit choice).

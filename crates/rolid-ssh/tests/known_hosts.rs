@@ -128,6 +128,54 @@ async fn an_unreadable_list_refuses() {
     }
 }
 
+/// The server's key known only to a system-wide list (ADR 0019): `own` and
+/// `ssh` as in [`case`], `system` the third list.
+async fn system_case(name: &str, own: Option<&str>, system: &str) -> (Result<(), SshError>, PathBuf, PathBuf) {
+    let dir = common::tmpdir(&format!("kh-{name}"));
+    let srv = common::start(common::ServerSpec::password_only(PW), &dir).await;
+    let (own_p, sys_p) = (dir.join("own_known_hosts"), dir.join("system_known_hosts"));
+    let fill = |t: &str| t.replace("SERVER\n", &server_line(srv.port)).replace("OTHER", &format!("[127.0.0.1]:{} {OTHER}", srv.port));
+    if let Some(t) = own {
+        std::fs::write(&own_p, fill(t)).unwrap();
+    }
+    if system == "FOLDER" {
+        std::fs::create_dir_all(&sys_p).unwrap();
+    } else {
+        std::fs::write(&sys_p, fill(system)).unwrap();
+    }
+    let mut p = params(srv.port, &own_p, &dir.join("no_ssh_known_hosts"), None);
+    p.known_hosts_system = vec![sys_p.clone()];
+    let r = SshConnection::connect(&p).await.map(|_| ());
+    (r, own_p, sys_p)
+}
+
+#[tokio::test]
+#[ignore = "tests first (0.9.2): system known hosts, ADR 0019"]
+async fn a_key_in_the_system_list_only_is_enough_and_nothing_is_written() {
+    let (r, own, sys) = system_case("system-only", None, "SERVER\n").await;
+    r.expect("connect");
+    assert!(!own.exists());
+    assert_eq!(std::fs::read_to_string(sys).unwrap().lines().count(), 1);
+}
+
+#[tokio::test]
+#[ignore = "tests first (0.9.2): system known hosts, ADR 0019"]
+async fn the_system_list_disagreeing_with_the_own_list_is_refused() {
+    let (r, _, _) = system_case("system-disagree", Some("SERVER\n"), "OTHER\n").await;
+    match r {
+        Err(SshError::HostKeysDisagree { other, .. }) => assert!(other.0.ends_with("system_known_hosts"), "{other:?}"),
+        r => panic!("{r:?}"),
+    }
+}
+
+#[tokio::test]
+#[ignore = "tests first (0.9.2): system known hosts, ADR 0019"]
+async fn a_system_list_that_cannot_be_read_is_skipped() {
+    // The user cannot fix a system file: it does not block the connection.
+    let (r, _, _) = system_case("system-unreadable", Some("SERVER\n"), "FOLDER").await;
+    r.expect("connect");
+}
+
 #[path = "sshd/mod.rs"]
 mod sshd;
 
