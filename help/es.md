@@ -271,6 +271,11 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   contraseña de ese servidor, una vez; si las contraseñas están bloqueadas, primero se pide la
   contraseña maestra; si no, ssh la pide él mismo. En un servidor de producción se pide confirmación
   antes. La contraseña nunca pasa por una línea de comandos, un archivo ni el registro.
+- El terminal va por el mismo camino que el panel. Para un servidor guardado `ssh` no lee
+  `~/.ssh/config` (`-F /dev/null`) y recibe todos los ajustes del programa: dirección, puerto,
+  usuario, clave, servidores de salto. Para un host de `~/.ssh/config` ejecuta `ssh` con el nombre de
+  ese host y el archivo, pero la comprobación de claves del programa va primero en la línea de
+  comandos y prevalece, también para los servidores de salto.
 - Tras conectar, el programa pregunta al servidor su hora (`date -u +%s`, solo donde el servidor tiene
   shell, 5 segundos como máximo). Si el reloj del servidor se desvía más de un minuto, la línea
   inferior lo indica una vez, la información de la pestaña lo muestra y los diálogos de copiar y mover

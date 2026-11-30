@@ -248,6 +248,10 @@ om det er merket), knappene og dialogene sine navn.
   (`SSH_ASKPASS`) som bare svarer på passordspørsmålet for den serveren, én gang; er passordene låst,
   blir du først spurt om hovedpassordet, ellers spør ssh selv. Produksjonsservere spør før terminalen
   åpnes. Passordet havner aldri på en kommandolinje, i en fil eller i loggen.
+- Terminalen går samme vei som panelet. For en lagret server leser `ssh` ikke `~/.ssh/config`
+  (`-F /dev/null`) og får alle innstillinger fra programmet: adresse, port, bruker, nøkkel,
+  hoppservere. For en vert fra `~/.ssh/config` kjører den `ssh` med vertens navn og filen, men
+  programmets nøkkelkontroll står først på kommandolinjen og gjelder, også for hoppserverne.
 - Etter tilkobling spør programmet serveren om klokkeslettet (`date -u +%s`, bare der serveren har et
   skall, høyst 5 sekunder). Når klokken på serveren går feil med mer enn ett minutt, sier linjen
   nederst fra én gang, verktøytipset til fanen viser det, og dialogene for kopiering og flytting

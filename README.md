@@ -294,7 +294,8 @@ hung network mount) waits until you cancel it.
 - Automatic reconnect after a lost connection; interrupted transfers continue from the partial file
   while the program runs (see [Data safety](#data-safety-and-error-handling)).
 - Ctrl+P opens the system terminal in the panel's folder; on a server `ssh` into the folder with the
-  same strict check against both lists of known servers. A password saved in the vault is passed by a one-time
+  same strict check against both lists of known servers, the same way as the panel (a saved server
+  with `-F /dev/null` and every option given, a host of `~/.ssh/config` by its name). A password saved in the vault is passed by a one-time
   `SSH_ASKPASS` helper over a private socket (answers only that server's password question, once;
   never on the command line, in the environment, a file or the log); production servers ask first.
 - Drag and drop from the system file manager (X11, also XWayland; on Wayland not yet supported by

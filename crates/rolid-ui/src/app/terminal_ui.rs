@@ -13,6 +13,8 @@ use crate::terminal::{self, SshHop, SshTarget};
 #[derive(Clone)]
 pub struct TermRequest {
     target: SshTarget,
+    /// The lists of known servers ssh checks against (the same as the panel).
+    known_hosts: Vec<std::path::PathBuf>,
     /// Saved profiles of the server and its jump hosts, in the order of
     /// `target` then `target.jumps` (their passwords may be in the vault).
     profiles: Vec<Option<String>>,
@@ -23,6 +25,38 @@ pub struct TermRequest {
 /// The production server question before the terminal opens.
 pub struct TermConfirm {
     req: TermRequest,
+}
+
+/// How the terminal reaches `t` and the lists of known servers it checks:
+/// a saved server without `~/.ssh/config`, a host of the file by its name,
+/// with the lists the file names as the panel uses them (ADR 0011).
+fn ssh_target(t: &rolid_config::RemoteTarget, path: String) -> (SshTarget, Vec<std::path::PathBuf>) {
+    let mut user_lists: Option<Vec<std::path::PathBuf>> = None;
+    let mut global: Option<Vec<std::path::PathBuf>> = None;
+    if let Some(alias) = &t.ssh_config {
+        let h = crate::ssh_hosts::read().resolve(alias, &crate::ssh_hosts::env());
+        user_lists = h.user_known_hosts;
+        global = h.global_known_hosts;
+    }
+    let known_hosts = match user_lists {
+        Some(l) => std::iter::once(terminal::own_known_hosts()).chain(l).collect(),
+        None => terminal::known_hosts(),
+    };
+    let target = SshTarget {
+        host: t.host.clone(),
+        port: t.port,
+        user: t.user.clone(),
+        key: t.key_path.clone(),
+        path,
+        jumps: t
+            .jumps()
+            .iter()
+            .map(|j| SshHop { host: j.host.clone(), port: j.port, user: j.user.clone(), key: j.key_path.clone(), alias: j.ssh_config.clone() })
+            .collect(),
+        alias: t.ssh_config.clone(),
+        global_known_hosts: global,
+    };
+    (target, known_hosts)
 }
 
 impl App {
@@ -45,22 +79,10 @@ impl App {
             return;
         };
         let name = r.name.clone().unwrap_or_else(|| format!("{}@{}", r.target.user, r.target.host));
+        let (target, known_hosts) = ssh_target(&r.target, path);
         let req = TermRequest {
-            target: SshTarget {
-                host: r.target.host.clone(),
-                port: r.target.port,
-                user: r.target.user.clone(),
-                key: r.target.key_path.clone(),
-                path,
-                jumps: r
-                    .target
-                    .jumps()
-                    .iter()
-                    .map(|j| SshHop { host: j.host.clone(), port: j.port, user: j.user.clone(), key: j.key_path.clone(), alias: None })
-                    .collect(),
-                alias: None,
-                global_known_hosts: None,
-            },
+            target,
+            known_hosts,
             profiles: std::iter::once(r.target.profile.clone()).chain(r.target.jumps().iter().map(|j| j.profile.clone())).collect(),
             name,
         };
@@ -108,7 +130,7 @@ impl App {
             self.last_error = Some(tr!("Cannot open a terminal on the server: the ssh program is not installed."));
             return;
         }
-        let kh = terminal::known_hosts();
+        let kh = req.known_hosts.clone();
         let offer = if answers.is_empty() {
             None
         } else {
@@ -175,5 +197,24 @@ impl App {
                 self.terminal_with_password(d.req);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rolid_config::RemoteTarget;
+
+    #[test]
+    fn a_saved_server_and_a_host_of_the_file_reach_the_terminal_as_they_are() {
+        let jump = RemoteTarget { profile: Some("j".into()), host: "jump.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None };
+        let saved = RemoteTarget { profile: Some("s".into()), host: "srv.example.com".into(), jump: Some(Box::new(jump.clone())), ..jump.clone() };
+        let (t, kh) = ssh_target(&saved, "/".into());
+        assert_eq!((t.alias.as_deref(), t.jumps[0].alias.as_deref()), (None, None));
+        assert_eq!(kh, terminal::known_hosts());
+        let hop = RemoteTarget { ssh_config: Some("bastion".into()), profile: None, ..jump };
+        let file = RemoteTarget { ssh_config: Some("web".into()), profile: None, jump: Some(Box::new(hop)), ..saved };
+        let (t, _) = ssh_target(&file, "/".into());
+        assert_eq!((t.alias.as_deref(), t.jumps[0].alias.as_deref()), (Some("web"), Some("bastion")));
     }
 }

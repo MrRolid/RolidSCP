@@ -749,6 +749,9 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
 - Na serveru spustí `ssh -t` do složky panelu (přihlašovací shell) s `StrictHostKeyChecking=yes` a se
   stejnými seznamy známých serverů jako aplikace (vlastní a `~/.ssh/known_hosts`); neznámý nebo změněný klíč spojení ukončí. Klíč z profilu
   se předá přes `-i`.
+- Terminál jde stejnou cestou jako panel: u uloženého serveru `ssh -F /dev/null` se všemi volbami
+  zadanými programem, u hostu z `~/.ssh/config` `ssh` se jménem hostu a se souborem; kontrola klíčů
+  programu je na příkazové řádce dřív a platí, i pro přestupní servery.
 - Heslo uložené v trezoru předá jednorázový pomocník `SSH_ASKPASS` (sama binárka `rolidscp`): ssh ho
   spustí, ten se přes soukromý socket (složka 0700, kontrola UID protistrany, náhodný token) zeptá
   aplikace. Odpoví jen na dotaz na heslo pro daný server a jen jednou; na potvrzení neznámého klíče ani

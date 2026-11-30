@@ -250,6 +250,10 @@ det er markeret), knapperne og dialogerne deres navne.
   adgangskoderne låst, bliver du først spurgt om hovedadgangskoden, ellers spørger ssh selv.
   Produktionsservere spørger, før terminalen åbnes. Adgangskoden havner aldrig på en kommandolinje, i
   en fil eller i loggen.
+- Terminalen går samme vej som panelet. For en gemt server læser `ssh` ikke `~/.ssh/config`
+  (`-F /dev/null`) og får alle indstillinger fra programmet: adresse, port, bruger, nøgle,
+  springservere. For en vært fra `~/.ssh/config` kører den `ssh` med værtens navn og filen, men
+  programmets nøglekontrol står først på kommandolinjen og gælder, også for springserverne.
 - Efter tilslutning spørger programmet serveren om dens klokkeslæt (`date -u +%s`, kun hvor serveren
   har en skal, højst 5 sekunder). Når uret på serveren går mere end et minut forkert, siger linjen
   nederst det én gang, faneblads-værktøjstippet viser det, og dialogerne til kopiering og flytning

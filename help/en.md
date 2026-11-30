@@ -242,6 +242,10 @@ and whether it is selected), the buttons and dialogs their names.
   that answers only the password question of that server, once; with locked passwords you are
   asked for the master password first, otherwise ssh asks itself. Production servers ask before
   the terminal opens. The password never goes into a command line, a file or the log.
+- The terminal goes the same way as the panel. For a saved server `ssh` does not read
+  `~/.ssh/config` (`-F /dev/null`) and gets every setting from the program: address, port, user, key,
+  jump hosts. For a host from `~/.ssh/config` it runs `ssh` with that host's name and the file, but
+  the key check of the program comes first on the command line and wins, also for the jump hosts.
 - After connecting, the program asks the server for its time (`date -u +%s`, only where the server
   has a shell, at most 5 seconds). When the server's clock is off by more than a minute, the line at
   the bottom says so once, the tab's tooltip shows it, and the copy and move dialogs warn under

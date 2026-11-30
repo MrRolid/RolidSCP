@@ -236,6 +236,10 @@ označená), tlačítka a dialogy své názvy.
   odpoví jen na dotaz na heslo k tomuto serveru, a to jednou; jsou-li hesla zamčená, nejdřív se
   zeptá na hlavní heslo, jinak se ssh zeptá samo. U produkčního serveru se před otevřením zeptá.
   Heslo nikdy nejde do příkazové řádky, souboru ani logu.
+- Terminál jde stejnou cestou jako panel. U uloženého serveru `ssh` nečte `~/.ssh/config`
+  (`-F /dev/null`) a všechna nastavení dostane od programu: adresu, port, uživatele, klíč, přestupní
+  servery. U hostu z `~/.ssh/config` spustí `ssh` se jménem toho hostu a se souborem, ale kontrola
+  klíčů programu je na příkazové řádce dřív a platí, i pro přestupní servery.
 - Po připojení se program zeptá serveru na jeho čas (`date -u +%s`, jen tam, kde má server shell,
   nejvýš 5 sekund). Když se hodiny serveru liší o víc než minutu, řekne to jednou řádek dole, ukáže to
   bublina záložky a dialogy kopírování a přesunu varují pod „Přepsat jen starší“: soubory změněné na

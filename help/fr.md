@@ -282,6 +282,11 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   mot de passe principal est demandé d'abord, sinon ssh le demande lui-même. Pour un serveur de
   production, une confirmation est demandée avant. Le mot de passe ne passe jamais par une ligne de
   commande, un fichier ou le journal.
+- Le terminal passe par le même chemin que le panneau. Pour un serveur enregistré, `ssh` ne lit
+  pas `~/.ssh/config` (`-F /dev/null`) et reçoit tous les réglages du programme : adresse, port,
+  utilisateur, clé, serveurs de rebond. Pour un hôte de `~/.ssh/config`, il lance `ssh` avec le nom
+  de cet hôte et le fichier, mais la vérification des clés du programme vient en premier sur la ligne
+  de commande et l'emporte, aussi pour les serveurs de rebond.
 - Après la connexion, le programme demande l'heure au serveur (`date -u +%s`, seulement si le serveur
   a un shell, 5 secondes au plus). Si l'horloge du serveur est décalée de plus d'une minute, la ligne
   du bas le signale une fois, l'info-bulle de l'onglet l'affiche et les dialogues de copie et de

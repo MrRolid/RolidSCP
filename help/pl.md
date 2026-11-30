@@ -256,6 +256,11 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   są zablokowane, najpierw pyta o hasło główne, w przeciwnym razie ssh pyta samo. Przy serwerze
   produkcyjnym najpierw pyta o potwierdzenie. Hasło nigdy nie trafia do wiersza poleceń, pliku ani
   dziennika.
+- Terminal idzie tą samą drogą co panel. Dla zapisanego serwera `ssh` nie czyta `~/.ssh/config`
+  (`-F /dev/null`) i dostaje wszystkie ustawienia od programu: adres, port, użytkownika, klucz,
+  serwery pośredniczące. Dla hosta z `~/.ssh/config` uruchamia `ssh` z nazwą tego hosta i plikiem,
+  ale sprawdzanie kluczy przez program jest wcześniej w wierszu poleceń i wygrywa, także dla serwerów
+  pośredniczących.
 - Po połączeniu program pyta serwer o jego czas (`date -u +%s`, tylko tam, gdzie serwer ma powłokę,
   najwyżej 5 sekund). Gdy zegar serwera różni się o więcej niż minutę, wiersz na dole mówi o tym raz,
   pokazuje to dymek karty, a okna kopiowania i przenoszenia ostrzegają pod „Nadpisz tylko starsze”:

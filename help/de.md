@@ -276,6 +276,11 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   beantwortet, und zwar einmal; sind die Passwörter gesperrt, wird zuerst das Hauptpasswort
   abgefragt, sonst fragt ssh selbst. Bei Produktionsservern wird vorher nachgefragt. Das Passwort
   gelangt nie in eine Befehlszeile, eine Datei oder das Protokoll.
+- Das Terminal geht denselben Weg wie das Panel. Für einen gespeicherten Server liest `ssh`
+  `~/.ssh/config` nicht (`-F /dev/null`) und bekommt alle Einstellungen vom Programm: Adresse, Port,
+  Benutzer, Schlüssel, Sprungserver. Für einen Host aus `~/.ssh/config` startet es `ssh` mit dem
+  Namen dieses Hosts und der Datei, aber die Schlüsselprüfung des Programms steht zuerst in der
+  Befehlszeile und gilt, auch für die Sprungserver.
 - Nach dem Verbinden fragt das Programm den Server nach seiner Zeit (`date -u +%s`, nur wenn der
   Server eine Shell hat, höchstens 5 Sekunden). Weicht die Uhr des Servers um mehr als eine Minute ab,
   meldet das die Zeile unten einmal, der Tooltip des Tabs zeigt es, und die Dialoge zum Kopieren und
