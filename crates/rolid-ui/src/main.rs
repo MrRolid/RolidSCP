@@ -10,6 +10,7 @@ mod startup_error;
 mod app;
 mod archive_fs;
 mod checksum;
+mod cli;
 mod dirsize;
 mod fonts;
 mod help;
@@ -81,6 +82,14 @@ fn main() -> eframe::Result {
     // Started by ssh as the SSH_ASKPASS helper of a Ctrl+P terminal: answer and
     // end, before any logging or window.
     if let Some(code) = terminal::helper_if_asked() {
+        std::process::exit(code);
+    }
+    // --version, --help, unknown options: print and end, before the log or
+    // any folder is created (ADR 0015).
+    if let cli::Action::Exit { code, stdout, stderr } = cli::parse(std::env::args_os().skip(1)) {
+        use std::io::Write;
+        let _ = std::io::stdout().write_all(stdout.as_bytes());
+        let _ = std::io::stderr().write_all(stderr.as_bytes());
         std::process::exit(code);
     }
     let xkb = bundled_libs::prepare_env();

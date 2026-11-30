@@ -12,7 +12,8 @@ of the terminal (`ROLIDSCP_ASKPASS`), which must keep working.
 
 ## Decision
 
-- `--version` prints `RolidSCP <version> (<commit>)` and ends with code 0.
+- `--version` prints `RolidSCP <version>` as About shows it (with the pre-release label), and on
+  a second line `commit <hash>` when the build knew the commit; it ends with code 0.
 - `--help` prints the options and ends with code 0.
 - Both create nothing: no log, no folders, no configuration, no window. A test runs them with an
   empty HOME and checks that it stays empty.
