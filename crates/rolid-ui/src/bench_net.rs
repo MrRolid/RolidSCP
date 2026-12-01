@@ -202,6 +202,15 @@ fn bench_net() {
             report(&format!("net.{tag}.{way}_checksums_ok"), f64::from(u8::from(ok)), "bool");
             if !ok {
                 failed.push(format!("{way}: {:?}, {} of {} files right", err, got.iter().filter(|g| want.contains(g)).count(), want.len()));
+                // Which files: left over, missing or with other content.
+                for (name, sum) in got.iter().filter(|g| !want.contains(g)) {
+                    let size = std::fs::metadata(to.join("data").join(name)).map_or(0, |m| m.len());
+                    let what = if want.iter().any(|w| &w.0 == name) { "other content" } else { "left over" };
+                    eprintln!("{way}: {what}: {name} ({size} B, {})", &sum[..12]);
+                }
+                for (name, _) in want.iter().filter(|w| !got.iter().any(|g| g.0 == w.0)) {
+                    eprintln!("{way}: missing: {name}");
+                }
             }
         }
         report(&format!("net.{tag}.reconnections"), (link.generation() - gen0) as f64, "times");

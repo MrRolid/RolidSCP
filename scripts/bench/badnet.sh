@@ -13,6 +13,8 @@
 # -r         also move the big file with OpenSSH's sftp over the same line
 #            (net.<scenario>.sftp_up_ms / sftp_down_ms), for comparison.
 # ROLIDSCP_NET_SMALL=0 leaves out the small files.
+# ROLIDSCP_NET_SFTP_TRACE=1 keeps every SFTP operation of the server, with
+# the time and the session's PID, in RESULTS-sftp-trace.log.
 #
 # No root needed: everything runs in a private user and network namespace
 # (unshare -rn). In it this script is "root" only for that namespace and
@@ -53,6 +55,7 @@ for l in sys.stdin:
     unshare -rn --fork --pid --mount-proc bash "$0" -m "$MB" ${ONLY:+-s "$ONLY"} ${REF:+-r} "$BASE" "$OUT"
   rc=$?
   set -e
+  if [ -n "${ROLIDSCP_NET_SFTP_TRACE:-}" ]; then cp "$BASE/ssh/sftp-trace.log" "${OUT%.tsv}-sftp-trace.log" || true; fi
   rm -rf "$BASE"
   free_after=$(df -B1 --output=avail "$(dirname "$BASE")" | tail -1)
   echo "free space before: $free_before, after: $free_after (difference $(( (free_after - free_before) / 1048576 )) MB)" >&2
@@ -66,7 +69,7 @@ note() { echo "== $(date +%T) $*" >&2; }
 ip link set lo mtu 1500 up
 mkdir -p "$BASE/w"
 # The SSH server as the normal user (sshd refuses to run as a mapped root).
-unshare --map-user="$REAL_UID" --map-group="$REAL_GID" -U bash -c '
+SSHD_SFTP_TRACE=${ROLIDSCP_NET_SFTP_TRACE:-} unshare --map-user="$REAL_UID" --map-group="$REAL_GID" -U bash -c '
   . "$1/sshd-lib.sh"; start_sshd "$2/ssh"; echo "$ROLIDSCP_BIG_SSH" >"$2/ssh.env.tmp"; mv "$2/ssh.env.tmp" "$2/ssh.env"; wait "$SSHD_PID"' _ "$HERE" "$BASE" &
 SSHD_NS=$!
 for _ in $(seq 100); do [ -e "$BASE/ssh.env" ] && break; sleep 0.1; done

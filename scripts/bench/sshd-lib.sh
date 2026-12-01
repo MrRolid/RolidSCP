@@ -3,6 +3,10 @@
 #   start_sshd DIR   keys, config and log in DIR; sets PORT, SSHD_PID, S=DIR
 #                    and ROLIDSCP_BIG_SSH (port|user|client key|known_hosts)
 #
+# SSHD_SFTP_TRACE=1: OpenSSH's sftp-server instead of internal-sftp, every
+# operation in DIR/sftp-trace.log with the time and the PID of its session
+# (what an old session still did after the client connected again).
+#
 # The caller stops it with `kill "$SSHD_PID"` (the PID it was started with).
 start_sshd() {
   S=$1
@@ -11,6 +15,16 @@ start_sshd() {
   ssh-keygen -q -t ed25519 -N "" -f "$S/client"
   cp "$S/client.pub" "$S/authorized_keys"
   PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
+  local sftp=internal-sftp
+  if [ -n "${SSHD_SFTP_TRACE:-}" ]; then
+    sftp=$S/sftp-trace.sh
+    cat >"$sftp" <<'SH'
+#!/bin/bash
+log=$(dirname "$0")/sftp-trace.log
+exec /usr/lib/openssh/sftp-server -e -l INFO 2> >(while IFS= read -r l; do printf '%s %s %s\n' "$(date +%T.%N)" "$$" "$l"; done >>"$log")
+SH
+    chmod +x "$sftp"
+  fi
   cat >"$S/sshd_config" <<CFG
 Port $PORT
 ListenAddress 127.0.0.1
@@ -21,7 +35,7 @@ KbdInteractiveAuthentication no
 UsePAM no
 StrictModes no
 PidFile $S/sshd.pid
-Subsystem sftp internal-sftp
+Subsystem sftp $sftp
 AllowUsers $(id -un)
 MaxStartups 50
 LogLevel INFO
