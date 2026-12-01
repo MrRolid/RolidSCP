@@ -145,7 +145,8 @@ async fn http(s: &mut TcpStream, p: &Proxy, server: &str) -> Result<(), SshError
     let status = head.lines().next().unwrap_or_default().trim().to_owned();
     match status.split_whitespace().nth(1).and_then(|c| c.parse::<u16>().ok()) {
         Some(200..=299) => Ok(()),
-        Some(407) => Err(SshError::ProxyAuthFailed { proxy: label(p) }),
+        // 407 by the standard; tinyproxy answers a wrong password with 401.
+        Some(401 | 407) => Err(SshError::ProxyAuthFailed { proxy: label(p) }),
         _ => Err(failed(p, server, status)),
     }
 }

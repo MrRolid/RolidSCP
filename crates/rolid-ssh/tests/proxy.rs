@@ -101,6 +101,12 @@ async fn socks5(to: u16, need: Option<(&'static str, &'static str)>, refuse: Opt
 /// An HTTP CONNECT proxy: every name goes to 127.0.0.1:`to`; with `need`
 /// it wants Basic authentication and answers 407 without it.
 async fn http(to: u16, need: Option<(&'static str, &'static str)>) -> (u16, Arc<Mutex<Seen>>) {
+    http_with(to, need, 407).await
+}
+
+/// [`http`] answering a missing or wrong password with `refusal` (tinyproxy
+/// sends 401 for a wrong one).
+async fn http_with(to: u16, need: Option<(&'static str, &'static str)>, refusal: u16) -> (u16, Arc<Mutex<Seen>>) {
     let l = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = l.local_addr().unwrap().port();
     let seen = Arc::new(Mutex::new(Seen::default()));
@@ -129,7 +135,7 @@ async fn http(to: u16, need: Option<(&'static str, &'static str)>) -> (u16, Arc<
                 seen.lock().unwrap().auth = auth.clone();
                 if let Some((u, p)) = need {
                     if auth != Some((u.to_string(), p.to_string())) {
-                        c.write_all(b"HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic realm=\"x\"\r\nContent-Length: 0\r\n\r\n").await.ok()?;
+                        c.write_all(format!("HTTP/1.1 {refusal} Not allowed\r\nProxy-Authenticate: Basic realm=\"x\"\r\nContent-Length: 0\r\n\r\n").as_bytes()).await.ok()?;
                         return None;
                     }
                 }
@@ -210,6 +216,14 @@ async fn http_connect_sends_the_name_and_basic_authentication() {
     assert_eq!(seen.lock().unwrap().auth, Some(("alex".into(), "p:ss".into())));
     let r = SshConnection::connect(&params(srv.port, &dir, proxy(ProxyKind::HttpConnect, pp, None))).await.map(|_| ());
     assert!(matches!(r, Err(SshError::ProxyAuthFailed { .. })), "407: {r:?}");
+}
+
+#[tokio::test]
+async fn a_401_for_a_wrong_password_is_a_refused_password_too() {
+    let dir = common::tmpdir("http-401");
+    let (pp, _) = http_with(1, Some(("alex", "right")), 401).await;
+    let r = SshConnection::connect(&params(22, &dir, proxy(ProxyKind::HttpConnect, pp, Some(("alex", "wrong"))))).await.map(|_| ());
+    assert!(matches!(r, Err(SshError::ProxyAuthFailed { .. })), "{r:?}");
 }
 
 #[tokio::test]
