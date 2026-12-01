@@ -248,6 +248,19 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   qui est retenu, et si le fichier le change, la question est reposée (une reconnexion ne lance
   jamais d'elle-même une commande modifiée). Une commande de proxy et **Se connecter via**
   s'excluent, comme dans OpenSSH.
+- **Proxy** (SOCKS5 ou HTTP CONNECT) : dans le gestionnaire de serveurs, un serveur enregistré peut
+  passer par un proxy : « celui par défaut des Paramètres », « aucun proxy » ou le sien (adresse,
+  port, utilisateur et mot de passe facultatifs). Le proxy par défaut se règle dans Paramètres →
+  **Proxy par défaut…** ; les connexions rapides l'utilisent aussi. Le proxy résout le nom du
+  serveur, donc les noms que seul son réseau connaît fonctionnent aussi. Seule la première connexion
+  qui quitte cet ordinateur passe par lui : le serveur lui-même ou le premier serveur de rebond. Les
+  variables d'environnement `ALL_PROXY` et `https_proxy` ne sont pas utilisées. Le mot de passe du
+  proxy n'est gardé que dans les mots de passe enregistrés (derrière le mot de passe principal) ; un
+  proxy HTTP le reçoit en clair, c'est pourquoi le mot de passe d'un proxy HTTP n'est enregistré
+  qu'après confirmation d'un avertissement. Le terminal (Ctrl+P) suit le même chemin : ssh reçoit ce
+  programme comme `ProxyCommand`, et le mot de passe enregistré du proxy lui est transmis comme un
+  mot de passe ssh, jamais sur une ligne de commande. Un proxy ne peut pas être combiné avec une
+  commande proxy ; les hôtes de `~/.ssh/config` prennent leur chemin dans le fichier.
 - La clé du serveur est vérifiée dans deux listes : la liste des serveurs connus propre au
   programme (`~/.config/rolidscp/known_hosts`) et `~/.ssh/known_hosts`, que le programme lit seulement
   et ne modifie jamais. Une nouvelle clé n'est ajoutée à la liste du programme qu'après confirmation

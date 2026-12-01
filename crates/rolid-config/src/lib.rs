@@ -193,7 +193,7 @@ impl Profiles {
             jump,
             ssh_config: None,
             proxy_command: p.proxy_command.clone().filter(|c| !c.trim().is_empty()),
-            proxy: ProxyChoice::Default,
+            proxy: p.proxy.clone(),
         }
     }
 
@@ -1502,7 +1502,6 @@ pub mod secrets {
 #[cfg(test)]
 mod tests {
     #[test]
-    #[ignore = "tests first (0.9.2): proxies of saved servers, ADR 0013"]
     fn the_proxy_choice_is_saved_and_old_profiles_take_the_default() {
         use super::*;
         let old: Profiles = toml::from_str("[[profile]]\nid = \"a\"\nname = \"a\"\nhost = \"a.example.com\"\nport = 22\nuser = \"alex\"\n").unwrap();

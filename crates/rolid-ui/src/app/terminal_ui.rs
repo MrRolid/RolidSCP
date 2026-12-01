@@ -20,6 +20,8 @@ pub struct TermRequest {
     profiles: Vec<Option<String>>,
     /// For the dialogs.
     name: String,
+    /// The proxy of the first connection and the vault entry of its password (ADR 0013).
+    proxy: Option<(rolid_config::ProxyConfig, String)>,
 }
 
 /// The production server question before the terminal opens.
@@ -91,6 +93,7 @@ fn ssh_target_in(
         alias: t.ssh_config.clone(),
         global_known_hosts: global,
         proxy_command: command(t)?,
+        proxy_relay: None,
     };
     Ok((target, known_hosts))
 }
@@ -122,11 +125,27 @@ impl App {
                 return;
             }
         };
+        let mut target = target;
+        // The first connection through a SOCKS5 or HTTP proxy: this program
+        // as the relay, as in the panel (ADR 0013).
+        let proxy = super::link_ui::effective_proxy(&r.target, self.settings.default_proxy.as_ref());
+        let first = r.target.jumps().last().copied().unwrap_or(&r.target);
+        let proxy = proxy.filter(|_| first.ssh_config.is_none() && first.proxy_command.as_deref().is_none_or(|c| c.trim().is_empty()));
+        if let Some((c, _)) = &proxy {
+            match std::env::current_exe() {
+                Ok(exe) => target.proxy_relay = Some(terminal::relay_command(&exe, c)),
+                Err(e) => {
+                    self.last_error = Some(tr!("Cannot open a terminal: {error}", error = e.to_string()));
+                    return;
+                }
+            }
+        }
         let req = TermRequest {
             target,
             known_hosts,
             profiles: std::iter::once(r.target.profile.clone()).chain(r.target.jumps().iter().map(|j| j.profile.clone())).collect(),
             name,
+            proxy,
         };
         if r.production {
             self.dialog = Dialog::TermConfirm(Box::new(TermConfirm { req }));
@@ -141,7 +160,8 @@ impl App {
         let saved = |a: &App, id: &Option<String>| {
             id.as_deref().and_then(|id| a.profiles.get(id)).is_some_and(|p| p.save_password && p.password_store == PasswordStore::Vault)
         };
-        if !req.profiles.iter().any(|id| saved(self, id)) {
+        let proxy_saved = req.proxy.as_ref().is_some_and(|(c, id)| c.user.is_some() && c.save_password && !id.is_empty());
+        if !req.profiles.iter().any(|id| saved(self, id)) && !proxy_saved {
             self.launch_ssh(req, Vec::new());
             return;
         }
@@ -152,7 +172,7 @@ impl App {
             Box::new(move |a: &mut App| {
                 let hosts = std::iter::once((ok_req.target.user.clone(), ok_req.target.host.clone()))
                     .chain(ok_req.target.jumps.iter().map(|j| (j.user.clone(), j.host.clone())));
-                let answers = ok_req
+                let mut answers: Vec<terminal::Answer> = ok_req
                     .profiles
                     .iter()
                     .zip(hosts)
@@ -161,6 +181,11 @@ impl App {
                         a.vault_password(id.as_deref()?).map(|password| terminal::Answer { user, host, password })
                     })
                     .collect();
+                if let Some((c, id)) = ok_req.proxy.as_ref().filter(|_| proxy_saved) {
+                    if let (Some(user), Some(pw)) = (&c.user, a.vault_password(id)) {
+                        answers.push(terminal::relay_answer(user, &c.host.to_lowercase(), c.port, pw));
+                    }
+                }
                 a.launch_ssh(ok_req, answers);
             }),
             Some(Box::new(move |a: &mut App| a.launch_ssh(cancel_req, Vec::new()))),

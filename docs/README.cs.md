@@ -194,7 +194,11 @@ o beta verzi.
 - **Příkaz proxy** (`ProxyCommand`, od 0.9.2): k uloženému serveru se lze připojit přes příkaz
   spuštěný přes `sh -c`, který skončí se spojením; `ProxyCommand` z `~/.ssh/config` se spustí až po
   potvrzení jeho přesného textu. Vylučuje se s přestupním serverem, jako v OpenSSH.
-- Proxy SOCKS a HTTP (plán 0.9.2) ani import relací z WinSCP nebo FileZilly zatím podporované nejsou.
+- **Proxy SOCKS5 a HTTP CONNECT** (od 0.9.2): u každého uloženého serveru nebo jako výchozí
+  v Nastavení, „bez proxy“ je samostatná volba; jméno serveru překládá proxy; přes proxy jde jen první
+  spojení, které opouští počítač; proměnné prostředí se nečtou; heslo k proxy je jen v trezoru, u HTTP
+  proxy až po varování. Terminál (Ctrl+P) pro ni používá jako `ProxyCommand` pro ssh sám program.
+- Import relací z WinSCP nebo FileZilly zatím podporovaný není.
 - Uložená hesla jsou v šifrovaném trezoru (`vault.bin`, Argon2id + XChaCha20-Poly1305) za hlavním heslem.
   Zamčení trezoru (ručně nebo po nastavené době) nezavře spojení ani nezastaví přenosy; zapomene hesla
   držená pro znovupřipojení. Znovupřipojení pak zkusí nejdřív ssh-agent a klíče, a když server chce

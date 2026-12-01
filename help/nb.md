@@ -215,6 +215,18 @@ om det er merket), knappene og dialogene sine navn.
   den; nøyaktig den teksten huskes, og når filen endrer den, blir du spurt igjen (en ny tilkobling
   kjører aldri en endret kommando av seg selv). En proxykommando og **Koble til via** utelukker
   hverandre, som i OpenSSH.
+- **Proxy** (SOCKS5 eller HTTP CONNECT): i serverbehandleren kan en lagret server gå gjennom en
+  proxy: «standarden fra Innstillinger», «ingen proxy» eller sin egen (adresse, port, valgfritt
+  bruker og passord). Standardproxyen settes i Innstillinger → **Standardproxy…**;
+  hurtigtilkoblinger bruker den også. Proxyen slår opp servernavnet, så navn som bare nettverket
+  dens kjenner, virker også. Bare den første tilkoblingen som forlater denne datamaskinen, går
+  gjennom den: serveren selv eller den første hoppserveren. Miljøvariablene `ALL_PROXY` og
+  `https_proxy` brukes ikke. Proxypassordet lagres bare blant de lagrede passordene (bak
+  hovedpassordet); en HTTP-proxy får det ukryptert, så et passord til en HTTP-proxy lagres først når
+  du har bekreftet en advarsel. Terminalen (Ctrl+P) går samme vei: ssh får dette programmet som sin
+  `ProxyCommand`, og det lagrede proxypassordet gis til den slik et ssh-passord gis, aldri på en
+  kommandolinje. En proxy kan ikke kombineres med en proxykommando; verter fra `~/.ssh/config` tar
+  veien sin fra filen.
 - Servernøkkelen kontrolleres mot to lister: programmets egen liste over kjente servere
   (`~/.config/rolidscp/known_hosts`) og `~/.ssh/known_hosts`, som programmet bare leser og aldri
   endrer. En ny nøkkel legges i programmets egen liste først når du har bekreftet fingeravtrykket; en

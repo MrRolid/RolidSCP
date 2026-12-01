@@ -463,8 +463,8 @@ impl App {
 
     /// Remove vault entries of deleted profiles or profiles that no longer save a password.
     fn prune_vault(&mut self) {
-        let keep: Vec<String> =
-            self.profiles.list.iter().filter(|p| p.password_in_vault()).map(|p| p.id.clone()).collect();
+        // Also the passwords of the proxies (ADR 0013).
+        let keep = super::link_ui::vault_keep_ids(&self.profiles, self.settings.default_proxy.as_ref());
         if let Some(v) = self.vault.open.as_mut() {
             if v.retain(|id| keep.iter().any(|k| k == id)) {
                 if let Err(e) = v.save() {

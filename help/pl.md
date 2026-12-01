@@ -222,6 +222,17 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   dopiero po Twoim potwierdzeniu; zapamiętywany jest dokładnie ten tekst, a gdy plik go zmieni,
   pytanie pojawi się ponownie (ponowne połączenie nigdy samo nie uruchomi zmienionego polecenia).
   Polecenie proxy i **Połącz przez** wykluczają się, jak w OpenSSH.
+- **Proxy** (SOCKS5 lub HTTP CONNECT): w menedżerze serwerów zapisany serwer może łączyć się przez
+  proxy: „domyślne z Ustawień”, „bez proxy” albo własne (adres, port, opcjonalnie użytkownik i
+  hasło). Domyślne proxy ustawia się w Ustawienia → **Domyślne proxy…**; używają go też szybkie
+  połączenia. Nazwę serwera rozwiązuje proxy, więc działają też nazwy znane tylko w jego sieci.
+  Przez proxy idzie tylko pierwsze połączenie wychodzące z tego komputera: sam serwer albo pierwszy
+  serwer pośredni. Zmienne środowiskowe `ALL_PROXY` i `https_proxy` nie są używane. Hasło do proxy
+  jest przechowywane tylko w zapisanych hasłach (za hasłem głównym); proxy HTTP dostaje je
+  niezaszyfrowane, dlatego hasło do proxy HTTP zapisuje się dopiero po potwierdzeniu ostrzeżenia.
+  Terminal (Ctrl+P) idzie tą samą drogą: ssh dostaje ten program jako swój `ProxyCommand`, a
+  zapisane hasło do proxy jest mu przekazywane tak jak hasło ssh, nigdy w wierszu poleceń. Proxy nie
+  można łączyć z poleceniem proxy; hosty z `~/.ssh/config` biorą drogę z pliku.
 - Klucz serwera jest sprawdzany na dwóch listach: własnej liście znanych serwerów programu
   (`~/.config/rolidscp/known_hosts`) i w `~/.ssh/known_hosts`, który program tylko czyta i nigdy nie
   zmienia. Nowy klucz trafia na listę programu dopiero po potwierdzeniu jego odcisku; zmieniony klucz

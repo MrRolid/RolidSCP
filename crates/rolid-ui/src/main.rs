@@ -82,6 +82,12 @@ pub fn parts_dir() -> std::path::PathBuf {
 fn main() -> eframe::Result {
     // Started by ssh as the SSH_ASKPASS helper of a Ctrl+P terminal: answer and
     // end, before any logging or window.
+    // Started by ssh as the ProxyCommand through a SOCKS5 or HTTP proxy (ADR
+    // 0013); first, as it has the helper's variables too (it asks the same
+    // offer for the proxy's password).
+    if let Some(code) = terminal::relay_if_asked() {
+        std::process::exit(code);
+    }
     if let Some(code) = terminal::helper_if_asked() {
         std::process::exit(code);
     }

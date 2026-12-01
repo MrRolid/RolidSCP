@@ -123,6 +123,9 @@ pub struct SshTarget {
     /// `ProxyCommand` as ssh takes it (its `%` tokens expanded by ssh; ADR
     /// 0012): of a saved server as typed, of the file the confirmed text.
     pub proxy_command: Option<String>,
+    /// The program's own relay through a SOCKS5 or HTTP proxy for the
+    /// first connection (ADR 0013), see [`relay_command`].
+    pub proxy_relay: Option<String>,
 }
 
 /// A jump host on the way to the server.
@@ -154,7 +157,7 @@ fn host_port(host: &str, port: u16) -> String {
 /// A hop of `~/.ssh/config` is reached by its name with the file read (its
 /// keys, `HostKeyAlias`), a saved one with `-F /dev/null` (ADR 0011); the
 /// key check of the command line wins either way.
-fn proxy_command(hops: &[SshHop], dest: (&str, u16), known_hosts: &[PathBuf], global: Option<&[PathBuf]>) -> String {
+fn proxy_command(hops: &[SshHop], dest: (&str, u16), known_hosts: &[PathBuf], global: Option<&[PathBuf]>, relay: Option<&str>) -> String {
     let j = &hops[0];
     let mut argv: Vec<String> = vec!["ssh".into()];
     if j.alias.is_none() {
@@ -169,10 +172,12 @@ fn proxy_command(hops: &[SshHop], dest: (&str, u16), known_hosts: &[PathBuf], gl
     }
     // Also when this hop has none: a ProxyJump of the file must not be used
     // (its ssh would not get the key check of the command line).
-    let inner = match (hops.len() > 1, &j.proxy_command) {
-        (true, _) => proxy_command(&hops[1..], (&j.host, j.port), known_hosts, global),
-        (false, Some(c)) => c.clone(),
-        (false, None) => "none".into(),
+    let inner = match (hops.len() > 1, &j.proxy_command, relay) {
+        (true, _, _) => proxy_command(&hops[1..], (&j.host, j.port), known_hosts, global, relay),
+        (false, Some(c), _) => c.clone(),
+        // The first connection: through the proxy (a saved server only).
+        (false, None, Some(r)) if j.alias.is_none() => r.to_owned(),
+        (false, None, _) => "none".into(),
     };
     argv.extend(["-o".into(), format!("ProxyCommand={inner}")]);
     let name = j.alias.clone().unwrap_or_else(|| j.host.clone());
@@ -249,7 +254,10 @@ pub fn ssh_command(t: &SshTarget, known_hosts: &[PathBuf], askpass: Option<(&Pat
     if let Some(pc) = &t.proxy_command {
         c.extend(["-o".into(), format!("ProxyCommand={pc}")]);
     } else if !t.jumps.is_empty() {
-        c.extend(["-o".into(), format!("ProxyCommand={}", proxy_command(&t.jumps, (&t.host, t.port), known_hosts, global))]);
+        let relay = t.proxy_relay.as_deref();
+        c.extend(["-o".into(), format!("ProxyCommand={}", proxy_command(&t.jumps, (&t.host, t.port), known_hosts, global, relay))]);
+    } else if let Some(r) = t.proxy_relay.as_deref().filter(|_| t.alias.is_none()) {
+        c.extend(["-o".into(), format!("ProxyCommand={r}")]);
     }
     c.push("--".into());
     c.push(t.alias.clone().unwrap_or_else(|| t.host.clone()));
@@ -377,6 +385,125 @@ fn constant_eq(a: &[u8], b: &[u8]) -> bool {
     a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
 }
 
+// ------------------------------------------------------------ the proxy relay
+
+/// The option that starts the relay (not in `--help`: only ssh runs it).
+pub const RELAY_ARG: &str = "--proxy-relay";
+
+/// The `ProxyCommand` of the terminal through a SOCKS5 or HTTP proxy (ADR
+/// 0013): this program as a relay, `%h %p` filled in by ssh. Its password
+/// comes from the one-time offer of the application, as an ssh password.
+pub fn relay_command(exe: &Path, p: &rolid_config::ProxyConfig) -> String {
+    let kind = match p.kind {
+        rolid_config::ProxyKind::Socks5 => "socks5",
+        rolid_config::ProxyKind::Http => "http",
+    };
+    let user = p.user.clone().unwrap_or_else(|| "-".into());
+    let q = |a: &str| rolid_search::remote::sh_quote(a).replace('%', "%%");
+    format!("{} {RELAY_ARG} {kind} {} {} {} %h %p", q(&exe.to_string_lossy()), q(&p.host), p.port, q(&user))
+}
+
+/// The answer for the relay's password question of the proxy `host:port`.
+pub fn relay_answer(user: &str, host: &str, port: u16, password: Zeroizing<String>) -> Answer {
+    Answer { user: user.to_owned(), host: format!("proxy:{host}:{port}"), password }
+}
+
+/// Run as the relay when ssh started this program so; returns the exit code.
+pub fn relay_if_asked() -> Option<i32> {
+    let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) != Some(RELAY_ARG) {
+        return None;
+    }
+    Some(match relay(&args[2..]) {
+        Ok(()) => 0,
+        Err(e) => {
+            eprintln!("rolidscp proxy: {e}");
+            1
+        }
+    })
+}
+
+fn relay(args: &[String]) -> Result<(), String> {
+    let [kind, host, port, user, to_host, to_port] = args else {
+        return Err("usage: --proxy-relay socks5|http HOST PORT USER|- TO_HOST TO_PORT".into());
+    };
+    let kind = match kind.as_str() {
+        "socks5" => rolid_ssh::ProxyKind::Socks5,
+        "http" => rolid_ssh::ProxyKind::HttpConnect,
+        k => return Err(format!("unknown kind {k}")),
+    };
+    let port: u16 = port.parse().map_err(|_| format!("bad port {port}"))?;
+    let to_port: u16 = to_port.parse().map_err(|_| format!("bad port {to_port}"))?;
+    let user = Some(user.clone()).filter(|u| u != "-" && !u.is_empty());
+    let password = match &user {
+        None => None,
+        Some(u) => {
+            let prompt = format!("{u}@proxy:{}:{port}'s password: ", host.to_lowercase());
+            let from_app = std::env::var_os(ENV_SOCKET).and_then(|s| ask_application(Path::new(&s), &std::env::var(ENV_TOKEN).unwrap_or_default(), &prompt));
+            Some(match from_app {
+                Some(p) => p,
+                None => ask_tty_hidden(&prompt).ok_or("no password for the proxy")?,
+            })
+        }
+    };
+    let mut proxy = rolid_ssh::Proxy { kind, host: host.clone(), port, user, password: password.as_ref().map(|p| p.to_string()) };
+    drop(password);
+    let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(|e| e.to_string())?;
+    let s = rt.block_on(rolid_ssh::connect_through_proxy(&proxy, to_host, to_port, rolid_ssh::CONNECT_TIMEOUT));
+    if let Some(p) = proxy.password.as_mut() {
+        zeroize::Zeroize::zeroize(p);
+    }
+    let s = s.map_err(|e| e.to_string())?.into_std().map_err(|e| e.to_string())?;
+    s.set_nonblocking(false).map_err(|e| e.to_string())?;
+    drop(rt);
+    // Plain copying both ways; the end of either side ends the relay.
+    let mut up = s.try_clone().map_err(|e| e.to_string())?;
+    std::thread::spawn(move || {
+        let _ = std::io::copy(&mut std::io::stdin().lock(), &mut up);
+        let _ = up.shutdown(std::net::Shutdown::Write);
+    });
+    // Standard output is line buffered: every block is flushed at once.
+    let mut down = s;
+    let mut out = std::io::stdout().lock();
+    let mut buf = vec![0u8; 64 * 1024];
+    let r: std::io::Result<()> = loop {
+        match down.read(&mut buf) {
+            Ok(0) => break Ok(()),
+            Ok(n) => {
+                if let Err(e) = out.write_all(&buf[..n]).and_then(|()| out.flush()) {
+                    break Err(e);
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(e) => break Err(e),
+        }
+    };
+    // stdin may still be read by the other thread: leave at once.
+    std::process::exit(if r.is_ok() { 0 } else { 1 });
+}
+
+/// Ask on the terminal without echo (the relay has no askpass offer).
+fn ask_tty_hidden(prompt: &str) -> Option<Zeroizing<String>> {
+    use rustix::termios::{tcgetattr, tcsetattr, LocalModes, OptionalActions};
+    let mut tty = std::fs::OpenOptions::new().read(true).write(true).open("/dev/tty").ok()?;
+    let _ = tty.write_all(prompt.as_bytes());
+    let old = tcgetattr(&tty).ok()?;
+    let mut quiet = old.clone();
+    quiet.local_modes.remove(LocalModes::ECHO);
+    let _ = tcsetattr(&tty, OptionalActions::Now, &quiet);
+    let mut line = Zeroizing::new(Vec::new());
+    let mut b = [0u8; 1];
+    while let Ok(1) = tty.read(&mut b) {
+        if b[0] == b'\n' {
+            break;
+        }
+        line.push(b[0]);
+    }
+    let _ = tcsetattr(&tty, OptionalActions::Now, &old);
+    let _ = tty.write_all(b"\n");
+    Some(Zeroizing::new(String::from_utf8_lossy(&line).into_owned()))
+}
+
 // ------------------------------------------------------------ the helper
 
 /// Run as the `SSH_ASKPASS` helper when ssh started this program so;
@@ -476,12 +603,12 @@ mod tests {
     fn the_proxy_command_quotes_for_sh_and_doubles_percent() {
         let hop = |h: &str, p: u16, k: Option<&str>| SshHop { host: h.into(), port: p, user: "it's me".into(), key: k.map(Into::into), alias: None, proxy_command: None };
         let kh = [PathBuf::from("/c/50%/kh")];
-        let one = proxy_command(&[hop("jump.example", 2200, Some("/k/my key"))], ("10.0.0.5", 22), &kh, None);
+        let one = proxy_command(&[hop("jump.example", 2200, Some("/k/my key"))], ("10.0.0.5", 22), &kh, None, None);
         assert_eq!(
             one,
             r#"'ssh' '-F' '/dev/null' '-p' '2200' '-l' 'it'\''s me' '-o' 'StrictHostKeyChecking=yes' '-o' 'UserKnownHostsFile="/c/50%%%%/kh"' '-o' 'GlobalKnownHostsFile="/etc/ssh/ssh_known_hosts" "/etc/ssh/ssh_known_hosts2"' '-i' '/k/my key' '-o' 'ProxyCommand=none' '-W' '10.0.0.5:22' '--' 'jump.example'"#
         );
-        let two = proxy_command(&[hop("inner", 22, None), hop("outer", 22, None)], ("fe80::1", 2222), &kh, None);
+        let two = proxy_command(&[hop("inner", 22, None), hop("outer", 22, None)], ("fe80::1", 2222), &kh, None, None);
         assert!(two.contains("'-W' '[fe80::1]:2222' '--' 'inner'"), "{two}");
         // The inner command is quoted inside the outer one, its % doubled twice.
         assert!(two.contains("ProxyCommand="), "{two}");
@@ -530,6 +657,7 @@ mod tests {
                 alias: None,
                 global_known_hosts: None,
                 proxy_command: None,
+                proxy_relay: None,
             };
             let mut cmd = ssh_command(&t, std::slice::from_ref(&kh), None);
             // Instead of the login shell: say where we are.
@@ -546,7 +674,7 @@ mod tests {
         }
         // A jump host whose key is not known: refused, never asked.
         std::fs::write(&kh, std::fs::read_to_string(&a.known_hosts).unwrap()).unwrap();
-        let t = SshTarget { host: "127.0.0.1".into(), port: a.port, user: a.user.clone(), key: Some(a.client_key.display().to_string()), path: "/".into(), jumps: vec![hop(&b)], alias: None, global_known_hosts: None, proxy_command: None };
+        let t = SshTarget { host: "127.0.0.1".into(), port: a.port, user: a.user.clone(), key: Some(a.client_key.display().to_string()), path: "/".into(), jumps: vec![hop(&b)], alias: None, global_known_hosts: None, proxy_command: None, proxy_relay: None };
         let mut cmd = ssh_command(&t, std::slice::from_ref(&kh), None);
         *cmd.last_mut().unwrap() = "echo arrived".into();
         cmd.retain(|x| x != "-t");
@@ -557,19 +685,19 @@ mod tests {
 
     #[test]
     fn the_terminal_reads_the_system_lists_too() {
-        let t = SshTarget { host: "srv".into(), port: 22, user: "u".into(), key: None, path: "/".into(), jumps: Vec::new(), alias: None, global_known_hosts: None, proxy_command: None };
+        let t = SshTarget { host: "srv".into(), port: 22, user: "u".into(), key: None, path: "/".into(), jumps: Vec::new(), alias: None, global_known_hosts: None, proxy_command: None, proxy_relay: None };
         let joined = ssh_command(&t, &[PathBuf::from("/c/kh")], None).join(" ");
         assert!(joined.contains(r#"GlobalKnownHostsFile="/etc/ssh/ssh_known_hosts" "/etc/ssh/ssh_known_hosts2""#), "{joined}");
         assert!(!joined.contains("KnownHostsFile=/dev/null"), "{joined}");
         let hop = SshHop { host: "jump".into(), port: 22, user: "u".into(), key: None, alias: None, proxy_command: None };
-        let proxy = proxy_command(&[hop], ("srv", 22), &[PathBuf::from("/c/kh")], None);
+        let proxy = proxy_command(&[hop], ("srv", 22), &[PathBuf::from("/c/kh")], None, None);
         assert!(proxy.contains("/etc/ssh/ssh_known_hosts2") && !proxy.contains("KnownHostsFile=/dev/null"), "{proxy}");
     }
 
     #[test]
     fn a_saved_server_does_not_read_ssh_config() {
         let hop = SshHop { host: "jump.example.com".into(), port: 22, user: "u".into(), key: None, alias: None, proxy_command: None };
-        let t = SshTarget { host: "srv.example.com".into(), port: 22, user: "u".into(), key: None, path: "/".into(), jumps: vec![hop], alias: None, global_known_hosts: None, proxy_command: None };
+        let t = SshTarget { host: "srv.example.com".into(), port: 22, user: "u".into(), key: None, path: "/".into(), jumps: vec![hop], alias: None, global_known_hosts: None, proxy_command: None, proxy_relay: None };
         let c = ssh_command(&t, &[PathBuf::from("/c/kh")], None);
         assert_eq!(&c[..4], ["ssh", "-F", "/dev/null", "-t"], "{c:?}");
         let proxy = c.iter().find(|a| a.starts_with("ProxyCommand=")).unwrap();
@@ -588,6 +716,7 @@ mod tests {
             alias: Some("web".into()),
             global_known_hosts: Some(vec![PathBuf::from("/etc/ssh/web_hosts")]),
             proxy_command: None,
+            proxy_relay: None,
         };
         let c = ssh_command(&t, &[PathBuf::from("/c/kh")], None);
         let joined = c.join(" ");
@@ -627,6 +756,7 @@ mod tests {
             alias: Some("web".into()),
             global_known_hosts: None,
             proxy_command: None,
+            proxy_relay: None,
         };
         let kh = d.path().join("kh");
         let mut c = ssh_command(&t, std::slice::from_ref(&kh), None);
@@ -657,14 +787,48 @@ mod tests {
             alias: None,
             global_known_hosts: None,
             proxy_command: Some("nc %h %p".into()),
+            proxy_relay: None,
         };
         let c = ssh_command(&t, &[PathBuf::from("/c/kh")], None);
         assert!(c.iter().any(|a| a == "ProxyCommand=nc %h %p"), "{c:?}");
     }
 
     #[test]
+    fn the_terminal_reaches_the_first_connection_through_the_relay() {
+        let px = rolid_config::ProxyConfig { kind: rolid_config::ProxyKind::Http, host: "proxy.example.net".into(), port: 3128, user: Some("alex".into()), save_password: true, plain_http_ok: true };
+        let relay = relay_command(Path::new("/opt/rolid 100%/rolidscp"), &px);
+        assert_eq!(relay, "'/opt/rolid 100%%/rolidscp' --proxy-relay http 'proxy.example.net' 3128 'alex' %h %p");
+        let mut t = SshTarget {
+            host: "srv.example.com".into(),
+            port: 22,
+            user: "u".into(),
+            key: None,
+            path: "/".into(),
+            jumps: Vec::new(),
+            alias: None,
+            global_known_hosts: None,
+            proxy_command: None,
+            proxy_relay: Some(relay.clone()),
+        };
+        let c = ssh_command(&t, &[PathBuf::from("/c/kh")], None);
+        assert!(c.contains(&format!("ProxyCommand={relay}")), "{c:?}");
+        // With a jump host: the relay is the jump host's way, % doubled once more.
+        t.jumps = vec![SshHop { host: "jump.example.com".into(), port: 22, user: "j".into(), key: None, alias: None, proxy_command: None }];
+        let c = ssh_command(&t, &[PathBuf::from("/c/kh")], None);
+        let pc = c.iter().find(|a| a.starts_with("ProxyCommand=")).unwrap();
+        assert!(pc.contains("--proxy-relay http '\\''proxy.example.net'\\'' 3128 '\\''alex'\\'' %%h %%p"), "{pc}");
+        assert!(pc.contains("'-W' 'srv.example.com:22'"), "{pc}");
+        // A host of ~/.ssh/config as the first connection decides its own way.
+        t.jumps[0].alias = Some("bastion".into());
+        let c = ssh_command(&t, &[PathBuf::from("/c/kh")], None);
+        assert!(!c.join(" ").contains("--proxy-relay"), "{c:?}");
+        assert_eq!(relay_answer("alex", "proxy.example.net", 3128, Zeroizing::new("pw".into())).host, "proxy:proxy.example.net:3128");
+        assert!(is_password_prompt("alex@proxy:proxy.example.net:3128's password: ", "alex", "proxy:proxy.example.net:3128"));
+    }
+
+    #[test]
     fn ssh_command_has_no_password() {
-        let t = SshTarget { host: "srv".into(), port: 2222, user: "u".into(), key: Some("/k/id".into()), path: "/var/www/it's".into(), jumps: Vec::new(), alias: None, global_known_hosts: None, proxy_command: None };
+        let t = SshTarget { host: "srv".into(), port: 2222, user: "u".into(), key: Some("/k/id".into()), path: "/var/www/it's".into(), jumps: Vec::new(), alias: None, global_known_hosts: None, proxy_command: None, proxy_relay: None };
         let kh = [PathBuf::from("/c/rolid scp/known_hosts"), PathBuf::from("/h/.ssh/known_hosts")];
         let c = ssh_command(&t, &kh, Some((Path::new("/usr/bin/rolidscp"), Path::new("/run/x/s"), "tok")));
         let joined = c.join(" ");

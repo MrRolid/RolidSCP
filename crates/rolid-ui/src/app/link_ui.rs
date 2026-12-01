@@ -249,8 +249,10 @@ impl App {
 
     /// The saved passwords of the jump hosts of `target` (nearest first) and
     /// which of them need the vault. A locked vault gives `None`.
+    /// The last entry is the password of the proxy of the first connection
+    /// (ADR 0013), when it has a user.
     pub(super) fn hop_passwords(&self, target: &RemoteTarget) -> (Vec<Option<Zeroizing<String>>>, Vec<bool>) {
-        target
+        let (mut pw, mut needs): (Vec<_>, Vec<_>) = target
             .jumps()
             .iter()
             .map(|j| {
@@ -258,7 +260,13 @@ impl App {
                 let needs = p.is_some_and(|p| p.password_in_vault());
                 (p.filter(|_| needs).and_then(|p| self.vault_password(&p.id)), needs)
             })
-            .unzip()
+            .unzip();
+        if let Some((c, id)) = effective_proxy(target, self.settings.default_proxy.as_ref()) {
+            let saved = c.user.is_some() && c.save_password && !id.is_empty();
+            pw.push(if saved { self.vault_password(&id) } else { None });
+            needs.push(saved);
+        }
+        (pw, needs)
     }
 
     /// The connection is back: reload panels (keeping cursor, marks and scroll
@@ -554,16 +562,33 @@ async fn reconnect_once(
 /// 0013): its own, none, or the default of Settings. A `ProxyCommand` or a
 /// host of `~/.ssh/config` has none.
 pub(super) fn effective_proxy(t: &RemoteTarget, default: Option<&rolid_config::ProxyConfig>) -> Option<(rolid_config::ProxyConfig, String)> {
-    let _ = (t, default);
-    None
+    use rolid_config::ProxyChoice;
+    let has_command = t.proxy_command.as_deref().is_some_and(|c| !c.trim().is_empty() && !c.trim().eq_ignore_ascii_case("none"));
+    if t.ssh_config.is_some() || has_command {
+        return None;
+    }
+    let found = match (&t.proxy, &t.profile) {
+        (ProxyChoice::None, _) => None,
+        (ProxyChoice::Own(own), Some(id)) => Some(((**own).clone(), rolid_config::proxy_vault_id(id))),
+        (ProxyChoice::Own(own), None) => Some(((**own).clone(), String::new())),
+        (ProxyChoice::Default, _) => default.map(|d| (d.clone(), rolid_config::DEFAULT_PROXY_VAULT_ID.to_owned())),
+    };
+    found.filter(|(p, _)| !p.host.trim().is_empty() && p.port != 0)
 }
 
 /// The vault entries to keep: saved servers' passwords and the passwords of
 /// the proxies (their own and the default one).
-#[allow(dead_code)] // tests first
 pub(super) fn vault_keep_ids(profiles: &rolid_config::Profiles, default: Option<&rolid_config::ProxyConfig>) -> Vec<String> {
-    let _ = default;
-    profiles.list.iter().filter(|p| p.password_in_vault()).map(|p| p.id.clone()).collect()
+    let saves = |c: &rolid_config::ProxyConfig| c.user.is_some() && c.save_password;
+    let mut keep: Vec<String> = profiles.list.iter().filter(|p| p.password_in_vault()).map(|p| p.id.clone()).collect();
+    keep.extend(profiles.list.iter().filter_map(|p| match &p.proxy {
+        rolid_config::ProxyChoice::Own(c) if saves(c) => Some(rolid_config::proxy_vault_id(&p.id)),
+        _ => None,
+    }));
+    if default.is_some_and(saves) {
+        keep.push(rolid_config::DEFAULT_PROXY_VAULT_ID.to_owned());
+    }
+    keep
 }
 
 /// Connection parameters for `target` and its jump hosts. `hops[i]` is the
@@ -580,7 +605,6 @@ pub(super) fn params_for(
     prompter: Option<Arc<dyn rolid_ssh::KbdPrompter>>,
     proxy: Option<&rolid_config::ProxyConfig>,
 ) -> ConnectParams {
-    let _ = proxy;
     let one = |t: &RemoteTarget, pw: Option<&str>| ConnectParams {
         host: t.host.clone(),
         port: t.port,
@@ -611,12 +635,33 @@ pub(super) fn params_for(
     let mut p = one(target, password);
     from_file(&mut p, target);
     p.key_passphrase = passphrase.map(Into::into);
+    let jumps = target.jumps();
+    // The proxy is for the first connection that leaves this computer (ADR
+    // 0013): the farthest jump host, or the server itself. Its password
+    // follows the jump hosts' in `hops`.
+    let first = jumps.last().copied().unwrap_or(target);
+    let proxy = proxy.filter(|_| first.ssh_config.is_none()).map(|c| rolid_ssh::Proxy {
+        kind: match c.kind {
+            rolid_config::ProxyKind::Socks5 => rolid_ssh::ProxyKind::Socks5,
+            rolid_config::ProxyKind::Http => rolid_ssh::ProxyKind::HttpConnect,
+        },
+        host: c.host.trim().to_owned(),
+        port: c.port,
+        user: c.user.clone().filter(|u| !u.is_empty()),
+        password: c.user.as_ref().and(hops.get(jumps.len())).and_then(|x| x.as_deref()).map(|s| s.to_string()),
+    });
     let mut via: Option<Box<ConnectParams>> = None;
-    for (i, j) in target.jumps().iter().enumerate().rev() {
+    for (i, j) in jumps.iter().enumerate().rev() {
         let mut jp = one(j, hops.get(i).and_then(|x| x.as_deref()).map(|s| s.as_str()));
         from_file(&mut jp, j);
+        if i + 1 == jumps.len() && jp.proxy_command.is_none() {
+            jp.proxy = proxy.clone();
+        }
         jp.via = via.take();
         via = Some(Box::new(jp));
+    }
+    if jumps.is_empty() && p.proxy_command.is_none() {
+        p.proxy = proxy;
     }
     p.via = via;
     p
@@ -712,7 +757,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): proxies of saved servers, ADR 0013"]
     fn the_proxy_of_a_target_is_its_own_none_or_the_default() {
         use rolid_config::ProxyChoice;
         let def = proxy_cfg("default.example.net", None);
@@ -732,7 +776,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): proxies of saved servers, ADR 0013"]
     fn the_proxy_is_used_for_the_first_connection_only() {
         let far = RemoteTarget { profile: None, host: "far.example.com".into(), port: 22, user: "a".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default() };
         let near = RemoteTarget { host: "near.example.com".into(), jump: Some(Box::new(far.clone())), ..far.clone() };
@@ -754,7 +797,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.2): proxies of saved servers, ADR 0013"]
     fn proxy_passwords_stay_in_the_vault() {
         use rolid_config::{PasswordStore, Profile, Profiles, ProxyChoice};
         let ps = Profiles {

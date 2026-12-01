@@ -217,6 +217,17 @@ det er markeret), knapperne og dialogerne deres navne.
   præcis den tekst huskes, og når filen ændrer den, bliver du spurgt igen (en genforbindelse kører
   aldrig selv en ændret kommando). En proxykommando og **Forbind via** udelukker hinanden, som i
   OpenSSH.
+- **Proxy** (SOCKS5 eller HTTP CONNECT): i serverhåndteringen kan en gemt server gå gennem en proxy:
+  „standarden fra Indstillinger“, „ingen proxy“ eller sin egen (adresse, port, valgfrit bruger og
+  adgangskode). Standardproxyen sættes i Indstillinger → **Standardproxy…**; hurtige forbindelser
+  bruger den også. Proxyen slår serverens navn op, så navne, som kun dens netværk kender, virker
+  også. Kun den første forbindelse, der forlader denne computer, går gennem den: serveren selv eller
+  den første springserver. Miljøvariablerne `ALL_PROXY` og `https_proxy` bruges ikke. Proxyens
+  adgangskode gemmes kun blandt de gemte adgangskoder (bag hovedadgangskoden); en HTTP-proxy får den
+  ukrypteret, så en adgangskode til en HTTP-proxy gemmes først, når du har bekræftet en advarsel.
+  Terminalen (Ctrl+P) går samme vej: ssh får dette program som sin `ProxyCommand`, og den gemte
+  proxyadgangskode gives til den ligesom en ssh-adgangskode, aldrig på en kommandolinje. En proxy
+  kan ikke kombineres med en proxykommando; værter fra `~/.ssh/config` tager deres vej fra filen.
 - Serverens nøgle kontrolleres mod to lister: programmets egen liste over kendte servere
   (`~/.config/rolidscp/known_hosts`) og `~/.ssh/known_hosts`, som programmet kun læser og aldrig
   ændrer. En ny nøgle tilføjes først til programmets egen liste, når du har bekræftet dens

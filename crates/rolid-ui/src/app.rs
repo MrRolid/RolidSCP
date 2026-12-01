@@ -21,6 +21,7 @@ mod newfile_ui;
 #[cfg(test)]
 mod production_enter_tests;
 mod places;
+mod proxy_ui;
 mod refresh;
 mod rename_ui;
 mod search;
@@ -300,6 +301,8 @@ enum Dialog {
     /// Ctrl+P on a production server: open the terminal?
     TermConfirm(Box<terminal_ui::TermConfirm>),
     Connect(Box<ConnectForm>),
+    /// Settings → Default proxy… (ADR 0013).
+    DefaultProxy(Box<proxy_ui::DefaultProxy>),
     Search(Box<search::SearchForm>),
     Copy {
         from: PaneRef,
@@ -2808,6 +2811,10 @@ impl App {
             self.term_confirm_ui(ctx);
             return;
         }
+        if matches!(self.dialog, Dialog::DefaultProxy(_)) {
+            self.default_proxy_ui(ctx);
+            return;
+        }
         if matches!(self.dialog, Dialog::NewFile(_)) {
             self.new_file_ui(ctx);
             return;
@@ -2842,7 +2849,8 @@ impl App {
             | Dialog::Disk(_)
             | Dialog::NewFile(_)
             | Dialog::DragOutLarge(_)
-            | Dialog::TermConfirm(_) => {}
+            | Dialog::TermConfirm(_)
+            | Dialog::DefaultProxy(_) => {}
             Dialog::Copy {
                 from,
                 to,

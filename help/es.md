@@ -236,6 +236,19 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   se ejecuta después de que lo confirme; se recuerda exactamente ese texto y, si el archivo lo
   cambia, se le vuelve a preguntar (una reconexión nunca ejecuta por sí sola un comando cambiado).
   Un comando de proxy y **Conectar a través de** se excluyen, como en OpenSSH.
+- **Proxy** (SOCKS5 o HTTP CONNECT): en el gestor de servidores, un servidor guardado puede ir a
+  través de un proxy: «el predeterminado de Configuración», «sin proxy» o uno propio (dirección, puerto y,
+  opcionalmente, usuario y contraseña). El proxy predeterminado se configura en Configuración → **Proxy
+  predeterminado…**; las conexiones rápidas también lo usan. El proxy resuelve el nombre del
+  servidor, así que también funcionan los nombres que solo conoce su red. Solo la primera conexión
+  que sale de este equipo pasa por él: el propio servidor o el primer servidor de salto. No se usan
+  las variables de entorno `ALL_PROXY` ni `https_proxy`. La contraseña del proxy se guarda solo en
+  las contraseñas guardadas (tras la contraseña maestra); un proxy HTTP la recibe sin cifrar, por
+  eso la contraseña de un proxy HTTP solo se guarda tras confirmar una advertencia. El terminal
+  (Ctrl+P) sigue el mismo camino: ssh recibe este programa como su `ProxyCommand`, y la contraseña
+  guardada del proxy se le pasa como una contraseña de ssh, nunca en una línea de comandos. Un proxy
+  no se puede combinar con un comando proxy; los hosts de `~/.ssh/config` toman su camino del
+  archivo.
 - La clave del servidor se comprueba con dos listas: la lista propia de servidores conocidos del
   programa (`~/.config/rolidscp/known_hosts`) y `~/.ssh/known_hosts`, que el programa solo lee y nunca
   cambia. Una clave nueva solo se añade a la lista del programa después de que usted confirme su

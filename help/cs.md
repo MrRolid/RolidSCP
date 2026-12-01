@@ -206,6 +206,16 @@ označená), tlačítka a dialogy své názvy.
   doplněným a spustí se až po vašem potvrzení; zapamatuje se přesně tento text, a když ho soubor
   změní, program se zeptá znovu (znovupřipojení změněný příkaz samo nikdy nespustí). Příkaz proxy
   a **Připojit přes** se vylučují, jako v OpenSSH.
+- **Proxy** (SOCKS5 nebo HTTP CONNECT): ve správci serverů může uložený server jít přes proxy:
+  „výchozí z Nastavení“, „bez proxy“ nebo vlastní (adresa, port, nepovinně uživatel a heslo).
+  Výchozí proxy nastavíte v Nastavení → **Výchozí proxy…**; používají ji i rychlá připojení. Jméno
+  serveru překládá proxy, takže fungují i jména, která zná jen její síť. Přes proxy jde jen první
+  spojení, které opouští tento počítač: server sám, nebo první přestupní server. Proměnné prostředí
+  `ALL_PROXY` a `https_proxy` se nepoužívají. Heslo k proxy je jen v uložených heslech (za hlavním
+  heslem); HTTP proxy ho dostane nešifrované, proto se heslo k HTTP proxy uloží až po potvrzení
+  varování. Terminál (Ctrl+P) jde stejnou cestou: ssh dostane tento program jako svůj `ProxyCommand`
+  a uložené heslo k proxy se mu předá stejně jako heslo k ssh, nikdy na příkazovém řádku. Proxy
+  nelze kombinovat s příkazem proxy; hosty z `~/.ssh/config` berou cestu ze souboru.
 - Klíč serveru se kontroluje proti dvěma seznamům: vlastnímu seznamu známých serverů programu
   (`~/.config/rolidscp/known_hosts`) a `~/.ssh/known_hosts`, který program jen čte a nikdy nemění.
   Nový klíč se přidá do vlastního seznamu programu jen po potvrzení otisku; změněný klíč se odmítne,

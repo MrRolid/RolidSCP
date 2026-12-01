@@ -239,6 +239,19 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   gemerkt, und ändert ihn die Datei, werden Sie erneut gefragt (eine Wiederverbindung führt einen
   geänderten Befehl nie von selbst aus). Ein Proxy-Befehl und **Verbinden über** schließen sich aus,
   wie in OpenSSH.
+- **Proxy** (SOCKS5 oder HTTP CONNECT): In der Serververwaltung kann ein gespeicherter Server über
+  einen Proxy gehen: „der Standard aus den Einstellungen“, „kein Proxy“ oder ein eigener (Adresse,
+  Port, optional Benutzer und Passwort). Den Standard-Proxy legen Sie unter Einstellungen →
+  **Standard-Proxy…** fest; Schnellverbindungen verwenden ihn auch. Der Proxy löst den Namen des
+  Servers auf, daher funktionieren auch Namen, die nur sein Netz kennt. Nur die erste Verbindung,
+  die diesen Rechner verlässt, geht über ihn: der Server selbst oder der erste Sprungserver. Die
+  Umgebungsvariablen `ALL_PROXY` und `https_proxy` werden nicht verwendet. Das Proxy-Passwort liegt
+  nur bei den gespeicherten Passwörtern (hinter dem Master-Passwort); ein HTTP-Proxy erhält es
+  unverschlüsselt, daher wird ein Passwort für einen HTTP-Proxy erst nach Bestätigung einer Warnung
+  gespeichert. Das Terminal (Strg+P) geht denselben Weg: ssh erhält dieses Programm als
+  `ProxyCommand`, und das gespeicherte Proxy-Passwort wird ihm wie ein ssh-Passwort übergeben, nie
+  auf einer Befehlszeile. Ein Proxy lässt sich nicht mit einem Proxy-Befehl kombinieren; Hosts aus
+  `~/.ssh/config` nehmen ihren Weg aus der Datei.
 - Der Serverschlüssel wird mit zwei Listen abgeglichen: der eigenen Liste bekannter Server des
   Programms (`~/.config/rolidscp/known_hosts`) und `~/.ssh/known_hosts`, die das Programm nur liest
   und nie ändert. Ein neuer Schlüssel kommt erst in die eigene Liste, nachdem sein Fingerabdruck

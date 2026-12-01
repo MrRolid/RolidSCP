@@ -204,8 +204,12 @@ use it on data that matters: RolidSCP is beta software.
 - **Proxy command** (`ProxyCommand`, since 0.9.2): a saved server can be reached through a command
   run with `sh -c`, ended with the connection; a `ProxyCommand` of `~/.ssh/config` runs only after
   you confirm its exact text. It excludes a jump host, as in OpenSSH.
-- SOCKS and HTTP proxies (planned for 0.9.2) and importing sessions from WinSCP or FileZilla are not
-  supported yet.
+- **SOCKS5 and HTTP CONNECT proxies** (since 0.9.2): per saved server or as a default in Settings,
+  with "no proxy" as a choice of its own; the proxy resolves the server's name; only the first
+  connection that leaves the computer goes through it; the environment variables are not read; the
+  proxy password is kept only in the vault, and for an HTTP proxy only after a warning. The terminal
+  (Ctrl+P) uses the program itself as ssh's `ProxyCommand` for it.
+- Importing sessions from WinSCP or FileZilla is not supported yet.
 - Saved passwords are in an encrypted vault (`vault.bin`, Argon2id + XChaCha20-Poly1305) behind a
   master password. Locking the vault (by hand or after the set time) does not close connections or
   stop transfers; it forgets the passwords kept for reconnecting. A reconnect then tries ssh-agent

@@ -211,6 +211,17 @@ and whether it is selected), the buttons and dialogs their names.
   confirm it; exactly that text is remembered, and when the file changes it, you are asked again (a
   reconnection never runs a changed command by itself). A proxy command and **Connect through**
   exclude each other, as in OpenSSH.
+- **Proxy** (SOCKS5 or HTTP CONNECT): in the server manager a saved server can go through a proxy:
+  “the default of Settings”, “no proxy”, or its own (address, port, optional user and password). The
+  default proxy is set in Settings → **Default proxy…**; quick connections use it too. The proxy
+  resolves the server's name, so names only its network knows work too. Only the first connection
+  that leaves this computer goes through it: the server itself, or the first jump host. The
+  environment variables `ALL_PROXY` and `https_proxy` are not used. The proxy password is kept only
+  in the saved passwords (behind the master password); an HTTP proxy gets it unencrypted, so a
+  password for an HTTP proxy is saved only after you confirm a warning. The terminal (Ctrl+P) goes
+  the same way: ssh gets this program as its `ProxyCommand`, and the saved proxy password is passed
+  to it the way an ssh password is, never on a command line. A proxy cannot be combined with a proxy
+  command; hosts of `~/.ssh/config` take their way from the file.
 - The server's key is checked against two lists: the program's own list of known servers
   (`~/.config/rolidscp/known_hosts`) and `~/.ssh/known_hosts`, which the program only reads and never
   changes. A new key is added to the program's own list only after you confirm its fingerprint; a

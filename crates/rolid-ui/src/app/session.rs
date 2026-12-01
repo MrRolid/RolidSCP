@@ -208,12 +208,15 @@ pub struct ConnectForm {
     /// A `ProxyCommand` of `~/.ssh/config` waits for the user's consent:
     /// (server, the exact command).
     pub proxy_consent: Option<(String, String)>,
+    /// The SOCKS5 or HTTP proxy of the saved server (ADR 0013).
+    pub proxy: super::proxy_ui::ProxyEdit,
 }
 
 impl ConnectForm {
     pub fn wipe_secrets(&mut self) {
         crate::secret::wipe(&mut self.password);
         crate::secret::wipe(&mut self.passphrase);
+        self.proxy.wipe();
     }
 
     /// Password for a connection attempt: exactly what is typed in the form right
@@ -245,6 +248,7 @@ impl ConnectForm {
         self.production = p.production;
         self.jump = p.jump.clone();
         self.proxy_command = p.proxy_command.clone().unwrap_or_default();
+        self.proxy = super::proxy_ui::ProxyEdit::from_choice(&p.proxy);
         self.proxy_consent = None;
         self.error = None;
         self.info = None;
@@ -272,9 +276,13 @@ impl ConnectForm {
     /// Why the route cannot be saved: a `ProxyCommand` and a jump host
     /// exclude each other (ADR 0012).
     fn route_error(&self) -> Option<String> {
-        (self.proxy_opt().is_some() && self.jump.is_some()).then(|| {
-            tr!("A proxy command and “Connect through” cannot be used together (OpenSSH does not allow it either): remove one of them.")
-        })
+        if self.proxy_opt().is_some() && self.jump.is_some() {
+            return Some(tr!("A proxy command and “Connect through” cannot be used together (OpenSSH does not allow it either): remove one of them."));
+        }
+        if self.proxy_opt().is_some() && self.proxy.mode == super::proxy_ui::Mode::Own {
+            return Some(tr!("A proxy command and a SOCKS5 or HTTP proxy cannot be used together: remove one of them."));
+        }
+        self.proxy.to_config().err()
     }
 
     /// The proxy command as it is saved: `None` for an empty field.
@@ -549,8 +557,13 @@ impl App {
                 .and_then(|id| self.profiles.get(id))
                 .map(|p| p.name.clone())
                 .unwrap_or_default();
+            // Not a jump host: the proxy's password (the last entry, ADR 0013).
+            let why = match jump {
+                Some(_) => tr!("The connection goes through the jump host “{name}”, which uses a saved password.", name = name),
+                None => tr!("The connection goes through a proxy with a saved password."),
+            };
             self.with_vault(
-                tr!("The connection goes through the jump host “{name}”, which uses a saved password.", name = name),
+                why,
                 Box::new(move |a: &mut App| a.connect(at, req)),
                 Some(Box::new(move |a: &mut App| {
                     if let Some(p) = a.pane_mut(at) {
@@ -849,7 +862,8 @@ impl App {
                 jump: f.jump.as_deref().and_then(|id| self.profiles.get(id)).map(|j| Box::new(self.profiles.target(j))),
                 ssh_config: None,
                 proxy_command: f.proxy_opt(),
-                proxy: Default::default(),
+                // What the form shows, saved or not (checked by route_error).
+                proxy: f.proxy.to_choice().unwrap_or_default(),
             },
             name: profile
                 .as_ref()
@@ -977,8 +991,13 @@ impl App {
             password_store: old.as_ref().map(|o| o.password_store).unwrap_or_default(),
             jump: f.jump.clone().filter(|j| self.profiles.route_problem(&id, j).is_none()),
             proxy_command: f.proxy_opt(),
-            proxy: old.as_ref().map(|o| o.proxy.clone()).unwrap_or_default(),
+            proxy: f.proxy.to_choice().unwrap_or_default(),
         };
+        let proxy_id = rolid_config::proxy_vault_id(&id);
+        let proxy_password = f.proxy.new_password();
+        let proxy_keeps = matches!(&p.proxy, rolid_config::ProxyChoice::Own(c) if c.save_password);
+        crate::secret::wipe(&mut f.proxy.password);
+        f.proxy.password_saved = proxy_keeps;
         f.selected = Some(id.clone());
         f.error = None;
         let password = (!f.password.is_empty()).then(|| f.password.clone());
@@ -1005,6 +1024,11 @@ impl App {
                 }
             }
             (true, None) => {} // keep the already saved password
+        }
+        match proxy_password {
+            Some(pw) => self.store_proxy_password(proxy_id, pw),
+            None if !proxy_keeps => self.forget_password(&proxy_id),
+            None => {}
         }
     }
 
@@ -1059,6 +1083,10 @@ impl App {
         p.name = copy_name(&src.name, &self.profiles);
         p.save_password = false;
         p.password_store = rolid_config::PasswordStore::Vault;
+        // The proxy password is not copied: typed again for the copy.
+        if let rolid_config::ProxyChoice::Own(c) = &mut p.proxy {
+            c.save_password = false;
+        }
         self.profiles.upsert(p.clone());
         if let Err(e) = rolid_config::save_profiles(&mut self.profiles) {
             self.last_error = Some(tr!("Cannot save the profiles: {error}", error = e));
@@ -1425,6 +1453,7 @@ impl App {
                                 );
                             });
                             ui.end_row();
+                            super::proxy_ui::rows(ui, &mut f.proxy, Some(tr!("the default of Settings")));
                             ui.label(tr!("Start folder:"));
                             ui.add(
                                 egui::TextEdit::singleline(&mut f.start_path)
@@ -1800,6 +1829,21 @@ mod tests {
         assert!(f.route_error().is_some());
         f.proxy_command = "  ".into();
         assert!(f.route_error().is_none(), "an empty field is no command");
+    }
+
+    #[test]
+    fn a_proxy_command_and_a_socks_or_http_proxy_cannot_be_saved_together() {
+        use super::super::proxy_ui::{Mode, ProxyEdit};
+        let mut f = ConnectForm { proxy_command: "nc %h %p".into(), ..Default::default() };
+        f.proxy = ProxyEdit { mode: Mode::Own, host: "proxy.example.net".into(), port: "1080".into(), ..Default::default() };
+        assert!(f.route_error().is_some());
+        f.proxy_command.clear();
+        assert!(f.route_error().is_none());
+        // With a jump host: the proxy is for the jump host (the first connection).
+        f.jump = Some("j".into());
+        assert!(f.route_error().is_none());
+        f.proxy.port = "x".into();
+        assert!(f.route_error().is_some(), "a wrong port is said before saving");
     }
 }
 

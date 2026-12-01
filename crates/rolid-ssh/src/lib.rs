@@ -817,6 +817,17 @@ impl SshConnection {
 pub const TCP_TRY: Duration = Duration::from_secs(4);
 
 /// Open the TCP connection to `addr` until `deadline`, a new try every [`TCP_TRY`].
+/// A TCP connection to `host:port` through `proxy` (ADR 0013), for the
+/// terminal's relay (`rolidscp --proxy-relay`): the name goes to the proxy.
+pub async fn connect_through_proxy(proxy: &Proxy, host: &str, port: u16, timeout: Duration) -> Result<tokio::net::TcpStream, SshError> {
+    let deadline = tokio::time::Instant::now() + timeout;
+    let mut stream = tcp_connect((proxy.host.as_str(), proxy.port), deadline).await?;
+    match tokio::time::timeout_at(deadline, netproxy::open(&mut stream, proxy, host, port)).await {
+        Ok(r) => r.map(|()| stream),
+        Err(_) => Err(SshError::Other(txt!("the connection timed out"))),
+    }
+}
+
 async fn tcp_connect(addr: (&str, u16), deadline: tokio::time::Instant) -> Result<tokio::net::TcpStream, SshError> {
     loop {
         let try_until = (tokio::time::Instant::now() + TCP_TRY).min(deadline);
