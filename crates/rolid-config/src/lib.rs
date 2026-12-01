@@ -1695,6 +1695,53 @@ mod tests {
         assert_eq!(names, ["profiles.toml", "settings.toml"]);
     }
 
+    /// Two running copies change proxies at the same time: one the default
+    /// proxy of Settings and the own proxy of its server, the other another
+    /// setting and another server (no proxy). Each keeps what it changed.
+    #[test]
+    fn two_copies_setting_proxies_lose_nothing() {
+        use super::*;
+        const EACH: u16 = 25;
+        let proxy = |port: u16| ProxyConfig { kind: ProxyKind::Socks5, host: "proxy.example.net".into(), port, user: Some("alex".into()), save_password: true, plain_http_ok: false };
+        if let Some(who) = std::env::var_os("ROLIDSCP_TEST_PROXY_COPY") {
+            let a = who == "a";
+            let mut p: Profiles = load(&config_dir().join("profiles.toml")).unwrap();
+            let mut st: Settings = load(&config_dir().join("settings.toml")).unwrap();
+            for i in 0..EACH {
+                let (id, choice, port) = if a { ("sa", ProxyChoice::Own(Box::new(proxy(1000 + i))), 22) } else { ("sb", ProxyChoice::None, 22 + i) };
+                p.upsert(Profile { id: id.into(), name: id.into(), host: "example.com".into(), port, proxy: choice, ..Default::default() });
+                save_profiles(&mut p).unwrap();
+                if a {
+                    st.default_proxy = Some(proxy(2000 + i));
+                } else {
+                    st.speed_limit_kib = Some(u64::from(i));
+                }
+                save_file_shared("settings.toml", &mut st).unwrap();
+            }
+            return;
+        }
+        let d = tempfile::tempdir().unwrap();
+        let exe = std::env::current_exe().unwrap();
+        let start = |who: &str| {
+            std::process::Command::new(&exe)
+                .args(["--exact", "tests::two_copies_setting_proxies_lose_nothing", "--test-threads=1"])
+                .env("ROLIDSCP_TEST_PROXY_COPY", who)
+                .env("ROLIDSCP_CONFIG_DIR", d.path())
+                .stdout(std::process::Stdio::null())
+                .spawn()
+                .unwrap()
+        };
+        let (mut a, mut b) = (start("a"), start("b"));
+        assert!(a.wait().unwrap().success() && b.wait().unwrap().success());
+        let p: Profiles = load(&d.path().join("profiles.toml")).unwrap();
+        let get = |id: &str| p.list.iter().find(|x| x.id == id).unwrap_or_else(|| panic!("server {id} lost"));
+        assert_eq!(get("sa").proxy, ProxyChoice::Own(Box::new(proxy(1000 + EACH - 1))));
+        assert_eq!((get("sb").proxy.clone(), get("sb").port), (ProxyChoice::None, 22 + EACH - 1));
+        let st: Settings = load(&d.path().join("settings.toml")).unwrap();
+        assert_eq!(st.default_proxy, Some(proxy(2000 + EACH - 1)));
+        assert_eq!(st.speed_limit_kib, Some(u64::from(EACH - 1)));
+    }
+
     fn fav(path: &str, name: Option<&str>) -> Favorite {
         Favorite { name: name.map(str::to_owned), location: Location::Local { path: path.into() } }
     }
