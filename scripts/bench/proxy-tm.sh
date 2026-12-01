@@ -23,6 +23,8 @@
 # step passed.
 set -uo pipefail
 ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+. "$ROOT/scripts/bench/free-space.sh"
+need_free_space "$ROOT"
 cd "$ROOT"
 VER=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 LOG=${1:-internal/mereni/$VER/proxy-tm.log}

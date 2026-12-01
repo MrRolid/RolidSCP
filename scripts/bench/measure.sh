@@ -31,6 +31,8 @@ HERE=$(dirname "$(realpath "$0")")
 ROOT=$(realpath "$HERE/../..")
 OUT=$(realpath -m "${2:-$BASE.tsv}")
 CARGO=${CARGO:-cargo}
+. "$HERE/free-space.sh"
+need_free_space "$BASE" "$ROOT"
 has() { [[ ",$STEPS," == *",$1,"* ]]; }
 
 if [ -e "$BASE" ] && [ -n "$(ls -A "$BASE")" ]; then echo "$BASE is not empty" >&2; exit 1; fi

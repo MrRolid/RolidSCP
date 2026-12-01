@@ -20,6 +20,8 @@ WORK=$(realpath -m "$1"); OUT=$(realpath -m "$2"); shift 2
 HERE=$(dirname "$(realpath "$0")")
 ROOT=$(realpath "$HERE/../..")
 CARGO=${CARGO:-cargo}
+. "$HERE/../bench/free-space.sh"
+need_free_space "$WORK" "$ROOT"
 mkdir -p "$WORK"
 
 # name | image ("-" = this computer) | kind

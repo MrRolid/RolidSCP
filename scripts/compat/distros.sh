@@ -17,6 +17,8 @@ set -euo pipefail
 [ $# -ge 3 ] || { sed -n '2,15p' "$0"; exit 2; }
 PKG=$(realpath "$1"); WORK=$(realpath -m "$2"); OUT=$(realpath -m "$3"); shift 3
 HERE=$(dirname "$(realpath "$0")")
+. "$HERE/../bench/free-space.sh"
+need_free_space "$WORK" "$OUT"
 DEB=$(ls "$PKG"/rolidscp_*_amd64.deb); RPM=$(ls "$PKG"/rolidscp-*.x86_64.rpm); APPIMAGE=$(ls "$PKG"/RolidSCP-*-x86_64.AppImage)
 mkdir -p "$WORK"
 note() { echo "== $(date +%T) $*" >&2; }

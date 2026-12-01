@@ -16,6 +16,8 @@
 set -euo pipefail
 BIN=$(realpath "$1"); FOLDER=$(realpath "$2"); W=$(realpath -m "$3"); SHOTS=${4:+$(realpath -m "$4")}
 HERE=$(dirname "$(realpath "$0")")
+. "$HERE/free-space.sh"
+need_free_space "$W"
 mkdir -p "$W/home" "$W/cfg" "$W/log" "$W/run"
 chmod 700 "$W/run"
 cat > "$W/cfg/workspace.toml" <<EOF

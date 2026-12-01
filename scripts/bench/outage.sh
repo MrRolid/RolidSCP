@@ -58,6 +58,8 @@ BASE=$(realpath -m "$1"); RDIR=$2; OUT=$(realpath -m "$3"); PROGRAM=$(realpath "
 HERE=$(dirname "$(realpath "$0")")
 SIZE=$((GIB * 1024 * 1024 * 1024))
 case $RDIR in /*) ;; *) echo "REMOTE_DIR must be absolute" >&2; exit 2 ;; esac
+. "$HERE/free-space.sh"
+need_free_space "$BASE" "$OUT"
 if [ -e "$BASE" ] && [ -n "$(ls -A "$BASE")" ]; then echo "$BASE is not empty" >&2; exit 1; fi
 mkdir -p "$BASE" "$OUT"
 rm -f "$OUT/action" "$OUT/cues.tsv"

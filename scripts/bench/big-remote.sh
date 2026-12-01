@@ -46,6 +46,8 @@ OUT=$(realpath -m "${3:-$BASE.tsv}")
 SIZE=$((GIB * 1024 * 1024 * 1024))
 has() { [[ ",$STEPS," == *",$1,"* ]]; }
 case $RDIR in /*) ;; *) echo "REMOTE_DIR must be absolute" >&2; exit 2 ;; esac
+. "$HERE/free-space.sh"
+need_free_space "$BASE" "$ROOT"
 
 if [ -e "$BASE" ] && [ -n "$(ls -A "$BASE")" ]; then echo "$BASE is not empty" >&2; exit 1; fi
 mkdir -p "$BASE"

@@ -27,6 +27,8 @@ HERE=$(dirname "$(realpath "$0")")
 ROOT=$(realpath "$HERE/../..")
 OUT=$(realpath -m "${2:-$BASE.tsv}")
 CARGO=${CARGO:-cargo}
+. "$HERE/free-space.sh"
+need_free_space "$BASE" "$ROOT"
 if [ -e "$BASE" ] && [ -n "$(ls -A "$BASE")" ]; then echo "$BASE is not empty" >&2; exit 1; fi
 mkdir -p "$BASE/mnt" "$BASE/src" "$BASE/sparse"
 [ "$(stat -f -c %T "$BASE")" = tmpfs ] && { echo "$BASE is on tmpfs: use a real disk" >&2; exit 1; }

@@ -35,6 +35,8 @@ HERE=$(dirname "$(realpath "$0")")
 ROOT=$(realpath "$HERE/../..")
 OUT=$(realpath -m "${2:-$BASE.tsv}")
 CARGO=${CARGO:-cargo}
+. "$HERE/free-space.sh"
+need_free_space "$BASE" "$ROOT"
 TC=/usr/sbin/tc
 
 if [ "${BADNET_INSIDE:-}" != 1 ]; then

@@ -41,8 +41,10 @@ NOT_GUARDED = [
     "scripts/compat/inroot.sh",  # runs a command in a tree distros.sh or servers.sh unpacked
     "scripts/compat/rootfs.sh",  # unpacks an image for distros.sh or servers.sh
 ]
-# The first line that writes, builds or starts something.
+# The first line that writes, builds or starts something (naming the cargo to
+# use is not running it).
 WORK = re.compile(r"\bmkdir\b|\bcargo\b|\$CARGO\b|\bstart_sshd\b|\bunshare\b|\bXvfb\b|^\s*: >|\bcp\b|\bssh\b")
+ASSIGNS_CARGO = re.compile(r"\s*CARGO=")
 
 
 def fake_df(folder, avail):
@@ -77,10 +79,6 @@ def check(dirs, avail=None, minimum=None):
         return r, asked
 
 
-TESTS_FIRST = "tests first (0.9.3): free-space.sh and its use are not written yet"
-
-
-@unittest.skip(TESTS_FIRST)
 class Library(unittest.TestCase):
     def test_less_than_15_gb_is_refused(self):
         with tempfile.TemporaryDirectory() as d:
@@ -131,7 +129,6 @@ class Library(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
 
 
-@unittest.skip(TESTS_FIRST)
 class Scripts(unittest.TestCase):
     def test_every_script_is_listed(self):
         found = sorted(
@@ -150,7 +147,7 @@ class Scripts(unittest.TestCase):
                 body = [(i, l) for i, l in enumerate(lines) if not l.lstrip().startswith("#")]
                 sources = [i for i, l in body if re.search(r'(\.|source) "[^"]*free-space\.sh"', l)]
                 calls = [i for i, l in body if re.match(r"\s*need_free_space\b", l)]
-                work = [i for i, l in body if WORK.search(l)]
+                work = [i for i, l in body if WORK.search(l) and not ASSIGNS_CARGO.match(l)]
                 self.assertTrue(sources, "does not source free-space.sh")
                 self.assertTrue(calls, "does not call need_free_space")
                 self.assertLess(sources[0], calls[0])

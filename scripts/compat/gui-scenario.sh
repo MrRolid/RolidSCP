@@ -22,6 +22,8 @@ set -euo pipefail
 [ $# -ge 3 ] && [ "$3" = -- ] || { sed -n '2,19p' "$0"; exit 2; }
 W=$(realpath -m "$1"); SHOTS=$(realpath -m "$2"); shift 3
 HERE=$(dirname "$(realpath "$0")")
+. "$HERE/../bench/free-space.sh"
+need_free_space "$W" "$SHOTS"
 X="python3 $HERE/../bench/xinput.py"
 mkdir -p "$W" "$SHOTS"
 [ -z "$(ls -A "$W")" ] || { echo "$W is not empty" >&2; exit 1; }
