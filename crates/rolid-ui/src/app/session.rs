@@ -591,6 +591,7 @@ impl App {
             ctx: self.ctx.clone(),
             at,
         });
+        let proxy = super::link_ui::effective_proxy(&target, self.settings.default_proxy.as_ref()).map(|p| p.0);
         self.spawn(async move {
             let result: ConnectResult = async {
                 // Reuse an existing connection to the same server (only a new SFTP channel).
@@ -616,6 +617,7 @@ impl App {
                             accept_fingerprint.as_ref(),
                             &hops,
                             Some(prompter),
+                            proxy.as_ref(),
                         );
                         drop(hops);
                         let r = SshConnection::connect(&params).await;
@@ -847,6 +849,7 @@ impl App {
                 jump: f.jump.as_deref().and_then(|id| self.profiles.get(id)).map(|j| Box::new(self.profiles.target(j))),
                 ssh_config: None,
                 proxy_command: f.proxy_opt(),
+                proxy: Default::default(),
             },
             name: profile
                 .as_ref()
@@ -974,6 +977,7 @@ impl App {
             password_store: old.as_ref().map(|o| o.password_store).unwrap_or_default(),
             jump: f.jump.clone().filter(|j| self.profiles.route_problem(&id, j).is_none()),
             proxy_command: f.proxy_opt(),
+            proxy: old.as_ref().map(|o| o.proxy.clone()).unwrap_or_default(),
         };
         f.selected = Some(id.clone());
         f.error = None;

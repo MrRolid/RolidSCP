@@ -349,6 +349,7 @@ impl App {
                 ssh_config: o.meta.ssh_config.clone(),
                 proxy_command: None,
                 jump: None,
+                proxy: Default::default(),
             },
         };
         let key = target.key();

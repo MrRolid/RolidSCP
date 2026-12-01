@@ -249,7 +249,7 @@ mod tests {
 
     #[test]
     fn a_saved_server_and_a_host_of_the_file_reach_the_terminal_as_they_are() {
-        let jump = RemoteTarget { profile: Some("j".into()), host: "jump.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None };
+        let jump = RemoteTarget { profile: Some("j".into()), host: "jump.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default() };
         let saved = RemoteTarget { profile: Some("s".into()), host: "srv.example.com".into(), jump: Some(Box::new(jump.clone())), ..jump.clone() };
         let (t, kh) = ssh_target(&saved, "/".into()).unwrap();
         assert_eq!((t.alias.as_deref(), t.jumps[0].alias.as_deref()), (None, None));
@@ -265,7 +265,7 @@ mod tests {
         use rolid_ssh::ssh_config::{Config, Env};
         let env = Env { home: "/home/alex".into(), local_user: "alex".into() };
         let cfg = Config::parse("Host p\n  HostName p.example.com\n  ProxyCommand nc %h %p # 100%%\n", std::path::Path::new("/home/alex/.ssh/config"), &env);
-        let t = RemoteTarget { profile: None, host: "p.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: Some("p".into()), proxy_command: None };
+        let t = RemoteTarget { profile: None, host: "p.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: Some("p".into()), proxy_command: None, proxy: Default::default() };
         let expanded = "nc p.example.com 22 # 100%";
         assert!(ssh_target_in(&t, "/".into(), &cfg, &env, &|_| false).is_err(), "not confirmed: no terminal");
         let (st, _) = ssh_target_in(&t, "/".into(), &cfg, &env, &|c| c == expanded).unwrap();

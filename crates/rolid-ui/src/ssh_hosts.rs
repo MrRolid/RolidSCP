@@ -139,6 +139,8 @@ fn resolve(cfg: &Config, alias: &str, env: &Env, own_jump: bool, path: &mut Vec<
         jump: prev,
         ssh_config: Some(alias.to_owned()),
         proxy_command: None,
+        // The file decides the way (ADR 0013): no default proxy of Settings.
+        proxy: rolid_config::ProxyChoice::None,
     })
 }
 

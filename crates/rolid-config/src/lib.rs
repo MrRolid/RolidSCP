@@ -50,6 +50,64 @@ pub struct Profile {
     /// Excludes `jump`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub proxy_command: Option<String>,
+    /// The proxy of the first connection (0.9.2, ADR 0013).
+    #[serde(default, skip_serializing_if = "ProxyChoice::is_default")]
+    pub proxy: ProxyChoice,
+}
+
+/// The kind of a proxy (ADR 0013).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum ProxyKind {
+    /// SOCKS5, the name resolved by the proxy.
+    #[default]
+    Socks5,
+    /// HTTP CONNECT.
+    Http,
+}
+
+/// A SOCKS5 or HTTP CONNECT proxy; its password is in the vault (ADR 0013).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+pub struct ProxyConfig {
+    pub kind: ProxyKind,
+    pub host: String,
+    pub port: u16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub user: Option<String>,
+    /// A password is saved in the vault.
+    #[serde(default)]
+    pub save_password: bool,
+    /// HTTP with a password: the warning that it goes unencrypted to the
+    /// proxy was seen and accepted.
+    #[serde(default)]
+    pub plain_http_ok: bool,
+}
+
+/// Which proxy a saved server uses.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum ProxyChoice {
+    /// The default proxy of Settings, if there is one.
+    #[default]
+    Default,
+    /// None, even when Settings have a default.
+    None,
+    /// Its own.
+    Own(Box<ProxyConfig>),
+}
+
+impl ProxyChoice {
+    pub fn is_default(&self) -> bool {
+        *self == ProxyChoice::Default
+    }
+}
+
+/// The vault entry of the default proxy's password.
+pub const DEFAULT_PROXY_VAULT_ID: &str = "proxy:default";
+
+/// The vault entry of the password of saved server `id`'s own proxy.
+pub fn proxy_vault_id(id: &str) -> String {
+    format!("proxy:{id}")
 }
 
 /// The most jump hosts one after another (OpenSSH has no limit; more than a
@@ -135,6 +193,7 @@ impl Profiles {
             jump,
             ssh_config: None,
             proxy_command: p.proxy_command.clone().filter(|c| !c.trim().is_empty()),
+            proxy: ProxyChoice::Default,
         }
     }
 
@@ -204,6 +263,10 @@ pub struct RemoteTarget {
     /// The `ProxyCommand` of the saved server, as typed (ADR 0012).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub proxy_command: Option<String>,
+    /// The proxy choice of the saved server (ADR 0013), resolved with the
+    /// default of Settings for every connection.
+    #[serde(default, skip_serializing_if = "ProxyChoice::is_default")]
+    pub proxy: ProxyChoice,
 }
 
 impl RemoteTarget {
@@ -482,6 +545,9 @@ impl Workspace {
 /// Application settings (`settings.toml`).
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct Settings {
+    /// The proxy of saved servers that have no choice of their own (ADR 0013).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_proxy: Option<ProxyConfig>,
     /// Donation address shown in the About dialog (must be one of the built-in ones).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub donate_address: Option<String>,
@@ -1436,6 +1502,26 @@ pub mod secrets {
 #[cfg(test)]
 mod tests {
     #[test]
+    #[ignore = "tests first (0.9.2): proxies of saved servers, ADR 0013"]
+    fn the_proxy_choice_is_saved_and_old_profiles_take_the_default() {
+        use super::*;
+        let old: Profiles = toml::from_str("[[profile]]\nid = \"a\"\nname = \"a\"\nhost = \"a.example.com\"\nport = 22\nuser = \"alex\"\n").unwrap();
+        assert_eq!(old.list[0].proxy, ProxyChoice::Default);
+        let own = ProxyConfig { kind: ProxyKind::Http, host: "proxy.example.net".into(), port: 3128, user: Some("alex".into()), save_password: true, plain_http_ok: true };
+        for choice in [ProxyChoice::Default, ProxyChoice::None, ProxyChoice::Own(Box::new(own.clone()))] {
+            let ps = Profiles { list: vec![Profile { id: "a".into(), proxy: choice.clone(), ..Default::default() }] };
+            let text = toml::to_string(&ps).unwrap();
+            assert_eq!(text.contains("proxy"), choice != ProxyChoice::Default, "{text}");
+            let back: Profiles = toml::from_str(&text).unwrap();
+            assert_eq!(back.list[0].proxy, choice);
+            assert_eq!(ps.target(&back.list[0]).proxy, choice, "the target carries the choice");
+        }
+        let st = Settings { default_proxy: Some(own.clone()), ..Default::default() };
+        let back: Settings = toml::from_str(&toml::to_string(&st).unwrap()).unwrap();
+        assert_eq!(back.default_proxy, Some(own));
+    }
+
+    #[test]
     fn a_command_is_approved_only_in_its_exact_text() {
         use super::*;
         let d = tempfile::tempdir().unwrap();
@@ -1633,7 +1719,7 @@ mod tests {
         let remote = Favorite {
             name: None,
             location: Location::Remote {
-                target: RemoteTarget { profile: Some("p1".into()), host: "example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None },
+                target: RemoteTarget { profile: Some("p1".into()), host: "example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default() },
                 path: "/a".into(),
             },
         };
@@ -1790,7 +1876,7 @@ path = "/srv"
 
     fn remote(profile: Option<&str>, host: &str, path: &str) -> Location {
         Location::Remote {
-            target: RemoteTarget { profile: profile.map(Into::into), host: host.into(), port: 22, user: "u".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None },
+            target: RemoteTarget { profile: profile.map(Into::into), host: host.into(), port: 22, user: "u".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default() },
             path: path.into(),
         }
     }
@@ -2058,6 +2144,7 @@ path = "/srv"
                             jump: None,
                             ssh_config: None,
                             proxy_command: None,
+                            proxy: Default::default(),
                         },
                         path: "/var/www".into(),
                     },

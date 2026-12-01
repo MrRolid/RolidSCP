@@ -49,6 +49,7 @@ fn env() -> Env {
                 jump: None,
                 ssh_config: None,
                 proxy_command: None,
+                proxy: Default::default(),
             },
             name: Some("production".into()),
             production: true,
