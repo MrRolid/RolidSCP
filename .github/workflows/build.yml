@@ -178,12 +178,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The hooks of scripts/dev (git, Claude Code) and the release scripts, the
-      # release notes against the roadmap and the About news, every shell script parses.
+      # The hooks of scripts/dev (git, Claude Code), the release scripts, the free
+      # space check of the test scripts, the release notes against the roadmap and
+      # the About news, every shell script parses.
       - name: Script tests
         run: |
           python3 -m unittest discover -s scripts/dev -v
           python3 -m unittest discover -s scripts/release -v
+          python3 -m unittest discover -s scripts/bench -v
       - name: Release notes, roadmap and news agree
         run: python3 scripts/release/notes.py check
       - name: Shell scripts parse

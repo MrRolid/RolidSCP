@@ -171,6 +171,7 @@ def pre_push():
         [cargo, "clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"],
         [sys.executable, "-m", "unittest", "discover", "-s", "scripts/dev", "-q"],
         [sys.executable, "-m", "unittest", "discover", "-s", "scripts/release", "-q"],
+        [sys.executable, "-m", "unittest", "discover", "-s", "scripts/bench", "-q"],
         [sys.executable, "scripts/release/notes.py", "check"],
     ]
     for cmd in steps:
