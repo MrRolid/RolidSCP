@@ -490,6 +490,9 @@ pub struct SshConnection {
     via: Option<Arc<SshConnection>>,
     /// The `ProxyCommand` carrying this connection, ended with it.
     _proxy: Option<Arc<proxy::Child>>,
+    /// The TCP socket russh talks over (a second descriptor of it), to cut
+    /// the connection off when it is given up ([`SshConnection::cut`]).
+    tcp: Option<Arc<std::os::fd::OwnedFd>>,
 }
 
 impl SshConnection {
@@ -531,6 +534,7 @@ impl SshConnection {
             return Err(SshError::Other(txt!("a proxy is used only for the first connection, without a ProxyCommand")));
         }
         let mut proxy = None;
+        let mut tcp = None;
         let (mut handle, peer, via) = match &p.via {
             None if p.proxy_command.is_some() => {
                 let pc = p.proxy_command.as_ref().ok_or_else(|| SshError::Other(txt!("connection failed: {error}", error = "no command")))?;
@@ -556,6 +560,7 @@ impl SshConnection {
                     Err(_) => return Err(SshError::Other(txt!("the connection timed out"))),
                 }
                 tracing::info!(proxy = %format!("{}:{}", px.host, px.port), kind = ?px.kind, "connected through the proxy");
+                tcp = second_descriptor(&stream);
                 (handshake(config, stream, handler, deadline, p, &verdict).await?, None, None)
             }
             None => {
@@ -566,6 +571,7 @@ impl SshConnection {
                     tracing::warn!("set_nodelay failed: {e}");
                 }
                 let peer = stream.peer_addr().ok();
+                tcp = second_descriptor(&stream);
                 (handshake(config, stream, handler, deadline, p, &verdict).await?, peer, None)
             }
             Some(j) => {
@@ -602,6 +608,7 @@ impl SshConnection {
             alive,
             via,
             _proxy: proxy,
+            tcp,
         })
     }
 
@@ -633,9 +640,11 @@ impl SshConnection {
         });
     }
 
-    /// Give up this connection (it is replaced by a new one): close it in the
-    /// background, so everything still waiting on it ends at once.
+    /// Give up this connection (it is replaced by a new one): cut it off
+    /// ([`SshConnection::cut`]) and close it in the background, so everything
+    /// still waiting on it ends at once.
     pub fn abandon(&self) {
+        self.cut();
         if let Some(v) = &self.via {
             v.abandon();
         }
@@ -647,6 +656,30 @@ impl SshConnection {
             )
             .await;
         });
+    }
+
+    /// Cut this given-up connection off at once: reset its socket and throw
+    /// away what the kernel still holds for the server. Closed the usual way,
+    /// the kernel keeps sending it until the line comes back, and the server
+    /// then carries out the last requests (opens, writes, renames) after the
+    /// new connection did the same work (the bad-line test of 0.9.2). Through
+    /// a jump host the jump host's connection carries them: it is cut too.
+    /// A `ProxyCommand` or a SOCKS/HTTP proxy may still hold some on its way.
+    pub fn cut(&self) {
+        if let Some(v) = &self.via {
+            v.cut();
+        }
+        let Some(fd) = &self.tcp else { return };
+        // Also for when russh closes its descriptor: a reset, nothing kept.
+        if let Err(e) = rustix::net::sockopt::set_socket_linger(fd, Some(Duration::ZERO)) {
+            tracing::debug!("SO_LINGER: {e}");
+        }
+        // connect(AF_UNSPEC) disconnects now: a reset to the server, the queues
+        // emptied, and russh's reads and writes on it fail.
+        match rustix::net::connect_unspec(fd) {
+            Ok(()) => tracing::info!("connection {} cut off", self.label),
+            Err(e) => tracing::debug!("connection {} not cut off: {e}", self.label),
+        }
     }
 
     /// Pings the server and waits at most `limit` for the answer.
@@ -825,6 +858,18 @@ pub async fn connect_through_proxy(proxy: &Proxy, host: &str, port: u16, timeout
     match tokio::time::timeout_at(deadline, netproxy::open(&mut stream, proxy, host, port)).await {
         Ok(r) => r.map(|()| stream),
         Err(_) => Err(SshError::Other(txt!("the connection timed out"))),
+    }
+}
+
+/// A second descriptor of the socket, kept after russh took the stream.
+fn second_descriptor(stream: &tokio::net::TcpStream) -> Option<Arc<std::os::fd::OwnedFd>> {
+    use std::os::fd::AsFd;
+    match stream.as_fd().try_clone_to_owned() {
+        Ok(fd) => Some(Arc::new(fd)),
+        Err(e) => {
+            tracing::warn!("the socket cannot be kept to cut it off later: {e}");
+            None
+        }
     }
 }
 

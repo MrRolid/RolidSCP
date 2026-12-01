@@ -250,7 +250,11 @@ impl Link {
         }
         tracing::warn!("connection {} lost: {error}", self.label);
         g.state = LinkState::Reconnecting { attempt: 0, next_at: None, error };
-        g.conn = None; // dead anyway; panels open new channels after reconnection
+        // Dead anyway; panels open new channels after reconnection. Cut off, so
+        // its last requests do not reach the server when the line comes back.
+        if let Some(c) = g.conn.take() {
+            c.cut();
+        }
         true
     }
 

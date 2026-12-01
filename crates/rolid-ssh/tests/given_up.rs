@@ -12,6 +12,7 @@
 
 mod sshd;
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -26,6 +27,8 @@ struct Relay {
 }
 
 /// Relays one connection to `upstream` and remembers how the client ended it.
+/// A reset is reported to whichever side touches the socket first: a write
+/// towards the client takes the error, and the read then sees only the end.
 async fn relay(upstream: u16) -> Relay {
     let l = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = l.local_addr().unwrap().port();
@@ -36,13 +39,23 @@ async fn relay(upstream: u16) -> Relay {
         let server = TcpStream::connect(("127.0.0.1", upstream)).await.unwrap();
         let (mut cr, mut cw) = client.into_split();
         let (mut sr, mut sw) = server.into_split();
+        let reset = Arc::new(AtomicBool::new(false));
+        let r2 = reset.clone();
         tokio::spawn(async move {
-            let _ = tokio::io::copy(&mut sr, &mut cw).await;
+            if let Err(e) = tokio::io::copy(&mut sr, &mut cw).await {
+                if e.kind() == std::io::ErrorKind::ConnectionReset {
+                    r2.store(true, Ordering::SeqCst);
+                }
+            }
         });
         let mut buf = vec![0u8; 64 * 1024];
         let how = loop {
             match cr.read(&mut buf).await {
-                Ok(0) => break "an orderly end".to_string(),
+                Ok(0) => {
+                    // The server is not told yet, so nothing more goes to the client.
+                    tokio::time::sleep(Duration::from_millis(200)).await;
+                    break if reset.load(Ordering::SeqCst) { "a reset" } else { "an orderly end" }.to_string();
+                }
                 Ok(n) => {
                     if sw.write_all(&buf[..n]).await.is_err() {
                         break "the server went away".into();
@@ -72,7 +85,6 @@ impl Relay {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "tests first (0.9.2): a given-up connection is reset, implemented next"]
 async fn a_lost_connection_is_reset_not_closed() {
     let Some(srv) = sshd::Sshd::start("given-up-lost") else { return };
     let r = relay(srv.port).await;
@@ -85,7 +97,6 @@ async fn a_lost_connection_is_reset_not_closed() {
 /// The stall limit and the probe after a wake give a connection up with
 /// `abandon` (the link learns of it a moment later).
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "tests first (0.9.2): a given-up connection is reset, implemented next"]
 async fn an_abandoned_connection_is_reset_not_closed() {
     let Some(srv) = sshd::Sshd::start("given-up-abandoned") else { return };
     let r = relay(srv.port).await;
@@ -99,7 +110,6 @@ async fn an_abandoned_connection_is_reset_not_closed() {
 /// Through a jump host the server's requests travel in the jump host's
 /// connection: that one is reset.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "tests first (0.9.2): a given-up connection is reset, implemented next"]
 async fn through_a_jump_host_its_connection_is_reset() {
     let (Some(jump), Some(target)) = (sshd::Sshd::start("given-up-jump"), sshd::Sshd::start("given-up-target")) else { return };
     let r = relay(jump.port).await;
