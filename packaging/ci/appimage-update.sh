@@ -21,7 +21,10 @@ cleanup() { set +e; [ -n "$HTTP_PID" ] && kill "$HTTP_PID" && wait "$HTTP_PID"; 
 trap cleanup EXIT
 export APPIMAGE_EXTRACT_AND_RUN=1
 TOOL=$WORK/appimageupdatetool
-curl -fsSL --retry 3 -o "$TOOL" "$TOOL_URL"
+# GitHub's download servers sometimes answer with a code of their own
+# (618) that a plain --retry does not repeat; the checksum below still
+# guards what arrives.
+curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o "$TOOL" "$TOOL_URL"
 echo "$TOOL_SHA256  $TOOL" | sha256sum -c --quiet
 chmod +x "$TOOL"
 

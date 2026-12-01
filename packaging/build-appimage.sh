@@ -39,7 +39,10 @@ mkdir -p "$STAGE" target/appimage
 
 RUNTIME=${APPIMAGE_RUNTIME:-$STAGE/runtime-x86_64}
 if [ ! -f "$RUNTIME" ]; then
-    curl -fsSL --retry 3 -o "$RUNTIME" "$RUNTIME_URL"
+    # GitHub's download servers sometimes answer with a code of their own
+    # (618) that a plain --retry does not repeat; the checksum below still
+    # guards what arrives.
+    curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o "$RUNTIME" "$RUNTIME_URL"
 fi
 echo "$RUNTIME_SHA256  $RUNTIME" | sha256sum -c --quiet
 
