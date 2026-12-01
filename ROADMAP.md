@@ -170,12 +170,16 @@ tests are run again.
     a saved server of one; saved servers do not depend on the file. Only a fixed list of keywords,
     nothing that weakens the check of server keys, no `Match exec`
     ([ADR 0010](docs/adr/0010-ssh-config-read-only-hosts.md)).
-  - SOCKS5 and HTTP CONNECT proxies per saved server, and `ProxyCommand`, also when it comes from
-    `~/.ssh/config` (then only after you confirm the exact command)
-    ([ADR 0012](docs/adr/0012-proxycommand-only-from-the-user.md),
-    [0013](docs/adr/0013-socks5-and-http-connect-proxies.md)).
-  - The terminal (Ctrl+P) goes the same way as the panel
-    ([ADR 0011](docs/adr/0011-terminal-goes-the-way-of-the-panel.md)).
+  - `ProxyCommand` per saved server, and from `~/.ssh/config` only after you confirm its exact
+    text; ended with the connection, its error output in the log
+    ([ADR 0012](docs/adr/0012-proxycommand-only-from-the-user.md)).
+  - SOCKS5 and HTTP CONNECT proxies per saved server ("the default of Settings", "no proxy" or
+    its own) and Settings → Default proxy…: the name resolved by the proxy, only the first
+    connection, no environment variables, the password only in the saved passwords and for HTTP
+    only after a warning ([ADR 0013](docs/adr/0013-socks5-and-http-connect-proxies.md)).
+  - The terminal (Ctrl+P) goes the same way as the panel: `ssh -F /dev/null` for a saved server,
+    `ssh <name>` for a host of the file, the program's key check winning; through a proxy with the
+    program itself as ssh's `ProxyCommand` ([ADR 0011](docs/adr/0011-terminal-goes-the-way-of-the-panel.md)).
   - `--version` and `--help` ([ADR 0015](docs/adr/0015-command-line-options.md)).
   - A lost connection noticed within 15 s also in an idle window, and at once after a network
     change or a wake from sleep ([ADR 0016](docs/adr/0016-idle-connections-noticed-in-15-s.md)).
@@ -183,6 +187,10 @@ tests are run again.
     favorite folders merged between running copies (0018), the system-wide known hosts read (0019),
     a move between local disks checks the copy by default (0020), one word for one thing in the
     messages and the formal address in Czech (0021).
+  - Found by the bad-line test: after a dead line, the connection given up still delivered its
+    last requests to the server when the line came back (a stray `.filepart`, a changed file).
+    A given-up connection is now cut off at once
+    ([ADR 0023](docs/adr/0023-given-up-connection-is-cut-off.md)).
 - **0.9.3 Several ways to one server:**
   - A connection can have more than one address, for example one in the local network and one
     through a jump host. They are tried in the order you set, the local network first; when one

@@ -36,6 +36,7 @@ the old record with the number of the new one.
 | [0020](0020-move-verifies-by-default.md) | A move checks the copy by checksum by default, also between local disks | 0.9.2 |
 | [0021](0021-one-word-for-one-thing.md) | One word for one thing, and the formal address in Czech | 0.9.2 |
 | [0022](0022-one-mask-syntax.md) | One mask syntax for marking, search and ignored files | planned 0.9.5 |
+| [0023](0023-given-up-connection-is-cut-off.md) | A given-up connection is cut off, not closed | 0.9.2 |
 
 ## Template
 

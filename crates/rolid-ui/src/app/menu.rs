@@ -852,6 +852,15 @@ pub fn about_ui(ctx: &egui::Context, btc: &str, font_desc: &str) -> bool {
             for news in [
                 trc!(
                     "news",
+                    "0.9.2 SSH config and proxies: the hosts of ~/.ssh/config in the server manager, read only, with \
+                     Save as server and nothing that weakens the key check; a proxy command, from the file only after \
+                     you confirm its exact text; SOCKS5 and HTTP CONNECT proxies per saved server and a default one \
+                     (Settings → Default proxy…), the name resolved by the proxy; the terminal (Ctrl+P) goes the same \
+                     way as the panel; a lost connection noticed within 15 s also in an idle window; Enter confirms no \
+                     dialog that changes a production server; rolidscp --version and --help"
+                ),
+                trc!(
+                    "news",
                     "0.9.1 jump hosts: a saved server can be reached through another saved server (Connect through \
                      in the server manager), with the keys of both checked, after a drop-out the same way and in the \
                      terminal (Ctrl+P) too; server keys are checked against ~/.ssh/known_hosts as well, which the \
