@@ -20,6 +20,11 @@ the program (`PRERELEASE` in `crates/rolid-ui/src/version.rs`) contains "beta".
 
 ## After the release
 
+A known problem found after the release is added to the file and to the release page, which shows
+the file as it is: commit the file, then `gh release edit v<version> --notes-file
+docs/releases/<version>.md`. `scripts/release/check-published.sh` accepts the text of the tag or of
+a later commit of the file.
+
 The release job signs `SHA256SUMS` (`SHA256SUMS.asc`, see `packaging/ci/sign-checksums.sh`) and
 publishes the packages only when the reproducibility job built the same packages again.
 

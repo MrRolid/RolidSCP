@@ -198,6 +198,14 @@ tests are run again.
     different key stops the connection instead of trying the next way. After a drop-out the
     program starts again from the first one, and it shows which way you are connected
     ([ADR 0014](docs/adr/0014-several-ways-to-one-server.md)).
+  - Late requests through a proxy: cutting off a given-up connection
+    ([ADR 0023](docs/adr/0023-given-up-connection-is-cut-off.md)) does not reach past a SOCKS5 or
+    HTTP proxy or a proxy command, which can still deliver its last requests later. First a test
+    that shows the fault, then an analysis of the ways to protect against it (for example a
+    `.filepart` of its own for each connection, or waiting until the old connection is surely
+    gone), with what each costs and a recommendation.
+  - The default proxy moves from its own dialog (Settings → Default proxy…) into the settings
+    window.
 - **0.9.4 Looks:**
   - Dark theme and color themes built on one palette.
   - Display density: icon size, row height, font.

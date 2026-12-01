@@ -5,7 +5,9 @@
 #   scripts/release/check-published.sh VERSION WORKDIR
 #
 # - the release: not a draft, exactly the six files, its text the release
-#   notes of the tag; the tag annotated, the same here and on GitHub
+#   notes of the tag, or a later version of them committed after the tag (a
+#   known problem found after the release, see docs/releases/README.md); the
+#   tag annotated, the same here and on GitHub
 # - every file downloaded to WORKDIR/dl; SHA256SUMS.asc checked with the
 #   release key of the tag (docs/release-key.asc), whose fingerprint must be the
 #   one in the release notes and both READMEs; every file in SHA256SUMS and
@@ -36,13 +38,30 @@ if [ "$ASSETS" != "$EXPECTED" ]; then
 fi
 echo "files: $(echo "$ASSETS" | tr '\n' ' ')"
 git show "v$V:docs/releases/$V.md" > "$W/notes.md" || fail "no docs/releases/$V.md in the tag"
-python3 - "$W/release.json" "$W/notes.md" <<'EOF' || fail "the text of the release is not docs/releases/$V.md of the tag"
-import json, sys
+# The tag's text first, then every later commit of the file on this branch.
+n=0
+for c in $(git rev-list --first-parent "v$V..HEAD" -- "docs/releases/$V.md"); do
+    n=$((n + 1))
+    git show "$c:docs/releases/$V.md" > "$W/notes-$n.md" 2>/dev/null && echo "$c" > "$W/notes-$n.commit"
+done
+WHICH=$(python3 - "$W/release.json" "$W" "$n" <<'EOF'
+import json, os, sys
 norm = lambda t: "\n".join(l.rstrip() for l in t.replace("\r\n", "\n").strip().split("\n"))
-body = json.load(open(sys.argv[1]))["body"]
-sys.exit(0 if norm(body) == norm(open(sys.argv[2], encoding="utf-8").read()) else 1)
+body = norm(json.load(open(sys.argv[1]))["body"])
+w, n = sys.argv[2], int(sys.argv[3])
+for name in ["notes.md"] + [f"notes-{i}.md" for i in range(1, n + 1)]:
+    p = os.path.join(w, name)
+    if os.path.exists(p) and norm(open(p, encoding="utf-8").read()) == body:
+        print(name)
+        sys.exit(0)
+sys.exit(1)
 EOF
-echo "the text is docs/releases/$V.md of the tag"
+) || fail "the text of the release is not docs/releases/$V.md of the tag or of a later commit"
+if [ "$WHICH" = notes.md ]; then
+    echo "the text is docs/releases/$V.md of the tag"
+else
+    echo "the text is docs/releases/$V.md of the later commit $(cat "$W/${WHICH%.md}.commit")"
+fi
 
 note "the tag"
 [ "$(git cat-file -t "v$V")" = tag ] || fail "v$V is not an annotated tag"
