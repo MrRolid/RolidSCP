@@ -9,6 +9,7 @@ repository.workspace = true
 
 [dependencies]
 rolid-text = { path = "../rolid-text" }
+base64ct = { version = "1.8.3", features = ["alloc"] }
 async-trait = "0.1.92"
 rolid-core = { path = "../rolid-core" }
 russh = "0.65.1"

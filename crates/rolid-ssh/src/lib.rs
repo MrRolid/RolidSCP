@@ -59,6 +59,9 @@ pub struct ConnectParams {
     /// Reach the server through this command instead of TCP (ADR 0012).
     /// Excludes `via`.
     pub proxy_command: Option<ProxyCommand>,
+    /// Reach the server through a SOCKS5 or HTTP CONNECT proxy (ADR 0013),
+    /// which also resolves its name. Excludes `via` and `proxy_command`.
+    pub proxy: Option<Proxy>,
     /// Answers keyboard-interactive questions the client cannot answer itself.
     pub prompter: Option<Arc<dyn KbdPrompter>>,
     /// Do not use ssh-agent (tests, explicit choice).
@@ -87,6 +90,9 @@ impl ConnectParams {
         use zeroize::Zeroize;
         self.password.zeroize();
         self.key_passphrase.zeroize();
+        if let Some(p) = &mut self.proxy {
+            p.password.zeroize();
+        }
         if let Some(v) = &mut self.via {
             v.wipe();
         }
@@ -122,6 +128,8 @@ pub enum SshError {
     /// A `ProxyCommand` of `~/.ssh/config` the user has not confirmed yet
     /// (exactly this text); nothing was run.
     ProxyCommandNotApproved { host: String, command: String },
+    /// The proxy refused the user name or password (`host:port` of it).
+    ProxyAuthFailed { proxy: String },
     UnknownHostKey {
         host: String,
         port: u16,
@@ -198,6 +206,7 @@ impl SshError {
                 host = host,
                 command = command
             ),
+            SshError::ProxyAuthFailed { proxy } => txt!("the proxy {proxy} refused the user name or password", proxy = proxy),
             SshError::Other(t) => t.clone(),
         }
     }
@@ -358,6 +367,32 @@ impl client::Handler for ClientHandler {
         tracing::warn!("server key refused: {refused}");
         *self.verdict.lock().unwrap() = Some(HostKeyVerdict::Refused(refused));
         Ok(false)
+    }
+}
+
+/// The kind of a [`Proxy`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProxyKind {
+    /// SOCKS5 with the name sent to the proxy (`socks5h`).
+    Socks5,
+    /// HTTP `CONNECT` (the name is always sent).
+    HttpConnect,
+}
+
+/// A proxy for the first connection that leaves this computer (ADR 0013).
+#[derive(Clone)]
+pub struct Proxy {
+    pub kind: ProxyKind,
+    pub host: String,
+    pub port: u16,
+    pub user: Option<String>,
+    pub password: Option<String>,
+}
+
+impl std::fmt::Debug for Proxy {
+    // Never print the password.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Proxy").field("kind", &self.kind).field("host", &self.host).field("port", &self.port).field("user", &self.user).finish_non_exhaustive()
     }
 }
 

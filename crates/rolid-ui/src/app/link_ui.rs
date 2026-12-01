@@ -543,6 +543,7 @@ async fn reconnect_once(
         // A ProxyCommand of ~/.ssh/config changed since it was confirmed:
         // never run without the user.
         Err(e @ SshError::ProxyCommandNotApproved { .. }) => Attempt::NeedsUser(NeedUser::Credentials, e.text()),
+        Err(e @ SshError::ProxyAuthFailed { .. }) => Attempt::NeedsUser(NeedUser::Credentials, e.text()),
         Err(SshError::Other(m)) => Attempt::Retry(m),
     }
 }
