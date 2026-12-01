@@ -196,7 +196,7 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
 ## Servidores
 
 - **Ctrl+O** abre el gestor de servidores. Introduzca el servidor como `host` o `user@host:port`,
-  guárdelo como perfil con un nombre y un color de pestaña, y conéctese con **Enter**.
+  guárdelo con un nombre y un color de pestaña (**Guardar servidor**), y conéctese con **Enter**.
 - **Duplicar…** bajo la lista de servidores guardados crea una copia con todos sus ajustes con un
   nombre nuevo («Web (copia)»). Si el servidor tiene una contraseña guardada, puede elegir si se copia
   también (para ello hace falta la contraseña maestra); por defecto no. Los cambios no guardados del

@@ -531,7 +531,7 @@ impl App {
             Err(e) => {
                 let (p, d) = *e;
                 app.profiles = p;
-                app.startup_error(tr!("Cannot load the profiles: {error}", error = damaged_text(&d)));
+                app.startup_error(tr!("Cannot read the saved servers: {error}", error = damaged_text(&d)));
             }
         }
         let ws = match rolid_config::load_workspace() {
@@ -1144,7 +1144,7 @@ impl App {
                         Some(spec) if !e.is_canceled() => {
                             let error = if e.is_connection_lost() && !spec.auto_retry {
                                 tr!(
-                                    "{error}. On a production server overwriting is not repeated by itself after an outage: \
+                                    "{error}. On a production server overwriting is not repeated by itself after a lost connection: \
                                      check the state and press “Try again”.",
                                     error = e.text()
                                 )

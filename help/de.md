@@ -196,8 +196,8 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
 
 ## Server
 
-- **Ctrl+O** öffnet die Serververwaltung. Den Server als `host` oder `user@host:port` eingeben, als
-  Profil mit Namen und Tabfarbe speichern und mit **Enter** verbinden.
+- **Ctrl+O** öffnet die Serververwaltung. Den Server als `host` oder `user@host:port` eingeben, mit
+  Namen und Tabfarbe speichern (**Server speichern**) und mit **Enter** verbinden.
 - **Duplizieren…** unter der Liste der gespeicherten Server legt eine Kopie mit allen Einstellungen
   unter neuem Namen an („Web (Kopie)“). Hat der Server ein gespeichertes Passwort, lässt sich wählen,
   ob es mitkopiert wird (dafür ist das Master-Passwort nötig); standardmäßig nicht. Nicht gespeicherte

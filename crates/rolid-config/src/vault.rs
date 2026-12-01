@@ -106,7 +106,7 @@ impl VaultError {
             ),
             VaultError::Io(e) => txt!("File with saved passwords: {error}", error = e),
             VaultError::ChangedElsewhere => txt!(
-                "The saved passwords were given a new master password in another window of the program. Lock them and unlock them again with the new one; the change made here was not saved."
+                "The saved passwords were given a new master password in another running copy of the program. Lock them and unlock them again with the new one; the change made here was not saved."
             ),
         }
     }
@@ -221,7 +221,7 @@ struct Parsed<'a> {
 
 fn parse(data: &[u8]) -> Result<Parsed<'_>, VaultError> {
     if data.len() < 8 || &data[..8] != MAGIC {
-        return Err(corrupt(txt!("it is not a RolidSCP password file")));
+        return Err(corrupt(txt!("it is not a RolidSCP file of saved passwords")));
     }
     if data.len() < HEADER + TAG {
         return Err(corrupt(txt!("the file is truncated")));

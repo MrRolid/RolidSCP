@@ -192,7 +192,7 @@ use it on data that matters: RolidSCP is beta software.
 - **Jump hosts** (ProxyJump): a saved server can be connected through another saved server, with
   "Connect through" in the server manager. The jump host signs in with its own key or saved password,
   the keys of both servers are checked (a question about an unknown key says which server it is), a
-  jump host can have its own (at most four in a row), a drop-out is restored the same way, and the
+  jump host can have its own (at most four in a row), the reconnection after a drop-out takes the same way, and the
   terminal (Ctrl+P) uses `ssh` with a `ProxyCommand` of `ssh -W` and the same strict key check. A
   saved server others go through cannot be deleted until they get another way.
 - **Hosts from `~/.ssh/config`** (since 0.9.2): a read-only group in the server manager, read again
@@ -215,8 +215,8 @@ use it on data that matters: RolidSCP is beta software.
   stop transfers; it forgets the passwords kept for reconnecting. A reconnect then tries ssh-agent
   and keys first and, if the server wants the password, waits with an "Unlock…" button. Passphrases
   of key files are not saved; a reconnect that would need one keeps retrying instead of asking (and
-  ssh-agent is not tried when a key file is set in the profile), so for encrypted keys use ssh-agent
-  without a key file in the profile.
+  ssh-agent is not tried when a key file is set in the saved server), so for encrypted keys use ssh-agent
+  without a key file in the saved server.
 
 ## Pure SFTP servers and servers with a shell
 
@@ -284,7 +284,7 @@ hung network mount) waits until you cancel it.
 - Workspace (tabs, colors, paths, favorites, recent places) is saved continuously and restored on start.
 
 **Servers and transfers**
-- Server manager (Ctrl+O) with saved profiles, start folder, tab color and a *production server*
+- Server manager (Ctrl+O) with saved servers, start folder, tab color and a *production server*
   flag (red stripe, warnings, Enter does not confirm dangerous operations; see
   [Production servers](#data-safety-and-error-handling) for what is covered).
 - SSH/SFTP via [russh](https://github.com/Eugeny/russh): strict check against the program's own list
@@ -542,7 +542,7 @@ crates/
   rolid-core     VFS trait, recursive copy, filter, colors
   rolid-local    local file system
   rolid-ssh      SSH (russh) + SFTP (russh-sftp): known_hosts, agent, keys, password
-  rolid-config   server profiles, workspace, settings, encrypted vault
+  rolid-config   saved servers, workspace, settings, encrypted vault
   rolid-edit     F4 editing: temporary files, save watching, conflicts, safe upload
   rolid-search   search: local (ignore + grep-searcher), on a server (find/grep), over SFTP
   rolid-archive  archives: pack, list, extract with safety checks, test

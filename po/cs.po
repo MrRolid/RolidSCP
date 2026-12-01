@@ -300,39 +300,39 @@ msgstr "je to hlavně prostá řada znaků (abcdef, 123456, qwerty)"
 
 #: crates/rolid-config/src/strength.rs:108
 msgid "too common a password – add more unrelated words or characters"
-msgstr "příliš běžné heslo – přidej další nesouvisející slova nebo znaky"
+msgstr "příliš běžné heslo – přidejte další nesouvisející slova nebo znaky"
 
 #: crates/rolid-config/src/strength.rs:111
 msgid "too similar to a common password – add more unrelated words or characters"
-msgstr "příliš podobné běžnému heslu – přidej další nesouvisející slova nebo znaky"
+msgstr "příliš podobné běžnému heslu – přidejte další nesouvisející slova nebo znaky"
 
 #: crates/rolid-config/src/strength.rs:114
 msgid "contains an easy-to-guess row of keys – add more unrelated words or characters"
-msgstr "obsahuje snadno uhodnutelnou řadu kláves – přidej další nesouvisející slova nebo znaky"
+msgstr "obsahuje snadno uhodnutelnou řadu kláves – přidejte další nesouvisející slova nebo znaky"
 
 #: crates/rolid-config/src/strength.rs:117
 msgid "contains an easy-to-guess repetition – add more unrelated words or characters"
-msgstr "obsahuje snadno uhodnutelné opakování – přidej další nesouvisející slova nebo znaky"
+msgstr "obsahuje snadno uhodnutelné opakování – přidejte další nesouvisející slova nebo znaky"
 
 #: crates/rolid-config/src/strength.rs:120
 msgid "contains an easy-to-guess sequence – add more unrelated words or characters"
-msgstr "obsahuje snadno uhodnutelnou sekvenci – přidej další nesouvisející slova nebo znaky"
+msgstr "obsahuje snadno uhodnutelnou sekvenci – přidejte další nesouvisející slova nebo znaky"
 
 #: crates/rolid-config/src/strength.rs:123
 msgid "contains a year or a date, which is easy to guess – add more unrelated words or characters"
-msgstr "obsahuje letopočet nebo datum, to se snadno uhodne – přidej další nesouvisející slova nebo znaky"
+msgstr "obsahuje letopočet nebo datum, to se snadno uhodne – přidejte další nesouvisející slova nebo znaky"
 
 #: crates/rolid-config/src/strength.rs:126
 msgid "it is just a common word with a small change – add more unrelated words or characters"
-msgstr "je to jen běžné slovo s drobnou úpravou – přidej další nesouvisející slova nebo znaky"
+msgstr "je to jen běžné slovo s drobnou úpravou – přidejte další nesouvisející slova nebo znaky"
 
 #: crates/rolid-config/src/strength.rs:130
 msgid "contains a common first name or surname – add more unrelated words or characters"
-msgstr "obsahuje běžné jméno nebo příjmení – přidej další nesouvisející slova nebo znaky"
+msgstr "obsahuje běžné jméno nebo příjmení – přidejte další nesouvisející slova nebo znaky"
 
 #: crates/rolid-config/src/strength.rs:131
 msgid "easy to guess – add more unrelated words or characters"
-msgstr "snadno uhodnutelné – přidej další nesouvisející slova nebo znaky"
+msgstr "snadno uhodnutelné – přidejte další nesouvisející slova nebo znaky"
 
 #: crates/rolid-config/src/vault.rs:102
 msgid "Wrong master password."
@@ -340,15 +340,15 @@ msgstr "Nesprávné hlavní heslo."
 
 #: crates/rolid-config/src/vault.rs:103
 msgid "The file with saved passwords is damaged ({why}). The passwords cannot be read from it; you can delete it and start again."
-msgstr "Soubor s uloženými hesly je poškozený ({why}). Hesla z něj nejde přečíst; můžeš ho smazat a začít znovu."
+msgstr "Soubor s uloženými hesly je poškozený ({why}). Hesla z něj nejde přečíst; můžete ho smazat a začít znovu."
 
 #: crates/rolid-config/src/vault.rs:107
 msgid "File with saved passwords: {error}"
 msgstr "Soubor s uloženými hesly: {error}"
 
 #: crates/rolid-config/src/vault.rs:108
-msgid "The saved passwords were given a new master password in another window of the program. Lock them and unlock them again with the new one; the change made here was not saved."
-msgstr "Uložená hesla dostala v jiném okně programu nové hlavní heslo. Zamkněte je a znovu odemkněte novým heslem; změna provedená zde se neuložila."
+msgid "The saved passwords were given a new master password in another running copy of the program. Lock them and unlock them again with the new one; the change made here was not saved."
+msgstr "Uložená hesla dostala nové hlavní heslo v jiné spuštěné kopii programu. Zamkněte je a odemkněte znovu novým heslem; změna provedená zde se neuložila."
 
 #: crates/rolid-config/src/vault.rs:144
 msgid "Argon2 parameters: {error}"
@@ -368,8 +368,8 @@ msgid "extra data"
 msgstr "přebytečná data"
 
 #: crates/rolid-config/src/vault.rs:224
-msgid "it is not a RolidSCP password file"
-msgstr "není to soubor RolidSCP s hesly"
+msgid "it is not a RolidSCP file of saved passwords"
+msgstr "nejde o soubor uložených hesel RolidSCP"
 
 #: crates/rolid-config/src/vault.rs:227
 msgid "the file is truncated"
@@ -494,9 +494,9 @@ msgstr "{error} (název není platné UTF-8, nelze ho přenést)"
 #: crates/rolid-core/src/copy.rs:480
 msgid "{error} (the transfer gave up after {n} attempt – try it again manually)"
 msgid_plural "{error} (the transfer gave up after {n} attempts – try it again manually)"
-msgstr[0] "{error} (přenos se po {n} pokusu vzdal – zkus ho znovu ručně)"
-msgstr[1] "{error} (přenos se po {n} pokusech vzdal – zkus ho znovu ručně)"
-msgstr[2] "{error} (přenos se po {n} pokusech vzdal – zkus ho znovu ručně)"
+msgstr[0] "{error} (přenos se po {n} pokusu vzdal – zkuste ho znovu ručně)"
+msgstr[1] "{error} (přenos se po {n} pokusech vzdal – zkuste ho znovu ručně)"
+msgstr[2] "{error} (přenos se po {n} pokusech vzdal – zkuste ho znovu ručně)"
 
 #: crates/rolid-core/src/copy.rs:517
 msgid "“{name}”: the name is not valid UTF-8, it cannot be transferred to the server"
@@ -504,7 +504,7 @@ msgstr "„{name}“: název není platné UTF-8, na server ho nejde přenést"
 
 #: crates/rolid-core/src/copy.rs:543
 msgid "“{name}” is a symbolic link: it cannot be moved between disks (copy it and delete it manually)"
-msgstr "„{name}“ je symbolický odkaz: mezi disky ho nejde přesunout (zkopíruj ho a smaž ručně)"
+msgstr "„{name}“ je symbolický odkaz: mezi disky ho nejde přesunout (zkopírujte ho a smažte ručně)"
 
 #: crates/rolid-core/src/copy.rs:990
 msgid "The disk quota on the target is used up ({error}). Free some space there or ask for a bigger quota, then press “Try again”: the transfer continues where it stopped."
@@ -562,7 +562,7 @@ msgstr[2] "přes {n} dní"
 
 #: crates/rolid-core/src/perms.rs:93
 msgid "enter 3 or 4 octal digits (0–7), ? = unchanged"
-msgstr "zadej 3 nebo 4 osmičkové číslice (0–7), ? = beze změny"
+msgstr "zadejte 3 nebo 4 osmičkové číslice (0–7), ? = beze změny"
 
 #: crates/rolid-core/src/perms.rs:193
 msgid "symbolic link – the permissions of a link are not changed (that would change its target)"
@@ -613,7 +613,7 @@ msgstr "Složku „{name}“ nejde přesunout do ní samotné."
 
 #: crates/rolid-core/src/rename.rs:195
 msgid "Enter where to move to."
-msgstr "Zadej, kam se má přesouvat."
+msgstr "Zadejte, kam se má přesouvat."
 
 #: crates/rolid-core/src/vfs.rs:33
 msgid "canceled by the user"
@@ -686,7 +686,7 @@ msgstr "příkaz editoru je prázdný"
 
 #: crates/rolid-edit/src/editor.rs:98
 msgid "“{prog}” is a terminal editor and cannot be started directly from a graphical application. Set a command with a terminal, e.g. “x-terminal-emulator -e {prog} {placeholder}”."
-msgstr "„{prog}“ je terminálový editor a z grafické aplikace ho nejde spustit přímo. Nastav příkaz s terminálem, např. „x-terminal-emulator -e {prog} {placeholder}“."
+msgstr "„{prog}“ je terminálový editor a z grafické aplikace ho nejde spustit přímo. Nastavte příkaz s terminálem, např. „x-terminal-emulator -e {prog} {placeholder}“."
 
 #: crates/rolid-edit/src/editor.rs:173
 msgid "editor “{prog}” cannot be started: {error}"
@@ -838,7 +838,7 @@ msgstr "Server nabízí: {methods}. Zkoušeno: {attempts}. Poznámka: {notes}."
 
 #: crates/rolid-ssh/src/auth.rs:235
 msgid "key {path} is encrypted – enter the key passphrase"
-msgstr "klíč {path} je zašifrovaný – zadej heslo ke klíči"
+msgstr "klíč {path} je zašifrovaný – zadejte heslo ke klíči"
 
 #: crates/rolid-ssh/src/auth.rs:237
 msgid "cannot load key {path}: {error}"
@@ -1001,16 +1001,16 @@ msgid "Connection lost – reconnecting (attempt {attempt} in {secs} s)"
 msgstr "Spojení ztraceno – znovu se připojuje (pokus {attempt} za {secs} s)"
 
 #: crates/rolid-ssh/src/link.rs:163
-msgid "Unlock the saved passwords to restore the connection"
-msgstr "Pro obnovení spojení je potřeba odemknout uložená hesla"
+msgid "Unlock the saved passwords for the reconnection"
+msgstr "Pro znovupřipojení odemkněte uložená hesla"
 
 #: crates/rolid-ssh/src/link.rs:166
-msgid "Enter the login details to restore the connection"
-msgstr "Pro obnovení spojení je potřeba zadat údaje"
+msgid "Enter the login details for the reconnection"
+msgstr "Pro znovupřipojení zadejte přihlašovací údaje"
 
 #: crates/rolid-ssh/src/link.rs:169
-msgid "The connection cannot be restored: the server key needs to be verified"
-msgstr "Spojení nejde obnovit: klíč serveru je potřeba ověřit"
+msgid "The reconnection needs the server key to be verified"
+msgstr "Pro znovupřipojení je potřeba ověřit klíč serveru"
 
 #: crates/rolid-ssh/src/link.rs:171
 msgid "Disconnected (reconnecting stopped)"
@@ -1154,7 +1154,7 @@ msgstr "„{name}“ nejde otevřít: {error}"
 #: crates/rolid-ui/src/app/unpack_ui.rs:723
 #: crates/rolid-ui/src/app/unpack_ui.rs:819
 msgid "Wrong password, try again."
-msgstr "Nesprávné heslo, zkus to znovu."
+msgstr "Nesprávné heslo, zkuste to znovu."
 
 #: crates/rolid-ui/src/app/archdir_ui.rs:181
 msgid "“{name}”: hidden items with an unsafe path"
@@ -1214,7 +1214,7 @@ msgstr "Není vybráno nic k zabalení."
 
 #: crates/rolid-ui/src/app/archive_ui.rs:233
 msgid "Enter the archive name."
-msgstr "Zadej název archivu."
+msgstr "Zadejte název archivu."
 
 #: crates/rolid-ui/src/app/archive_ui.rs:237
 #: crates/rolid-ui/src/app/archive_ui.rs:366
@@ -1280,7 +1280,7 @@ msgstr "Zobrazit heslo"
 
 #: crates/rolid-ui/src/app/archive_ui.rs:307
 msgid "The tar format does not support a password – choose zip or 7z for encryption."
-msgstr "Formát tar heslo nepodporuje – pro šifrování zvol zip nebo 7z."
+msgstr "Formát tar heslo nepodporuje – pro šifrování zvolte zip nebo 7z."
 
 #: crates/rolid-ui/src/app/archive_ui.rs:309
 #: crates/rolid-ui/src/app/vault_ui.rs:635
@@ -1322,11 +1322,11 @@ msgstr "do tohoto panelu  {location}"
 #: crates/rolid-ui/src/app/drop_ui.rs:411
 #: crates/rolid-ui/src/app/unpack_ui.rs:515
 msgid "The target panel shows search results – open a folder in it first."
-msgstr "Cílový panel ukazuje výsledky hledání – nejdřív v něm otevři složku."
+msgstr "Cílový panel ukazuje výsledky hledání – nejdřív v něm otevřete složku."
 
 #: crates/rolid-ui/src/app/archive_ui.rs:336
 msgid "Cannot write into an archive – choose a different target."
-msgstr "Do archivu nelze zapisovat – vyber jiný cíl."
+msgstr "Do archivu nelze zapisovat – vyberte jiný cíl."
 
 #: crates/rolid-ui/src/app/archive_ui.rs:339
 msgid "⚠ “{name}” already exists in the target."
@@ -1343,7 +1343,7 @@ msgstr "Přepsat  ⚠ existující archiv se nahradí"
 #: crates/rolid-ui/src/app/archive_ui.rs:357
 #: crates/rolid-ui/src/app/unpack_ui.rs:561
 msgid "⚠ The target is a PRODUCTION server – Enter is disabled, confirm with the button."
-msgstr "⚠ Cíl je PRODUKČNÍ server – Enter je vypnutý, potvrď tlačítkem."
+msgstr "⚠ Cíl je PRODUKČNÍ server – Enter je vypnutý, potvrďte tlačítkem."
 
 #: crates/rolid-ui/src/app/archive_ui.rs:397
 msgid "Archive “{name}” already exists in the target – not packing."
@@ -1633,7 +1633,7 @@ msgstr[2] "Přeskočí se {n} položek (budou v souhrnu na konci):"
 #: crates/rolid-ui/src/app.rs:2947
 #: crates/rolid-ui/src/app.rs:3012
 msgid "⚠ PRODUCTION SERVER: Enter is disabled, confirm with the button."
-msgstr "⚠ PRODUKČNÍ SERVER – Enter je vypnutý, potvrď tlačítkem."
+msgstr "⚠ PRODUKČNÍ SERVER – Enter je vypnutý, potvrďte tlačítkem."
 
 #: crates/rolid-ui/src/app/ctx_ui.rs:439
 msgid "Change permissions on production"
@@ -1693,7 +1693,7 @@ msgstr "Otevřít"
 
 #: crates/rolid-ui/src/app/ctx_ui.rs:504
 msgid "Enter a command."
-msgstr "Zadej příkaz."
+msgstr "Zadejte příkaz."
 
 #: crates/rolid-ui/src/app/ctx_ui.rs:566
 msgid "Now: {perms}"
@@ -2308,7 +2308,7 @@ msgstr "není běžný soubor ani složka"
 #: crates/rolid-ui/src/app/drop_ui.rs:399
 #: crates/rolid-ui/src/app/drop_ui.rs:467
 msgid "Drop canceled: close the open window first."
-msgstr "Přetažení zrušeno: nejdřív zavři otevřené okno."
+msgstr "Přetažení zrušeno: nejdřív zavřete otevřené okno."
 
 #: crates/rolid-ui/src/app/drop_ui.rs:409
 msgid "The panel is not connected – the files were not uploaded."
@@ -2404,7 +2404,7 @@ msgstr "Kam přetažené soubory zkopírovat?"
 
 #: crates/rolid-ui/src/app/drop_ui.rs:629
 msgid "Could not find out where the files were dropped – choose a panel."
-msgstr "Místo puštění se nepodařilo zjistit – vyber panel."
+msgstr "Místo puštění se nepodařilo zjistit – vyberte panel."
 
 #: crates/rolid-ui/src/app/drop_ui.rs:632
 msgid "◧ Left: {path}"
@@ -2434,8 +2434,8 @@ msgid "These items were not transferred, the rest of the transfer finished:"
 msgstr "Tyto položky se nepřenesly, zbytek přenosu doběhl:"
 
 #: crates/rolid-ui/src/app/edit_ui.rs:35
-msgid "The connection to the server was interrupted – it will be uploaded once it is restored"
-msgstr "Spojení se serverem se přerušilo – nahraje se po jeho obnovení"
+msgid "The connection to the server was interrupted – it will be uploaded after the reconnection"
+msgstr "Spojení se serverem bylo přerušeno – nahraje se po znovupřipojení"
 
 #: crates/rolid-ui/src/app/edit_ui.rs:62
 msgid "downloading…"
@@ -2534,7 +2534,7 @@ msgid ""
 "The changes are kept in the local copy. Try “Upload again” in Edited files."
 msgstr ""
 "Upravený soubor „{name}“ se nepodařilo nahrát na server: {error}\n"
-"Změny zůstávají v místní kopii. Zkus „Nahrát znovu“ v Upravovaných souborech."
+"Změny zůstávají v místní kopii. Zkuste „Nahrát znovu“ v Upravovaných souborech."
 
 #: crates/rolid-ui/src/app/edit_ui.rs:915
 msgid "Cannot watch the file for changes: {error}"
@@ -2542,18 +2542,18 @@ msgstr "Změny souboru nejde sledovat: {error}"
 
 #: crates/rolid-ui/src/app/edit_ui.rs:940
 msgid "The edited file “{name}” was just being uploaded to its original location. The next save will go to {path}; check that the newest content is there."
-msgstr "Upravovaný soubor „{name}“ se právě nahrával do původního umístění. Další uložení půjde do {path}; zkontroluj, že tam je nejnovější obsah."
+msgstr "Upravovaný soubor „{name}“ se právě nahrával do původního umístění. Další uložení půjde do {path}; zkontrolujte, že tam je nejnovější obsah."
 
 #: crates/rolid-ui/src/app/edit_ui.rs:1051
 msgid "changed – waiting for the decision about uploading"
 msgstr "změněno – čeká na rozhodnutí o nahrání"
 
 #: crates/rolid-ui/src/app/edit_ui.rs:1153
-msgid "The upload did not succeed even after {n} restored connection – try “Upload again”"
-msgid_plural "The upload did not succeed even after {n} restored connections – try “Upload again”"
-msgstr[0] "Nahrání se ani po {n} obnovení spojení nepovedlo – zkus „Nahrát znovu“"
-msgstr[1] "Nahrání se ani po {n} obnoveních spojení nepovedlo – zkus „Nahrát znovu“"
-msgstr[2] "Nahrání se ani po {n} obnoveních spojení nepovedlo – zkus „Nahrát znovu“"
+msgid "The upload did not succeed even after {n} reconnection – try “Upload again”"
+msgid_plural "The upload did not succeed even after {n} reconnections – try “Upload again”"
+msgstr[0] "Nahrání se nepovedlo ani po {n} znovupřipojení – zkuste „Nahrát znovu“"
+msgstr[1] "Nahrání se nepovedlo ani po {n} znovupřipojeních – zkuste „Nahrát znovu“"
+msgstr[2] "Nahrání se nepovedlo ani po {n} znovupřipojeních – zkuste „Nahrát znovu“"
 
 #: crates/rolid-ui/src/app/edit_ui.rs:1257
 msgid "Quitting canceled: the edit could not be uploaded (see Edited files)."
@@ -2594,7 +2594,7 @@ msgstr "Upravované soubory"
 
 #: crates/rolid-ui/src/app/edit_ui.rs:1350
 msgid "No file is being edited. Select a file and press F4."
-msgstr "Žádný soubor se neupravuje. Vyber soubor a stiskni F4."
+msgstr "Žádný soubor se neupravuje. Vyberte soubor a stiskněte F4."
 
 #: crates/rolid-ui/src/app/edit_ui.rs:1364
 #: crates/rolid-ui/src/app/edit_ui.rs:1443
@@ -2640,7 +2640,7 @@ msgstr "„{name}“ {reason}. Enter ho nespouští sám od sebe."
 
 #: crates/rolid-ui/src/app/edit_ui.rs:1439
 msgid "Run it only if you know what it does. You can look at it safely in the text editor."
-msgstr "Spusť ho jen tehdy, když víš, co dělá. Prohlédnout si ho jde bezpečně v textovém editoru."
+msgstr "Spusťte ho jen tehdy, když víte, co dělá. Prohlédnout si ho jde bezpečně v textovém editoru."
 
 #: crates/rolid-ui/src/app/edit_ui.rs:1441
 msgid "Run"
@@ -2724,7 +2724,7 @@ msgstr "Na serveru mezitím vznikl soubor „{name}“ ({location}) o velikosti 
 
 #: crates/rolid-ui/src/app/edit_ui.rs:1594
 msgid "“{name}” ({location}) has changed on the server since you opened it (it is now {size}). Your edit has not been uploaded yet."
-msgstr "„{name}“ ({location}) se na serveru změnil od chvíle, kdy jsi ho otevřel(a) (teď má {size}). Tvoje úprava zatím nahraná není."
+msgstr "„{name}“ ({location}) se na serveru změnil od chvíle, kdy jste ho otevřeli (teď má {size}). Vaše úprava zatím nahraná není."
 
 #: crates/rolid-ui/src/app/edit_ui.rs:1604
 #: crates/rolid-ui/src/app/edit_ui.rs:1695
@@ -2859,7 +2859,7 @@ msgid ""
 "Replacing a file on {server} was cut off (lost connection or crash). The original file was put back under its name; the new version did not arrive, copy or save it again:\n"
 "{files}"
 msgstr ""
-"Výměna souboru na {server} byla přerušena (ztráta spojení nebo pád). Původní soubor byl vrácen pod svůj název; nová verze nedorazila, zkopíruj nebo ulož ji znovu:\n"
+"Výměna souboru na {server} byla přerušena (ztráta spojení nebo pád). Původní soubor byl vrácen pod svůj název; nová verze nedorazila, zkopírujte nebo uložte ji znovu:\n"
 "{files}"
 
 #: crates/rolid-ui/src/app/link_ui.rs:393
@@ -2880,8 +2880,8 @@ msgid "Unlock…"
 msgstr "Odemknout…"
 
 #: crates/rolid-ui/src/app/link_ui.rs:459
-msgid "The saved password is needed to restore the connection."
-msgstr "Pro obnovení spojení je potřeba uložené heslo."
+msgid "The saved password is needed for the reconnection."
+msgstr "Pro znovupřipojení je potřeba uložené heslo."
 
 #: crates/rolid-ui/src/app/link_ui.rs:469
 msgid "Enter credentials…"
@@ -4051,7 +4051,7 @@ msgstr "„{name}“ nelze vytvořit: {error}"
 
 #: crates/rolid-ui/src/app/places.rs:111
 msgid "type to search…"
-msgstr "piš pro hledání…"
+msgstr "pište pro hledání…"
 
 #: crates/rolid-ui/src/app/places.rs:142
 #: crates/rolid-ui/src/app/places.rs:592
@@ -4059,7 +4059,7 @@ msgid "(name)"
 msgstr "(jméno)"
 
 #: crates/rolid-ui/src/app/places.rs:147
-#: crates/rolid-ui/src/app/proxy_ui.rs:204
+#: crates/rolid-ui/src/app/proxy_ui.rs:211
 #: crates/rolid-ui/src/app/settings_ui.rs:641
 msgid "Save"
 msgstr "Uložit"
@@ -4260,77 +4260,77 @@ msgstr "Potvrďte varování o hesle pro HTTP proxy, nebo zvolte SOCKS5."
 msgid "Proxy:"
 msgstr "Proxy:"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:131
+#: crates/rolid-ui/src/app/proxy_ui.rs:130
 msgid "no proxy"
 msgstr "bez proxy"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:132
+#: crates/rolid-ui/src/app/proxy_ui.rs:131
 msgid "SOCKS5 or HTTP proxy"
 msgstr "proxy SOCKS5 nebo HTTP"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:135
+#: crates/rolid-ui/src/app/proxy_ui.rs:142
 msgid "The connection to the server (or to the first jump host) goes through this proxy. The proxy resolves the server's name, so names only its network knows work too. The environment variables ALL_PROXY and https_proxy are not used. A proxy cannot be used together with a proxy command."
 msgstr "Spojení se serverem (nebo s prvním přestupním serverem) jde přes tuto proxy. Jméno serveru překládá proxy, takže fungují i jména, která zná jen její síť. Proměnné prostředí ALL_PROXY a https_proxy se nepoužívají. Proxy nelze použít spolu s příkazem proxy."
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:150
+#: crates/rolid-ui/src/app/proxy_ui.rs:157
 msgid "Proxy address:"
 msgstr "Adresa proxy:"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:152
+#: crates/rolid-ui/src/app/proxy_ui.rs:159
 msgid "e.g. proxy.example.net"
 msgstr "např. proxy.example.net"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:153
+#: crates/rolid-ui/src/app/proxy_ui.rs:160
 msgid "port"
 msgstr "port"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:157
+#: crates/rolid-ui/src/app/proxy_ui.rs:164
 msgid "Proxy user:"
 msgstr "Uživatel proxy:"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:158
+#: crates/rolid-ui/src/app/proxy_ui.rs:165
 #: crates/rolid-ui/src/app/search.rs:304
 #: crates/rolid-ui/src/app/session.rs:1415
 msgid "optional"
 msgstr "nepovinné"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:161
+#: crates/rolid-ui/src/app/proxy_ui.rs:168
 msgid "Proxy password:"
 msgstr "Heslo k proxy:"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:163
+#: crates/rolid-ui/src/app/proxy_ui.rs:170
 msgid "saved (type to change)"
 msgstr "uloženo (psaním změníte)"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:163
+#: crates/rolid-ui/src/app/proxy_ui.rs:170
 msgid "saved with the server"
 msgstr "uloží se se serverem"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:165
+#: crates/rolid-ui/src/app/proxy_ui.rs:172
 msgid "The proxy password is kept only in the saved passwords, protected by the master password."
 msgstr "Heslo k proxy je jen v uložených heslech, chráněné hlavním heslem."
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:174
+#: crates/rolid-ui/src/app/proxy_ui.rs:181
 msgid "⚠ The user name and password go to the HTTP proxy unencrypted: anyone on the network between this computer and the proxy can read them. Use it only in a network you trust."
 msgstr "⚠ Uživatelské jméno a heslo jdou k HTTP proxy nešifrované: kdokoli v síti mezi tímto počítačem a proxy si je může přečíst. Používejte ji jen v síti, které důvěřujete."
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:177
+#: crates/rolid-ui/src/app/proxy_ui.rs:184
 msgid "I understand, send the password to the HTTP proxy"
 msgstr "Rozumím, poslat heslo HTTP proxy"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:197
+#: crates/rolid-ui/src/app/proxy_ui.rs:204
 msgid "Default proxy"
 msgstr "Výchozí proxy"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:198
+#: crates/rolid-ui/src/app/proxy_ui.rs:205
 msgid "Saved servers whose proxy is “the default of Settings” and quick connections go through this proxy."
 msgstr "Přes tuto proxy jdou uložené servery s proxy „výchozí z Nastavení“ a rychlá připojení."
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:252
+#: crates/rolid-ui/src/app/proxy_ui.rs:259
 msgid "The proxy password will be saved protected by the master password."
 msgstr "Heslo k proxy se uloží chráněné hlavním heslem."
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:257
+#: crates/rolid-ui/src/app/proxy_ui.rs:264
 #: crates/rolid-ui/src/app/session.rs:1114
 #: crates/rolid-ui/src/app/vault_ui.rs:243
 msgid "Cannot save the password: {error}"
@@ -4362,11 +4362,11 @@ msgstr "„{name}“ už v této složce existuje (soubor)."
 
 #: crates/rolid-ui/src/app/rename_ui.rs:211
 msgid "A folder cannot be renamed over an existing item. Choose a different name."
-msgstr "Složku nejde přejmenovat přes existující položku. Zvol jiný název."
+msgstr "Složku nejde přejmenovat přes existující položku. Zvolte jiný název."
 
 #: crates/rolid-ui/src/app/rename_ui.rs:213
 msgid "A file cannot overwrite a folder. Choose a different name."
-msgstr "Soubor nejde přepsat přes složku. Zvol jiný název."
+msgstr "Soubor nejde přepsat přes složku. Zvolte jiný název."
 
 #: crates/rolid-ui/src/app/rename_ui.rs:222
 msgid "File “{name}” already exists in this folder. Overwrite it?"
@@ -4383,7 +4383,7 @@ msgstr "Z archivu nejde přesouvat (je jen pro čtení), jde jen kopírovat ven:
 #: crates/rolid-ui/src/app/rename_ui.rs:273
 #: crates/rolid-ui/src/app.rs:1388
 msgid "The target panel shows search results: open a folder in it first."
-msgstr "Cílový panel ukazuje výsledky hledání – nejdřív v něm otevři složku."
+msgstr "Cílový panel ukazuje výsledky hledání – nejdřív v něm otevřete složku."
 
 #: crates/rolid-ui/src/app/rename_ui.rs:276
 msgid "Cannot move into an archive"
@@ -4473,7 +4473,7 @@ msgstr "neplatný počet dní „{days}“"
 
 #: crates/rolid-ui/src/app/search.rs:79
 msgid "Enter where to search."
-msgstr "Zadej, kde hledat."
+msgstr "Zadejte, kde hledat."
 
 #: crates/rolid-ui/src/app/search.rs:96
 msgid "(everything)"
@@ -4487,7 +4487,7 @@ msgstr "Historie hledání: {error}"
 
 #: crates/rolid-ui/src/app/search.rs:164
 msgid "The panel is not connected – connecting, try the search again."
-msgstr "Panel není připojen – připojuji, zkus hledat znovu."
+msgstr "Panel není připojen – připojuji, zkuste hledat znovu."
 
 #: crates/rolid-ui/src/app/search.rs:211
 msgid "Stopped: {n} result in {secs} s ({method})"
@@ -4505,7 +4505,7 @@ msgstr[2] "Hotovo: {n} výsledků za {secs} s ({method})"
 
 #: crates/rolid-ui/src/app/search.rs:228
 msgid "{summary} – only up to the limit is shown, refine the search"
-msgstr "{summary} – zobrazen jen limit, upřesni dotaz"
+msgstr "{summary} – zobrazen jen limit, upřesněte dotaz"
 
 #: crates/rolid-ui/src/app/search.rs:233
 msgid "Search error: {error}"
@@ -4656,7 +4656,7 @@ msgstr "Neplatný port"
 
 #: crates/rolid-ui/src/app/session.rs:322
 msgid "Fill in the server and the user"
-msgstr "Vyplň server a uživatele"
+msgstr "Vyplňte server a uživatele"
 
 #: crates/rolid-ui/src/app/session.rs:339
 #: crates/rolid-ui/src/app/session.rs:346
@@ -4750,28 +4750,28 @@ msgstr "V {file} nejsou žádné hosty."
 #: crates/rolid-ui/src/app/session.rs:1092
 #: crates/rolid-ui/src/app/session.rs:1158
 #: crates/rolid-ui/src/app/vault_ui.rs:479
-msgid "Cannot save the profiles: {error}"
-msgstr "Profily nelze uložit: {error}"
+msgid "Cannot write the saved servers: {error}"
+msgstr "Uložené servery nelze zapsat: {error}"
 
 #: crates/rolid-ui/src/app/session.rs:951
 msgid "Saved as a server. Changes of ~/.ssh/config no longer change it."
 msgstr "Uloženo jako server. Změny ~/.ssh/config ho už nemění."
 
 #: crates/rolid-ui/src/app/session.rs:1013
-msgid "Profile saved."
-msgstr "Profil uložen."
+msgid "Server saved."
+msgstr "Server uložen."
 
 #: crates/rolid-ui/src/app/session.rs:1041
 msgid "Password saved (protected by the master password)."
 msgstr "Heslo uloženo (chráněno hlavním heslem)."
 
 #: crates/rolid-ui/src/app/session.rs:1051
-msgid "Profile saved, the saved password did not change (the master password was not entered)."
-msgstr "Profil uložen, uložené heslo se nezměnilo (hlavní heslo nebylo zadáno)."
+msgid "Server saved, the saved password did not change (the master password was not entered)."
+msgstr "Server uložen, uložené heslo se nezměnilo (hlavní heslo nebylo zadáno)."
 
 #: crates/rolid-ui/src/app/session.rs:1053
-msgid "Profile saved without a password (the master password was not entered)."
-msgstr "Profil uložen bez hesla (hlavní heslo nebylo zadáno)."
+msgid "Server saved without a password (the master password was not entered)."
+msgstr "Server uložen bez hesla (hlavní heslo nebylo zadáno)."
 
 #: crates/rolid-ui/src/app/session.rs:1067
 msgid "The password did not change (the master password was not entered)."
@@ -4806,8 +4806,8 @@ msgid "This server is the jump host of {servers}. Choose another way for them fi
 msgstr "Tento server je přestupním serverem pro {servers}. Nejdřív jim vyberte jinou cestu (Připojit přes)."
 
 #: crates/rolid-ui/src/app/session.rs:1166
-msgid "Profile deleted."
-msgstr "Profil smazán."
+msgid "Saved server deleted."
+msgstr "Uložený server smazán."
 
 #: crates/rolid-ui/src/app/session.rs:1229
 msgid "Login – {target}"
@@ -4815,7 +4815,7 @@ msgstr "Přihlášení – {target}"
 
 #: crates/rolid-ui/src/app/session.rs:1232
 msgid "The password was not accepted. Enter it again."
-msgstr "Heslo nebylo přijato. Zadej ho znovu."
+msgstr "Heslo nebylo přijato. Zadejte ho znovu."
 
 #: crates/rolid-ui/src/app/session.rs:1240
 msgid "The server asks (keyboard-interactive):"
@@ -4851,7 +4851,7 @@ msgstr "Zkopírovat i uložené heslo"
 
 #: crates/rolid-ui/src/app/session.rs:1350
 msgid "The password is still in the system keyring of an older version: move it first (Settings → Master password)."
-msgstr "Heslo je ještě v systémové klíčence ze starší verze: nejdřív ho přesuň (Nastavení → Hlavní heslo)."
+msgstr "Heslo je ještě v systémové klíčence ze starší verze: nejdřív ho přesuňte (Nastavení → Hlavní heslo)."
 
 #: crates/rolid-ui/src/app/session.rs:1352
 msgid "Needs the master password."
@@ -4943,7 +4943,7 @@ msgstr "Uložit heslo (chráněno hlavním heslem)"
 
 #: crates/rolid-ui/src/app/session.rs:1535
 msgid "The password is saved in an encrypted file. The first time you create a master password; after the application starts, you enter it once when a saved password is first used."
-msgstr "Heslo se uloží do šifrovaného souboru. Poprvé vytvoříš hlavní heslo, po startu aplikace ho zadáš jednou při prvním použití uloženého hesla."
+msgstr "Heslo se uloží do šifrovaného souboru. Poprvé vytvoříte hlavní heslo, po startu aplikace ho zadáte jednou při prvním použití uloženého hesla."
 
 #: crates/rolid-ui/src/app/session.rs:1542
 msgid "⚠ Production server (red stripe, stricter confirmations)"
@@ -4998,8 +4998,8 @@ msgid "Save as server"
 msgstr "Uložit jako server"
 
 #: crates/rolid-ui/src/app/session.rs:1622
-msgid "Save profile"
-msgstr "Uložit profil"
+msgid "Save server"
+msgstr "Uložit server"
 
 #: crates/rolid-ui/src/app/session.rs:1625
 msgid "Connect"
@@ -5434,7 +5434,7 @@ msgstr "Otevřít terminál"
 
 #: crates/rolid-ui/src/app/unpack_ui.rs:161
 msgid "Select an archive (zip, 7z, tar, tar.gz, tar.zst)."
-msgstr "Vyber archiv (zip, 7z, tar, tar.gz, tar.zst)."
+msgstr "Vyberte archiv (zip, 7z, tar, tar.gz, tar.zst)."
 
 #: crates/rolid-ui/src/app/unpack_ui.rs:210
 msgid "{what} ⇣ for testing"
@@ -5528,7 +5528,7 @@ msgstr "Soubory se rozbalí do dočasné složky na tomto počítači a nahrají
 
 #: crates/rolid-ui/src/app/unpack_ui.rs:519
 msgid "An archive cannot be written to – choose another target."
-msgstr "Do archivu nelze zapisovat – vyber jiný cíl."
+msgstr "Do archivu nelze zapisovat – vyberte jiný cíl."
 
 #: crates/rolid-ui/src/app/unpack_ui.rs:522
 msgid "Each archive into its own subfolder"
@@ -5545,7 +5545,7 @@ msgstr "{option}  ⚠ existující soubory se přepíší"
 
 #: crates/rolid-ui/src/app/unpack_ui.rs:556
 msgid "Choose what to do with existing files – nothing is preselected."
-msgstr "Vyber, co s existujícími soubory – nic není předvoleno."
+msgstr "Vyberte, co s existujícími soubory – nic není předvoleno."
 
 #: crates/rolid-ui/src/app/unpack_ui.rs:648
 msgid "Extract {archive}"
@@ -5641,7 +5641,7 @@ msgstr "Uložená hesla jsou teď chráněna novým hlavním heslem."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:396
 msgid "Wrong master password. Next attempt in {secs} s. The passwords are safe – you can try as many times as you like."
-msgstr "Nesprávné hlavní heslo. Další pokus za {secs} s. Hesla zůstávají v pořádku – zkoušet můžeš libovolněkrát."
+msgstr "Nesprávné hlavní heslo. Další pokus za {secs} s. Hesla zůstávají v pořádku – zkoušet můžete libovolněkrát."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:413
 msgid "Moving the passwords failed"
@@ -5662,11 +5662,11 @@ msgid "Passwords moved: {count}."
 msgstr "Přesunuto hesel: {count}."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:531
-msgid "{n} profile had no password in the keyring (you will enter it when connecting)."
-msgid_plural "{n} profiles had no password in the keyring (you will enter it when connecting)."
-msgstr[0] "V klíčence nebylo heslo u {n} profilu (zadáš ho při připojení)."
-msgstr[1] "V klíčence nebylo heslo u {n} profilů (zadáš ho při připojení)."
-msgstr[2] "V klíčence nebylo heslo u {n} profilů (zadáš ho při připojení)."
+msgid "{n} saved server had no password in the keyring (you will enter it when connecting)."
+msgid_plural "{n} saved servers had no password in the keyring (you will enter it when connecting)."
+msgstr[0] "{n} uložený server neměl heslo v klíčence (zadáte ho při připojení)."
+msgstr[1] "{n} uložené servery neměly heslo v klíčence (zadáte ho při připojení)."
+msgstr[2] "{n} uložených serverů nemělo heslo v klíčence (zadáte ho při připojení)."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:539
 msgid "{n} password could not be read – it stayed in the keyring: {errors}"
@@ -5676,11 +5676,11 @@ msgstr[1] "Nepodařilo se přečíst {n} hesla – zůstala v klíčence: {error
 msgstr[2] "Nepodařilo se přečíst {n} hesel – zůstala v klíčence: {errors}"
 
 #: crates/rolid-ui/src/app/vault_ui.rs:548
-msgid "{n} password is in the new storage already, but could not be deleted from the keyring – delete it by hand (service “rolidscp”)."
-msgid_plural "{n} passwords are in the new storage already, but could not be deleted from the keyring – delete them by hand (service “rolidscp”)."
-msgstr[0] "{n} heslo je už v novém úložišti, ale z klíčenky ho nešlo smazat – smaž ho ručně (služba „rolidscp“)."
-msgstr[1] "{n} hesla jsou už v novém úložišti, ale z klíčenky je nešlo smazat – smaž je ručně (služba „rolidscp“)."
-msgstr[2] "{n} hesel je už v novém úložišti, ale z klíčenky je nešlo smazat – smaž je ručně (služba „rolidscp“)."
+msgid "{n} password is in the saved passwords already, but could not be deleted from the keyring – delete it by hand (service “rolidscp”)."
+msgid_plural "{n} passwords are in the saved passwords already, but could not be deleted from the keyring – delete them by hand (service “rolidscp”)."
+msgstr[0] "{n} heslo už je v uložených heslech, ale z klíčenky ho nešlo smazat – smažte ho ručně (služba „rolidscp“)."
+msgstr[1] "{n} hesla už jsou v uložených heslech, ale z klíčenky je nešlo smazat – smažte je ručně (služba „rolidscp“)."
+msgstr[2] "{n} hesel už je v uložených heslech, ale z klíčenky je nešlo smazat – smažte je ručně (služba „rolidscp“)."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:554
 msgid "Passwords moved from the keyring"
@@ -5695,11 +5695,11 @@ msgid "Saved passwords deleted"
 msgstr "Uložená hesla smazána"
 
 #: crates/rolid-ui/src/app/vault_ui.rs:576
-msgid "The password file is deleted, {n} profile is left without a saved password. The next time you save a password, you will create a new master password."
-msgid_plural "The password file is deleted, {n} profiles are left without a saved password. The next time you save a password, you will create a new master password."
-msgstr[0] "Soubor s hesly je smazaný, {n} profil zůstal bez uloženého hesla. Při dalším uložení hesla vytvoříš nové hlavní heslo."
-msgstr[1] "Soubor s hesly je smazaný, {n} profily zůstaly bez uloženého hesla. Při dalším uložení hesla vytvoříš nové hlavní heslo."
-msgstr[2] "Soubor s hesly je smazaný, {n} profilů zůstalo bez uloženého hesla. Při dalším uložení hesla vytvoříš nové hlavní heslo."
+msgid "The saved passwords are deleted, {n} saved server is left without a saved password. The next time you save a password, you will create a new master password."
+msgid_plural "The saved passwords are deleted, {n} saved servers are left without a saved password. The next time you save a password, you will create a new master password."
+msgstr[0] "Uložená hesla jsou smazána, {n} uložený server zůstal bez uloženého hesla. Až příště uložíte heslo, vytvoříte nové hlavní heslo."
+msgstr[1] "Uložená hesla jsou smazána, {n} uložené servery zůstaly bez uloženého hesla. Až příště uložíte heslo, vytvoříte nové hlavní heslo."
+msgstr[2] "Uložená hesla jsou smazána, {n} uložených serverů zůstalo bez uloženého hesla. Až příště uložíte heslo, vytvoříte nové hlavní heslo."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:601
 msgid "🔑 Create master password"
@@ -5735,8 +5735,8 @@ msgid "Master password again:"
 msgstr "Hlavní heslo znovu:"
 
 #: crates/rolid-ui/src/app/vault_ui.rs:640
-msgid "A forgotten master password cannot be recovered. It is not stored anywhere and nobody can find it out or reset it. If you forget it, the saved server passwords will be lost (the server profiles stay, you will enter the passwords again)."
-msgstr "Zapomenuté hlavní heslo nejde obnovit. Nikde se neukládá a nikdo ho neumí zjistit ani resetovat. Když ho zapomeneš, uložená hesla k serverům budou ztracena (profily serverů zůstanou, hesla zadáš znovu)."
+msgid "A forgotten master password cannot be recovered. It is not stored anywhere and nobody can find it out or reset it. If you forget it, the saved server passwords will be lost (the saved servers stay, you will enter the passwords again)."
+msgstr "Zapomenuté hlavní heslo nejde obnovit. Nikde se neukládá a nikdo ho nemůže zjistit ani vynulovat. Když ho zapomenete, uložená hesla k serverům se ztratí (uložené servery zůstanou, hesla zadáte znovu)."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:647
 msgid "I understand that the master password cannot be recovered."
@@ -5762,7 +5762,7 @@ msgstr "Ověřuji…"
 #: crates/rolid-ui/src/app/vault_ui.rs:692
 #: crates/rolid-ui/src/app/vault_ui.rs:743
 msgid "Wait {secs} s…"
-msgstr "Počkej {secs} s…"
+msgstr "Počkejte {secs} s…"
 
 #: crates/rolid-ui/src/app/vault_ui.rs:695
 msgid "Unlock"
@@ -5797,8 +5797,8 @@ msgid "Change"
 msgstr "Změnit"
 
 #: crates/rolid-ui/src/app/vault_ui.rs:769
-msgid "A forgotten master password cannot be recovered. But you can delete the file with the saved passwords and start again: the server profiles stay, only without saved passwords – you will enter them again when connecting. Then you will create a new master password."
-msgstr "Zapomenuté hlavní heslo nejde obnovit. Můžeš ale smazat soubor s uloženými hesly a začít znovu: profily serverů zůstanou, jen bez uložených hesel – zadáš je znovu při připojení. Potom vytvoříš nové hlavní heslo."
+msgid "A forgotten master password cannot be recovered. But you can delete the file with the saved passwords and start again: the saved servers stay, only without saved passwords – you will enter them again when connecting. Then you will create a new master password."
+msgstr "Zapomenuté hlavní heslo nejde obnovit. Můžete ale smazat soubor s uloženými hesly a začít znovu: uložené servery zůstanou, jen bez uložených hesel – zadáte je znovu při připojení. Pak vytvoříte nové hlavní heslo."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:776
 msgid "Delete saved passwords"
@@ -5817,7 +5817,7 @@ msgstr "Z klíčenky se hesla smažou, až budou bezpečně zapsaná a ověřen�
 
 #: crates/rolid-ui/src/app/vault_ui.rs:815
 msgid "If you decline, the passwords stay in the keyring and everything works as before. You will be reminded at most once a day."
-msgstr "Když odmítneš, hesla zůstanou v klíčence a vše funguje jako dosud. Nabídka se připomene nejvýš jednou denně."
+msgstr "Když odmítnete, hesla zůstanou v klíčence a vše funguje jako dosud. Nabídka se připomene nejvýš jednou denně."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:825
 msgid "The passwords from the keyring will be moved under the master password."
@@ -6283,8 +6283,8 @@ msgid "Enter a line number, a percentage or an offset."
 msgstr "Zadejte číslo řádku, procenta nebo pozici."
 
 #: crates/rolid-ui/src/app.rs:534
-msgid "Cannot load the profiles: {error}"
-msgstr "Profily nelze načíst: {error}"
+msgid "Cannot read the saved servers: {error}"
+msgstr "Uložené servery nelze načíst: {error}"
 
 #: crates/rolid-ui/src/app.rs:541
 msgid "Cannot load the workspace: {error}"
@@ -6300,8 +6300,8 @@ msgid "System font: {error}. The built-in {font} is used."
 msgstr "Systémové písmo: {error}. Používá se vestavěné {font}."
 
 #: crates/rolid-ui/src/app.rs:1146
-msgid "{error}. On a production server overwriting is not repeated by itself after an outage: check the state and press “Try again”."
-msgstr "{error}. Na produkčním serveru se přepis po výpadku sám neopakuje – zkontroluj stav a dej „Zkusit znovu“."
+msgid "{error}. On a production server overwriting is not repeated by itself after a lost connection: check the state and press “Try again”."
+msgstr "{error}. Na produkčním serveru se přepisování po ztrátě spojení samo neopakuje: zkontrolujte stav a stiskněte „Zkusit znovu“."
 
 #: crates/rolid-ui/src/app.rs:1162
 msgid "{title}: {error}. The source stayed where it was."
@@ -6333,9 +6333,9 @@ msgstr "⚡ čeká na obnovení spojení (pokus {n}/{max})"
 #: crates/rolid-ui/src/app.rs:1641
 msgid "{n} unfinished transfer (.filepart) in the target was not resumed: it cannot be confirmed that it belongs to the same source file (path, size, time). It was left untouched. To start over, copy again with “Overwrite”."
 msgid_plural "{n} unfinished transfers (.filepart) in the target were not resumed: it cannot be confirmed that they belong to the same source files (path, size, time). They were left untouched. To start over, copy again with “Overwrite”."
-msgstr[0] "{n} nedokončený přenos (.filepart) v cíli nebyl navázán: nelze potvrdit, že patří ke stejnému zdrojovému souboru (cesta, velikost, čas). Zůstal nedotčený. Pro nový začátek kopíruj znovu s volbou „Přepsat“."
-msgstr[1] "{n} nedokončené přenosy (.filepart) v cíli nebyly navázány: nelze potvrdit, že patří ke stejným zdrojovým souborům (cesta, velikost, čas). Zůstaly nedotčené. Pro nový začátek kopíruj znovu s volbou „Přepsat“."
-msgstr[2] "{n} nedokončených přenosů (.filepart) v cíli nebylo navázáno: nelze potvrdit, že patří ke stejným zdrojovým souborům (cesta, velikost, čas). Zůstaly nedotčené. Pro nový začátek kopíruj znovu s volbou „Přepsat“."
+msgstr[0] "{n} nedokončený přenos (.filepart) v cíli nebyl navázán: nelze potvrdit, že patří ke stejnému zdrojovému souboru (cesta, velikost, čas). Zůstal nedotčený. Pro nový začátek kopírujte znovu s volbou „Přepsat“."
+msgstr[1] "{n} nedokončené přenosy (.filepart) v cíli nebyly navázány: nelze potvrdit, že patří ke stejným zdrojovým souborům (cesta, velikost, čas). Zůstaly nedotčené. Pro nový začátek kopírujte znovu s volbou „Přepsat“."
+msgstr[2] "{n} nedokončených přenosů (.filepart) v cíli nebylo navázáno: nelze potvrdit, že patří ke stejným zdrojovým souborům (cesta, velikost, čas). Zůstaly nedotčené. Pro nový začátek kopírujte znovu s volbou „Přepsat“."
 
 #: crates/rolid-ui/src/app.rs:1647
 #: crates/rolid-ui/src/app.rs:3080
@@ -6512,7 +6512,7 @@ msgstr "🔓 Hesla odemčena"
 
 #: crates/rolid-ui/src/app.rs:2683
 msgid "Saved passwords are unlocked. Click to lock them."
-msgstr "Uložená hesla jsou odemčená. Kliknutím zamkneš."
+msgstr "Uložená hesla jsou odemčená. Kliknutím je zamknete."
 
 #: crates/rolid-ui/src/app.rs:2686
 msgid "🔒 Passwords locked"
@@ -6520,7 +6520,7 @@ msgstr "🔒 Hesla zamčena"
 
 #: crates/rolid-ui/src/app.rs:2686
 msgid "Saved passwords are locked. Click to unlock them."
-msgstr "Uložená hesla jsou zamčená. Kliknutím odemkneš."
+msgstr "Uložená hesla jsou zamčená. Kliknutím je odemknete."
 
 #: crates/rolid-ui/src/app.rs:2729
 msgid "About and supporting the project"
@@ -6612,9 +6612,9 @@ msgstr "Smazat na produkci"
 #: crates/rolid-ui/src/app.rs:3074
 msgid "⚠ The copy of {n} file differs from the source (checksum): the source was NOT deleted. Check the copy in the target."
 msgid_plural "⚠ The copies of {n} files differ from the source (checksum): the sources were NOT deleted. Check the copies in the target."
-msgstr[0] "⚠ Kopie {n} souboru se liší od zdroje (kontrolní součet): zdroj NEBYL smazán. Zkontroluj kopii v cíli."
-msgstr[1] "⚠ Kopie {n} souborů se liší od zdrojů (kontrolní součet): zdroje NEBYLY smazány. Zkontroluj kopie v cíli."
-msgstr[2] "⚠ Kopie {n} souborů se liší od zdrojů (kontrolní součet): zdroje NEBYLY smazány. Zkontroluj kopie v cíli."
+msgstr[0] "⚠ Kopie {n} souboru se liší od zdroje (kontrolní součet): zdroj NEBYL smazán. Zkontrolujte kopii v cíli."
+msgstr[1] "⚠ Kopie {n} souborů se liší od zdrojů (kontrolní součet): zdroje NEBYLY smazány. Zkontrolujte kopie v cíli."
+msgstr[2] "⚠ Kopie {n} souborů se liší od zdrojů (kontrolní součet): zdroje NEBYLY smazány. Zkontrolujte kopie v cíli."
 
 #: crates/rolid-ui/src/app.rs:3084
 msgid "{n} file changed in the source while it was being moved (size or modification time): it stayed in the source, the target may hold an older version."
@@ -6652,7 +6652,7 @@ msgstr "{choice}  ⚠ existující soubory se přepíší"
 
 #: crates/rolid-ui/src/app.rs:3158
 msgid "Choose what to do with existing files: nothing is preselected."
-msgstr "Vyber, co s existujícími soubory – nic není předvoleno."
+msgstr "Vyberte, co s existujícími soubory – nic není předvoleno."
 
 #: crates/rolid-ui/src/app.rs:3197
 msgid "cannot be moved to the trash: the disk {disk} has no trash this program may use ({why}). Nothing was deleted; Shift+F8 deletes permanently."
@@ -6680,7 +6680,7 @@ msgstr "neomezeno"
 
 #: crates/rolid-ui/src/app.rs:3445
 msgid "Exact value (drag, or double-click and type)"
-msgstr "Přesná hodnota (táhni nebo dvojklik a napiš)"
+msgstr "Přesná hodnota (táhněte, nebo dvakrát klikněte a napište)"
 
 #: crates/rolid-ui/src/archive_fs.rs:25
 msgid "The archive is open read-only – it cannot be written to."
@@ -6789,7 +6789,7 @@ msgstr "V archivu nejde přejmenovávat: archiv je jen pro čtení."
 
 #: crates/rolid-ui/src/pane/inline.rs:57
 msgid "Cannot rename in search results: open the folder with the file (Enter) and rename it there."
-msgstr "Ve výsledcích hledání nejde přejmenovávat: otevři složku se souborem (Enter) a přejmenuj ho tam."
+msgstr "Ve výsledcích hledání nejde přejmenovávat: otevřete složku se souborem (Enter) a přejmenujte ho tam."
 
 #: crates/rolid-ui/src/pane/inline.rs:63
 msgid "The cursor is not on a file or folder."

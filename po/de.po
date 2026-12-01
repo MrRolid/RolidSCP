@@ -347,8 +347,8 @@ msgid "File with saved passwords: {error}"
 msgstr "Datei mit gespeicherten Passwörtern: {error}"
 
 #: crates/rolid-config/src/vault.rs:108
-msgid "The saved passwords were given a new master password in another window of the program. Lock them and unlock them again with the new one; the change made here was not saved."
-msgstr "Die gespeicherten Passwörter haben in einem anderen Fenster des Programms ein neues Master-Passwort erhalten. Sperren Sie sie und entsperren Sie sie mit dem neuen wieder; die hier vorgenommene Änderung wurde nicht gespeichert."
+msgid "The saved passwords were given a new master password in another running copy of the program. Lock them and unlock them again with the new one; the change made here was not saved."
+msgstr "Die gespeicherten Passwörter haben in einer anderen laufenden Kopie des Programms ein neues Master-Passwort erhalten. Sperren Sie sie und entsperren Sie sie erneut mit dem neuen; die hier vorgenommene Änderung wurde nicht gespeichert."
 
 #: crates/rolid-config/src/vault.rs:144
 msgid "Argon2 parameters: {error}"
@@ -368,8 +368,8 @@ msgid "extra data"
 msgstr "überzählige Daten"
 
 #: crates/rolid-config/src/vault.rs:224
-msgid "it is not a RolidSCP password file"
-msgstr "keine RolidSCP-Passwortdatei"
+msgid "it is not a RolidSCP file of saved passwords"
+msgstr "es ist keine RolidSCP-Datei mit gespeicherten Passwörtern"
 
 #: crates/rolid-config/src/vault.rs:227
 msgid "the file is truncated"
@@ -995,16 +995,16 @@ msgid "Connection lost – reconnecting (attempt {attempt} in {secs} s)"
 msgstr "Verbindung verloren – neuer Verbindungsversuch ({attempt}) in {secs} s"
 
 #: crates/rolid-ssh/src/link.rs:163
-msgid "Unlock the saved passwords to restore the connection"
-msgstr "Zum Wiederherstellen der Verbindung die gespeicherten Passwörter entsperren"
+msgid "Unlock the saved passwords for the reconnection"
+msgstr "Entsperren Sie die gespeicherten Passwörter für die Wiederverbindung"
 
 #: crates/rolid-ssh/src/link.rs:166
-msgid "Enter the login details to restore the connection"
-msgstr "Zum Wiederherstellen der Verbindung die Anmeldedaten eingeben"
+msgid "Enter the login details for the reconnection"
+msgstr "Geben Sie die Anmeldedaten für die Wiederverbindung ein"
 
 #: crates/rolid-ssh/src/link.rs:169
-msgid "The connection cannot be restored: the server key needs to be verified"
-msgstr "Die Verbindung kann nicht wiederhergestellt werden: Der Serverschlüssel muss überprüft werden"
+msgid "The reconnection needs the server key to be verified"
+msgstr "Für die Wiederverbindung muss der Serverschlüssel überprüft werden"
 
 #: crates/rolid-ssh/src/link.rs:171
 msgid "Disconnected (reconnecting stopped)"
@@ -2408,8 +2408,8 @@ msgid "These items were not transferred, the rest of the transfer finished:"
 msgstr "Diese Elemente wurden nicht übertragen, der Rest der Übertragung ist abgeschlossen:"
 
 #: crates/rolid-ui/src/app/edit_ui.rs:35
-msgid "The connection to the server was interrupted – it will be uploaded once it is restored"
-msgstr "Die Verbindung zum Server wurde unterbrochen – wird nach der Wiederherstellung hochgeladen"
+msgid "The connection to the server was interrupted – it will be uploaded after the reconnection"
+msgstr "Die Verbindung zum Server wurde unterbrochen – es wird nach der Wiederverbindung hochgeladen"
 
 #: crates/rolid-ui/src/app/edit_ui.rs:62
 msgid "downloading…"
@@ -2523,10 +2523,10 @@ msgid "changed – waiting for the decision about uploading"
 msgstr "geändert – wartet auf die Entscheidung über das Hochladen"
 
 #: crates/rolid-ui/src/app/edit_ui.rs:1153
-msgid "The upload did not succeed even after {n} restored connection – try “Upload again”"
-msgid_plural "The upload did not succeed even after {n} restored connections – try “Upload again”"
-msgstr[0] "Das Hochladen ist auch nach {n} wiederhergestellten Verbindung nicht gelungen – „Erneut hochladen“ versuchen"
-msgstr[1] "Das Hochladen ist auch nach {n} wiederhergestellten Verbindungen nicht gelungen – „Erneut hochladen“ versuchen"
+msgid "The upload did not succeed even after {n} reconnection – try “Upload again”"
+msgid_plural "The upload did not succeed even after {n} reconnections – try “Upload again”"
+msgstr[0] "Das Hochladen gelang auch nach {n} Wiederverbindung nicht – versuchen Sie „Erneut hochladen“"
+msgstr[1] "Das Hochladen gelang auch nach {n} Wiederverbindungen nicht – versuchen Sie „Erneut hochladen“"
 
 #: crates/rolid-ui/src/app/edit_ui.rs:1257
 msgid "Quitting canceled: the edit could not be uploaded (see Edited files)."
@@ -2850,8 +2850,8 @@ msgid "Unlock…"
 msgstr "Entsperren…"
 
 #: crates/rolid-ui/src/app/link_ui.rs:459
-msgid "The saved password is needed to restore the connection."
-msgstr "Zum Wiederherstellen der Verbindung wird das gespeicherte Passwort benötigt."
+msgid "The saved password is needed for the reconnection."
+msgstr "Für die Wiederverbindung wird das gespeicherte Passwort benötigt."
 
 #: crates/rolid-ui/src/app/link_ui.rs:469
 msgid "Enter credentials…"
@@ -4027,7 +4027,7 @@ msgid "(name)"
 msgstr "(Name)"
 
 #: crates/rolid-ui/src/app/places.rs:147
-#: crates/rolid-ui/src/app/proxy_ui.rs:204
+#: crates/rolid-ui/src/app/proxy_ui.rs:211
 #: crates/rolid-ui/src/app/settings_ui.rs:641
 msgid "Save"
 msgstr "Speichern"
@@ -4228,77 +4228,77 @@ msgstr "Bestätigen Sie die Warnung zum Passwort für den HTTP-Proxy oder wähle
 msgid "Proxy:"
 msgstr "Proxy:"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:131
+#: crates/rolid-ui/src/app/proxy_ui.rs:130
 msgid "no proxy"
 msgstr "kein Proxy"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:132
+#: crates/rolid-ui/src/app/proxy_ui.rs:131
 msgid "SOCKS5 or HTTP proxy"
 msgstr "SOCKS5- oder HTTP-Proxy"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:135
+#: crates/rolid-ui/src/app/proxy_ui.rs:142
 msgid "The connection to the server (or to the first jump host) goes through this proxy. The proxy resolves the server's name, so names only its network knows work too. The environment variables ALL_PROXY and https_proxy are not used. A proxy cannot be used together with a proxy command."
 msgstr "Die Verbindung zum Server (oder zum ersten Sprungserver) geht über diesen Proxy. Der Proxy löst den Namen des Servers auf, daher funktionieren auch Namen, die nur sein Netz kennt. Die Umgebungsvariablen ALL_PROXY und https_proxy werden nicht verwendet. Ein Proxy kann nicht zusammen mit einem Proxy-Befehl verwendet werden."
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:150
+#: crates/rolid-ui/src/app/proxy_ui.rs:157
 msgid "Proxy address:"
 msgstr "Proxy-Adresse:"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:152
+#: crates/rolid-ui/src/app/proxy_ui.rs:159
 msgid "e.g. proxy.example.net"
 msgstr "z. B. proxy.example.net"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:153
+#: crates/rolid-ui/src/app/proxy_ui.rs:160
 msgid "port"
 msgstr "Port"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:157
+#: crates/rolid-ui/src/app/proxy_ui.rs:164
 msgid "Proxy user:"
 msgstr "Proxy-Benutzer:"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:158
+#: crates/rolid-ui/src/app/proxy_ui.rs:165
 #: crates/rolid-ui/src/app/search.rs:304
 #: crates/rolid-ui/src/app/session.rs:1415
 msgid "optional"
 msgstr "optional"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:161
+#: crates/rolid-ui/src/app/proxy_ui.rs:168
 msgid "Proxy password:"
 msgstr "Proxy-Passwort:"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:163
+#: crates/rolid-ui/src/app/proxy_ui.rs:170
 msgid "saved (type to change)"
 msgstr "gespeichert (zum Ändern tippen)"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:163
+#: crates/rolid-ui/src/app/proxy_ui.rs:170
 msgid "saved with the server"
 msgstr "wird mit dem Server gespeichert"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:165
+#: crates/rolid-ui/src/app/proxy_ui.rs:172
 msgid "The proxy password is kept only in the saved passwords, protected by the master password."
 msgstr "Das Proxy-Passwort liegt nur bei den gespeicherten Passwörtern, geschützt durch das Master-Passwort."
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:174
+#: crates/rolid-ui/src/app/proxy_ui.rs:181
 msgid "⚠ The user name and password go to the HTTP proxy unencrypted: anyone on the network between this computer and the proxy can read them. Use it only in a network you trust."
 msgstr "⚠ Benutzername und Passwort gehen unverschlüsselt an den HTTP-Proxy: Jeder im Netz zwischen diesem Rechner und dem Proxy kann sie lesen. Verwenden Sie ihn nur in einem vertrauenswürdigen Netz."
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:177
+#: crates/rolid-ui/src/app/proxy_ui.rs:184
 msgid "I understand, send the password to the HTTP proxy"
 msgstr "Verstanden, Passwort an den HTTP-Proxy senden"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:197
+#: crates/rolid-ui/src/app/proxy_ui.rs:204
 msgid "Default proxy"
 msgstr "Standard-Proxy"
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:198
+#: crates/rolid-ui/src/app/proxy_ui.rs:205
 msgid "Saved servers whose proxy is “the default of Settings” and quick connections go through this proxy."
 msgstr "Gespeicherte Server mit dem Proxy „der Standard aus den Einstellungen“ und Schnellverbindungen gehen über diesen Proxy."
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:252
+#: crates/rolid-ui/src/app/proxy_ui.rs:259
 msgid "The proxy password will be saved protected by the master password."
 msgstr "Das Proxy-Passwort wird durch das Master-Passwort geschützt gespeichert."
 
-#: crates/rolid-ui/src/app/proxy_ui.rs:257
+#: crates/rolid-ui/src/app/proxy_ui.rs:264
 #: crates/rolid-ui/src/app/session.rs:1114
 #: crates/rolid-ui/src/app/vault_ui.rs:243
 msgid "Cannot save the password: {error}"
@@ -4713,28 +4713,28 @@ msgstr "In {file} gibt es keine Hosts."
 #: crates/rolid-ui/src/app/session.rs:1092
 #: crates/rolid-ui/src/app/session.rs:1158
 #: crates/rolid-ui/src/app/vault_ui.rs:479
-msgid "Cannot save the profiles: {error}"
-msgstr "Die Profile können nicht gespeichert werden: {error}"
+msgid "Cannot write the saved servers: {error}"
+msgstr "Die gespeicherten Server können nicht geschrieben werden: {error}"
 
 #: crates/rolid-ui/src/app/session.rs:951
 msgid "Saved as a server. Changes of ~/.ssh/config no longer change it."
 msgstr "Als Server gespeichert. Änderungen an ~/.ssh/config ändern ihn nicht mehr."
 
 #: crates/rolid-ui/src/app/session.rs:1013
-msgid "Profile saved."
-msgstr "Profil gespeichert."
+msgid "Server saved."
+msgstr "Server gespeichert."
 
 #: crates/rolid-ui/src/app/session.rs:1041
 msgid "Password saved (protected by the master password)."
 msgstr "Passwort gespeichert (durch das Master-Passwort geschützt)."
 
 #: crates/rolid-ui/src/app/session.rs:1051
-msgid "Profile saved, the saved password did not change (the master password was not entered)."
-msgstr "Profil gespeichert, das gespeicherte Passwort wurde nicht geändert (das Master-Passwort wurde nicht eingegeben)."
+msgid "Server saved, the saved password did not change (the master password was not entered)."
+msgstr "Server gespeichert, das gespeicherte Passwort wurde nicht geändert (das Master-Passwort wurde nicht eingegeben)."
 
 #: crates/rolid-ui/src/app/session.rs:1053
-msgid "Profile saved without a password (the master password was not entered)."
-msgstr "Profil ohne Passwort gespeichert (das Master-Passwort wurde nicht eingegeben)."
+msgid "Server saved without a password (the master password was not entered)."
+msgstr "Server ohne Passwort gespeichert (das Master-Passwort wurde nicht eingegeben)."
 
 #: crates/rolid-ui/src/app/session.rs:1067
 msgid "The password did not change (the master password was not entered)."
@@ -4769,8 +4769,8 @@ msgid "This server is the jump host of {servers}. Choose another way for them fi
 msgstr "Dieser Server ist der Sprungserver von {servers}. Wählen Sie für sie zuerst einen anderen Weg (Verbinden über)."
 
 #: crates/rolid-ui/src/app/session.rs:1166
-msgid "Profile deleted."
-msgstr "Profil gelöscht."
+msgid "Saved server deleted."
+msgstr "Gespeicherter Server gelöscht."
 
 #: crates/rolid-ui/src/app/session.rs:1229
 msgid "Login – {target}"
@@ -4961,8 +4961,8 @@ msgid "Save as server"
 msgstr "Als Server speichern"
 
 #: crates/rolid-ui/src/app/session.rs:1622
-msgid "Save profile"
-msgstr "Profil speichern"
+msgid "Save server"
+msgstr "Server speichern"
 
 #: crates/rolid-ui/src/app/session.rs:1625
 msgid "Connect"
@@ -5617,10 +5617,10 @@ msgid "Passwords moved: {count}."
 msgstr "Übernommene Passwörter: {count}."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:531
-msgid "{n} profile had no password in the keyring (you will enter it when connecting)."
-msgid_plural "{n} profiles had no password in the keyring (you will enter it when connecting)."
-msgstr[0] "{n} Profil hatte kein Passwort im Schlüsselbund (es wird beim Verbinden eingegeben)."
-msgstr[1] "{n} Profile hatten kein Passwort im Schlüsselbund (es wird beim Verbinden eingegeben)."
+msgid "{n} saved server had no password in the keyring (you will enter it when connecting)."
+msgid_plural "{n} saved servers had no password in the keyring (you will enter it when connecting)."
+msgstr[0] "{n} gespeicherter Server hatte kein Passwort im Schlüsselbund (Sie geben es beim Verbinden ein)."
+msgstr[1] "{n} gespeicherte Server hatten kein Passwort im Schlüsselbund (Sie geben es beim Verbinden ein)."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:539
 msgid "{n} password could not be read – it stayed in the keyring: {errors}"
@@ -5629,10 +5629,10 @@ msgstr[0] "{n} Passwort konnte nicht gelesen werden – es ist im Schlüsselbund
 msgstr[1] "{n} Passwörter konnten nicht gelesen werden – sie sind im Schlüsselbund geblieben: {errors}"
 
 #: crates/rolid-ui/src/app/vault_ui.rs:548
-msgid "{n} password is in the new storage already, but could not be deleted from the keyring – delete it by hand (service “rolidscp”)."
-msgid_plural "{n} passwords are in the new storage already, but could not be deleted from the keyring – delete them by hand (service “rolidscp”)."
-msgstr[0] "{n} Passwort ist bereits im neuen Speicher, konnte aber nicht aus dem Schlüsselbund gelöscht werden – bitte manuell löschen (Dienst „rolidscp“)."
-msgstr[1] "{n} Passwörter sind bereits im neuen Speicher, konnten aber nicht aus dem Schlüsselbund gelöscht werden – bitte manuell löschen (Dienst „rolidscp“)."
+msgid "{n} password is in the saved passwords already, but could not be deleted from the keyring – delete it by hand (service “rolidscp”)."
+msgid_plural "{n} passwords are in the saved passwords already, but could not be deleted from the keyring – delete them by hand (service “rolidscp”)."
+msgstr[0] "{n} Passwort ist bereits bei den gespeicherten Passwörtern, konnte aber nicht aus dem Schlüsselbund gelöscht werden – löschen Sie es von Hand (Dienst „rolidscp“)."
+msgstr[1] "{n} Passwörter sind bereits bei den gespeicherten Passwörtern, konnten aber nicht aus dem Schlüsselbund gelöscht werden – löschen Sie sie von Hand (Dienst „rolidscp“)."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:554
 msgid "Passwords moved from the keyring"
@@ -5647,10 +5647,10 @@ msgid "Saved passwords deleted"
 msgstr "Gespeicherte Passwörter gelöscht"
 
 #: crates/rolid-ui/src/app/vault_ui.rs:576
-msgid "The password file is deleted, {n} profile is left without a saved password. The next time you save a password, you will create a new master password."
-msgid_plural "The password file is deleted, {n} profiles are left without a saved password. The next time you save a password, you will create a new master password."
-msgstr[0] "Die Passwortdatei ist gelöscht, {n} Profil ist ohne gespeichertes Passwort. Beim nächsten Speichern eines Passworts wird ein neues Master-Passwort erstellt."
-msgstr[1] "Die Passwortdatei ist gelöscht, {n} Profile sind ohne gespeichertes Passwort. Beim nächsten Speichern eines Passworts wird ein neues Master-Passwort erstellt."
+msgid "The saved passwords are deleted, {n} saved server is left without a saved password. The next time you save a password, you will create a new master password."
+msgid_plural "The saved passwords are deleted, {n} saved servers are left without a saved password. The next time you save a password, you will create a new master password."
+msgstr[0] "Die gespeicherten Passwörter sind gelöscht, {n} gespeicherter Server ist ohne gespeichertes Passwort. Wenn Sie das nächste Mal ein Passwort speichern, legen Sie ein neues Master-Passwort an."
+msgstr[1] "Die gespeicherten Passwörter sind gelöscht, {n} gespeicherte Server sind ohne gespeichertes Passwort. Wenn Sie das nächste Mal ein Passwort speichern, legen Sie ein neues Master-Passwort an."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:601
 msgid "🔑 Create master password"
@@ -5686,8 +5686,8 @@ msgid "Master password again:"
 msgstr "Master-Passwort wiederholen:"
 
 #: crates/rolid-ui/src/app/vault_ui.rs:640
-msgid "A forgotten master password cannot be recovered. It is not stored anywhere and nobody can find it out or reset it. If you forget it, the saved server passwords will be lost (the server profiles stay, you will enter the passwords again)."
-msgstr "Ein vergessenes Master-Passwort kann nicht wiederhergestellt werden. Es wird nirgends gespeichert, und niemand kann es ermitteln oder zurücksetzen. Wird es vergessen, gehen die gespeicherten Serverpasswörter verloren (die Serverprofile bleiben, die Passwörter müssen neu eingegeben werden)."
+msgid "A forgotten master password cannot be recovered. It is not stored anywhere and nobody can find it out or reset it. If you forget it, the saved server passwords will be lost (the saved servers stay, you will enter the passwords again)."
+msgstr "Ein vergessenes Master-Passwort lässt sich nicht wiederherstellen. Es wird nirgends gespeichert, und niemand kann es herausfinden oder zurücksetzen. Wenn Sie es vergessen, gehen die gespeicherten Serverpasswörter verloren (die gespeicherten Server bleiben, Sie geben die Passwörter erneut ein)."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:647
 msgid "I understand that the master password cannot be recovered."
@@ -5748,8 +5748,8 @@ msgid "Change"
 msgstr "Ändern"
 
 #: crates/rolid-ui/src/app/vault_ui.rs:769
-msgid "A forgotten master password cannot be recovered. But you can delete the file with the saved passwords and start again: the server profiles stay, only without saved passwords – you will enter them again when connecting. Then you will create a new master password."
-msgstr "Ein vergessenes Master-Passwort kann nicht wiederhergestellt werden. Die Datei mit den gespeicherten Passwörtern kann aber gelöscht und neu begonnen werden: Die Serverprofile bleiben, nur ohne gespeicherte Passwörter – diese werden beim Verbinden erneut eingegeben. Danach wird ein neues Master-Passwort erstellt."
+msgid "A forgotten master password cannot be recovered. But you can delete the file with the saved passwords and start again: the saved servers stay, only without saved passwords – you will enter them again when connecting. Then you will create a new master password."
+msgstr "Ein vergessenes Master-Passwort lässt sich nicht wiederherstellen. Sie können aber die Datei mit den gespeicherten Passwörtern löschen und neu beginnen: Die gespeicherten Server bleiben, nur ohne gespeicherte Passwörter – Sie geben sie beim Verbinden erneut ein. Danach legen Sie ein neues Master-Passwort an."
 
 #: crates/rolid-ui/src/app/vault_ui.rs:776
 msgid "Delete saved passwords"
@@ -6233,8 +6233,8 @@ msgid "Enter a line number, a percentage or an offset."
 msgstr "Geben Sie eine Zeilennummer, einen Prozentsatz oder eine Position ein."
 
 #: crates/rolid-ui/src/app.rs:534
-msgid "Cannot load the profiles: {error}"
-msgstr "Die Profile können nicht geladen werden: {error}"
+msgid "Cannot read the saved servers: {error}"
+msgstr "Die gespeicherten Server können nicht gelesen werden: {error}"
 
 #: crates/rolid-ui/src/app.rs:541
 msgid "Cannot load the workspace: {error}"
@@ -6250,8 +6250,8 @@ msgid "System font: {error}. The built-in {font} is used."
 msgstr "Systemschrift: {error}. Die integrierte {font} wird verwendet."
 
 #: crates/rolid-ui/src/app.rs:1146
-msgid "{error}. On a production server overwriting is not repeated by itself after an outage: check the state and press “Try again”."
-msgstr "{error}. Auf einem Produktionsserver wird das Überschreiben nach einem Ausfall nicht von selbst wiederholt: Zustand prüfen und „Erneut versuchen“ drücken."
+msgid "{error}. On a production server overwriting is not repeated by itself after a lost connection: check the state and press “Try again”."
+msgstr "{error}. Auf einem Produktionsserver wird das Überschreiben nach einer verlorenen Verbindung nicht von selbst wiederholt: Prüfen Sie den Zustand und drücken Sie „Erneut versuchen“."
 
 #: crates/rolid-ui/src/app.rs:1162
 msgid "{title}: {error}. The source stayed where it was."

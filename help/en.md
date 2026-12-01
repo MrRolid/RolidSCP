@@ -175,8 +175,8 @@ and whether it is selected), the buttons and dialogs their names.
 
 ## Servers
 
-- **Ctrl+O** opens the server manager. Enter the server as `host` or `user@host:port`, save it as a
-  profile with a name and a tab color, and connect with **Enter**.
+- **Ctrl+O** opens the server manager. Enter the server as `host` or `user@host:port`, save it with a
+  name and a tab color (**Save server**), and connect with **Enter**.
 - **Duplicate…** under the list of saved servers makes a copy with all its settings under a new name
   ("Web (copy)"). When the server has a saved password, you choose whether it is copied too (that
   needs the master password); by default it is not. Unsaved changes in the form are not copied.

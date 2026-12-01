@@ -179,8 +179,8 @@ det er markeret), knapperne og dialogerne deres navne.
 
 ## Servere
 
-- **Ctrl+O** åbner serverhåndteringen. Angiv serveren som `host` eller `user@host:port`, gem den som
-  en profil med et navn og en fanebladsfarve, og forbind med **Enter**.
+- **Ctrl+O** åbner serverhåndteringen. Angiv serveren som `host` eller `user@host:port`, gem den med
+  et navn og en fanebladsfarve (**Gem server**), og forbind med **Enter**.
 - **Duplikér…** under listen over gemte servere laver en kopi med alle dens indstillinger under et nyt
   navn (»Web (kopi)«). Har serveren en gemt adgangskode, vælger du, om den også skal kopieres (det
   kræver hovedadgangskoden); som standard gør den ikke. Ændringer i formularen, der ikke er gemt,

@@ -177,8 +177,8 @@ om det er merket), knappene og dialogene sine navn.
 
 ## Servere
 
-- **Ctrl+O** åpner Serverbehandling. Skriv inn serveren som `host` eller `user@host:port`, lagre den som en
-  profil med navn og fanefarge, og koble til med **Enter**.
+- **Ctrl+O** åpner Serverbehandling. Skriv inn serveren som `host` eller `user@host:port`, lagre den med
+  navn og fanefarge (**Lagre server**), og koble til med **Enter**.
 - **Dupliser …** under listen over lagrede servere lager en kopi med alle innstillingene under et nytt
   navn («Web (kopi)»). Når serveren har et lagret passord, velger du om det også skal kopieres (det
   krever hovedpassordet); som standard gjør det ikke det. Endringer i skjemaet som ikke er lagret,

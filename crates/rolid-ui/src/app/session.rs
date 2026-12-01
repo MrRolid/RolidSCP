@@ -943,7 +943,7 @@ impl App {
             self.profiles.upsert(p);
         }
         if let Err(e) = rolid_config::save_profiles(&mut self.profiles) {
-            self.last_error = Some(tr!("Cannot save the profiles: {error}", error = e));
+            self.last_error = Some(tr!("Cannot write the saved servers: {error}", error = e));
             return;
         }
         if let Dialog::Connect(f) = &mut self.dialog {
@@ -1010,10 +1010,10 @@ impl App {
         match rolid_config::save_profiles(&mut self.profiles) {
             Ok(()) => {
                 if let Dialog::Connect(f) = &mut self.dialog {
-                    f.info = Some(tr!("Profile saved."));
+                    f.info = Some(tr!("Server saved."));
                 }
             }
-            Err(e) => self.last_error = Some(tr!("Cannot save the profiles: {error}", error = e)),
+            Err(e) => self.last_error = Some(tr!("Cannot write the saved servers: {error}", error = e)),
         }
         match (save_pw, password) {
             (true, Some(pw)) => self.store_password(id, pw),
@@ -1048,9 +1048,9 @@ impl App {
     pub(super) fn password_not_saved(&mut self, id: &str) {
         let still_saved = self.profiles.get(id).is_some_and(|p| p.save_password);
         let msg = if still_saved {
-            tr!("Profile saved, the saved password did not change (the master password was not entered).")
+            tr!("Server saved, the saved password did not change (the master password was not entered).")
         } else {
-            tr!("Profile saved without a password (the master password was not entered).")
+            tr!("Server saved without a password (the master password was not entered).")
         };
         match &mut self.dialog {
             Dialog::Connect(f) if f.selected.as_deref() == Some(id) => {
@@ -1089,7 +1089,7 @@ impl App {
         }
         self.profiles.upsert(p.clone());
         if let Err(e) = rolid_config::save_profiles(&mut self.profiles) {
-            self.last_error = Some(tr!("Cannot save the profiles: {error}", error = e));
+            self.last_error = Some(tr!("Cannot write the saved servers: {error}", error = e));
             return;
         }
         tracing::info!("profile duplicated (password copied: {})", if with_password { "asked" } else { "no" });
@@ -1155,7 +1155,7 @@ impl App {
         let in_keyring = self.profiles.get(&id).is_some_and(|p| p.password_in_keyring());
         self.profiles.remove(&id);
         if let Err(e) = rolid_config::save_profiles(&mut self.profiles) {
-            self.last_error = Some(tr!("Cannot save the profiles: {error}", error = e));
+            self.last_error = Some(tr!("Cannot write the saved servers: {error}", error = e));
         }
         self.forget_password(&id);
         if in_keyring {
@@ -1163,7 +1163,7 @@ impl App {
         }
         if let Dialog::Connect(f) = &mut self.dialog {
             f.clear_for_new();
-            f.info = Some(tr!("Profile deleted."));
+            f.info = Some(tr!("Saved server deleted."));
         }
     }
 
@@ -1619,7 +1619,7 @@ impl App {
             }
             let save = match &f.ssh_host {
                 Some(_) => dialog::btn(Role::Save, tr!("Save as server")),
-                None => dialog::btn(Role::Save, tr!("Save profile")),
+                None => dialog::btn(Role::Save, tr!("Save server")),
             };
             let b = dialog::buttons(ui, [
                 dialog::btn(Role::Connect, tr!("Connect")).default(true).enabled(!f.busy && f.unknown_host.is_none() && f.proxy_consent.is_none()),

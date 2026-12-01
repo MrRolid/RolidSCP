@@ -172,9 +172,9 @@ označená), tlačítka a dialogy své názvy.
 ## Servery
 
 - **Ctrl+O** otevře správce serverů. Server zadáte jako `host` nebo `user@host:port`, uložíte ho
-  jako profil s názvem a barvou záložky a připojíte se **Enterem**.
+  s názvem a barvou záložky (**Uložit server**) a připojíte se **Enterem**.
 - **Duplikovat…** pod seznamem uložených serverů vytvoří kopii se všemi nastaveními pod novým názvem
-  („Web (kopie)“). Když má server uložené heslo, vybereš, jestli se zkopíruje také (k tomu je potřeba
+  („Web (kopie)“). Když má server uložené heslo, vyberete, jestli se zkopíruje také (k tomu je potřeba
   hlavní heslo); standardně ne. Neuložené změny ve formuláři se nekopírují.
 - Server můžete označit jako **produkční**: jeho záložky mají červenou hlavičku a nebezpečné akce se
   ptají ještě jednou (mazání nejde potvrdit Enterem).
@@ -184,7 +184,7 @@ označená), tlačítka a dialogy své názvy.
   připojí k tomuto serveru, jeho vlastním klíčem nebo uloženým heslem, a odtud k cílovému. Adresa
   cílového serveru je pak ta, kterou vidí přestupní server, například adresa v jeho místní síti.
   Kontrolují se klíče obou serverů a dotaz na neznámý klíč řekne, kterého z nich se týká. Přestupní
-  server může mít vlastní přestupní server (nejvýš čtyři za sebou). Po výpadku se spojení obnoví
+  server může mít vlastní přestupní server (nejvýš čtyři za sebou). Po výpadku se program znovu připojí
   stejnou cestou a stejně vede i terminál (**Ctrl+P**). Uložený server, přes který vedou jiné, nejde
   smazat, dokud jim nevyberete jinou cestu.
 - **Hosty z `~/.ssh/config`** (menu Nastavení → Hosty z ~/.ssh/config, nebo skupina pod uloženými
@@ -360,7 +360,7 @@ označená), tlačítka a dialogy své názvy.
 - Pole nahoře (**Ctrl+F**) najde nastavení ve všech oddílech najednou, anglicky i v jazyce okna, s
   diakritikou i bez ní; **Esc** pole vymaže.
 - **Uložit** uloží a okno zavře, **Použít** uloží a nechá ho otevřené, **Zrušit** nebo zavření okna
-  změny zahodí. Uložení změní jen to, co jsi změnil v okně: co se mezitím změnilo v menu nebo v jiném
+  změny zahodí. Uložení změní jen to, co jste změnili v okně: co se mezitím změnilo v menu nebo v jiném
   okně programu, zůstane. V menu zůstávají rychlé položky (omezení rychlosti, volby při konfliktu,
   automatické obnovování, externí editor); jde o stejná nastavení.
 - Jazyk se standardně řídí systémem (`LC_ALL`, `LC_MESSAGES`, `LANG`). V Nastavení ho lze vybrat

@@ -32,7 +32,7 @@ const GREEN: Color32 = Color32::from_rgb(20, 120, 40);
 const ORANGE: Color32 = Color32::from_rgb(170, 90, 0);
 
 fn lost_text() -> String {
-    tr!("The connection to the server was interrupted – it will be uploaded once it is restored")
+    tr!("The connection to the server was interrupted – it will be uploaded after the reconnection")
 }
 
 /// A backend error as the user reads it.
@@ -1151,8 +1151,8 @@ impl App {
             }
             if s.auto_retries >= rolid_core::copy::MAX_AUTO_RETRIES {
                 s.state = EditState::Failed(trn!(
-                    "The upload did not succeed even after {n} restored connection – try “Upload again”",
-                    "The upload did not succeed even after {n} restored connections – try “Upload again”",
+                    "The upload did not succeed even after {n} reconnection – try “Upload again”",
+                    "The upload did not succeed even after {n} reconnections – try “Upload again”",
                     rolid_core::copy::MAX_AUTO_RETRIES
                 ));
                 continue;

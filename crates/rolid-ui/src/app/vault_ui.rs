@@ -476,7 +476,7 @@ impl App {
 
     pub(super) fn save_profiles_or_report(&mut self) {
         if let Err(e) = rolid_config::save_profiles(&mut self.profiles) {
-            self.last_error = Some(tr!("Cannot save the profiles: {error}", error = e.to_string()));
+            self.last_error = Some(tr!("Cannot write the saved servers: {error}", error = e.to_string()));
         }
     }
 
@@ -529,8 +529,8 @@ impl App {
         if !r.missing.is_empty() {
             text.push('\n');
             text += &trn!(
-                "{n} profile had no password in the keyring (you will enter it when connecting).",
-                "{n} profiles had no password in the keyring (you will enter it when connecting).",
+                "{n} saved server had no password in the keyring (you will enter it when connecting).",
+                "{n} saved servers had no password in the keyring (you will enter it when connecting).",
                 r.missing.len()
             );
         }
@@ -546,8 +546,8 @@ impl App {
         if !r.not_deleted.is_empty() {
             text.push('\n');
             text += &trn!(
-                "{n} password is in the new storage already, but could not be deleted from the keyring – delete it by hand (service “rolidscp”).",
-                "{n} passwords are in the new storage already, but could not be deleted from the keyring – delete them by hand (service “rolidscp”).",
+                "{n} password is in the saved passwords already, but could not be deleted from the keyring – delete it by hand (service “rolidscp”).",
+                "{n} passwords are in the saved passwords already, but could not be deleted from the keyring – delete them by hand (service “rolidscp”).",
                 r.not_deleted.len()
             );
         }
@@ -574,9 +574,9 @@ impl App {
         self.vault.dialog = Some(info(
             tr!("Saved passwords deleted"),
             trn!(
-                "The password file is deleted, {n} profile is left without a saved password. \
+                "The saved passwords are deleted, {n} saved server is left without a saved password. \
                  The next time you save a password, you will create a new master password.",
-                "The password file is deleted, {n} profiles are left without a saved password. \
+                "The saved passwords are deleted, {n} saved servers are left without a saved password. \
                  The next time you save a password, you will create a new master password.",
                 n
             ),
@@ -640,7 +640,7 @@ impl App {
                         tr!(
                             "A forgotten master password cannot be recovered. It is not stored anywhere and nobody \
                              can find it out or reset it. If you forget it, the saved server passwords \
-                             will be lost (the server profiles stay, you will enter the passwords again)."
+                             will be lost (the saved servers stay, you will enter the passwords again)."
                         ),
                         false,
                     );
@@ -768,7 +768,7 @@ impl App {
                         ui,
                         tr!(
                             "A forgotten master password cannot be recovered. But you can delete the file with the saved \
-                             passwords and start again: the server profiles stay, only without saved passwords – \
+                             passwords and start again: the saved servers stay, only without saved passwords – \
                              you will enter them again when connecting. Then you will create a new master password."
                         ),
                     );

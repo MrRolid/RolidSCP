@@ -456,7 +456,7 @@ impl App {
                                 act = Some(Box::new(move |a: &mut App| {
                                     let l2 = l.clone();
                                     a.with_vault(
-                                        tr!("The saved password is needed to restore the connection."),
+                                        tr!("The saved password is needed for the reconnection."),
                                         Box::new(move |_| {
                                             l2.connect_now();
                                         }),

@@ -58,7 +58,7 @@ chmod +x RolidSCP-*-x86_64.AppImage
 Používá grafické a písmové knihovny systému (X11 nebo Wayland, EGL nebo Vulkan, fontconfig), které
 má každé pracovní prostředí, a knihovny klávesnice, kurzoru a vstupu, které minimálnímu systému
 mohou chybět, nese s sebou. Ke spuštění potřebuje FUSE (na většině systémů balíček `fuse3`); bez
-FUSE ho spusť s `--appimage-extract-and-run`. Do nabídky aplikací se sám nepřidá. Aktualizovat ho
+FUSE ho spusťte s `--appimage-extract-and-run`. Do nabídky aplikací se sám nepřidá. Aktualizovat ho
 jde nástrojem [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) (nebo jiným,
 který na něm stojí); stáhne jen změněné části nejnovějšího vydání, i předběžného.
 
@@ -92,7 +92,7 @@ verze; do té doby je v titulku okna a v okně O aplikaci označení „(Beta - 
 
 ## Ochrana dat a chování při chybách
 
-Co program pro ochranu souborů dělá a co nedělá. Než ho použiješ na důležitá data, přečti si to: jde
+Co program pro ochranu souborů dělá a co nedělá. Než ho použijete na důležitá data, přečtěte si to: jde
 o beta verzi.
 
 **Kopírování a přesun (F5, F6)**
@@ -104,13 +104,13 @@ o beta verzi.
   nikdy nemaže předem. Krok se zapíše do místního žurnálu (`~/.local/state/rolidscp/replace`), takže
   když se mezitím přeruší spojení nebo program, další připojení k tomu serveru krok dokončí (nový soubor
   byl celý) nebo vrátí originál a řekne, kterých souborů se to týkalo.
-- Po ztrátě spojení přenos po obnovení pokračuje od `.filepart` (na produkční server až po novém
+- Po ztrátě spojení přenos po znovupřipojení pokračuje od `.filepart` (na produkční server až po novém
   potvrzení). Funguje to jen, dokud program běží: fronta se neukládá, po restartu nebo pádu zůstanou
   soubory `.filepart` na místě a kopírování je potřeba spustit znovu (volba *Navázat* je dokončí).
 - *Navázat* pokračuje jen v `.filepart` téhož zdroje: u souborů od 1 MiB se vedle něj ukládá cesta,
   velikost a čas změny zdroje (`název.filepart-info`) a musí souhlasit. `.filepart` bez tohoto záznamu
   (z jiného programu nebo starší verze) nebo z jiného zdroje se nenaváže: zůstane nedotčený, program to
-  ohlásí a začneš znovu volbou *Přepsat*. Menší bez záznamu se prostě zapíše znovu. Navázání nikdy
+  ohlásí a začnete znovu volbou *Přepsat*. Menší bez záznamu se prostě zapíše znovu. Navázání nikdy
   nepřipisuje do souboru pod skutečným názvem. Obsah už přenesené části se neporovnává.
 - Kopírují se práva (bez setuid, setgid, sticky) a čas změny souborů; chyby při jejich nastavení se
   ignorují. Složky dostanou práva, ale ne čas; vlastník se nekopíruje.
@@ -139,12 +139,12 @@ o beta verzi.
 - Uložení se pozná po 0,3 s klidu a nahraje se, jen když se změnil obsah; uložení během nahrávání se
   nahraje hned po něm.
 - Před každým nahráním se soubor na serveru porovná se stavem při otevření (velikost a čas změny, ne
-  obsah). Když se změnil, vybíráš: přepsat, uložit vedle pod jiným názvem, nebo zrušit. Změna, která
+  obsah). Když se změnil, vybíráte: přepsat, uložit vedle pod jiným názvem, nebo zrušit. Změna, která
   zachová velikost ve stejné sekundě, se nepozná.
 - Nahrává se nejdřív do `název.filepart` a soubor se vymění stejně jako při kopírování (atomicky přes
   `posix-rename@openssh.com`, jinak stranou, na místo, smazat, se žurnálem). Bez rozšíření soubor pod
   svým názvem na okamžik neexistuje; výměna přerušená právě tehdy se opraví při dalším připojení.
-- Při ztrátě spojení nahrávání počká a po obnovení se zopakuje. Nahrání, které selže z jiného důvodu,
+- Při ztrátě spojení nahrávání počká a po znovupřipojení se zopakuje. Nahrání, které selže z jiného důvodu,
   se dvakrát zopakuje (po 3 a 10 s) a pak se ohlásí zprávou. Upravená kopie zůstává a ukončení
   aplikace se nejdřív zeptá. „Upravované soubory“ a stavový řádek ukazují „nahráno v HH:MM:SS“,
   „Nahrávám…“ nebo chybu, takže je vidět, jestli poslední uložení dorazilo.
@@ -161,7 +161,7 @@ o beta verzi.
   a rozbalení do něj, nahrání každého uložení přes F4. Terminál se nejdřív zeptá.
 - Kopírování ani přesun na produkční server nikdy nezačíná volbou *Přepsat*: předvybrané je *Přeskočit
   existující*, ať je v nastavení jakákoli výchozí volba.
-- Přerušený přenos na produkční server se sám neobnoví; potvrzuješ ho znovu.
+- Přerušený přenos na produkční server se sám nezopakuje; potvrdíte ho znovu.
 
 **Servery a klíče**
 - Klíče serverů se ověřují proti dvěma seznamům: vlastnímu seznamu programu
@@ -170,7 +170,7 @@ o beta verzi.
   a otisk SHA256 a připojí se až po potvrzení; klíč se pak přidá do vlastního seznamu programu.
   Změněný klíč se odmítne, stejně jako klíč označený `@revoked`. Když se oba seznamy u serveru
   neshodují (jeden má klíč, který server poslal, druhý jiný klíč stejného typu), program se nepřipojí
-  a vypíše oba řádky. Nový klíč přijmeš odstraněním starého řádku, např.
+  a vypíše oba řádky. Nový klíč přijmete odstraněním starého řádku, např.
   `ssh-keygen -R <server> -f ~/.config/rolidscp/known_hosts` (bez `-f` pro `~/.ssh/known_hosts`).
   Typy klíčů, které program u serveru už zná, si řekne jako první, takže server, který přidá klíč
   Ed25519, nevypadá jako neznámý. Do 0.9.0 se potvrzené klíče přidávaly do `~/.ssh/known_hosts`;
@@ -182,7 +182,7 @@ o beta verzi.
 - **Přestupní servery** (ProxyJump): uložený server se dá připojit přes jiný uložený server, polem
   „Připojit přes“ ve správci serverů. Přestupní server se přihlásí vlastním klíčem nebo uloženým
   heslem, kontrolují se klíče obou serverů (dotaz na neznámý klíč řekne, kterého serveru se týká),
-  přestupní server může mít vlastní (nejvýš čtyři za sebou), po výpadku se spojení obnoví stejnou
+  přestupní server může mít vlastní (nejvýš čtyři za sebou), po výpadku se program znovu připojí stejnou
   cestou a terminál (Ctrl+P) spouští `ssh` s `ProxyCommand` přes `ssh -W` a stejně přísnou kontrolou
   klíčů. Uložený server, přes který vedou jiné, nejde smazat, dokud jim nevyberete jinou cestu.
 - **Hosty z `~/.ssh/config`** (od 0.9.2): skupina jen ke čtení ve správci serverů, načtená znovu při
@@ -203,8 +203,8 @@ o beta verzi.
   Zamčení trezoru (ručně nebo po nastavené době) nezavře spojení ani nezastaví přenosy; zapomene hesla
   držená pro znovupřipojení. Znovupřipojení pak zkusí nejdřív ssh-agent a klíče, a když server chce
   heslo, čeká s tlačítkem „Odemknout…“. Hesla k souborům s klíči se neukládají; znovupřipojení, které by
-  ho potřebovalo, to zkouší pořád znovu místo dotazu (a ssh-agent se nezkouší, když má profil zadaný
-  soubor s klíčem), proto pro zašifrované klíče používej ssh-agent bez souboru s klíčem v profilu.
+  ho potřebovalo, to zkouší pořád znovu místo dotazu (a ssh-agent se nezkouší, když má uložený server
+  zadaný soubor s klíčem), proto pro zašifrované klíče používejte ssh-agent bez souboru s klíčem v uloženém serveru.
 
 ## Čistý SFTP a servery se shellem
 
@@ -228,7 +228,7 @@ vyzkouší, co server nabízí; server, který příkazy přijímá, ale na tuto
 (přihlašovací skript čekající na vstup, zaseknutý profil), se bere jako server bez shellu, a typ
 souborového systému se po 5 sekundách nezobrazí. Příkazy nedostávají žádný vstup (konec vstupu hned).
 Velikost složek spouští `du` bez zkoušky a příkaz, který se zasekne až po zkoušce (např. na zaseknutém
-síťovém disku), čeká, dokud ho nezrušíš.
+síťovém disku), čeká, dokud ho nezrušíte.
 
 ## Jazyky a překlady
 
@@ -297,14 +297,14 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
 | Ctrl+← / Ctrl+→ | otevřít adresář v levém / pravém panelu |
 | Ctrl+R | obnovit (ve výsledcích hledání: hledat znovu) |
 | Ctrl+F7 / Ctrl+F | hledat soubory (název, obsah, velikost, datum); Alt+F7 funguje také, pokud ho nezachytí správce oken |
-| Ctrl+O | správce serverů: uložené profily, rychlé připojení do aktivního panelu |
+| Ctrl+O | správce serverů: uložené servery, rychlé připojení do aktivního panelu |
 | Ctrl+L | přepnout aktivní panel na lokální disk |
 | Ctrl+T | nabídka nové záložky: domovská složka, oblíbené, servery, poslední místa (psaním filtr) |
 | Ctrl+W | zavřít záložku v aktivním panelu |
 | Ctrl+D | přidat složku do oblíbených / odebrat ji |
 | Alt+↓ | složky na cestě a disky (rozbalovací pole lišty nad panelem) |
 | Ctrl+\\ / Ctrl+H | kořenová složka / domovská složka |
-| Ctrl+Tab / Ctrl+Shift+Tab | přepínání záložek aktivního panelu podle posledního použití (drž Ctrl a opakuj Tab) |
+| Ctrl+Tab / Ctrl+Shift+Tab | přepínání záložek aktivního panelu podle posledního použití (držte Ctrl a opakujte Tab) |
 | Ctrl+PgUp / Ctrl+PgDn | předchozí / další záložka |
 | Ctrl+1 … Ctrl+9 | skok na záložku (9 = poslední) |
 | Ctrl+K | hledání záložky nebo uloženého serveru (otevře ho, nebo přepne na jeho záložku) |
@@ -317,12 +317,12 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
 
 - **Záložky má každý panel vlastní** (jako Total Commander). Každá záložka je jedna lokace, místní složka
   nebo server, a má vlastní barvu a název. Rám panelu má barvu jeho aktivní záložky, takže je hned
-  vidět, kde jsi. Server může být vlevo i vpravo a kopírovat jde i mezi dvěma servery. Data tečou přes
+  vidět, kde jste. Server může být vlevo i vpravo a kopírovat jde i mezi dvěma servery. Data tečou přes
   tento počítač po blocích, bez dočasných souborů.
 - **Omezení rychlosti přenosů** (dialog kopírování, stavový řádek během přenosu, menu Nastavení) platí
   pro všechny přenosy dohromady a jde měnit i za běhu. Hodí se, aby přenos nezahltil pomalou linku.
 
-- **Správce serverů (Ctrl+O):** uložené profily s názvem, výchozí složkou, barvou záložky a příznakem
+- **Správce serverů (Ctrl+O):** uložené servery s názvem, výchozí složkou, barvou záložky a příznakem
   *produkční server*. Produkce má červený pruh v hlavičce, varování v záložce i v dialozích a mazání
   na ní nejde potvrdit Enterem (co všechno je chráněné, viz [Ochrana dat](#ochrana-dat-a-chování-při-chybách)). Heslo se volitelně ukládá do šifrovaného souboru chráněného
   **hlavním heslem** (viz níže), nikdy do konfiguračních souborů.
@@ -332,7 +332,7 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
   zxcvbn skóre aspoň 3/4). Po startu se zeptá jen při prvním použití uloženého hesla; připojení bez
   uložených hesel se na nic neptá. Zamknutí ručně („Zamknout teď“, tlačítko 🔒/🔓 dole vpravo) nebo po
   nastavené době od posledního použití (30 s až 1 h, výchozí 1 min, nebo nikdy). Změna hlavního hesla soubor atomicky přešifruje. **Zapomenuté hlavní
-  heslo nejde obnovit** – jde jen „Smazat uložená hesla a začít znovu“ (profily zůstanou, bez hesel).
+  heslo nejde obnovit** – jde jen „Smazat uložená hesla a začít znovu“ (uložené servery zůstanou, bez hesel).
   Hesla uložená do systémové klíčenky verzemi 0.3–0.4.1 aplikace po startu nabídne přesunout; z klíčenky
   se smažou až po úspěšném zápisu a ověřeném přečtení nového souboru.
 - **Pracovní prostor:** záložky, jejich názvy, barvy a cesty se ukládají průběžně a po spuštění se obnoví.
@@ -395,7 +395,7 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
   rychlý. Nad 20 MB (Nastavení → Prohlížeč (F3)) nebo u extrémně dlouhých řádků se samo vypne a
   stavový řádek to řekne.
 - **Sledování konce** (F) i na serveru; posun kolečkem nahoru ho pozastaví. Změna souboru → lišta
-  Načíst znovu / Sledovat konec. Ztráta spojení → lišta jako v panelu a po obnovení se pokračuje.
+  Načíst znovu / Sledovat konec. Ztráta spojení → lišta jako v panelu a po znovupřipojení se pokračuje.
 - **Šestnáctkový režim** (2), u binárních dat automaticky s lištou „Zobrazit jako text“.
 - **Hledání** (Ctrl+F / F7): text, Aa (velikost písmen), celá slova, regulární výraz; F3 / Shift+F3
   (i Enter / Shift+Enter v poli) další / předchozí. Prohledává se celý soubor na pozadí jádrem
@@ -453,9 +453,9 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
 
 ## Přetažení ze správce souborů systému
 
-- Soubory a složky z Nema, Nautilu, Dolphinu nebo Průzkumníku přetáhni do okna RolidSCP: na řádek
+- Soubory a složky z Nema, Nautilu, Dolphinu nebo Průzkumníku přetáhněte do okna RolidSCP: na řádek
   složky = do ní, kamkoli jinam do panelu = do jeho aktuální složky. Na server se nahrají, do lokálního
-  panelu zkopírují – vždy přes frontu přenosů (`.filepart`, omezení rychlosti, obnovení po výpadku).
+  panelu zkopírují – vždy přes frontu přenosů (`.filepart`, omezení rychlosti, znovupřipojení po výpadku).
   Zdroj se jen čte, nikdy se nepřesouvá ani nemaže.
 - Při tažení se zvýrazní panel s textem „Nahrát sem / Kopírovat sem: N položek“. Na X11 knihovna winit
   během tažení polohu kurzoru nehlásí, proto se RolidSCP ptá X serveru sám (XQueryPointer, nejvýš
@@ -470,7 +470,7 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
 - Potvrzení se ukáže jen u produkčního serveru, u víc než 200 souborů nebo víc než 1 GiB, a když už
   něco v cíli existuje (pak se volí Přepsat / Přepsat jen starší / Přeskočit / Navázat). Jinak se
   přenos spustí hned.
-- Předvolené je **Přeskočit existující**, takže Enter nic nepřepíše, dokud předvolbu nezměníš. Změna: Nastavení → Výchozí
+- Předvolené je **Přeskočit existující**, takže Enter nic nepřepíše, dokud předvolbu nezměníte. Změna: Nastavení → Výchozí
   volba při konfliktu (zvlášť pro tažení a pro F5; F5 má dál předvolené Přepsat). „Bez předvolby“ znamená,
   že se musí vybrat ručně a Enter do té doby nic neudělá. Předvolené Přepsat je zvýrazněné oranžově.
 - Nepřečtitelné soubory (práva) přenos nezastaví – jsou na konci ve shrnutí chyb (Podrobnosti ve
@@ -497,7 +497,7 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
 
 ## Tažení myší uvnitř aplikace
 
-- Označené soubory (nebo řádek pod myší) přetáhni do druhého panelu, na řádek složky, na `..` nebo
+- Označené soubory (nebo řádek pod myší) přetáhněte do druhého panelu, na řádek složky, na `..` nebo
   na záložku; podržením nad záložkou (0,8 s) se záložka přepne. Tažení kopíruje, se **Shiftem**
   přesouvá, **Esc** tažení zruší. Vždy se otevře dialog Kopírovat nebo Přesunout s cílem předvyplněným.
 - Cíl, kam soubory dopadnou, je zvýrazněný; nepovolený cíl (do sebe sama, do archivu) je červený.
@@ -510,7 +510,7 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
   s mezerami a diakritikou). Výchozí je kopírování, se **Shiftem** přesun; po přesunu se panel obnoví.
 - **Soubory ze serveru a z archivu** se jen kopírují. Umí-li cílová aplikace přímé uložení (XDS,
   `XdndDirectSave0`), řekne, do které složky chce soubor, a stažení proběhne běžnou frontou přenosů
-  (`.filepart`, průběh, obnovení po výpadku; existující soubory podle předvolby pro přetahování,
+  (`.filepart`, průběh, znovupřipojení po výpadku; existující soubory podle předvolby pro přetahování,
   „bez předvolby“ znamená přeskočit). Jinak se soubory nejdřív stáhnou do soukromé dočasné složky
   (`~/.local/state/rolidscp/edit/drag-…`, práva 0700) s průběhem a možností zrušit; nad 1 GiB se
   aplikace nejdřív zeptá. Cílové aplikace na data čekají jen omezeně (GTK zhruba 30 s), velké stahování
@@ -753,7 +753,7 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
   `x-terminal-emulator` nebo jeden ze známých terminálů) ve složce aktivního panelu; v archivu ve
   složce, kde archiv leží.
 - Na serveru spustí `ssh -t` do složky panelu (přihlašovací shell) s `StrictHostKeyChecking=yes` a se
-  stejnými seznamy známých serverů jako aplikace (vlastní a `~/.ssh/known_hosts`); neznámý nebo změněný klíč spojení ukončí. Klíč z profilu
+  stejnými seznamy známých serverů jako aplikace (vlastní a `~/.ssh/known_hosts`); neznámý nebo změněný klíč spojení ukončí. Klíč uloženého serveru
   se předá přes `-i`.
 - Terminál jde stejnou cestou jako panel: u uloženého serveru `ssh -F /dev/null` se všemi volbami
   zadanými programem, u hostu z `~/.ssh/config` `ssh` se jménem hostu a se souborem; kontrola klíčů
@@ -774,7 +774,7 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
 - Panely a záložky odpojeného serveru zešednou (⚡) a nahoře je lišta „Spojení ztraceno – znovu se
   připojuje (pokus N za X s)“ s tlačítky **Připojit teď** a **Zrušit**. Operace v odpojeném panelu hned
   skončí hláškou; GUI na síť nikdy nečeká.
-- Obnovování běží na pozadí: prodlevy 1, 2, 4, 8, 16, pak 30 s, dokud ho nezrušíš. Jedno nové spojení
+- Znovupřipojování běží na pozadí: prodlevy 1, 2, 4, 8, 16, pak 30 s, dokud ho nezrušíte. Jedno nové spojení
   slouží všem záložkám serveru; výpis se načte znovu se zachovaným kurzorem a označením.
 - Přihlášení: uložené heslo (jen při odemčeném hlavním hesle), ssh-agent, klíč. Je-li trezor zamčený nebo
   se server ptá na něco dalšího, žádný dialog nevyskočí – jen lišta s tlačítkem **Odemknout…** /
@@ -800,7 +800,7 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
 
 Konfigurace: `~/.config/rolidscp/profiles.toml`, `workspace.toml`, `search_history.toml`, `settings.toml`
 a `vault.bin` (šifrovaná hesla) – vše s právy 0600. Jiné umístění
-nastavíš proměnnou `ROLIDSCP_CONFIG_DIR`.
+nastavíte proměnnou `ROLIDSCP_CONFIG_DIR`.
 
 Diagnostika klíčenky (jen kvůli přesunu hesel ze starších verzí): `cargo run -p rolid-config --example keyring_probe`
 
@@ -845,7 +845,7 @@ crates/
   rolid-core   VFS trait, rekurzivní kopírování, filtr, barvy a paleta
   rolid-local  lokální souborový systém
   rolid-ssh    SSH (russh) + SFTP (russh-sftp): known_hosts, agent, klíče, heslo
-  rolid-config profily serverů, pracovní prostor, šifrovaná hesla (vault), pravidla hlavního hesla
+  rolid-config uložené servery, pracovní prostor, šifrovaná hesla (vault), pravidla hlavního hesla
   rolid-edit   F4 editace: dočasné soubory, hlídání uložení, konflikty, bezpečné nahrání, příkaz editoru
   rolid-search hledání: lokální (ignore + grep-searcher), na serveru (find/grep), přes SFTP
   rolid-archive archivy: balení, výpis, rozbalení s bezpečnostními kontrolami, test (zip, 7z, tar*)

@@ -205,7 +205,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 ## Serveurs
 
 - **Ctrl+O** ouvre le gestionnaire de serveurs. Saisissez le serveur sous la forme `host` ou
-  `user@host:port`, enregistrez-le comme profil avec un nom et une couleur d'onglet, puis connectez-vous
+  `user@host:port`, enregistrez-le avec un nom et une couleur d'onglet (**Enregistrer le serveur**), puis connectez-vous
   avec **Enter**.
 - **Dupliquer…** sous la liste des serveurs enregistrés crée une copie avec tous ses réglages sous un
   nouveau nom (« Web (copie) »). Si le serveur a un mot de passe enregistré, vous choisissez s'il est

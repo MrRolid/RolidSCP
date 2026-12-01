@@ -160,13 +160,13 @@ impl LinkState {
                 txt!("Connection lost – reconnecting (attempt {attempt} in {secs} s)", attempt = attempt + 1, secs = s)
             }
             LinkState::NeedsUser { reason: NeedUser::Unlock, .. } => {
-                txt!("Unlock the saved passwords to restore the connection")
+                txt!("Unlock the saved passwords for the reconnection")
             }
             LinkState::NeedsUser { reason: NeedUser::Credentials, .. } => {
-                txt!("Enter the login details to restore the connection")
+                txt!("Enter the login details for the reconnection")
             }
             LinkState::NeedsUser { reason: NeedUser::HostKey, .. } => {
-                txt!("The connection cannot be restored: the server key needs to be verified")
+                txt!("The reconnection needs the server key to be verified")
             }
             LinkState::Stopped { .. } => txt!("Disconnected (reconnecting stopped)"),
         }

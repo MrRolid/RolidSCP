@@ -184,7 +184,7 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
 ## Serwery
 
 - **Ctrl+O** otwiera menedżer serwerów. Wpisz serwer jako `host` lub `user@host:port`, zapisz go
-  jako profil z nazwą i kolorem karty i połącz się klawiszem **Enter**.
+  z nazwą i kolorem karty (**Zapisz serwer**) i połącz się klawiszem **Enter**.
 - **Duplikuj…** pod listą zapisanych serwerów tworzy kopię ze wszystkimi ustawieniami pod nową nazwą
   („Web (kopia)”). Gdy serwer ma zapisane hasło, wybierasz, czy też ma zostać skopiowane (potrzebne
   jest do tego hasło główne); domyślnie nie. Niezapisane zmiany w formularzu nie są kopiowane.
