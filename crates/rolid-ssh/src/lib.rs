@@ -23,6 +23,7 @@ pub mod link;
 pub mod netwatch;
 pub mod ssh_config;
 mod proxy;
+mod netproxy;
 mod upload;
 pub use auth::{KbdPrompter, KbdRequest};
 pub use link::{Attempt, Link, LinkState, NeedUser, RemoteFs};
@@ -525,6 +526,10 @@ impl SshConnection {
         if p.proxy_command.is_some() && p.via.is_some() {
             return Err(SshError::Other(txt!("a ProxyCommand and a jump host cannot be used together")));
         }
+        if p.proxy.is_some() && (p.proxy_command.is_some() || p.via.is_some()) {
+            // The UI gives the proxy to the first connection of the route only.
+            return Err(SshError::Other(txt!("a proxy is used only for the first connection, without a ProxyCommand")));
+        }
         let mut proxy = None;
         let (mut handle, peer, via) = match &p.via {
             None if p.proxy_command.is_some() => {
@@ -539,6 +544,19 @@ impl SshConnection {
                     Ok(h) => (h, None, None),
                     Err(e) => return Err(child.explain(e).await),
                 }
+            }
+            None if p.proxy.is_some() => {
+                let px = p.proxy.as_ref().ok_or_else(|| SshError::Other(txt!("connection failed: {error}", error = "no proxy")))?;
+                let mut stream = tcp_connect((px.host.as_str(), px.port), deadline).await?;
+                if let Err(e) = stream.set_nodelay(true) {
+                    tracing::warn!("set_nodelay failed: {e}");
+                }
+                match tokio::time::timeout_at(deadline, netproxy::open(&mut stream, px, &p.host, p.port)).await {
+                    Ok(r) => r?,
+                    Err(_) => return Err(SshError::Other(txt!("the connection timed out"))),
+                }
+                tracing::info!(proxy = %format!("{}:{}", px.host, px.port), kind = ?px.kind, "connected through the proxy");
+                (handshake(config, stream, handler, deadline, p, &verdict).await?, None, None)
             }
             None => {
                 // The TCP connection is opened here (not by russh) to learn which of

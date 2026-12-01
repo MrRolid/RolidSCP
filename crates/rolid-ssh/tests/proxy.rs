@@ -165,7 +165,6 @@ fn proxy(kind: ProxyKind, port: u16, auth: Option<(&str, &str)>) -> Proxy {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): SOCKS5 and HTTP CONNECT, ADR 0013"]
 async fn socks5_sends_the_name_to_the_proxy() {
     let dir = common::tmpdir("socks5");
     let srv = common::start(common::ServerSpec::password_only(PW), &dir).await;
@@ -176,7 +175,6 @@ async fn socks5_sends_the_name_to_the_proxy() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): SOCKS5 and HTTP CONNECT, ADR 0013"]
 async fn socks5_with_a_password_and_a_wrong_one() {
     let dir = common::tmpdir("socks5-auth");
     let srv = common::start(common::ServerSpec::password_only(PW), &dir).await;
@@ -191,7 +189,6 @@ async fn socks5_with_a_password_and_a_wrong_one() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): SOCKS5 and HTTP CONNECT, ADR 0013"]
 async fn a_socks5_refusal_says_why() {
     let dir = common::tmpdir("socks5-refuse");
     let (pp, _) = socks5(1, None, Some(5)).await;
@@ -200,7 +197,6 @@ async fn a_socks5_refusal_says_why() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): SOCKS5 and HTTP CONNECT, ADR 0013"]
 async fn http_connect_sends_the_name_and_basic_authentication() {
     let dir = common::tmpdir("http");
     let srv = common::start(common::ServerSpec::password_only(PW), &dir).await;
@@ -217,7 +213,6 @@ async fn http_connect_sends_the_name_and_basic_authentication() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.2): SOCKS5 and HTTP CONNECT, ADR 0013"]
 async fn a_proxy_excludes_a_proxy_command_and_a_jump_host() {
     let dir = common::tmpdir("proxy-excl");
     let mut p = params(22, &dir, proxy(ProxyKind::Socks5, 1, None));
@@ -228,4 +223,55 @@ async fn a_proxy_excludes_a_proxy_command_and_a_jump_host() {
     p.via = Some(Box::new(params(22, &dir, proxy(ProxyKind::Socks5, 1, None))));
     let e = SshConnection::connect(&p).await.map(|_| ()).unwrap_err().to_string();
     assert!(e.contains("proxy"), "{e}");
+}
+
+#[path = "sshd/mod.rs"]
+mod sshd;
+
+/// The real thing: OpenSSH's `ssh -D` as the SOCKS5 proxy, to another
+/// OpenSSH server by a name the proxy resolves (`localhost`).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn through_ssh_d() {
+    let (Some(a), Some(b)) = (sshd::Sshd::start("proxy-d"), sshd::Sshd::start("proxy-target")) else { return };
+    let d_port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    let mut ssh = match std::process::Command::new("ssh")
+        .args(["-N", "-F", "/dev/null", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ExitOnForwardFailure=yes"])
+        .arg("-o")
+        .arg(format!("UserKnownHostsFile={}", a.known_hosts.display()))
+        .arg("-D")
+        .arg(format!("127.0.0.1:{d_port}"))
+        .args(["-p", &a.port.to_string(), "-l", &a.user, "-i"])
+        .arg(&a.client_key)
+        .arg("127.0.0.1")
+        .stdin(std::process::Stdio::null())
+        .spawn()
+    {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("SKIP: no ssh ({e})");
+            return;
+        }
+    };
+    let t = std::time::Instant::now();
+    while TcpStream::connect(("127.0.0.1", d_port)).await.is_err() {
+        assert!(t.elapsed() < Duration::from_secs(15), "ssh -D did not start");
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    let kh = b.dir.join("by_name");
+    let text = std::fs::read_to_string(&b.known_hosts).unwrap().replace("[127.0.0.1]", "[localhost]");
+    std::fs::write(&kh, text).unwrap();
+    let mut p = b.params(b.port);
+    p.host = "localhost".into();
+    p.known_hosts = Some(kh);
+    p.proxy = Some(proxy(ProxyKind::Socks5, d_port, None));
+    let r = SshConnection::connect(&p).await;
+    let answers = match &r {
+        Ok(c) => c.answers_within(Duration::from_secs(5)).await,
+        Err(_) => false,
+    };
+    // Ended through its own handle.
+    let _ = ssh.kill();
+    let _ = ssh.wait();
+    r.expect("through ssh -D");
+    assert!(answers, "the session through ssh -D answers");
 }

@@ -893,67 +893,77 @@ msgstr "keyboard-interactive med brukerens svar"
 msgid "too many rounds of prompts"
 msgstr "for mange runder med spørsmål"
 
-#: crates/rolid-ssh/src/lib.rs:162
+#: crates/rolid-ssh/src/lib.rs:171
 msgid "unknown server key {host}:{port} ({algorithm}) {fingerprint}"
 msgstr "ukjent servernøkkel {host}:{port} ({algorithm}) {fingerprint}"
 
-#: crates/rolid-ssh/src/lib.rs:169
+#: crates/rolid-ssh/src/lib.rs:178
 msgid "WARNING: the key of server {host}:{port} has changed compared to {file}, line {line}! It may be a man-in-the-middle attack. Connection refused."
 msgstr "ADVARSEL: nøkkelen til serveren {host}:{port} er endret sammenlignet med {file}, linje {line}! Det kan være et mellommannsangrep. Tilkoblingen er avvist."
 
-#: crates/rolid-ssh/src/lib.rs:176
+#: crates/rolid-ssh/src/lib.rs:185
 msgid "The key of server {host}:{port} is marked as revoked in {file}, line {line}. Connection refused."
 msgstr "Nøkkelen til serveren {host}:{port} er merket som tilbakekalt i {file}, linje {line}. Tilkoblingen er avvist."
 
-#: crates/rolid-ssh/src/lib.rs:183
+#: crates/rolid-ssh/src/lib.rs:192
 msgid "The lists of known servers disagree about server {host}:{port}: {knows}, line {knows_line}, has the key the server sent, but {other}, line {other_line}, has a different key of the same type. Connection refused. Find out from the server's administrator which key is right and delete the wrong line."
 msgstr "Listene over kjente servere er uenige om serveren {host}:{port}: {knows}, linje {knows_line}, har nøkkelen serveren sendte, men {other}, linje {other_line}, har en annen nøkkel av samme type. Tilkoblingen er avvist. Spør serverens administrator hvilken nøkkel som er riktig, og slett den gale linjen."
 
-#: crates/rolid-ssh/src/lib.rs:192
+#: crates/rolid-ssh/src/lib.rs:201
 msgid "login failed. {report}"
 msgstr "innlogging mislyktes. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:194
+#: crates/rolid-ssh/src/lib.rs:203
 msgid "login to the jump host {server} failed. {report}"
 msgstr "innlogging på hoppserveren {server} mislyktes. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:196
+#: crates/rolid-ssh/src/lib.rs:205
 msgid "~/.ssh/config reaches {host} through a command that has not been confirmed: {command}"
 msgstr "~/.ssh/config når {host} gjennom en kommando som ikke er bekreftet: {command}"
 
-#: crates/rolid-ssh/src/lib.rs:305
+#: crates/rolid-ssh/src/lib.rs:210
+msgid "the proxy {proxy} refused the user name or password"
+msgstr "proxyen {proxy} avviste brukernavnet eller passordet"
+
+#: crates/rolid-ssh/src/lib.rs:315
 msgid "cannot read the list of known servers {file}: {error}. Connection refused."
 msgstr "kan ikke lese listen over kjente servere {file}: {error}. Tilkoblingen er avvist."
 
-#: crates/rolid-ssh/src/lib.rs:387
-#: crates/rolid-ssh/src/lib.rs:535
-#: crates/rolid-ssh/src/lib.rs:774
+#: crates/rolid-ssh/src/lib.rs:423
+#: crates/rolid-ssh/src/lib.rs:556
+#: crates/rolid-ssh/src/lib.rs:588
+#: crates/rolid-ssh/src/lib.rs:827
 msgid "the connection timed out"
 msgstr "tidsavbrudd for tilkoblingen"
 
-#: crates/rolid-ssh/src/lib.rs:397
-#: crates/rolid-ssh/src/lib.rs:496
-#: crates/rolid-ssh/src/lib.rs:773
+#: crates/rolid-ssh/src/lib.rs:433
+#: crates/rolid-ssh/src/lib.rs:536
+#: crates/rolid-ssh/src/lib.rs:549
+#: crates/rolid-ssh/src/lib.rs:826
 msgid "connection failed: {error}"
 msgstr "tilkoblingen mislyktes: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:408
+#: crates/rolid-ssh/src/lib.rs:444
 msgid "jump host {server}: {error}"
 msgstr "hoppserver {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:491
+#: crates/rolid-ssh/src/lib.rs:527
 msgid "a ProxyCommand and a jump host cannot be used together"
 msgstr "en ProxyCommand og en hoppserver kan ikke brukes sammen"
 
-#: crates/rolid-ssh/src/lib.rs:528
+#: crates/rolid-ssh/src/lib.rs:531
+msgid "a proxy is used only for the first connection, without a ProxyCommand"
+msgstr "en proxy brukes bare for den første tilkoblingen og uten ProxyCommand"
+
+#: crates/rolid-ssh/src/lib.rs:581
 msgid "the jump host {jump} could not connect to {server}: {error}"
 msgstr "hoppserveren {jump} kunne ikke koble til {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:668
+#: crates/rolid-ssh/src/lib.rs:721
 msgid "the command on the server did not answer within {n} s"
 msgstr "kommandoen på serveren svarte ikke innen {n} s"
 
-#: crates/rolid-ssh/src/lib.rs:973
+#: crates/rolid-ssh/src/lib.rs:1026
 msgid "{name}: unexpected answer from the server"
 msgstr "{name}: uventet svar fra serveren"
 
@@ -1023,6 +1033,63 @@ msgstr "Tilkoblingen til serveren {server} er brutt. {state}"
 #: crates/rolid-ssh/src/link.rs:717
 msgid "the connection to the server was interrupted: {error}"
 msgstr "tilkoblingen til serveren ble brutt: {error}"
+
+#: crates/rolid-ssh/src/netproxy.rs:20
+msgid "the proxy {proxy} did not connect to {server}: {reason}"
+msgstr "proxyen {proxy} koblet ikke til {server}: {reason}"
+
+#: crates/rolid-ssh/src/netproxy.rs:41
+msgid "it is not a SOCKS5 proxy"
+msgstr "det er ikke en SOCKS5-proxy"
+
+#: crates/rolid-ssh/src/netproxy.rs:49
+msgid "the user name or password is longer than 255 bytes"
+msgstr "brukernavnet eller passordet er lengre enn 255 byte"
+
+#: crates/rolid-ssh/src/netproxy.rs:80
+msgid "the name is longer than 255 bytes"
+msgstr "navnet er lengre enn 255 byte"
+
+#: crates/rolid-ssh/src/netproxy.rs:93
+msgid "general failure of the proxy"
+msgstr "generell feil i proxyen"
+
+#: crates/rolid-ssh/src/netproxy.rs:94
+msgid "not allowed by the proxy's rules"
+msgstr "ikke tillatt av proxyens regler"
+
+#: crates/rolid-ssh/src/netproxy.rs:95
+msgid "network unreachable"
+msgstr "nettverket kan ikke nås"
+
+#: crates/rolid-ssh/src/netproxy.rs:96
+msgid "host unreachable"
+msgstr "verten kan ikke nås"
+
+#: crates/rolid-ssh/src/netproxy.rs:97
+msgid "connection refused"
+msgstr "tilkoblingen ble avvist"
+
+#: crates/rolid-ssh/src/netproxy.rs:98
+msgid "time to live expired"
+msgstr "levetiden (TTL) utløp"
+
+#: crates/rolid-ssh/src/netproxy.rs:99
+msgid "command not supported"
+msgstr "kommandoen støttes ikke"
+
+#: crates/rolid-ssh/src/netproxy.rs:100
+msgid "address type not supported"
+msgstr "adressetypen støttes ikke"
+
+#: crates/rolid-ssh/src/netproxy.rs:101
+msgid "error {code}"
+msgstr "feil {code}"
+
+#: crates/rolid-ssh/src/netproxy.rs:114
+#: crates/rolid-ssh/src/netproxy.rs:139
+msgid "an answer that cannot be read"
+msgstr "et svar som ikke kan leses"
 
 #: crates/rolid-ssh/src/proxy.rs:38
 #: crates/rolid-ssh/src/proxy.rs:41
@@ -2802,25 +2869,25 @@ msgstr "Avbryt"
 msgid "{error} (the server asks for more information)"
 msgstr "{error} (serveren ber om mer informasjon)"
 
-#: crates/rolid-ui/src/app/link_ui.rs:606
+#: crates/rolid-ui/src/app/link_ui.rs:607
 msgid "{m} min {s} s"
 msgstr "{m} min {s} s"
 
-#: crates/rolid-ui/src/app/link_ui.rs:608
+#: crates/rolid-ui/src/app/link_ui.rs:609
 msgid "{h} h {m} min"
 msgstr "{h} t {m} min"
 
-#: crates/rolid-ui/src/app/link_ui.rs:610
+#: crates/rolid-ui/src/app/link_ui.rs:611
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} dag"
 msgstr[1] "{n} dager"
 
-#: crates/rolid-ui/src/app/link_ui.rs:618
+#: crates/rolid-ui/src/app/link_ui.rs:619
 msgid "The clock of server {server} is {diff} ahead of this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "Klokken på serveren {server} går {diff} for fort i forhold til denne datamaskinen. Tidene på filer som endres der, er like mye feil, og «Overskriv bare eldre» kan velge feil."
 
-#: crates/rolid-ui/src/app/link_ui.rs:624
+#: crates/rolid-ui/src/app/link_ui.rs:625
 msgid "The clock of server {server} is {diff} behind this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "Klokken på serveren {server} går {diff} for sakte i forhold til denne datamaskinen. Tidene på filer som endres der, er like mye feil, og «Overskriv bare eldre» kan velge feil."
 

@@ -899,67 +899,77 @@ msgstr "keyboard-interactive s odpovědí uživatele"
 msgid "too many rounds of prompts"
 msgstr "příliš mnoho kol výzev"
 
-#: crates/rolid-ssh/src/lib.rs:162
+#: crates/rolid-ssh/src/lib.rs:171
 msgid "unknown server key {host}:{port} ({algorithm}) {fingerprint}"
 msgstr "neznámý klíč serveru {host}:{port} ({algorithm}) {fingerprint}"
 
-#: crates/rolid-ssh/src/lib.rs:169
+#: crates/rolid-ssh/src/lib.rs:178
 msgid "WARNING: the key of server {host}:{port} has changed compared to {file}, line {line}! It may be a man-in-the-middle attack. Connection refused."
 msgstr "VAROVÁNÍ: klíč serveru {host}:{port} se změnil oproti {file}, řádek {line}! Může jít o útok typu man-in-the-middle. Spojení odmítnuto."
 
-#: crates/rolid-ssh/src/lib.rs:176
+#: crates/rolid-ssh/src/lib.rs:185
 msgid "The key of server {host}:{port} is marked as revoked in {file}, line {line}. Connection refused."
 msgstr "Klíč serveru {host}:{port} je v {file}, řádek {line}, označený jako zneplatněný. Spojení odmítnuto."
 
-#: crates/rolid-ssh/src/lib.rs:183
+#: crates/rolid-ssh/src/lib.rs:192
 msgid "The lists of known servers disagree about server {host}:{port}: {knows}, line {knows_line}, has the key the server sent, but {other}, line {other_line}, has a different key of the same type. Connection refused. Find out from the server's administrator which key is right and delete the wrong line."
 msgstr "Seznamy známých serverů se u serveru {host}:{port} neshodují: {knows}, řádek {knows_line}, má klíč, který server poslal, ale {other}, řádek {other_line}, má jiný klíč stejného typu. Spojení odmítnuto. Zjistěte u správce serveru, který klíč je správný, a špatný řádek smažte."
 
-#: crates/rolid-ssh/src/lib.rs:192
+#: crates/rolid-ssh/src/lib.rs:201
 msgid "login failed. {report}"
 msgstr "přihlášení selhalo. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:194
+#: crates/rolid-ssh/src/lib.rs:203
 msgid "login to the jump host {server} failed. {report}"
 msgstr "přihlášení k přestupnímu serveru {server} selhalo. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:196
+#: crates/rolid-ssh/src/lib.rs:205
 msgid "~/.ssh/config reaches {host} through a command that has not been confirmed: {command}"
 msgstr "~/.ssh/config se k {host} připojuje přes příkaz, který zatím nebyl potvrzen: {command}"
 
-#: crates/rolid-ssh/src/lib.rs:305
+#: crates/rolid-ssh/src/lib.rs:210
+msgid "the proxy {proxy} refused the user name or password"
+msgstr "proxy {proxy} odmítla uživatelské jméno nebo heslo"
+
+#: crates/rolid-ssh/src/lib.rs:315
 msgid "cannot read the list of known servers {file}: {error}. Connection refused."
 msgstr "nelze přečíst seznam známých serverů {file}: {error}. Spojení odmítnuto."
 
-#: crates/rolid-ssh/src/lib.rs:387
-#: crates/rolid-ssh/src/lib.rs:535
-#: crates/rolid-ssh/src/lib.rs:774
+#: crates/rolid-ssh/src/lib.rs:423
+#: crates/rolid-ssh/src/lib.rs:556
+#: crates/rolid-ssh/src/lib.rs:588
+#: crates/rolid-ssh/src/lib.rs:827
 msgid "the connection timed out"
 msgstr "časový limit připojení vypršel"
 
-#: crates/rolid-ssh/src/lib.rs:397
-#: crates/rolid-ssh/src/lib.rs:496
-#: crates/rolid-ssh/src/lib.rs:773
+#: crates/rolid-ssh/src/lib.rs:433
+#: crates/rolid-ssh/src/lib.rs:536
+#: crates/rolid-ssh/src/lib.rs:549
+#: crates/rolid-ssh/src/lib.rs:826
 msgid "connection failed: {error}"
 msgstr "připojení selhalo: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:408
+#: crates/rolid-ssh/src/lib.rs:444
 msgid "jump host {server}: {error}"
 msgstr "přestupní server {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:491
+#: crates/rolid-ssh/src/lib.rs:527
 msgid "a ProxyCommand and a jump host cannot be used together"
 msgstr "ProxyCommand a přestupní server nejde použít zároveň"
 
-#: crates/rolid-ssh/src/lib.rs:528
+#: crates/rolid-ssh/src/lib.rs:531
+msgid "a proxy is used only for the first connection, without a ProxyCommand"
+msgstr "proxy se používá jen pro první spojení a bez ProxyCommand"
+
+#: crates/rolid-ssh/src/lib.rs:581
 msgid "the jump host {jump} could not connect to {server}: {error}"
 msgstr "přestupní server {jump} se nemohl spojit s {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:668
+#: crates/rolid-ssh/src/lib.rs:721
 msgid "the command on the server did not answer within {n} s"
 msgstr "příkaz na serveru neodpověděl do {n} s"
 
-#: crates/rolid-ssh/src/lib.rs:973
+#: crates/rolid-ssh/src/lib.rs:1026
 msgid "{name}: unexpected answer from the server"
 msgstr "{name}: neočekávaná odpověď serveru"
 
@@ -1029,6 +1039,63 @@ msgstr "Spojení se serverem {server} je přerušené. {state}"
 #: crates/rolid-ssh/src/link.rs:717
 msgid "the connection to the server was interrupted: {error}"
 msgstr "spojení se serverem se přerušilo: {error}"
+
+#: crates/rolid-ssh/src/netproxy.rs:20
+msgid "the proxy {proxy} did not connect to {server}: {reason}"
+msgstr "proxy {proxy} se nepřipojila k {server}: {reason}"
+
+#: crates/rolid-ssh/src/netproxy.rs:41
+msgid "it is not a SOCKS5 proxy"
+msgstr "nejde o proxy SOCKS5"
+
+#: crates/rolid-ssh/src/netproxy.rs:49
+msgid "the user name or password is longer than 255 bytes"
+msgstr "uživatelské jméno nebo heslo je delší než 255 bajtů"
+
+#: crates/rolid-ssh/src/netproxy.rs:80
+msgid "the name is longer than 255 bytes"
+msgstr "jméno je delší než 255 bajtů"
+
+#: crates/rolid-ssh/src/netproxy.rs:93
+msgid "general failure of the proxy"
+msgstr "obecná chyba proxy"
+
+#: crates/rolid-ssh/src/netproxy.rs:94
+msgid "not allowed by the proxy's rules"
+msgstr "pravidla proxy to nedovolují"
+
+#: crates/rolid-ssh/src/netproxy.rs:95
+msgid "network unreachable"
+msgstr "síť je nedostupná"
+
+#: crates/rolid-ssh/src/netproxy.rs:96
+msgid "host unreachable"
+msgstr "počítač je nedostupný"
+
+#: crates/rolid-ssh/src/netproxy.rs:97
+msgid "connection refused"
+msgstr "spojení odmítnuto"
+
+#: crates/rolid-ssh/src/netproxy.rs:98
+msgid "time to live expired"
+msgstr "vypršela doba života paketu (TTL)"
+
+#: crates/rolid-ssh/src/netproxy.rs:99
+msgid "command not supported"
+msgstr "příkaz není podporován"
+
+#: crates/rolid-ssh/src/netproxy.rs:100
+msgid "address type not supported"
+msgstr "typ adresy není podporován"
+
+#: crates/rolid-ssh/src/netproxy.rs:101
+msgid "error {code}"
+msgstr "chyba {code}"
+
+#: crates/rolid-ssh/src/netproxy.rs:114
+#: crates/rolid-ssh/src/netproxy.rs:139
+msgid "an answer that cannot be read"
+msgstr "odpověď, kterou nelze přečíst"
 
 #: crates/rolid-ssh/src/proxy.rs:38
 #: crates/rolid-ssh/src/proxy.rs:41
@@ -2832,26 +2899,26 @@ msgstr "Zrušit"
 msgid "{error} (the server asks for more information)"
 msgstr "{error} (server se ptá na další údaje)"
 
-#: crates/rolid-ui/src/app/link_ui.rs:606
+#: crates/rolid-ui/src/app/link_ui.rs:607
 msgid "{m} min {s} s"
 msgstr "{m} min {s} s"
 
-#: crates/rolid-ui/src/app/link_ui.rs:608
+#: crates/rolid-ui/src/app/link_ui.rs:609
 msgid "{h} h {m} min"
 msgstr "{h} h {m} min"
 
-#: crates/rolid-ui/src/app/link_ui.rs:610
+#: crates/rolid-ui/src/app/link_ui.rs:611
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} den"
 msgstr[1] "{n} dny"
 msgstr[2] "{n} dní"
 
-#: crates/rolid-ui/src/app/link_ui.rs:618
+#: crates/rolid-ui/src/app/link_ui.rs:619
 msgid "The clock of server {server} is {diff} ahead of this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "Hodiny serveru {server} jdou o {diff} napřed oproti tomuto počítači. Časy souborů na něm změněných jsou posunuté o tolik a volba „Přepsat jen starší“ může rozhodnout špatně."
 
-#: crates/rolid-ui/src/app/link_ui.rs:624
+#: crates/rolid-ui/src/app/link_ui.rs:625
 msgid "The clock of server {server} is {diff} behind this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "Hodiny serveru {server} jdou o {diff} pozadu oproti tomuto počítači. Časy souborů na něm změněných jsou posunuté o tolik a volba „Přepsat jen starší“ může rozhodnout špatně."
 
