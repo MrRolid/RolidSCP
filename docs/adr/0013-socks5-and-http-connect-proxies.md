@@ -45,6 +45,23 @@ that silently takes another way is hard to debug.
   queries leave the computer around the proxy.
 - A proxy on every hop: it is unclear from where the proxy is reached.
 
+## Decided while implementing (0.9.2)
+
+- The proxy of a route is the choice of the server connected to (its own, none, or the default);
+  a jump host's own choice is not used when it serves as a jump host. A quick connection takes
+  the default. Hosts of `~/.ssh/config`, and routes whose first connection is one of them or has a
+  `ProxyCommand`, never get the default proxy: the file or the command decides the way.
+- The proxy password is saved in the vault under `proxy:<server id>` (`proxy:default` for the
+  default); it is not copied by "Duplicate". The vault keeps these entries when it prunes.
+- The terminal (Ctrl+P): OpenSSH has no SOCKS5 with a password and no HTTP CONNECT of its own, so
+  ssh gets this program as its `ProxyCommand` (`rolidscp --proxy-relay`). The relay asks for the
+  proxy password through the same one-time offer as the ssh password (never on a command line, in
+  an environment variable or a file).
+- An HTTP proxy that answers a wrong password with `401` instead of `407` (tinyproxy does) is a
+  refused password too.
+- Settings → Default proxy… is a small dialog of its own; the server manager has the choice per
+  server.
+
 ## Open questions
 
 - None.

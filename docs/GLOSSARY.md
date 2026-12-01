@@ -24,8 +24,10 @@ The name in code is given where it differs from the word users read.
   the server manager in the read-only group "From ~/.ssh/config". It is not a saved server
   until **Save as server** copies it. See [ADR 0010](adr/0010-ssh-config-read-only-hosts.md).
 - **Proxy**: a SOCKS5 or HTTP CONNECT server through which the first connection leaving this
-  computer goes. Set per saved server, with an optional default in Settings; never taken from
-  environment variables. See [ADR 0013](adr/0013-socks5-and-http-connect-proxies.md).
+  computer goes. Set per saved server ("the default of Settings", "no proxy" or its own), with an
+  optional **default proxy** (Settings → Default proxy…); never taken from environment variables.
+  In the server manager: **Proxy**, next to **Proxy command**, which is a different thing. See
+  [ADR 0013](adr/0013-socks5-and-http-connect-proxies.md).
 - **ProxyCommand**: an outside command that carries the connection on its input and output
   (OpenSSH `ProxyCommand`). From `~/.ssh/config` it runs only after the user **consents** to its
   exact expanded text. See [ADR 0012](adr/0012-proxycommand-only-from-the-user.md).
