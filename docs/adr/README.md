@@ -37,6 +37,9 @@ the old record with the number of the new one.
 | [0021](0021-one-word-for-one-thing.md) | One word for one thing, and the formal address in Czech | 0.9.2 |
 | [0022](0022-one-mask-syntax.md) | One mask syntax for marking, search and ignored files | planned 0.9.5 |
 | [0023](0023-given-up-connection-is-cut-off.md) | A given-up connection is cut off, not closed | 0.9.2 |
+| [0024](0024-old-session-ended-on-the-server.md) | Late requests: the old session is ended on the server, or the file starts over | planned 0.9.3 |
+| [0025](0025-what-a-way-is.md) | What a way is, its time limit, and which servers have ways | planned 0.9.3 |
+| [0026](0026-default-proxy-in-the-settings-window.md) | The default proxy is a section of the settings window | planned 0.9.3 |
 
 ## Template
 

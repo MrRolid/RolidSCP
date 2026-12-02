@@ -25,15 +25,19 @@ The name in code is given where it differs from the word users read.
   until **Save as server** copies it. See [ADR 0010](adr/0010-ssh-config-read-only-hosts.md).
 - **Proxy**: a SOCKS5 or HTTP CONNECT server through which the first connection leaving this
   computer goes. Set per saved server ("the default of Settings", "no proxy" or its own), with an
-  optional **default proxy** (Settings → Default proxy…); never taken from environment variables.
+  optional **default proxy** (the section Proxy of the settings window from 0.9.3, also through
+  Settings → Default proxy…, see [ADR 0026](adr/0026-default-proxy-in-the-settings-window.md));
+  never taken from environment variables.
   In the server manager: **Proxy**, next to **Proxy command**, which is a different thing. See
   [ADR 0013](adr/0013-socks5-and-http-connect-proxies.md).
 - **ProxyCommand**: an outside command that carries the connection on its input and output
   (OpenSSH `ProxyCommand`). From `~/.ssh/config` it runs only after the user **consents** to its
   exact expanded text. See [ADR 0012](adr/0012-proxycommand-only-from-the-user.md).
-- **Way** (planned for 0.9.3): one of several routes to one saved server (an address, or a jump
-  host). The key is checked under the saved server's name on every way. See
-  [ADR 0014](adr/0014-several-ways-to-one-server.md).
+- **Way** (planned for 0.9.3): one of several routes to one saved server: its own address and
+  port, and at most one of a jump host, a proxy or a proxy command. User, key and password belong
+  to the saved server. Tried in order, every way but the last for 3 s. Only saved servers have
+  ways. The key is checked under the saved server's name on every way. See
+  [ADR 0014](adr/0014-several-ways-to-one-server.md) and [0025](adr/0025-what-a-way-is.md).
 - **Connection**: one SSH connection to one server, shared by every panel and tab showing that
   server. Code: `Link` (the shared connection with its state) around `SshConnection`.
 - **Channel**: one SSH channel inside a connection. Every panel on a server has its own SFTP
@@ -52,6 +56,13 @@ The name in code is given where it differs from the word users read.
 - **Reconnection**: making a lost connection again by itself, in the background, without a limit
   on attempts, until it succeeds, needs the user (locked passwords, a question, a server key) or
   is stopped. Not "restoring the connection" or "connecting again". See [ADR 0007](adr/0007-dead-connection-and-reconnection.md).
+- **Server session**: the process of sshd on the server that serves one connection, with its
+  children (the SFTP processes). Known by its PID and start time, learned right after the
+  connection is made. After a reconnection the program **ends the old session** (only when both
+  still match), so late requests of the given-up connection are refused at the server. See
+  [ADR 0024](adr/0024-old-session-ended-on-the-server.md).
+- **Late request**: a request of a given-up connection that reaches the server after the new
+  connection was made (held by a proxy, a proxy command or a line).
 - **Drop-out**: the time a server cannot be reached (a cable out, a line down). It is the cause;
   a **lost connection** is the state it leads to. Not "outage" or "interruption".
 
@@ -118,6 +129,9 @@ The name in code is given where it differs from the word users read.
   choice preselected in the dialog (Skip, Overwrite only older, Overwrite, or none).
 - **Part file**: `name.filepart`, where a file is written until it is complete. Only a complete
   file gets the real name. See [ADR 0002](adr/0002-part-files.md).
+- **Starting over** (after a reconnection): when the old session could not be ended and the
+  connection went through a proxy or a proxy command, an interrupted file is written again from
+  the start under a new part file name, not resumed. See [ADR 0024](adr/0024-old-session-ended-on-the-server.md).
 - **Part info**: `name.filepart-info`, next to the part file of a file of 1 MiB or more: the
   source path, size and modification time it belongs to.
 - **Resume**: continuing a part file instead of starting over. Only when the part info matches
@@ -166,7 +180,9 @@ Messages, help and new release notes use the first word; released notes stay as 
    planned for 0.9.5 with tests: [ADR 0022](adr/0022-one-mask-syntax.md). Until then both meanings
    stay.
 7. **Journal** means only the replace journal. The records of part files of packing and
-   extracting (`<pid>-<n>.parts`) are **part records**, the remote edit records (`.meta`) are
+   extracting (`<pid>-<n>.parts`), and of the part files made when a transfer starts over
+   (0.9.3, [ADR 0024](adr/0024-old-session-ended-on-the-server.md)), are **part records**; only
+   files with a part record are ever cleaned up, the remote edit records (`.meta`) are
    **edit records**. The planned browsable list of operations (0.9.6) is the **operation log**,
    kept apart from the technical log.
 8. **Server key**, not host key.

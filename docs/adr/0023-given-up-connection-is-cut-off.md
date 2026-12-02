@@ -1,6 +1,6 @@
 # 0023. A given-up connection is cut off, not closed
 
-- Status: Accepted (0.9.2)
+- Status: Accepted (0.9.2); extended by 0024
 - Sources: the bad-line test of 0.9.2 (scenario "frozen"); `crates/rolid-ssh/src/lib.rs`
   (`SshConnection::cut`), `crates/rolid-ssh/src/link.rs` (`Link::mark_lost`),
   `crates/rolid-ssh/tests/given_up.rs`; `scripts/bench/badnet.sh` (`ROLIDSCP_NET_SFTP_TRACE`)
@@ -64,3 +64,5 @@ connection is writing, and a late rename would put an old file in place.
 
 - Should a transfer that continues after a reconnection write to a `.filepart` of its own (a new
   name per connection)? That would also protect against requests already waiting at the server.
+  Answered (0.9.3) by [0024](0024-old-session-ended-on-the-server.md): the old session is ended
+  on the server; a new part file only as the fallback through a proxy.

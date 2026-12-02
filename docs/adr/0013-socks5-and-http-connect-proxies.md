@@ -1,6 +1,6 @@
 # 0013. SOCKS5 and HTTP CONNECT proxies are set per saved server, never from the environment
 
-- Status: Accepted (0.9.2)
+- Status: Accepted (0.9.2); extended by 0026
 - Sources: the owner's answers to the 0.9.2 questions 5, 6 and 10; 0012
 
 ## Context
@@ -60,7 +60,7 @@ that silently takes another way is hard to debug.
 - An HTTP proxy that answers a wrong password with `401` instead of `407` (tinyproxy does) is a
   refused password too.
 - Settings → Default proxy… is a small dialog of its own; the server manager has the choice per
-  server.
+  server. Replaced in 0.9.3 by a section of the settings window ([0026](0026-default-proxy-in-the-settings-window.md)).
 
 ## Open questions
 

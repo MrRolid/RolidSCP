@@ -68,6 +68,8 @@ and wrong content.
   info file, and since 0.8.15 the same limit sorts out the small files that are sent 16 at a
   time (`SMALL_FILE`), which gain nothing from resuming.
 - Should a resumed file be verified by checksum at the end (as a move is, 0003)? Today a copy
-  with Resume relies on path, size and time only.
+  with Resume relies on path, size and time only. Partly answered (0.9.3) by
+  [0024](0024-old-session-ended-on-the-server.md): not as the protection against late requests;
+  a choice to verify resumed files may come later.
 - The `.filepart` name comes from WinSCP; is compatibility with WinSCP's part files intended
   (would WinSCP continue ours, or we theirs)? Not recorded.

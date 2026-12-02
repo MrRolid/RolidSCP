@@ -1,6 +1,6 @@
 # 0014. Several ways to one server: one key, refuse on a different key, the first way first
 
-- Status: Accepted, planned for 0.9.3 (moved out of 0.9.2)
+- Status: Accepted, planned for 0.9.3 (moved out of 0.9.2); extended by 0025
 - Sources: the owner's answer to the 0.9.2 question 7; ROADMAP 0.9.3; 0005, 0007
 
 ## Context
