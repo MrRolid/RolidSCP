@@ -407,6 +407,9 @@ mod tests {
         assert_eq!(jump.key_path.as_deref(), Some(d.path().join(".ssh/id_bastion").to_str().unwrap()));
         assert_eq!((web.name.as_str(), web.host.as_str(), web.user.as_str()), ("web", "web.example.com", "deploy"));
         assert_eq!(web.jump.as_deref(), Some(jump.id.as_str()));
+        // A host of the file has one way, and so has the saved server made of it (ADR 0025).
+        assert!(t.ways.is_empty());
+        assert_eq!((web.all_ways().len(), jump.all_ways().len()), (1, 1));
         // A saved server going to the jump host already: used, not copied.
         let existing = new[0].clone();
         let again = to_profiles(&cfg, &e, &t, "web 2", std::slice::from_ref(&existing), &|_| false).unwrap();

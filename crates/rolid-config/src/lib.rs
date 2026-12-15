@@ -148,26 +148,46 @@ pub const MAX_JUMPS: usize = 4;
 impl Way {
     /// What is wrong with this way, if anything.
     pub fn problem(&self) -> Option<WayProblem> {
-        None
+        if self.host.trim().is_empty() || self.port == 0 {
+            return Some(WayProblem::NoAddress);
+        }
+        let routes = [
+            self.jump.as_deref().is_some_and(|j| !j.is_empty()),
+            matches!(self.proxy, ProxyChoice::Own(_)),
+            self.proxy_command.as_deref().is_some_and(|c| !c.trim().is_empty()),
+        ];
+        (routes.iter().filter(|r| **r).count() > 1).then_some(WayProblem::TwoRoutes)
     }
 }
 
 impl Profile {
     /// Every way, the first one first.
     pub fn all_ways(&self) -> Vec<Way> {
-        vec![Way {
+        let mut v = vec![Way {
             host: self.host.clone(),
             port: self.port,
             jump: self.jump.clone(),
             proxy_command: self.proxy_command.clone(),
             proxy: self.proxy.clone(),
-        }]
+        }];
+        v.extend(self.ways.iter().cloned());
+        v
     }
 
     /// Set the ways, the first one first; nothing changes when one of them
     /// is wrong.
     pub fn set_ways(&mut self, ways: Vec<Way>) -> Result<(), WayProblem> {
-        let _ = ways;
+        if let Some(p) = ways.iter().find_map(Way::problem) {
+            return Err(p);
+        }
+        let mut it = ways.into_iter();
+        let first = it.next().ok_or(WayProblem::NoWay)?;
+        self.host = first.host;
+        self.port = first.port;
+        self.jump = first.jump;
+        self.proxy_command = first.proxy_command;
+        self.proxy = first.proxy;
+        self.ways = it.collect();
         Ok(())
     }
 
@@ -226,8 +246,23 @@ impl Profiles {
     /// host is missing, the chain through the ways of the jump hosts is a
     /// loop or longer than [`MAX_JUMPS`].
     pub fn ways_problem(&self, id: &str, ways: &[Way]) -> Option<RouteProblem> {
-        let _ = (id, ways);
-        None
+        // Every chain through any way of every jump host: depth first.
+        fn walk(ps: &Profiles, jump: &str, seen: &mut Vec<String>) -> Option<RouteProblem> {
+            if seen.iter().any(|s| s == jump) {
+                return Some(RouteProblem::Loop);
+            }
+            let Some(p) = ps.get(jump) else { return Some(RouteProblem::Missing) };
+            seen.push(jump.to_string());
+            if seen.len() > MAX_JUMPS + 1 {
+                seen.pop();
+                return Some(RouteProblem::TooLong);
+            }
+            let r = p.all_ways().iter().filter_map(|w| w.jump.as_deref()).find_map(|j| walk(ps, j, seen));
+            seen.pop();
+            r
+        }
+        let mut seen = vec![id.to_string()];
+        ways.iter().filter_map(|w| w.jump.as_deref()).find_map(|j| walk(self, j, &mut seen))
     }
 
     /// Where a panel connects for saved server `p`, with its jump hosts.
@@ -239,25 +274,35 @@ impl Profiles {
     }
 
     fn target_inner(&self, p: &Profile, seen: &mut Vec<String>) -> RemoteTarget {
-        let jump = p
+        let mut ways: Vec<RemoteTarget> = p.all_ways().into_iter().map(|w| self.way_target(p, w, seen)).collect();
+        let mut first = ways.remove(0);
+        first.ways = ways;
+        first
+    }
+
+    /// Saved server `p` reached by way `w` (its other ways not filled in).
+    fn way_target(&self, p: &Profile, w: Way, seen: &mut Vec<String>) -> RemoteTarget {
+        let jump = w
             .jump
             .as_deref()
             .filter(|id| !seen.iter().any(|s| s == id) && seen.len() <= MAX_JUMPS)
             .and_then(|id| self.get(id))
             .map(|j| {
                 seen.push(j.id.clone());
-                Box::new(self.target_inner(j, seen))
+                let t = Box::new(self.target_inner(j, seen));
+                seen.pop();
+                t
             });
         RemoteTarget {
             profile: Some(p.id.clone()),
-            host: p.host.clone(),
-            port: p.port,
+            host: w.host,
+            port: w.port,
             user: p.user.clone(),
             key_path: p.key_path.clone(),
             jump,
             ssh_config: None,
-            proxy_command: p.proxy_command.clone().filter(|c| !c.trim().is_empty()),
-            proxy: p.proxy.clone(),
+            proxy_command: w.proxy_command.filter(|c| !c.trim().is_empty()),
+            proxy: w.proxy,
             ways: Vec::new(),
         }
     }
@@ -2323,7 +2368,6 @@ mod way_tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.3): several ways to one server (ADR 0014, 0025)"]
     fn ways_are_kept_in_their_order() {
         let mut p = server("a", "", None);
         let ways = vec![
@@ -2343,7 +2387,6 @@ mod way_tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.3): several ways to one server (ADR 0014, 0025)"]
     fn a_way_has_at_most_one_of_a_jump_host_a_proxy_and_a_proxy_command() {
         let own = ProxyChoice::Own(Box::new(ProxyConfig { kind: ProxyKind::Socks5, host: "proxy.example.net".into(), port: 1080, ..Default::default() }));
         let bad = [
@@ -2374,7 +2417,6 @@ mod way_tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.3): several ways to one server (ADR 0014, 0025)"]
     fn a_chain_through_the_ways_of_jump_hosts_has_at_most_four_and_no_loop() {
         let mut ps = Profiles::default();
         // j1 → j2 → j3 → j4 on their first ways; j4's second way goes through j5.
@@ -2398,7 +2440,6 @@ mod way_tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.3): several ways to one server (ADR 0014, 0025)"]
     fn the_target_of_a_saved_server_has_its_other_ways() {
         let mut ps = Profiles::default();
         ps.upsert(server("b", "bastion.example.com", None));
@@ -2423,7 +2464,6 @@ mod way_tests {
     /// Two running copies change the ways of two servers at the same time:
     /// each keeps what it changed (as the servers of 0.9.2).
     #[test]
-    #[ignore = "tests first (0.9.3): several ways to one server (ADR 0014, 0025)"]
     fn two_copies_changing_ways_lose_nothing() {
         const EACH: u16 = 25;
         if let Some(who) = std::env::var_os("ROLIDSCP_TEST_WAYS_COPY") {
