@@ -182,7 +182,6 @@ async fn gone_soon(pid: u32) -> bool {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn the_old_session_and_its_children_are_ended() {
     let Some(srv) = sshd::Sshd::start("sess-end") else { return };
     let a = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
@@ -211,7 +210,6 @@ async fn the_old_session_and_its_children_are_ended() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn another_session_of_the_same_user_is_untouched() {
     let Some(srv) = sshd::Sshd::start("sess-other") else { return };
     let a = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
@@ -262,7 +260,6 @@ async fn without_a_shell_on_the_new_connection_nothing_is_ended() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn a_link_ends_the_session_of_its_given_up_connection() {
     let Some(srv) = sshd::Sshd::start("sess-link") else { return };
     // The old connection goes over a line that dies: the server does not

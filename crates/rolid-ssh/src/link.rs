@@ -199,7 +199,6 @@ struct Inner {
 }
 
 /// A given-up connection, remembered until the next one ends its session.
-#[allow(dead_code)] // tests first: read once the sessions are ended
 struct GivenUp {
     session: tokio::sync::watch::Receiver<SessionInfo>,
     proxied: bool,
@@ -288,8 +287,50 @@ impl Link {
     /// A new connection to the server: first end the server sessions of the
     /// given-up connections through it (ADR 0024), then install it.
     pub async fn reconnected(&self, conn: SshConnection) {
-        let _ = &conn;
+        self.end_old_sessions(&conn).await;
         self.restore(conn);
+    }
+
+    /// End the server sessions of the given-up connections through `conn`, a
+    /// new connection to the same server not installed yet (ADR 0024).
+    pub async fn end_old_sessions(&self, conn: &SshConnection) {
+        let given_up = std::mem::take(&mut self.inner.lock().unwrap().given_up);
+        let mut last = None;
+        let mut unsafe_now = false;
+        for g in given_up {
+            let end = Self::end_given_up(conn, g.session).await;
+            match &end {
+                SessionEnd::Ended { pid, children } => {
+                    tracing::info!(pid, children, "old session of {} ended on the server", g.label)
+                }
+                SessionEnd::Unsure(why) => {
+                    tracing::warn!(proxied = g.proxied, "old session of {} not ended on the server: {why}", g.label);
+                    unsafe_now |= g.proxied;
+                }
+            }
+            last = Some(end);
+        }
+        {
+            let mut g = self.inner.lock().unwrap();
+            if last.is_some() {
+                g.last_end = last;
+            }
+            if unsafe_now {
+                g.unsafe_resumes += 1;
+            }
+        }
+    }
+
+    /// End the server session of one given-up connection through `conn`.
+    async fn end_given_up(conn: &SshConnection, mut session: tokio::sync::watch::Receiver<SessionInfo>) -> SessionEnd {
+        // Cut off, a connection still learning its session learns it no more soon.
+        let _ = tokio::time::timeout(Duration::from_secs(2), session.wait_for(|s| !matches!(s, SessionInfo::Pending))).await;
+        let info = session.borrow().clone();
+        match info {
+            SessionInfo::Known(s) => conn.end_session(&s).await,
+            SessionInfo::Pending => SessionEnd::Unsure("the session of the old connection was not learned yet".into()),
+            SessionInfo::Unknown(why) => SessionEnd::Unsure(format!("the session of the old connection is unknown: {why}")),
+        }
     }
 
     /// What ending the server sessions of given-up connections did the last time.

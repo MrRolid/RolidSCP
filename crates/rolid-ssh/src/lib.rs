@@ -663,8 +663,16 @@ impl SshConnection {
     /// server (ADR 0024), through this connection: only when the PID still
     /// belongs to a process with the start time learned, never by name.
     pub async fn end_session(&self, old: &ServerSession) -> SessionEnd {
-        let _ = old;
-        SessionEnd::Unsure("not implemented".into())
+        let nonce = session::nonce();
+        let cmd = match session::end_command(&nonce, old) {
+            Ok(c) => c,
+            Err(why) => return SessionEnd::Unsure(why),
+        };
+        let out = run_check(&self.handle, cmd, session::END_LIMIT).await;
+        match out {
+            Ok(out) => session::parse_end(&out, &nonce, old.pid),
+            Err(why) => SessionEnd::Unsure(why),
+        }
     }
 
     /// The server session, waiting at most `limit` while it is being learned.
@@ -911,13 +919,13 @@ impl SshConnection {
     }
 }
 
-/// One exec that tells the server session (ADR 0024). The end of input is
-/// sent at once: a server that runs only SFTP for every command ends it then.
-async fn learn_session(handle: &client::Handle<ClientHandler>) -> SessionInfo {
-    let nonce = session::nonce();
+/// One exec of a short check script (ADR 0024) and its output. The end of
+/// input is sent at once: a server that runs only SFTP for every command
+/// ends it then.
+async fn run_check(handle: &client::Handle<ClientHandler>, cmd: String, limit: Duration) -> Result<String, String> {
     let run = async {
         let mut ch = handle.channel_open_session().await.map_err(|e| format!("no channel for the check: {e}"))?;
-        ch.exec(true, session::learn_command(&nonce)).await.map_err(|e| format!("the check was refused: {e}"))?;
+        ch.exec(true, cmd).await.map_err(|e| format!("the check was refused: {e}"))?;
         let _ = ch.eof().await;
         let mut out = Vec::new();
         while let Some(msg) = ch.wait().await {
@@ -929,12 +937,23 @@ async fn learn_session(handle: &client::Handle<ClientHandler>) -> SessionInfo {
             }
         }
         let _ = ch.close().await;
-        session::parse(&String::from_utf8_lossy(&out), &nonce)
+        Ok(String::from_utf8_lossy(&out).into_owned())
     };
-    match tokio::time::timeout(session::LEARN_LIMIT, run).await {
-        Ok(Ok(s)) => SessionInfo::Known(s),
-        Ok(Err(why)) => SessionInfo::Unknown(why),
-        Err(_) => SessionInfo::Unknown(format!("the check did not answer within {} s", session::LEARN_LIMIT.as_secs())),
+    match tokio::time::timeout(limit, run).await {
+        Ok(r) => r,
+        Err(_) => Err(format!("the check did not answer within {} s", limit.as_secs())),
+    }
+}
+
+/// One exec that tells the server session (ADR 0024).
+async fn learn_session(handle: &client::Handle<ClientHandler>) -> SessionInfo {
+    let nonce = session::nonce();
+    match run_check(handle, session::learn_command(&nonce), session::LEARN_LIMIT).await {
+        Ok(out) => match session::parse(&out, &nonce) {
+            Ok(s) => SessionInfo::Known(s),
+            Err(why) => SessionInfo::Unknown(why),
+        },
+        Err(why) => SessionInfo::Unknown(why),
     }
 }
 

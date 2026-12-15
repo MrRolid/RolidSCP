@@ -383,13 +383,11 @@ async fn a_late_open_leaves_no_stray_part_file(name: &str, way: Way) {
 // The control: directly, the reset reaches the line (ADR 0023).
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn directly_a_late_truncate_damages_nothing() {
     a_late_truncate_damages_nothing("late-direct-trunc", Way::Direct).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn directly_a_late_open_leaves_no_stray_part_file() {
     a_late_open_leaves_no_stray_part_file("late-direct-stray", Way::Direct).await;
 }
@@ -397,37 +395,31 @@ async fn directly_a_late_open_leaves_no_stray_part_file() {
 // Through a proxy or a proxy command: the faults of 0.9.2's known problem.
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn through_socks5_a_late_truncate_damages_nothing() {
     a_late_truncate_damages_nothing("late-socks5-trunc", Way::Socks5).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn through_socks5_a_late_open_leaves_no_stray_part_file() {
     a_late_open_leaves_no_stray_part_file("late-socks5-stray", Way::Socks5).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn through_http_connect_a_late_truncate_damages_nothing() {
     a_late_truncate_damages_nothing("late-http-trunc", Way::Http).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn through_http_connect_a_late_open_leaves_no_stray_part_file() {
     a_late_open_leaves_no_stray_part_file("late-http-stray", Way::Http).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn through_a_proxy_command_a_late_truncate_damages_nothing() {
     a_late_truncate_damages_nothing("late-cmd-trunc", Way::Command).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn through_a_proxy_command_a_late_open_leaves_no_stray_part_file() {
     a_late_open_leaves_no_stray_part_file("late-cmd-stray", Way::Command).await;
 }
@@ -473,7 +465,6 @@ p.wait()
 "#;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn a_request_waiting_in_the_sftp_process_is_not_carried_out() {
     let Some(server) = ["/usr/lib/openssh/sftp-server", "/usr/libexec/openssh/sftp-server", "/usr/libexec/sftp-server"]
         .into_iter()

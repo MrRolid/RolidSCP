@@ -605,6 +605,9 @@ impl App {
             at,
         });
         let proxy = super::link_ui::effective_proxy(&target, self.settings.default_proxy.as_ref()).map(|p| p.0);
+        // Connected by hand while the old connection is given up: its server
+        // session is ended before anything is done (ADR 0024).
+        let given_up = self.link(&target.key()).filter(|l| l.has_given_up());
         self.spawn(async move {
             let result: ConnectResult = async {
                 // Reuse an existing connection to the same server (only a new SFTP channel).
@@ -648,6 +651,9 @@ impl App {
                         }
                     }
                 };
+                if let Some(link) = given_up {
+                    link.end_old_sessions(&conn).await;
+                }
                 let sftp = conn.sftp().await?;
                 let home = sftp.home().await.unwrap_or_else(|_| "/".into());
                 let start = match path {
