@@ -501,7 +501,27 @@ pub struct SshConnection {
 }
 
 impl SshConnection {
+    /// Connect, and learn the server session in the background (ADR 0024).
     pub async fn connect(p: &ConnectParams) -> Result<Self, SshError> {
+        let mut c = Self::connect_hop(p).await?;
+        let (tx, rx) = tokio::sync::watch::channel(SessionInfo::Pending);
+        c.session = rx;
+        let (handle, label) = (c.handle.clone(), c.label.clone());
+        tokio::spawn(async move {
+            let info = learn_session(&handle).await;
+            match &info {
+                SessionInfo::Known(s) => tracing::info!(pid = s.pid, start = %s.start, "server session of {label}"),
+                SessionInfo::Unknown(why) => tracing::warn!("server session of {label} unknown: {why}"),
+                SessionInfo::Pending => {}
+            }
+            let _ = tx.send(info);
+        });
+        Ok(c)
+    }
+
+    /// One connection of a route: a jump host's session is not learned (the
+    /// target's is the one ended after a reconnection).
+    async fn connect_hop(p: &ConnectParams) -> Result<Self, SshError> {
         let (ka_interval, ka_max) = p.keepalive.unwrap_or((link::KEEPALIVE_INTERVAL, link::KEEPALIVE_MAX));
         let config = Arc::new(client::Config {
             inactivity_timeout: None,
@@ -580,7 +600,7 @@ impl SshConnection {
                 (handshake(config, stream, handler, deadline, p, &verdict).await?, peer, None)
             }
             Some(j) => {
-                let jump = Box::pin(Self::connect(j)).await.map_err(|e| jump_error(j, e))?;
+                let jump = Box::pin(Self::connect_hop(j)).await.map_err(|e| jump_error(j, e))?;
                 let channel = tokio::time::timeout_at(
                     deadline,
                     jump.handle.channel_open_direct_tcpip(p.host.clone(), u32::from(p.port), "127.0.0.1", 0),
@@ -614,7 +634,7 @@ impl SshConnection {
             via,
             proxy,
             tcp,
-            session: tokio::sync::watch::channel(SessionInfo::Unknown("not learned".into())).1,
+            session: tokio::sync::watch::channel(SessionInfo::Unknown("a jump host".into())).1,
         })
     }
 
@@ -864,6 +884,33 @@ impl SshConnection {
         raw.set_timeout(self.alive.request_timeout.as_secs().max(1));
         let version = raw.init().await.map_err(other)?;
         Ok((raw, version))
+    }
+}
+
+/// One exec that tells the server session (ADR 0024). The end of input is
+/// sent at once: a server that runs only SFTP for every command ends it then.
+async fn learn_session(handle: &client::Handle<ClientHandler>) -> SessionInfo {
+    let nonce = session::nonce();
+    let run = async {
+        let mut ch = handle.channel_open_session().await.map_err(|e| format!("no channel for the check: {e}"))?;
+        ch.exec(true, session::learn_command(&nonce)).await.map_err(|e| format!("the check was refused: {e}"))?;
+        let _ = ch.eof().await;
+        let mut out = Vec::new();
+        while let Some(msg) = ch.wait().await {
+            match msg {
+                russh::ChannelMsg::Data { data } if out.len() < 4096 => out.extend_from_slice(&data),
+                russh::ChannelMsg::Failure => return Err("the server refused to run the check".to_string()),
+                russh::ChannelMsg::Close | russh::ChannelMsg::Eof => break,
+                _ => {}
+            }
+        }
+        let _ = ch.close().await;
+        session::parse(&String::from_utf8_lossy(&out), &nonce)
+    };
+    match tokio::time::timeout(session::LEARN_LIMIT, run).await {
+        Ok(Ok(s)) => SessionInfo::Known(s),
+        Ok(Err(why)) => SessionInfo::Unknown(why),
+        Err(_) => SessionInfo::Unknown(format!("the check did not answer within {} s", session::LEARN_LIMIT.as_secs())),
     }
 }
 

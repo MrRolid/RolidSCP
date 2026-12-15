@@ -52,7 +52,6 @@ fn unknown(info: SessionInfo) -> String {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the server session is learned at the connection (ADR 0024)"]
 async fn the_session_of_a_connection_is_learned() {
     let Some(srv) = sshd::Sshd::start("sess-known") else { return };
     let conn = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
@@ -67,7 +66,6 @@ async fn the_session_of_a_connection_is_learned() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the server session is learned at the connection (ADR 0024)"]
 async fn two_connections_have_two_sessions() {
     let Some(srv) = sshd::Sshd::start("sess-two") else { return };
     let a = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
@@ -141,7 +139,6 @@ async fn a_shell_that_hangs_does_not_slow_the_connection() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the server session is learned at the connection (ADR 0024)"]
 async fn through_a_jump_host_the_session_is_the_targets() {
     let Some(jump) = sshd::Sshd::start("sess-jump") else { return };
     let Some(target) = sshd::Sshd::start("sess-target") else { return };
