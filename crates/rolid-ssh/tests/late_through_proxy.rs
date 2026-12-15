@@ -228,11 +228,16 @@ struct Env {
 /// The server behind a line, reached by `way`; `None` when OpenSSH (or, for
 /// the proxy command, python3) is missing.
 async fn env(name: &str, way: Way) -> Option<Env> {
+    env_with(name, way, "").await
+}
+
+/// [`env`] with extra lines of sshd_config.
+async fn env_with(name: &str, way: Way, extra: &str) -> Option<Env> {
     if matches!(way, Way::Command) && !std::process::Command::new("python3").arg("-c").arg("pass").status().is_ok_and(|s| s.success()) {
         eprintln!("SKIP: no python3");
         return None;
     }
-    let srv = sshd::Sshd::start(name)?;
+    let srv = sshd::Sshd::start_with(name, extra)?;
     let line = Line::start(srv.port).await;
     srv.add_known_port(line.port);
     let mut params = srv.params(line.port);
@@ -258,10 +263,22 @@ impl Env {
         (link, fs)
     }
 
+    /// The program connects again after the old connection was given up:
+    /// the same link, which first ends the old server session (ADR 0024).
+    async fn reconnect(&self, link: &Arc<Link>) -> RemoteFs {
+        link.reconnected(SshConnection::connect(&self.params).await.expect("connect again")).await;
+        assert!(link.state().is_up());
+        RemoteFs::new(link.clone())
+    }
+
     /// The old connection sends "open `part` for writing from the start" into
     /// a dead line and is given up (cut off); the line stays dead meanwhile.
-    async fn late_open(&self, part: &str) {
+    /// Returns the link, to connect again on.
+    async fn late_open(&self, part: &str) -> Arc<Link> {
         let (old, old_fs) = self.connect().await;
+        let (_, conn) = old.current().unwrap();
+        let _ = conn.server_session_within(Duration::from_secs(10)).await;
+        drop(conn);
         // Both SFTP sessions open (the write one is opened by the first write),
         // so the open of the part file is the request that waits on the line.
         let warm = format!("{part}.warm");
@@ -284,10 +301,15 @@ impl Env {
             Ok(r) => assert!(r.unwrap().is_err(), "the open of a given-up connection failed"),
             Err(_) => abort.abort(),
         }
-        // The last reference to the old connection goes: a proxy command ends.
         drop(old_fs);
-        drop(old);
+        old
     }
+}
+
+/// The new connection ended the old server session.
+fn ended(link: &Link, way: Way) {
+    assert!(matches!(link.last_session_end(), Some(rolid_ssh::SessionEnd::Ended { .. })), "{way:?}: {:?}", link.last_session_end());
+    assert_eq!(link.unsafe_resumes(), 0, "{way:?}");
 }
 
 fn data(len: usize) -> Vec<u8> {
@@ -310,9 +332,10 @@ async fn a_late_truncate_damages_nothing(name: &str, way: Way) {
     let part = dir.join("big.bin.filepart").to_string_lossy().into_owned();
     let target = dir.join("big.bin").to_string_lossy().into_owned();
     let src = data(4 << 20);
-    e.late_open(&part).await;
+    let link = e.late_open(&part).await;
 
-    let (_new, fs) = e.connect().await;
+    let fs = e.reconnect(&link).await;
+    ended(&link, way);
     let mut w = fs.open_write_at(&part, 0).await.expect("open on the new connection");
     w.write_all(&src[..2 << 20]).await.unwrap();
     w.flush().await.unwrap();
@@ -339,9 +362,10 @@ async fn a_late_open_leaves_no_stray_part_file(name: &str, way: Way) {
     let dir = e.srv.data_dir("up");
     let part = dir.join("a.txt.filepart").to_string_lossy().into_owned();
     let target = dir.join("a.txt").to_string_lossy().into_owned();
-    e.late_open(&part).await;
+    let link = e.late_open(&part).await;
 
-    let (_new, fs) = e.connect().await;
+    let fs = e.reconnect(&link).await;
+    ended(&link, way);
     let mut w = fs.open_write_at(&part, 0).await.expect("open on the new connection");
     w.write_all(b"new content\n").await.unwrap();
     w.shutdown().await.unwrap();
@@ -359,11 +383,13 @@ async fn a_late_open_leaves_no_stray_part_file(name: &str, way: Way) {
 // The control: directly, the reset reaches the line (ADR 0023).
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn directly_a_late_truncate_damages_nothing() {
     a_late_truncate_damages_nothing("late-direct-trunc", Way::Direct).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn directly_a_late_open_leaves_no_stray_part_file() {
     a_late_open_leaves_no_stray_part_file("late-direct-stray", Way::Direct).await;
 }
@@ -371,37 +397,112 @@ async fn directly_a_late_open_leaves_no_stray_part_file() {
 // Through a proxy or a proxy command: the faults of 0.9.2's known problem.
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): late requests through a proxy, protection decided after the analysis"]
+#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn through_socks5_a_late_truncate_damages_nothing() {
     a_late_truncate_damages_nothing("late-socks5-trunc", Way::Socks5).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): late requests through a proxy, protection decided after the analysis"]
+#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn through_socks5_a_late_open_leaves_no_stray_part_file() {
     a_late_open_leaves_no_stray_part_file("late-socks5-stray", Way::Socks5).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): late requests through a proxy, protection decided after the analysis"]
+#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn through_http_connect_a_late_truncate_damages_nothing() {
     a_late_truncate_damages_nothing("late-http-trunc", Way::Http).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): late requests through a proxy, protection decided after the analysis"]
+#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn through_http_connect_a_late_open_leaves_no_stray_part_file() {
     a_late_open_leaves_no_stray_part_file("late-http-stray", Way::Http).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): late requests through a proxy, protection decided after the analysis"]
+#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn through_a_proxy_command_a_late_truncate_damages_nothing() {
     a_late_truncate_damages_nothing("late-cmd-trunc", Way::Command).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): late requests through a proxy, protection decided after the analysis"]
+#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
 async fn through_a_proxy_command_a_late_open_leaves_no_stray_part_file() {
     a_late_open_leaves_no_stray_part_file("late-cmd-stray", Way::Command).await;
+}
+
+// Requests that already reached the server and wait in its SFTP process are
+// not carried out: the session's children are ended too (ADR 0024).
+
+/// An SFTP server that holds every open of a name with "held" in it for 3 s
+/// before passing it on to the real one.
+const SLOW_SFTP: &str = r#"
+import os, struct, subprocess, sys, threading, time
+p = subprocess.Popen([sys.argv[1]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+def down():
+    while True:
+        d = os.read(p.stdout.fileno(), 65536)
+        if not d:
+            os._exit(0)
+        os.write(1, d)
+threading.Thread(target=down, daemon=True).start()
+def readn(n):
+    b = b""
+    while len(b) < n:
+        d = os.read(0, n - len(b))
+        if not d:
+            return None
+        b += d
+    return b
+while True:
+    h = readn(4)
+    if h is None:
+        break
+    body = readn(struct.unpack(">I", h)[0])
+    if body is None:
+        break
+    if body[0] == 3:
+        n = struct.unpack(">I", body[5:9])[0]
+        if b"held" in body[9:9 + n]:
+            time.sleep(3)
+    p.stdin.write(h + body)
+    p.stdin.flush()
+p.stdin.close()
+p.wait()
+"#;
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
+async fn a_request_waiting_in_the_sftp_process_is_not_carried_out() {
+    let Some(server) = ["/usr/lib/openssh/sftp-server", "/usr/libexec/openssh/sftp-server", "/usr/libexec/sftp-server"]
+        .into_iter()
+        .find(|p| std::path::Path::new(p).exists())
+    else {
+        eprintln!("SKIP: no sftp-server");
+        return;
+    };
+    let extra = format!("Subsystem sftp python3 {{dir}}/slow.py {server}");
+    let Some(e) = env_with("late-pipe", Way::Direct, &extra).await else { return };
+    std::fs::write(e.srv.dir.join("slow.py"), SLOW_SFTP).unwrap();
+    let dir = e.srv.data_dir("up");
+    let held = dir.join("held.txt").to_string_lossy().into_owned();
+    let (old, old_fs) = e.connect().await;
+    let (_, conn) = old.current().unwrap();
+    assert!(matches!(conn.server_session_within(Duration::from_secs(10)).await, rolid_ssh::SessionInfo::Known(_)));
+    drop(conn);
+    old_fs.stat(&dir.to_string_lossy()).await.expect("stat");
+    let old_fs = Arc::new(old_fs);
+    let (fs2, h2) = (old_fs.clone(), held.clone());
+    let pending = tokio::spawn(async move { fs2.open_write_at(&h2, 0).await.map(|_| ()) });
+    // The open reached the server and waits in its SFTP process; then the line dies.
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    e.line.freeze_open();
+    assert!(old.mark_lost(old.generation(), raw_text("the line froze")));
+    let _ = tokio::time::timeout(Duration::from_secs(2), pending).await;
+    let _fs = e.reconnect(&old).await;
+    ended(&old, Way::Direct);
+    tokio::time::sleep(Duration::from_secs(4)).await;
+    assert!(!std::path::Path::new(&held).exists(), "the open waiting in the SFTP process of the old session was carried out");
+    e.line.back();
 }

@@ -127,11 +127,13 @@ impl Sshd {
             "Port {port}\nListenAddress 127.0.0.1\nHostKey {d}/host_key\n\
              AuthorizedKeysFile {d}/authorized_keys\nPasswordAuthentication no\n\
              KbdInteractiveAuthentication no\nUsePAM no\nStrictModes no\n\
-             PidFile {d}/sshd.pid\nSubsystem sftp internal-sftp\nAllowUsers {user}\n\
+             PidFile {d}/sshd.pid\n{subsystem}AllowUsers {user}\n\
              MaxSessions 50\nMaxStartups 50\nLogLevel INFO\n{extra}\n",
             port = self.port,
             d = d.display(),
             user = self.user,
+            // Extra lines may give their own SFTP server.
+            subsystem = if self.extra.contains("Subsystem sftp") { "" } else { "Subsystem sftp internal-sftp\n" },
             extra = self.extra,
         );
         std::fs::write(d.join("sshd_config"), cfg).unwrap();

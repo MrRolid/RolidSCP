@@ -155,3 +155,132 @@ async fn through_a_jump_host_the_session_is_the_targets() {
     assert!(serving(target.port).contains(&s.pid), "pid {} does not serve the target: {:?}", s.pid, serving(target.port));
     assert!(!serving(jump.port).contains(&s.pid));
 }
+
+// Ending the session of a given-up connection through a new one.
+
+use rolid_ssh::SessionEnd;
+
+fn alive(pid: u32) -> bool {
+    std::fs::read_to_string(format!("/proc/{pid}/stat")).is_ok_and(|s| s.rsplit(") ").next().is_some_and(|r| !r.starts_with('Z')))
+}
+
+fn children_of(pid: u32) -> Vec<u32> {
+    let mut v = Vec::new();
+    for t in std::fs::read_dir(format!("/proc/{pid}/task")).into_iter().flatten().flatten() {
+        let c = std::fs::read_to_string(t.path().join("children")).unwrap_or_default();
+        v.extend(c.split_whitespace().filter_map(|x| x.parse::<u32>().ok()));
+    }
+    v
+}
+
+async fn gone_soon(pid: u32) -> bool {
+    let t = Instant::now();
+    while alive(pid) && t.elapsed() < Duration::from_secs(5) {
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    !alive(pid)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
+async fn the_old_session_and_its_children_are_ended() {
+    let Some(srv) = sshd::Sshd::start("sess-end") else { return };
+    let a = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
+    let _sftp = a.sftp().await.expect("sftp");
+    let sa = known(a.server_session_within(LEARN).await);
+    let kids = children_of(sa.pid);
+    assert!(!kids.is_empty(), "the SFTP channel has a process");
+    let b = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
+    match b.end_session(&sa).await {
+        SessionEnd::Ended { pid, children } => {
+            assert_eq!(pid, sa.pid);
+            assert!(children as usize >= kids.len(), "{children} children ended, {} were there", kids.len());
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!(gone_soon(sa.pid).await, "the session process {} still runs", sa.pid);
+    for k in kids {
+        assert!(gone_soon(k).await, "the child {k} still runs");
+    }
+    assert!(b.answers_within(Duration::from_secs(5)).await, "the new connection works");
+    let t = Instant::now();
+    while !a.is_closed() && t.elapsed() < Duration::from_secs(5) {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert!(a.is_closed(), "the old connection was closed by the server");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
+async fn another_session_of_the_same_user_is_untouched() {
+    let Some(srv) = sshd::Sshd::start("sess-other") else { return };
+    let a = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
+    let c = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
+    let sa = known(a.server_session_within(LEARN).await);
+    let sc = known(c.server_session_within(LEARN).await);
+    let b = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
+    assert!(matches!(b.end_session(&sa).await, SessionEnd::Ended { .. }));
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(alive(sc.pid));
+    assert!(c.answers_within(Duration::from_secs(5)).await, "another session of the same user was ended");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_pid_that_belongs_to_another_process_now_is_not_ended() {
+    let Some(srv) = sshd::Sshd::start("sess-reused") else { return };
+    let a = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
+    let sa = known(a.server_session_within(LEARN).await);
+    let b = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
+    // A process of the same user under the PID of the record: another start time.
+    let mut other = std::process::Command::new("sleep").arg("30").spawn().unwrap();
+    let reused = ServerSession { pid: other.id(), ..sa.clone() };
+    assert!(matches!(b.end_session(&reused).await, SessionEnd::Unsure(_)));
+    // The right process and start time, but of another boot of the server.
+    let rebooted = ServerSession { boot: Some("00000000-0000-0000-0000-000000000000".into()), ..sa.clone() };
+    assert!(matches!(b.end_session(&rebooted).await, SessionEnd::Unsure(_)));
+    // A start time that is not a start time.
+    let odd = ServerSession { start: "1;kill -9 1".into(), ..sa.clone() };
+    assert!(matches!(b.end_session(&odd).await, SessionEnd::Unsure(_)));
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(other.try_wait().unwrap().is_none(), "the other process was ended");
+    assert!(alive(sa.pid) && a.answers_within(Duration::from_secs(5)).await, "the session was ended though nothing matched");
+    let _ = other.kill();
+    let _ = other.wait();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn without_a_shell_on_the_new_connection_nothing_is_ended() {
+    let Some(srv) = sshd::Sshd::start("sess-old") else { return };
+    let Some(sftp_only) = sshd::Sshd::start_with("sess-noshell", "ForceCommand internal-sftp") else { return };
+    let a = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
+    let sa = known(a.server_session_within(LEARN).await);
+    let b = SshConnection::connect(&sftp_only.params(sftp_only.port)).await.expect("connect");
+    let t = Instant::now();
+    assert!(matches!(b.end_session(&sa).await, SessionEnd::Unsure(_)));
+    assert!(t.elapsed() < Duration::from_secs(12), "{:?}", t.elapsed());
+    assert!(alive(sa.pid) && a.answers_within(Duration::from_secs(5)).await);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "tests first (0.9.3): the old server session is ended after the reconnection (ADR 0024)"]
+async fn a_link_ends_the_session_of_its_given_up_connection() {
+    let Some(srv) = sshd::Sshd::start("sess-link") else { return };
+    // The old connection goes over a line that dies: the server does not
+    // learn that the connection was given up.
+    let line = sshd::Proxy::start(srv.port).await;
+    srv.add_known_port(line.port);
+    let a = SshConnection::connect(&srv.params(line.port)).await.expect("connect");
+    let sa = known(a.server_session_within(LEARN).await);
+    let link = rolid_ssh::Link::new(a);
+    line.frozen.store(true, std::sync::atomic::Ordering::SeqCst);
+    assert!(link.mark_lost(link.generation(), rolid_core::vfs::raw_text("lost")));
+    assert!(link.has_given_up());
+    let b = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
+    link.reconnected(b).await;
+    assert!(link.state().is_up());
+    assert!(matches!(link.last_session_end(), Some(SessionEnd::Ended { pid, .. }) if pid == sa.pid), "{:?}", link.last_session_end());
+    assert!(!link.has_given_up());
+    assert!(gone_soon(sa.pid).await);
+    assert_eq!(link.unsafe_resumes(), 0);
+    drop(line);
+}

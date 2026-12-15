@@ -28,7 +28,7 @@ mod netproxy;
 mod upload;
 pub use auth::{KbdPrompter, KbdRequest};
 pub use link::{Attempt, Link, LinkState, NeedUser, RemoteFs};
-pub use session::{ServerSession, SessionInfo};
+pub use session::{ServerSession, SessionEnd, SessionInfo};
 
 /// Parameters for opening an SSH session.
 #[derive(Clone, Default)]
@@ -498,6 +498,8 @@ pub struct SshConnection {
     tcp: Option<Arc<std::os::fd::OwnedFd>>,
     /// The server session (ADR 0024), learned in the background.
     session: tokio::sync::watch::Receiver<SessionInfo>,
+    /// Through a proxy or a proxy command ([`SshConnection::through_proxy`]).
+    proxied: bool,
 }
 
 impl SshConnection {
@@ -625,6 +627,7 @@ impl SshConnection {
 
         auth::authenticate(&mut handle, p).await?;
         alive.heard();
+        let proxied = p.proxy.is_some() || p.proxy_command.is_some() || via.as_ref().is_some_and(|v| v.proxied);
         Ok(Self {
             handle: Arc::new(handle),
             label: format!("{}@{}", p.user, p.host),
@@ -635,12 +638,33 @@ impl SshConnection {
             proxy,
             tcp,
             session: tokio::sync::watch::channel(SessionInfo::Unknown("a jump host".into())).1,
+            proxied,
         })
+    }
+
+    /// The receiver of [`SshConnection::server_session`] (kept by a [`Link`]
+    /// after the connection was given up).
+    pub(crate) fn session_watch(&self) -> tokio::sync::watch::Receiver<SessionInfo> {
+        self.session.clone()
     }
 
     /// What is known now about the server session of this connection.
     pub fn server_session(&self) -> SessionInfo {
         self.session.borrow().clone()
+    }
+
+    /// The connection goes through a SOCKS5 or HTTP proxy or a proxy command
+    /// (ADR 0024: what such a hop holds can arrive at the server late).
+    pub fn through_proxy(&self) -> bool {
+        self.proxied
+    }
+
+    /// End the server session `old` of a given-up connection to the same
+    /// server (ADR 0024), through this connection: only when the PID still
+    /// belongs to a process with the start time learned, never by name.
+    pub async fn end_session(&self, old: &ServerSession) -> SessionEnd {
+        let _ = old;
+        SessionEnd::Unsure("not implemented".into())
     }
 
     /// The server session, waiting at most `limit` while it is being learned.

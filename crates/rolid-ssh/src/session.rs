@@ -116,3 +116,12 @@ mod tests {
         assert!(!inner.contains('\'') && !inner.contains('!'), "{inner}");
     }
 }
+
+/// What ending the server session of a given-up connection did.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SessionEnd {
+    /// The session process and its children are gone.
+    Ended { pid: u32, children: u32 },
+    /// Nothing was ended, and why (ADR 0024: when not sure, nothing).
+    Unsure(String),
+}

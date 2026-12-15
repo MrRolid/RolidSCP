@@ -23,7 +23,7 @@ use rolid_text::{txt, Text};
 use rolid_core::{Entry, Vfs, VfsError, VfsResult};
 use tokio::io::{AsyncRead, AsyncWrite};
 
-use crate::{SftpFs, SshConnection};
+use crate::{SessionEnd, SessionInfo, SftpFs, SshConnection};
 
 /// SSH keepalive: a probe after 5 s without anything from the server…
 pub const KEEPALIVE_INTERVAL: Duration = Duration::from_secs(5);
@@ -187,6 +187,23 @@ struct Inner {
     generation: u64,
     state: LinkState,
     driver: bool,
+    /// The given-up connections whose server sessions are still to be ended
+    /// by the next connection (ADR 0024).
+    given_up: Vec<GivenUp>,
+    /// What ending them did the last time.
+    last_end: Option<SessionEnd>,
+    /// Counts reconnections after which a given-up connection through a proxy
+    /// could not be ended on the server: a transfer interrupted before such a
+    /// reconnection must not continue its part file (ADR 0024, fallback).
+    unsafe_resumes: u64,
+}
+
+/// A given-up connection, remembered until the next one ends its session.
+#[allow(dead_code)] // tests first: read once the sessions are ended
+struct GivenUp {
+    session: tokio::sync::watch::Receiver<SessionInfo>,
+    proxied: bool,
+    label: String,
 }
 
 /// The shared connection to one server (see the module docs).
@@ -203,7 +220,7 @@ impl Link {
         Arc::new(Link {
             label: conn.label.clone(),
             key: conn.key.clone(),
-            inner: Mutex::new(Inner { conn: Some(conn), generation: 1, state: LinkState::Up, driver: false }),
+            inner: Mutex::new(Inner { conn: Some(conn), generation: 1, state: LinkState::Up, driver: false, given_up: Vec::new(), last_end: None, unsafe_resumes: 0 }),
             wake: tokio::sync::Notify::new(),
         })
     }
@@ -218,6 +235,9 @@ impl Link {
                 generation: 0,
                 state: LinkState::Reconnecting { attempt: 0, next_at: None, error: raw_text(error) },
                 driver: false,
+                given_up: Vec::new(),
+                last_end: None,
+                unsafe_resumes: 0,
             }),
             wake: tokio::sync::Notify::new(),
         })
@@ -254,8 +274,33 @@ impl Link {
         // its last requests do not reach the server when the line comes back.
         if let Some(c) = g.conn.take() {
             c.cut();
+            g.given_up.push(GivenUp { session: c.session_watch(), proxied: c.through_proxy(), label: c.label.clone() });
         }
         true
+    }
+
+    /// Whether given-up connections wait for their server sessions to be
+    /// ended ([`Link::reconnected`]).
+    pub fn has_given_up(&self) -> bool {
+        !self.inner.lock().unwrap().given_up.is_empty()
+    }
+
+    /// A new connection to the server: first end the server sessions of the
+    /// given-up connections through it (ADR 0024), then install it.
+    pub async fn reconnected(&self, conn: SshConnection) {
+        let _ = &conn;
+        self.restore(conn);
+    }
+
+    /// What ending the server sessions of given-up connections did the last time.
+    pub fn last_session_end(&self) -> Option<SessionEnd> {
+        self.inner.lock().unwrap().last_end.clone()
+    }
+
+    /// See `Inner::unsafe_resumes`: compare the value from before an
+    /// interruption with the one after the reconnection.
+    pub fn unsafe_resumes(&self) -> u64 {
+        self.inner.lock().unwrap().unsafe_resumes
     }
 
     /// Notice a connection closed by the SSH layer (keepalive, server gone) even
@@ -408,7 +453,7 @@ where
         match connect(attempt).await {
             Attempt::Connected(c) => {
                 if !matches!(link.state(), LinkState::Stopped { .. }) {
-                    link.restore(c);
+                    link.reconnected(c).await;
                 }
                 break;
             }
