@@ -722,6 +722,9 @@ impl Vfs for RemoteFs {
     async fn set_attrs(&self, path: &str, mode: Option<u32>, mtime: Option<SystemTime>) -> VfsResult<()> {
         self.run(|s| async move { s.set_attrs(path, mode, mtime).await }).await
     }
+    fn resume_epoch(&self) -> u64 {
+        self.link.unsafe_resumes()
+    }
     fn write_confirmed(&self, path: &str) -> Option<u64> {
         self.confirmed.get(path)
     }

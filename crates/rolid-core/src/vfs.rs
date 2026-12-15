@@ -211,6 +211,13 @@ pub trait Vfs: Send + Sync {
     fn write_confirmed(&self, _path: &str) -> Option<u64> {
         None
     }
+    /// Counts reconnections after which requests of the given-up connection
+    /// could still arrive late (through a proxy, the old server session not
+    /// ended, ADR 0024). A part file written before the count changed is not
+    /// continued: the transfer starts over in a part file of its own.
+    fn resume_epoch(&self) -> u64 {
+        0
+    }
     /// Set permission bits and/or modification time (best effort).
     async fn set_attrs(
         &self,

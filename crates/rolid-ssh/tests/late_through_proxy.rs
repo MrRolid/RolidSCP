@@ -497,3 +497,67 @@ async fn a_request_waiting_in_the_sftp_process_is_not_carried_out() {
     assert!(!std::path::Path::new(&held).exists(), "the open waiting in the SFTP process of the old session was carried out");
     e.line.back();
 }
+
+// The fallback (ADR 0024): a server without a shell, so the old session
+// cannot be ended. Through a proxy the interrupted file is written again from
+// the start into a part file of its own; what the old connection delivers
+// late goes to the old part file, which the job's cleanup deletes (it was
+// recorded); the finished file is the source.
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "tests first (0.9.3): the fallback of ADR 0024"]
+async fn through_socks5_without_a_shell_the_file_starts_over_and_nothing_is_left() {
+    use rolid_core::copy::{Conflict, CopyJob, Progress};
+    let Some(e) = env_with("late-job", Way::Socks5, "ForceCommand internal-sftp").await else { return };
+    let local = e.srv.data_dir("local");
+    let src = data(12 << 20);
+    std::fs::write(local.join("big.bin"), &src).unwrap();
+    let up = e.srv.data_dir("up");
+    let recs = rolid_core::partrec::PartRecords::new(e.srv.dir.join("records"));
+    let (link, fs) = e.connect().await;
+    let (_, conn) = link.current().unwrap();
+    assert!(matches!(conn.server_session_within(Duration::from_secs(10)).await, rolid_ssh::SessionInfo::Unknown(_)));
+    drop(conn);
+    let cut = Arc::new(AtomicBool::new(false));
+    let (l2, c2) = (link.clone(), cut.clone());
+    let freeze = {
+        let conns = e.line.conns.clone();
+        move || {
+            for f in conns.lock().unwrap().iter() {
+                f.store(true, Ordering::SeqCst);
+            }
+        }
+    };
+    let cb = move |p: &Progress| {
+        // Halfway the line dies; the program gives the connection up.
+        if p.bytes_done >= 4 << 20 && !c2.swap(true, Ordering::SeqCst) {
+            freeze();
+            l2.mark_lost(l2.generation(), raw_text("the line froze"));
+        }
+    };
+    let lfs = rolid_local::LocalFs;
+    let mut job = CopyJob::new(&lfs, &fs, Arc::new(AtomicBool::new(false)), &cb)
+        .with_conflict(Conflict::Overwrite)
+        .with_part_records(recs.clone());
+    let items = vec![(local.to_string_lossy().into_owned(), "big.bin".to_string())];
+    let dst = up.to_string_lossy().into_owned();
+    let r = job
+        .copy_items_retrying(&items, &dst, 3, |_| async {
+            e.reconnect(&link).await;
+            // The old line comes back: what it held arrives now.
+            e.line.back();
+            tokio::time::sleep(SETTLE).await;
+            true
+        })
+        .await;
+    r.expect("copied");
+    assert!(cut.load(Ordering::SeqCst), "the line was cut during the copy");
+    assert_eq!(link.unsafe_resumes(), 1, "the old session could not be ended");
+    assert_eq!(job.restarted().len(), 1);
+    tokio::time::sleep(SETTLE).await;
+    let mut names: Vec<String> = std::fs::read_dir(&up).unwrap().map(|d| d.unwrap().file_name().to_string_lossy().into_owned()).collect();
+    names.sort();
+    assert_eq!(names, ["big.bin"], "only the finished file is left");
+    assert!(std::fs::read(up.join("big.bin")).unwrap() == src, "the finished file is the source");
+    assert!(recs.of_server(&fs.journal_key().unwrap()).is_empty(), "no records left");
+}

@@ -261,6 +261,10 @@ pub struct CopyJob<'a> {
     verify: bool,
     /// Part files not continued because they could not be matched to their source.
     not_resumed: Vec<String>,
+    /// Files started over in a part file of their own (ADR 0024).
+    restarted: Vec<String>,
+    /// Where the records of such part files go.
+    records: Option<crate::partrec::PartRecords>,
     /// Bytes of the file being written that `progress.bytes_done` counts.
     in_flight_counted: u64,
     /// Bytes of the file being written that `progress.bytes_resumed` counts.
@@ -305,6 +309,8 @@ impl<'a> CopyJob<'a> {
             target_name: None,
             verify: false,
             not_resumed: Vec::new(),
+            restarted: Vec::new(),
+            records: None,
             in_flight_counted: 0,
             in_flight_resumed: 0,
         }
@@ -315,6 +321,28 @@ impl<'a> CopyJob<'a> {
     pub fn verify_moved(mut self, on: bool) -> Self {
         self.verify = on;
         self
+    }
+
+    /// Keep a record of each part file a transfer starts over in after an
+    /// unsafe reconnection (ADR 0024), so cleanup can delete it.
+    pub fn with_part_records(mut self, records: crate::partrec::PartRecords) -> Self {
+        self.records = Some(records);
+        self
+    }
+
+    /// Files written again from the start in a part file of their own, because
+    /// continuing through a proxy was not safe (ADR 0024).
+    pub fn restarted(&self) -> &[String] {
+        &self.restarted
+    }
+
+    /// Delete the recorded part files of the target's server that are left
+    /// (ADR 0024); done by [`CopyJob::copy_items_retrying`] at its end.
+    pub async fn clean_parts(&self) -> crate::partrec::Cleaned {
+        match &self.records {
+            Some(r) => crate::partrec::clean(r, self.dst).await,
+            None => crate::partrec::Cleaned::default(),
+        }
     }
 
     /// Part files (`.filepart`) that were not continued because they could not
