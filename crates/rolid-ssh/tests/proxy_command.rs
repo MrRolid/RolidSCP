@@ -117,3 +117,71 @@ async fn a_command_and_a_jump_host_exclude_each_other() {
     tokio::time::sleep(Duration::from_millis(300)).await;
     assert!(!marker.exists());
 }
+
+// ADR 0024: a given-up connection ends its proxy command at once, through the
+// command's own handle; what waits on it ends at once, not at the stall limit.
+
+mod sshd;
+
+/// A connection through a relay command to a real sshd; the relay is then
+/// stopped (SIGSTOP, a dead line behind the command) with a `stat` waiting.
+/// Returns the link, the waiting stat and the relay's PID.
+async fn stuck_behind_a_command(
+    name: &str,
+) -> Option<(sshd::Sshd, std::sync::Arc<rolid_ssh::Link>, tokio::task::JoinHandle<bool>, u32)> {
+    use rolid_core::Vfs;
+    if !have_python() {
+        eprintln!("SKIP: no python3");
+        return None;
+    }
+    let srv = sshd::Sshd::start(name)?;
+    let mut p = srv.params(srv.port);
+    p.proxy_command = Some(ProxyCommand { command: relay_command(&srv.dir, srv.port), approved: true });
+    let link = rolid_ssh::Link::new(SshConnection::connect(&p).await.expect("connected through the command"));
+    let fs = std::sync::Arc::new(rolid_ssh::RemoteFs::new(link.clone()));
+    fs.stat("/").await.expect("stat before the line goes dead");
+    let pid: u32 = std::fs::read_to_string(srv.dir.join("pid")).unwrap().trim().parse().unwrap();
+    assert!(std::process::Command::new("kill").args(["-STOP", &pid.to_string()]).status().unwrap().success());
+    let f2 = fs.clone();
+    let waiting = tokio::spawn(async move { f2.stat("/").await.is_err() });
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(!waiting.is_finished(), "the stat went through a stopped relay");
+    Some((srv, link, waiting, pid))
+}
+
+/// A process that has nothing to do with the connection.
+fn bystander() -> std::process::Child {
+    std::process::Command::new("sleep").arg("30").spawn().unwrap()
+}
+
+async fn ends_at_once(waiting: tokio::task::JoinHandle<bool>, pid: u32, other: &mut std::process::Child) {
+    let t = Instant::now();
+    let failed = tokio::time::timeout(Duration::from_secs(1), waiting).await;
+    assert!(matches!(failed, Ok(Ok(true))), "the waiting operation did not fail within 1 s: {failed:?}");
+    while alive(pid) && t.elapsed() < Duration::from_secs(2) {
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert!(!alive(pid), "the proxy command still runs {:?} after the connection was given up", t.elapsed());
+    assert!(other.try_wait().unwrap().is_none(), "another process was ended");
+    let _ = other.kill();
+    let _ = other.wait();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "tests first (0.9.3): the proxy command is ended when the connection is given up (ADR 0024)"]
+async fn a_lost_connection_ends_its_command_at_once() {
+    let Some((_srv, link, waiting, pid)) = stuck_behind_a_command("pc-lost").await else { return };
+    let mut other = bystander();
+    assert!(link.mark_lost(link.generation(), rolid_core::vfs::raw_text("the line froze")));
+    ends_at_once(waiting, pid, &mut other).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "tests first (0.9.3): the proxy command is ended when the connection is given up (ADR 0024)"]
+async fn an_abandoned_connection_ends_its_command_at_once() {
+    let Some((_srv, link, waiting, pid)) = stuck_behind_a_command("pc-abandon").await else { return };
+    let mut other = bystander();
+    let (_, conn) = link.current().unwrap();
+    conn.abandon();
+    ends_at_once(waiting, pid, &mut other).await;
+}
