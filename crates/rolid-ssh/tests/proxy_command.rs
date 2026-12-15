@@ -168,7 +168,6 @@ async fn ends_at_once(waiting: tokio::task::JoinHandle<bool>, pid: u32, other: &
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the proxy command is ended when the connection is given up (ADR 0024)"]
 async fn a_lost_connection_ends_its_command_at_once() {
     let Some((_srv, link, waiting, pid)) = stuck_behind_a_command("pc-lost").await else { return };
     let mut other = bystander();
@@ -177,7 +176,6 @@ async fn a_lost_connection_ends_its_command_at_once() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the proxy command is ended when the connection is given up (ADR 0024)"]
 async fn an_abandoned_connection_ends_its_command_at_once() {
     let Some((_srv, link, waiting, pid)) = stuck_behind_a_command("pc-abandon").await else { return };
     let mut other = bystander();

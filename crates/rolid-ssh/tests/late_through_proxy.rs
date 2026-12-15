@@ -277,9 +277,8 @@ impl Env {
         tokio::time::sleep(Duration::from_millis(300)).await;
         assert!(!pending.is_finished(), "the open went through a dead line");
         assert!(old.mark_lost(old.generation(), raw_text("the line froze")));
-        // Cut off, a direct or proxied connection fails the open at once. A proxy
-        // command has no socket to cut: the open waits until the stall limit
-        // (15 s in the program) ends it, here at once.
+        // Cut off, a direct or proxied connection fails the open at once; a
+        // proxy command is ended at once (ADR 0024).
         let abort = pending.abort_handle();
         match tokio::time::timeout(Duration::from_secs(2), pending).await {
             Ok(r) => assert!(r.unwrap().is_err(), "the open of a given-up connection failed"),

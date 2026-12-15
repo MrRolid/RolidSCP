@@ -16,9 +16,9 @@ use crate::SshError;
 /// The lines of standard error kept to explain a failure.
 const KEEP_LINES: usize = 5;
 
-/// The running command; dropping it ends the command.
+/// The running command; dropping it ends the command, and so does [`Child::end`].
 pub(crate) struct Child {
-    _child: tokio::process::Child,
+    child: Mutex<tokio::process::Child>,
     stderr: Arc<Mutex<VecDeque<String>>>,
     reader: Mutex<Option<tokio::task::JoinHandle<()>>>,
 }
@@ -53,10 +53,22 @@ pub(crate) fn spawn(command: &str) -> Result<(Stream, Child), SshError> {
             k.push_back(l);
         }
     });
-    Ok((tokio::io::join(stdout, stdin), Child { _child: child, stderr, reader: Mutex::new(Some(reader)) }))
+    Ok((tokio::io::join(stdout, stdin), Child { child: Mutex::new(child), stderr, reader: Mutex::new(Some(reader)) }))
 }
 
 impl Child {
+    /// End the command now (a given-up connection, ADR 0024): through its own
+    /// handle, so only this process gets the signal, also when it has ended
+    /// and its PID was given to another process (the handle knows it was reaped).
+    pub(crate) fn end(&self) {
+        let mut c = self.child.lock().unwrap();
+        let pid = c.id();
+        match c.start_kill() {
+            Ok(()) => tracing::info!(pid, "ProxyCommand ended"),
+            Err(e) => tracing::debug!(pid, "ProxyCommand not ended: {e}"),
+        }
+    }
+
     /// A failed connection with what the command wrote (it may still be
     /// writing it: waited for a moment).
     pub(crate) async fn explain(&self, e: SshError) -> SshError {

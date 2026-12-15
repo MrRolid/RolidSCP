@@ -488,8 +488,9 @@ pub struct SshConnection {
     /// The connection to the jump host this one goes through (kept open as
     /// long as this one).
     via: Option<Arc<SshConnection>>,
-    /// The `ProxyCommand` carrying this connection, ended with it.
-    _proxy: Option<Arc<proxy::Child>>,
+    /// The `ProxyCommand` carrying this connection, ended with it or when it
+    /// is cut off.
+    proxy: Option<Arc<proxy::Child>>,
     /// The TCP socket russh talks over (a second descriptor of it), to cut
     /// the connection off when it is given up ([`SshConnection::cut`]).
     tcp: Option<Arc<std::os::fd::OwnedFd>>,
@@ -607,7 +608,7 @@ impl SshConnection {
             peer,
             alive,
             via,
-            _proxy: proxy,
+            proxy,
             tcp,
         })
     }
@@ -664,10 +665,16 @@ impl SshConnection {
     /// then carries out the last requests (opens, writes, renames) after the
     /// new connection did the same work (the bad-line test of 0.9.2). Through
     /// a jump host the jump host's connection carries them: it is cut too.
-    /// A `ProxyCommand` or a SOCKS/HTTP proxy may still hold some on its way.
+    /// A `ProxyCommand` is ended at once (ADR 0024), so what waits on it
+    /// fails now instead of at the stall limit; it or a SOCKS/HTTP proxy may
+    /// still hold some requests on its way (the old server session is ended
+    /// after the reconnection for that).
     pub fn cut(&self) {
         if let Some(v) = &self.via {
             v.cut();
+        }
+        if let Some(p) = &self.proxy {
+            p.end();
         }
         let Some(fd) = &self.tcp else { return };
         // Also for when russh closes its descriptor: a reset, nothing kept.
