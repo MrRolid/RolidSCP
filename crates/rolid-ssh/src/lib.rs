@@ -23,10 +23,12 @@ pub mod link;
 pub mod netwatch;
 pub mod ssh_config;
 mod proxy;
+pub mod session;
 mod netproxy;
 mod upload;
 pub use auth::{KbdPrompter, KbdRequest};
 pub use link::{Attempt, Link, LinkState, NeedUser, RemoteFs};
+pub use session::{ServerSession, SessionInfo};
 
 /// Parameters for opening an SSH session.
 #[derive(Clone, Default)]
@@ -494,6 +496,8 @@ pub struct SshConnection {
     /// The TCP socket russh talks over (a second descriptor of it), to cut
     /// the connection off when it is given up ([`SshConnection::cut`]).
     tcp: Option<Arc<std::os::fd::OwnedFd>>,
+    /// The server session (ADR 0024), learned in the background.
+    session: tokio::sync::watch::Receiver<SessionInfo>,
 }
 
 impl SshConnection {
@@ -610,7 +614,20 @@ impl SshConnection {
             via,
             proxy,
             tcp,
+            session: tokio::sync::watch::channel(SessionInfo::Unknown("not learned".into())).1,
         })
+    }
+
+    /// What is known now about the server session of this connection.
+    pub fn server_session(&self) -> SessionInfo {
+        self.session.borrow().clone()
+    }
+
+    /// The server session, waiting at most `limit` while it is being learned.
+    pub async fn server_session_within(&self, limit: Duration) -> SessionInfo {
+        let mut rx = self.session.clone();
+        let _ = tokio::time::timeout(limit, rx.wait_for(|s| !matches!(s, SessionInfo::Pending))).await;
+        self.server_session()
     }
 
     /// How long nothing came from the server (no data on any channel, no
