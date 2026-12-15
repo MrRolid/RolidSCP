@@ -30,6 +30,7 @@ mod settings_ui;
 mod size_ui;
 mod unpack_ui;
 mod vault_ui;
+mod ways_ui;
 mod view_ui;
 pub(crate) mod x11_drag;
 

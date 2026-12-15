@@ -1,0 +1,200 @@
+//! The other ways of a saved server in the server manager (0.9.3, ADR 0014,
+//! 0025): each way has its own address and port and at most one of a jump
+//! host, a proxy and a proxy command; the user, key and password are the
+//! server's. The first way is the address and route above in the form.
+#![allow(dead_code)] // tests first (0.9.3): used once implemented
+
+use eframe::egui;
+use rolid_config::{Profiles, ProxyChoice, ProxyConfig, ProxyKind, RouteProblem, Way};
+
+use crate::dialog;
+
+/// How a way goes.
+#[derive(Clone, Debug, PartialEq, Default)]
+pub enum Route {
+    /// Directly, through the default proxy of Settings when there is one.
+    #[default]
+    Default,
+    /// Directly, never through a proxy.
+    NoProxy,
+    /// Through a saved server (`None`: not chosen yet).
+    Jump(Option<String>),
+    /// Through its own SOCKS5 or HTTP proxy (without a login of its own).
+    Proxy(ProxyConfig),
+    /// Through a proxy command.
+    Command(String),
+}
+
+/// One way as edited.
+#[derive(Clone, Debug, PartialEq)]
+pub struct WayEdit {
+    pub host: String,
+    pub port: String,
+    pub route: Route,
+    /// Loaded with more than one route (written by hand): shown, not saved
+    /// until one is chosen.
+    pub two_routes: bool,
+}
+
+impl Default for WayEdit {
+    fn default() -> Self {
+        WayEdit { host: String::new(), port: "22".into(), route: Route::Default, two_routes: false }
+    }
+}
+
+impl WayEdit {
+    pub fn from_way(w: &Way) -> WayEdit {
+        let _ = w;
+        WayEdit::default()
+    }
+
+    /// The way to save; the error names way `n` (2 for the first of these).
+    pub fn to_way(&self, n: usize) -> Result<Way, String> {
+        let _ = n;
+        Ok(Way::default())
+    }
+}
+
+/// The ways to save, in order.
+pub fn to_ways(list: &[WayEdit]) -> Result<Vec<Way>, String> {
+    list.iter().enumerate().map(|(i, w)| w.to_way(i + 2)).collect()
+}
+
+/// Why the ways of saved server `id` cannot be saved: a jump host is gone,
+/// or the chain through the ways of the jump hosts loops or is too long.
+pub fn chain_error(profiles: &Profiles, id: &str, ways: &[Way]) -> Option<String> {
+    let _ = (profiles, id, ways);
+    None
+}
+
+/// The way a connection to `target` goes (`way`: 0 the first), for the bar
+/// above the panel and the tab's tooltip; `None` for a server with one way.
+pub fn way_text(target: &rolid_config::RemoteTarget, way: usize) -> Option<String> {
+    let _ = (target, way);
+    None
+}
+
+pub fn move_up(list: &mut [WayEdit], i: usize) {
+    let _ = (list, i);
+}
+
+pub fn move_down(list: &mut [WayEdit], i: usize) {
+    let _ = (list, i);
+}
+
+/// The rows of the other ways (a cell of the form's grid).
+pub fn rows(ui: &mut egui::Ui, list: &mut Vec<WayEdit>, own: &str, profiles: &Profiles) {
+    let _ = (list, own, profiles, ProxyChoice::None, ProxyKind::Socks5, RouteProblem::Loop);
+    dialog::help(ui, String::new());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rolid_config::Profile;
+
+    fn proxy() -> ProxyConfig {
+        ProxyConfig { kind: ProxyKind::Http, host: "proxy.example.net".into(), port: 3128, ..Default::default() }
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): the window of ways"]
+    fn every_kind_of_way_goes_there_and_back() {
+        for w in [
+            Way { host: "10.0.0.5".into(), port: 22, ..Default::default() },
+            Way { host: "10.0.0.5".into(), port: 22, proxy: ProxyChoice::None, ..Default::default() },
+            Way { host: "10.0.0.5".into(), port: 2222, jump: Some("b".into()), ..Default::default() },
+            Way { host: "srv.example.com".into(), port: 443, proxy: ProxyChoice::Own(Box::new(proxy())), ..Default::default() },
+            Way { host: "srv.example.com".into(), port: 22, proxy_command: Some("nc %h %p".into()), ..Default::default() },
+        ] {
+            let e = WayEdit::from_way(&w);
+            assert!(!e.two_routes);
+            assert_eq!(e.to_way(2), Ok(w.clone()), "{e:?}");
+        }
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): the window of ways"]
+    fn a_way_with_a_jump_host_and_a_proxy_cannot_be_saved() {
+        // Written so by hand (the window offers one route per way).
+        let w = Way { host: "x".into(), port: 22, jump: Some("b".into()), proxy_command: Some("nc %h %p".into()), ..Default::default() };
+        let e = WayEdit::from_way(&w);
+        assert!(e.two_routes);
+        assert!(e.to_way(3).unwrap_err().contains('3'));
+        // Choosing one route again makes it a way.
+        let fixed = WayEdit { route: Route::Jump(Some("b".into())), two_routes: false, ..e };
+        assert_eq!(fixed.to_way(3).unwrap().jump.as_deref(), Some("b"));
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): the window of ways"]
+    fn a_way_without_what_it_needs_is_refused_with_its_number() {
+        let bad = [
+            WayEdit { host: " ".into(), ..Default::default() },
+            WayEdit { host: "x".into(), port: "0".into(), ..Default::default() },
+            WayEdit { host: "x".into(), port: "port".into(), ..Default::default() },
+            WayEdit { host: "x".into(), route: Route::Jump(None), ..Default::default() },
+            WayEdit { host: "x".into(), route: Route::Command("  ".into()), ..Default::default() },
+            WayEdit { host: "x".into(), route: Route::Proxy(ProxyConfig { host: "".into(), ..proxy() }), ..Default::default() },
+        ];
+        for b in bad {
+            let list = [WayEdit { host: "ok".into(), ..Default::default() }, b.clone()];
+            let e = to_ways(&list).unwrap_err();
+            assert!(e.contains('3'), "{b:?}: {e}");
+        }
+        // Spaces around the address are not part of it.
+        assert_eq!(WayEdit { host: " 10.0.0.5 ".into(), ..Default::default() }.to_way(2).unwrap().host, "10.0.0.5");
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): the window of ways"]
+    fn ways_are_added_ordered_and_deleted() {
+        let w = |h: &str| WayEdit { host: h.into(), ..Default::default() };
+        let mut list = vec![w("a"), w("b"), w("c")];
+        move_up(&mut list, 2);
+        assert_eq!(list.iter().map(|x| x.host.as_str()).collect::<Vec<_>>(), ["a", "c", "b"]);
+        move_up(&mut list, 0);
+        move_down(&mut list, 2);
+        assert_eq!(list.iter().map(|x| x.host.as_str()).collect::<Vec<_>>(), ["a", "c", "b"]);
+        move_down(&mut list, 0);
+        assert_eq!(list.iter().map(|x| x.host.as_str()).collect::<Vec<_>>(), ["c", "a", "b"]);
+        list.remove(1);
+        list.push(w("d"));
+        assert_eq!(to_ways(&list).unwrap().iter().map(|x| x.host.as_str()).collect::<Vec<_>>(), ["c", "b", "d"]);
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): the window of ways"]
+    fn the_way_in_use_is_said() {
+        use rolid_config::RemoteTarget;
+        let base = RemoteTarget { profile: Some("s".into()), host: "10.0.0.5".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default(), ways: Vec::new() };
+        assert_eq!(way_text(&base, 0), None, "one way: nothing to say");
+        let jump = RemoteTarget { host: "jump.example.com".into(), ..base.clone() };
+        let t = RemoteTarget {
+            ways: vec![
+                RemoteTarget { jump: Some(Box::new(jump)), ..base.clone() },
+                RemoteTarget { host: "srv.example.com".into(), port: 443, proxy_command: Some("nc %h %p".into()), ..base.clone() },
+            ],
+            ..base.clone()
+        };
+        let first = way_text(&t, 0).unwrap();
+        assert!(first.contains("1/3") && first.contains("10.0.0.5"), "{first}");
+        let second = way_text(&t, 1).unwrap();
+        assert!(second.contains("2/3") && second.contains("jump.example.com"), "{second}");
+        let third = way_text(&t, 2).unwrap();
+        assert!(third.contains("3/3") && third.contains("srv.example.com:443"), "{third}");
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): the window of ways"]
+    fn a_chain_through_jump_hosts_that_loops_is_said() {
+        let mut ps = Profiles::default();
+        ps.upsert(Profile { id: "s".into(), name: "s".into(), host: "s".into(), port: 22, ..Default::default() });
+        ps.upsert(Profile { id: "b".into(), name: "b".into(), host: "b".into(), port: 22, jump: Some("s".into()), ..Default::default() });
+        let through_b = [Way { host: "x".into(), port: 22, jump: Some("b".into()), ..Default::default() }];
+        assert!(chain_error(&ps, "s", &through_b).is_some());
+        let gone = [Way { host: "x".into(), port: 22, jump: Some("gone".into()), ..Default::default() }];
+        assert!(chain_error(&ps, "s", &gone).is_some());
+        assert_eq!(chain_error(&ps, "s", &[Way { host: "x".into(), port: 22, ..Default::default() }]), None);
+    }
+}
