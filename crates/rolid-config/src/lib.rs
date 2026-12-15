@@ -53,6 +53,37 @@ pub struct Profile {
     /// The proxy of the first connection (0.9.2, ADR 0013).
     #[serde(default, skip_serializing_if = "ProxyChoice::is_default")]
     pub proxy: ProxyChoice,
+    /// The ways after the first (0.9.3, ADR 0014, 0025); the first way is
+    /// `host`, `port`, `jump`, `proxy_command` and `proxy` above, so a saved
+    /// server of 0.9.2 is one way and is written back as it was.
+    #[serde(default, rename = "way", skip_serializing_if = "Vec::is_empty")]
+    pub ways: Vec<Way>,
+}
+
+/// One way to a saved server (ADR 0025): its own address and port, and at
+/// most one of a jump host, a proxy and a proxy command. The user, key and
+/// password belong to the saved server.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+pub struct Way {
+    pub host: String,
+    pub port: u16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jump: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proxy_command: Option<String>,
+    #[serde(default, skip_serializing_if = "ProxyChoice::is_default")]
+    pub proxy: ProxyChoice,
+}
+
+/// What is wrong with a way (see [`Way::problem`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WayProblem {
+    /// No address or no port.
+    NoAddress,
+    /// More than one of a jump host, an own proxy and a proxy command.
+    TwoRoutes,
+    /// A saved server needs at least one way.
+    NoWay,
 }
 
 /// The kind of a proxy (ADR 0013).
@@ -114,7 +145,32 @@ pub fn proxy_vault_id(id: &str) -> String {
 /// few is a mistake, most often a loop).
 pub const MAX_JUMPS: usize = 4;
 
+impl Way {
+    /// What is wrong with this way, if anything.
+    pub fn problem(&self) -> Option<WayProblem> {
+        None
+    }
+}
+
 impl Profile {
+    /// Every way, the first one first.
+    pub fn all_ways(&self) -> Vec<Way> {
+        vec![Way {
+            host: self.host.clone(),
+            port: self.port,
+            jump: self.jump.clone(),
+            proxy_command: self.proxy_command.clone(),
+            proxy: self.proxy.clone(),
+        }]
+    }
+
+    /// Set the ways, the first one first; nothing changes when one of them
+    /// is wrong.
+    pub fn set_ways(&mut self, ways: Vec<Way>) -> Result<(), WayProblem> {
+        let _ = ways;
+        Ok(())
+    }
+
     /// Password saved in the system keyring by an older version (to be migrated).
     pub fn password_in_keyring(&self) -> bool {
         self.save_password && self.password_store == PasswordStore::Keyring
@@ -166,6 +222,14 @@ impl Profiles {
         self.list.retain(|p| p.id != id);
     }
 
+    /// What is wrong with giving saved server `id` the ways `ways`: a jump
+    /// host is missing, the chain through the ways of the jump hosts is a
+    /// loop or longer than [`MAX_JUMPS`].
+    pub fn ways_problem(&self, id: &str, ways: &[Way]) -> Option<RouteProblem> {
+        let _ = (id, ways);
+        None
+    }
+
     /// Where a panel connects for saved server `p`, with its jump hosts.
     /// A missing jump host, a loop or more than [`MAX_JUMPS`] end the route
     /// there; [`Profiles::route_problem`] says why.
@@ -194,6 +258,7 @@ impl Profiles {
             ssh_config: None,
             proxy_command: p.proxy_command.clone().filter(|c| !c.trim().is_empty()),
             proxy: p.proxy.clone(),
+            ways: Vec::new(),
         }
     }
 
@@ -267,6 +332,10 @@ pub struct RemoteTarget {
     /// default of Settings for every connection.
     #[serde(default, skip_serializing_if = "ProxyChoice::is_default")]
     pub proxy: ProxyChoice,
+    /// The ways after this one (0.9.3, ADR 0025), tried in order when this
+    /// one cannot be connected; each with its own jump hosts.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ways: Vec<RemoteTarget>,
 }
 
 impl RemoteTarget {
@@ -1765,7 +1834,7 @@ mod tests {
         let remote = Favorite {
             name: None,
             location: Location::Remote {
-                target: RemoteTarget { profile: Some("p1".into()), host: "example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default() },
+                target: RemoteTarget { profile: Some("p1".into()), host: "example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default(), ways: Vec::new() },
                 path: "/a".into(),
             },
         };
@@ -1922,7 +1991,7 @@ path = "/srv"
 
     fn remote(profile: Option<&str>, host: &str, path: &str) -> Location {
         Location::Remote {
-            target: RemoteTarget { profile: profile.map(Into::into), host: host.into(), port: 22, user: "u".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default() },
+            target: RemoteTarget { profile: profile.map(Into::into), host: host.into(), port: 22, user: "u".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default(), ways: Vec::new() },
             path: path.into(),
         }
     }
@@ -2191,6 +2260,7 @@ path = "/srv"
                             ssh_config: None,
                             proxy_command: None,
                             proxy: Default::default(),
+                            ways: Vec::new(),
                         },
                         path: "/var/www".into(),
                     },
@@ -2222,5 +2292,168 @@ path = "/srv"
             Workspace::default()
         );
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+/// Several ways to one saved server (0.9.3, ADR 0014 and 0025).
+#[cfg(test)]
+mod way_tests {
+    use super::*;
+
+    fn way(host: &str, port: u16) -> Way {
+        Way { host: host.into(), port, ..Default::default() }
+    }
+
+    fn server(id: &str, host: &str, jump: Option<&str>) -> Profile {
+        Profile { id: id.into(), name: id.into(), host: host.into(), port: 22, user: "alex".into(), jump: jump.map(Into::into), ..Default::default() }
+    }
+
+    #[test]
+    fn a_saved_server_of_0_9_2_is_one_way_and_is_written_back_as_it_was() {
+        let old = "[[profile]]\nid = \"a\"\nname = \"Web\"\nhost = \"web.example.com\"\nport = 2222\nuser = \"alex\"\n\
+                   production = false\nsave_password = false\npassword_store = \"vault\"\njump = \"b\"\n\n\
+                   [[profile]]\nid = \"b\"\nname = \"Bastion\"\nhost = \"bastion.example.com\"\nport = 22\nuser = \"alex\"\n\
+                   production = false\nsave_password = false\npassword_store = \"vault\"\nproxy_command = \"nc %h %p\"\n";
+        let p: Profiles = toml::from_str(old).unwrap();
+        let a = p.get("a").unwrap();
+        assert_eq!(a.all_ways(), [Way { host: "web.example.com".into(), port: 2222, jump: Some("b".into()), ..Default::default() }]);
+        let b = p.get("b").unwrap();
+        assert_eq!(b.all_ways(), [Way { host: "bastion.example.com".into(), port: 22, proxy_command: Some("nc %h %p".into()), ..Default::default() }]);
+        assert_eq!(toml::to_string(&p).unwrap(), old, "written back without a change");
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): several ways to one server (ADR 0014, 0025)"]
+    fn ways_are_kept_in_their_order() {
+        let mut p = server("a", "", None);
+        let ways = vec![
+            way("10.0.0.5", 22),
+            Way { host: "10.0.0.5".into(), port: 22, jump: Some("bastion".into()), ..Default::default() },
+            Way { host: "web.example.com".into(), port: 443, proxy: ProxyChoice::None, ..Default::default() },
+            Way { host: "web.example.com".into(), port: 22, proxy_command: Some("nc -X connect -x proxy.example.net:3128 %h %p".into()), ..Default::default() },
+        ];
+        p.set_ways(ways.clone()).unwrap();
+        assert_eq!(p.all_ways(), ways);
+        // The first way is the server's own address.
+        assert_eq!((p.host.as_str(), p.port), ("10.0.0.5", 22));
+        let ps = Profiles { list: vec![p] };
+        let back: Profiles = toml::from_str(&toml::to_string(&ps).unwrap()).unwrap();
+        assert_eq!(back, ps);
+        assert_eq!(back.list[0].all_ways(), ways);
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): several ways to one server (ADR 0014, 0025)"]
+    fn a_way_has_at_most_one_of_a_jump_host_a_proxy_and_a_proxy_command() {
+        let own = ProxyChoice::Own(Box::new(ProxyConfig { kind: ProxyKind::Socks5, host: "proxy.example.net".into(), port: 1080, ..Default::default() }));
+        let bad = [
+            Way { jump: Some("b".into()), proxy: own.clone(), ..way("x", 22) },
+            Way { jump: Some("b".into()), proxy_command: Some("nc %h %p".into()), ..way("x", 22) },
+            Way { proxy: own.clone(), proxy_command: Some("nc %h %p".into()), ..way("x", 22) },
+        ];
+        for w in bad {
+            assert!(w.problem().is_some(), "{w:?}");
+            let mut p = server("a", "x", None);
+            assert!(p.set_ways(vec![way("y", 22), w.clone()]).is_err(), "{w:?}");
+            assert_eq!(p.all_ways(), [way("x", 22)], "nothing changed");
+        }
+        // A way without an address is no way.
+        assert!(way("  ", 22).problem().is_some());
+        assert!(way("x", 0).problem().is_some());
+        let mut p = server("a", "x", None);
+        assert!(p.set_ways(vec![]).is_err(), "a saved server keeps at least one way");
+        // Each one alone is fine; "no proxy" and "the default" go with a jump host.
+        for w in [
+            Way { jump: Some("b".into()), ..way("x", 22) },
+            Way { jump: Some("b".into()), proxy: ProxyChoice::None, ..way("x", 22) },
+            Way { proxy: own.clone(), ..way("x", 22) },
+            Way { proxy_command: Some("nc %h %p".into()), ..way("x", 22) },
+        ] {
+            assert_eq!(w.problem(), None, "{w:?}");
+        }
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): several ways to one server (ADR 0014, 0025)"]
+    fn a_chain_through_the_ways_of_jump_hosts_has_at_most_four_and_no_loop() {
+        let mut ps = Profiles::default();
+        // j1 → j2 → j3 → j4 on their first ways; j4's second way goes through j5.
+        for (id, jump) in [("j1", Some("j2")), ("j2", Some("j3")), ("j3", Some("j4")), ("j4", None), ("j5", None)] {
+            ps.upsert(server(id, &format!("{id}.example.com"), jump));
+        }
+        let mut j4 = ps.get("j4").unwrap().clone();
+        j4.set_ways(vec![way("j4.example.com", 22), Way { jump: Some("j5".into()), ..way("10.0.0.4", 22) }]).unwrap();
+        ps.upsert(j4);
+        // Through j1: a chain of five on j4's second way.
+        assert_eq!(ps.ways_problem("s", &[Way { jump: Some("j1".into()), ..way("s.example.com", 22) }]), Some(RouteProblem::TooLong));
+        // Through j2: four at most.
+        assert_eq!(ps.ways_problem("s", &[Way { jump: Some("j2".into()), ..way("s.example.com", 22) }]), None);
+        // A loop through another way of a jump host.
+        let mut j5 = ps.get("j5").unwrap().clone();
+        j5.set_ways(vec![way("j5.example.com", 22), Way { jump: Some("s".into()), ..way("10.0.0.5", 22) }]).unwrap();
+        ps.upsert(j5);
+        assert_eq!(ps.ways_problem("s", &[way("s.example.com", 22), Way { jump: Some("j4".into()), ..way("s", 22) }]), Some(RouteProblem::Loop));
+        assert_eq!(ps.ways_problem("s", &[Way { jump: Some("missing".into()), ..way("s", 22) }]), Some(RouteProblem::Missing));
+        assert_eq!(ps.ways_problem("s", &[way("s.example.com", 22)]), None);
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): several ways to one server (ADR 0014, 0025)"]
+    fn the_target_of_a_saved_server_has_its_other_ways() {
+        let mut ps = Profiles::default();
+        ps.upsert(server("b", "bastion.example.com", None));
+        let mut a = server("a", "", None);
+        a.set_ways(vec![way("10.0.0.5", 22), Way { jump: Some("b".into()), ..way("10.0.0.5", 22) }]).unwrap();
+        ps.upsert(a.clone());
+        let t = ps.target(&a);
+        assert_eq!((t.host.as_str(), t.jump.is_none()), ("10.0.0.5", true));
+        assert_eq!(t.ways.len(), 1);
+        assert_eq!(t.ways[0].jump.as_ref().map(|j| j.host.as_str()), Some("bastion.example.com"));
+        assert_eq!(t.ways[0].profile.as_deref(), Some("a"));
+        // The connection is named by the first way, whichever way it takes.
+        assert_eq!(t.key(), "alex@10.0.0.5:22");
+        // The ways go with the target into the saved tabs and back.
+        let back: RemoteTarget = toml::from_str(&toml::to_string(&t).unwrap()).unwrap();
+        assert_eq!(back, t);
+        // A target of 0.9.2 (no ways) reads as before.
+        let old: RemoteTarget = toml::from_str("host = \"h\"\nport = 22\nuser = \"u\"\n").unwrap();
+        assert!(old.ways.is_empty());
+    }
+
+    /// Two running copies change the ways of two servers at the same time:
+    /// each keeps what it changed (as the servers of 0.9.2).
+    #[test]
+    #[ignore = "tests first (0.9.3): several ways to one server (ADR 0014, 0025)"]
+    fn two_copies_changing_ways_lose_nothing() {
+        const EACH: u16 = 25;
+        if let Some(who) = std::env::var_os("ROLIDSCP_TEST_WAYS_COPY") {
+            let id = if who == "a" { "wa" } else { "wb" };
+            let mut p: Profiles = load(&config_dir().join("profiles.toml")).unwrap();
+            for i in 0..EACH {
+                let mut s = p.get(id).cloned().unwrap_or_else(|| server(id, "x", None));
+                s.set_ways(vec![way(&format!("{id}.lan"), 22), way(&format!("{id}.example.com"), 1000 + i)]).unwrap();
+                p.upsert(s);
+                save_profiles(&mut p).unwrap();
+            }
+            return;
+        }
+        let d = tempfile::tempdir().unwrap();
+        let exe = std::env::current_exe().unwrap();
+        let start = |who: &str| {
+            std::process::Command::new(&exe)
+                .args(["--exact", "way_tests::two_copies_changing_ways_lose_nothing", "--test-threads=1"])
+                .env("ROLIDSCP_TEST_WAYS_COPY", who)
+                .env("ROLIDSCP_CONFIG_DIR", d.path())
+                .stdout(std::process::Stdio::null())
+                .spawn()
+                .unwrap()
+        };
+        let (mut a, mut b) = (start("a"), start("b"));
+        assert!(a.wait().unwrap().success() && b.wait().unwrap().success());
+        let p: Profiles = load(&d.path().join("profiles.toml")).unwrap();
+        for id in ["wa", "wb"] {
+            let s = p.get(id).unwrap_or_else(|| panic!("server {id} lost"));
+            assert_eq!(s.all_ways(), [way(&format!("{id}.lan"), 22), way(&format!("{id}.example.com"), 1000 + EACH - 1)]);
+        }
     }
 }

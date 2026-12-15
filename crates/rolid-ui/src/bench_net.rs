@@ -15,6 +15,10 @@
 //! - `ROLIDSCP_NET_TAG`: the scenario's name in the reported values
 //! - `ROLIDSCP_NET_MB`: size of the big file in MiB (default 64)
 //! - `ROLIDSCP_NET_SMALL`: number of small files next to it (default 200)
+//! - `ROLIDSCP_NET_PROXY`: `socks5:HOST:PORT`, the connections go through
+//!   that SOCKS5 proxy (0.9.3)
+//! - `ROLIDSCP_NET_PROXY_COMMAND`: a proxy command (`%h`, `%p`, `%r` filled
+//!   in) the connections go through (0.9.3)
 //!
 //! Prints `BENCH net.<tag>.<value>` lines; a wrong checksum or a transfer
 //! that does not finish fails the test.
@@ -169,6 +173,25 @@ fn bench_net() {
         skip_default_keys: true,
         ..Default::default()
     };
+    let mut params = params;
+    if let Some(px) = std::env::var("ROLIDSCP_NET_PROXY").ok().filter(|v| !v.is_empty()) {
+        let mut it = px.splitn(3, ':');
+        let (kind, host, port) = (it.next().unwrap_or(""), it.next().unwrap_or(""), it.next().unwrap_or(""));
+        assert_eq!(kind, "socks5", "ROLIDSCP_NET_PROXY: {px}");
+        params.proxy = Some(rolid_ssh::Proxy {
+            kind: rolid_ssh::ProxyKind::Socks5,
+            host: host.into(),
+            port: port.parse().expect("the proxy's port"),
+            user: None,
+            password: None,
+        });
+        report(&format!("net.{tag}.through_socks5"), 1.0, "bool");
+    }
+    if let Some(c) = std::env::var("ROLIDSCP_NET_PROXY_COMMAND").ok().filter(|v| !v.is_empty()) {
+        let command = c.replace("%h", &params.host).replace("%p", &params.port.to_string()).replace("%r", &params.user);
+        params.proxy_command = Some(rolid_ssh::ProxyCommand { command, approved: true });
+        report(&format!("net.{tag}.through_proxy_command"), 1.0, "bool");
+    }
     let rt = crate::bench::rt();
     rt.block_on(async {
         let t = Instant::now();
@@ -214,6 +237,11 @@ fn bench_net() {
             }
         }
         report(&format!("net.{tag}.reconnections"), (link.generation() - gen0) as f64, "times");
+        // ADR 0024: was the old server session ended at the last reconnection,
+        // and how many reconnections could not end it through a proxy.
+        let ended = matches!(link.last_session_end(), Some(rolid_ssh::SessionEnd::Ended { .. }));
+        report(&format!("net.{tag}.old_session_ended"), if ended { 1.0 } else { 0.0 }, "bool");
+        report(&format!("net.{tag}.unsafe_resumes"), link.unsafe_resumes() as f64, "times");
         stop.store(true, Ordering::Relaxed);
         link.stop();
         sup.abort();

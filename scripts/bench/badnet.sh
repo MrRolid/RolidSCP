@@ -14,7 +14,13 @@
 #            (net.<scenario>.sftp_up_ms / sftp_down_ms), for comparison.
 # ROLIDSCP_NET_SMALL=0 leaves out the small files.
 # ROLIDSCP_NET_SFTP_TRACE=1 keeps every SFTP operation of the server, with
-# the time and the session's PID, in RESULTS-sftp-trace.log.
+# the time and the session's PID, in RESULTS-sftp-trace.log, and stale.py
+# counts the requests of an old session carried out after the next
+# connection (net.<scenario>.stale_requests; 0.9.3, ADR 0024).
+#
+# frozen_socks and frozen_cmd freeze the line under a SOCKS5 proxy (ssh -D)
+# and a proxy command (ssh -W): what the proxy holds can still reach the
+# server late, unless the program ends the old session there.
 #
 # No root needed: everything runs in a private user and network namespace
 # (unshare -rn). In it this script is "root" only for that namespace and
@@ -121,6 +127,8 @@ SCENARIOS=(
   "outages|delay 30ms 10ms rate 4mbit|outages"
   "long_outages|delay 30ms 10ms rate 4mbit|long_outages"
   "frozen|delay 30ms 10ms rate 4mbit|frozen"
+  "frozen_socks|delay 30ms 10ms rate 4mbit|frozen"
+  "frozen_cmd|delay 30ms 10ms rate 4mbit|frozen"
   "everything|delay 80ms 30ms loss 1% rate 8mbit|everything"
 )
 # Run only when named with -s.
@@ -145,6 +153,39 @@ sftp_ref() {
   echo $(( ($(date +%s%N) - t0) / 1000000 ))
 }
 
+# The way to the server of a scenario: a SOCKS5 proxy (ssh -D, started here
+# and stopped by its PID) or a proxy command (ssh -W, started by the program
+# for every connection). OpenSSH's own settings only, the key from the file.
+IFS='|' read -r SPORT SUSER SKEY SKH <<<"$ROLIDSCP_BIG_SSH"
+SSH_ARGS="-F /dev/null -i $SKEY -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$SKH -o GlobalKnownHostsFile=/dev/null -p $SPORT"
+PROXY_PID=
+start_way() {
+  unset ROLIDSCP_NET_PROXY ROLIDSCP_NET_PROXY_COMMAND
+  case $1 in
+    frozen_socks)
+      local sp
+      sp=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
+      # shellcheck disable=SC2086
+      ssh $SSH_ARGS -N -D "127.0.0.1:$sp" "$SUSER@127.0.0.1" 2>>"$BASE/proxy.err" &
+      PROXY_PID=$!
+      for _ in $(seq 100); do
+        python3 -c 'import socket,sys; socket.create_connection(("127.0.0.1", int(sys.argv[1])), 1)' "$sp" 2>/dev/null && break
+        sleep 0.1
+      done
+      export ROLIDSCP_NET_PROXY="socks5:127.0.0.1:$sp"
+      ;;
+    frozen_cmd)
+      export ROLIDSCP_NET_PROXY_COMMAND="ssh $SSH_ARGS -W %h:%p $SUSER@127.0.0.1"
+      ;;
+  esac
+}
+stop_way() {
+  if [ -n "$PROXY_PID" ]; then kill "$PROXY_PID" 2>/dev/null || true; wait "$PROXY_PID" 2>/dev/null || true; fi
+  PROXY_PID=
+  unset ROLIDSCP_NET_PROXY ROLIDSCP_NET_PROXY_COMMAND
+}
+TRACE=$BASE/ssh/sftp-trace.log
+
 fail=0
 ALL=("${SCENARIOS[@]}")
 [ -n "$ONLY" ] && ALL+=("${EXTRA[@]}")
@@ -155,6 +196,8 @@ for s in "${ALL[@]}"; do
   # shellcheck disable=SC2086
   [ "$start" = - ] || line $start
   note "$name: ${start} ${dist}"
+  start_way "$name"
+  traced=$(cat "$TRACE" 2>/dev/null | wc -l)
   DPID=
   if [ "$dist" != - ]; then "$dist" & DPID=$!; fi
   t0=$(date +%s)
@@ -163,6 +206,18 @@ for s in "${ALL[@]}"; do
   rc=$?
   set -e
   [ -n "$DPID" ] && { kill "$DPID" 2>/dev/null || true; wait "$DPID" 2>/dev/null || true; }
+  stop_way
+  if [ -n "${ROLIDSCP_NET_SFTP_TRACE:-}" ]; then
+    # Only this scenario's part of the trace.
+    tail -n +$((traced + 1)) "$TRACE" >"$BASE/$name-trace.log" 2>/dev/null || true
+    set +e
+    python3 -I "$HERE/stale.py" "$BASE/$name-trace.log" >"$BASE/$name-stale.txt"
+    set -e
+    cp "$BASE/$name-stale.txt" "${OUT%.tsv}-$name-stale.txt"
+    stale_n=$(grep -o 'after the next connection: [0-9]*' "$BASE/$name-stale.txt" | awk '{s+=$NF} END {print s+0}')
+    echo -e "BENCH\tnet.$name.stale_requests\t$stale_n\trequests" | tee -a "$OUT"
+    [ "$stale_n" = 0 ] || rc=1
+  fi
   if [ -n "$REF" ]; then
     # The same line again from its start, with its disturber.
     clear_line

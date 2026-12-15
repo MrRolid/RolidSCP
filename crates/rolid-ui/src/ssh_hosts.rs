@@ -141,6 +141,8 @@ fn resolve(cfg: &Config, alias: &str, env: &Env, own_jump: bool, path: &mut Vec<
         proxy_command: None,
         // The file decides the way (ADR 0013): no default proxy of Settings.
         proxy: rolid_config::ProxyChoice::None,
+        // A host of the file has the one way the file gives (ADR 0025).
+        ways: Vec::new(),
     })
 }
 

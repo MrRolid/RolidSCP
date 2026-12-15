@@ -711,7 +711,7 @@ mod tests {
 
     #[test]
     fn the_system_lists_are_read_for_the_server_and_its_jump_hosts() {
-        let jump = RemoteTarget { profile: None, host: "jump.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default() };
+        let jump = RemoteTarget { profile: None, host: "jump.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default(), ways: Vec::new() };
         let t = RemoteTarget { host: "srv.example.com".into(), jump: Some(Box::new(jump.clone())), ..jump };
         let p = params_for(&t, None, None, None, &[], None, None);
         let system: Vec<std::path::PathBuf> = rolid_ssh::hostkeys::SYSTEM_KNOWN_HOSTS.iter().map(Into::into).collect();
@@ -732,7 +732,7 @@ mod tests {
     #[test]
     fn locking_wipes_the_reconnect_passwords() {
         let mut st = LinksState::default();
-        let target = RemoteTarget { profile: Some("p".into()), host: "h".into(), port: 22, user: "u".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default() };
+        let target = RemoteTarget { profile: Some("p".into()), host: "h".into(), port: 22, user: "u".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default(), ways: Vec::new() };
         for (key, pw) in [("a", Some("secret")), ("b", None)] {
             let slot = Arc::new(Mutex::new(pw.map(|p| Zeroizing::new(p.to_string()))));
             st.map.insert(key.into(), LinkEntry { link: Link::new_lost(key, "lost"), target: target.clone(), seen_gen: 0, password: slot, hops: Arc::new(Mutex::new(vec![Some(Zeroizing::new("hop".into())), None])), clock: None, clock_warned: false });
@@ -754,6 +754,7 @@ mod tests {
             ssh_config: None,
             proxy_command: Some("nc -X connect -x proxy.example.net:3128 %h %p".into()),
             proxy: Default::default(),
+            ways: Vec::new(),
         };
         let p = params_for(&t, None, None, None, &[], None, None);
         let pc = p.proxy_command.expect("a command");
@@ -770,7 +771,7 @@ mod tests {
         use rolid_config::ProxyChoice;
         let def = proxy_cfg("default.example.net", None);
         let own = proxy_cfg("own.example.net", Some("alex"));
-        let t = |choice: ProxyChoice| RemoteTarget { profile: Some("s1".into()), host: "srv.example.com".into(), port: 22, user: "u".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: choice };
+        let t = |choice: ProxyChoice| RemoteTarget { profile: Some("s1".into()), host: "srv.example.com".into(), port: 22, user: "u".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: choice, ways: Vec::new() };
         assert_eq!(effective_proxy(&t(ProxyChoice::Own(Box::new(own.clone()))), Some(&def)), Some((own.clone(), "proxy:s1".into())));
         assert_eq!(effective_proxy(&t(ProxyChoice::Default), Some(&def)), Some((def.clone(), "proxy:default".into())));
         assert_eq!(effective_proxy(&t(ProxyChoice::Default), None), None);
@@ -786,7 +787,7 @@ mod tests {
 
     #[test]
     fn the_proxy_is_used_for_the_first_connection_only() {
-        let far = RemoteTarget { profile: None, host: "far.example.com".into(), port: 22, user: "a".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default() };
+        let far = RemoteTarget { profile: None, host: "far.example.com".into(), port: 22, user: "a".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default(), ways: Vec::new() };
         let near = RemoteTarget { host: "near.example.com".into(), jump: Some(Box::new(far.clone())), ..far.clone() };
         let t = RemoteTarget { host: "srv.example.com".into(), jump: Some(Box::new(near)), ..far.clone() };
         let px = proxy_cfg("proxy.example.net", Some("alex"));

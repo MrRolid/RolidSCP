@@ -50,6 +50,7 @@ fn env() -> Env {
                 ssh_config: None,
                 proxy_command: None,
                 proxy: Default::default(),
+                ways: Vec::new(),
             },
             name: Some("production".into()),
             production: true,

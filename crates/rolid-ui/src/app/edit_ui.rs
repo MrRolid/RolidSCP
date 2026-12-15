@@ -350,6 +350,7 @@ impl App {
                 proxy_command: None,
                 jump: None,
                 proxy: Default::default(),
+                ways: Vec::new(),
             },
         };
         let key = target.key();

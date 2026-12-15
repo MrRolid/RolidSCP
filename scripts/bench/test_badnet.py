@@ -31,7 +31,6 @@ def stale(path):
     return subprocess.run(["python3", "-I", STALE, path], capture_output=True, text=True, timeout=30)
 
 
-@unittest.skip("tests first (0.9.3): stale.py in scripts/bench")
 class Stale(unittest.TestCase):
     def test_a_request_of_an_old_session_after_the_next_connection_is_found(self):
         p = trace([
@@ -69,7 +68,6 @@ class Stale(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
-@unittest.skip("tests first (0.9.3): the frozen line through a proxy")
 class Badnet(unittest.TestCase):
     def setUp(self):
         with open(BADNET) as f:

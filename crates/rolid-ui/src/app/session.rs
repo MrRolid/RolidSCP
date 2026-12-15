@@ -870,6 +870,8 @@ impl App {
                 proxy_command: f.proxy_opt(),
                 // What the form shows, saved or not (checked by route_error).
                 proxy: f.proxy.to_choice().unwrap_or_default(),
+                // The other ways of the saved server (0.9.3).
+                ways: profile.as_ref().map(|p| self.profiles.target(p).ways).unwrap_or_default(),
             },
             name: profile
                 .as_ref()
@@ -998,6 +1000,8 @@ impl App {
             jump: f.jump.clone().filter(|j| self.profiles.route_problem(&id, j).is_none()),
             proxy_command: f.proxy_opt(),
             proxy: f.proxy.to_choice().unwrap_or_default(),
+            // The other ways are edited in the window of ways (0.9.3).
+            ways: old.as_ref().map(|o| o.ways.clone()).unwrap_or_default(),
         };
         let proxy_id = rolid_config::proxy_vault_id(&id);
         let proxy_password = f.proxy.new_password();
