@@ -94,8 +94,41 @@ fn ssh_target_in(
         global_known_hosts: global,
         proxy_command: command(t)?,
         proxy_relay: None,
+        host_key_alias: None,
     };
     Ok((target, known_hosts))
+}
+
+/// Way `way` of `t` (0: the first) as a target of one way, for ssh.
+#[allow(dead_code)] // tests first (0.9.3)
+pub(super) fn way_target(t: &rolid_config::RemoteTarget, way: usize) -> rolid_config::RemoteTarget {
+    let _ = way;
+    t.clone()
+}
+
+/// The name the terminal checks the server key under: the first way's, for
+/// a saved server with several ways (ADR 0025).
+#[allow(dead_code)] // tests first (0.9.3)
+pub(super) fn key_alias(t: &rolid_config::RemoteTarget) -> Option<String> {
+    let _ = t;
+    None
+}
+
+/// Where the short TCP check of a way connects: the first connection that
+/// leaves this computer (the farthest jump host, or the proxy); `None` for a
+/// proxy command, which cannot be checked and counts as answering.
+#[allow(dead_code)] // tests first (0.9.3)
+pub(super) fn check_address(t: &rolid_config::RemoteTarget, default_proxy: Option<&rolid_config::ProxyConfig>) -> Option<(String, u16)> {
+    let _ = (t, default_proxy);
+    None
+}
+
+/// The first way whose check answers, every way but the last within
+/// [`rolid_ssh::WAY_LIMIT`]; the last is taken without a check.
+#[allow(dead_code)] // tests first (0.9.3)
+pub(super) async fn choose_way(checks: Vec<Option<(String, u16)>>) -> usize {
+    let _ = checks;
+    0
 }
 
 impl App {
@@ -283,6 +316,80 @@ mod tests {
         let file = RemoteTarget { ssh_config: Some("web".into()), profile: None, jump: Some(Box::new(hop)), ..saved };
         let (t, _) = ssh_target(&file, "/".into()).unwrap();
         assert_eq!((t.alias.as_deref(), t.jumps[0].alias.as_deref()), (Some("web"), Some("bastion")));
+    }
+
+    fn server_with_ways() -> RemoteTarget {
+        let base = RemoteTarget { profile: Some("s".into()), host: "10.0.0.5".into(), port: 2222, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default(), ways: Vec::new() };
+        let jump = RemoteTarget { profile: Some("j".into()), host: "jump.example.com".into(), port: 22, ..base.clone() };
+        let px = rolid_config::ProxyConfig { kind: rolid_config::ProxyKind::Socks5, host: "proxy.example.net".into(), port: 1080, ..Default::default() };
+        RemoteTarget {
+            ways: vec![
+                RemoteTarget { jump: Some(Box::new(jump)), ..base.clone() },
+                RemoteTarget { host: "srv.example.com".into(), port: 443, proxy: rolid_config::ProxyChoice::Own(Box::new(px)), ..base.clone() },
+                RemoteTarget { host: "srv.example.com".into(), port: 22, proxy_command: Some("nc %h %p".into()), ..base.clone() },
+            ],
+            ..base
+        }
+    }
+
+    #[ignore = "tests first (0.9.3): the terminal by ways"]
+    #[test]
+    fn the_terminal_goes_the_chosen_way_and_checks_the_key_under_the_servers_name() {
+        let t = server_with_ways();
+        assert_eq!(key_alias(&t).as_deref(), Some("[10.0.0.5]:2222"));
+        let first = way_target(&t, 0);
+        assert!((first.host.as_str(), first.ways.is_empty(), first.jump.is_none()) == ("10.0.0.5", true, true));
+        let through_jump = way_target(&t, 1);
+        let (st, _) = ssh_target(&through_jump, "/".into()).unwrap();
+        assert_eq!((st.host.as_str(), st.port, st.jumps[0].host.as_str()), ("10.0.0.5", 2222, "jump.example.com"));
+        let cmd = way_target(&t, 3);
+        assert_eq!((cmd.host.as_str(), cmd.proxy_command.as_deref()), ("srv.example.com", Some("nc %h %p")));
+        // One way: no alias, as in 0.9.2.
+        assert_eq!(key_alias(&RemoteTarget { ways: Vec::new(), ..t }), None);
+    }
+
+    #[ignore = "tests first (0.9.3): the terminal by ways"]
+    #[test]
+    fn the_check_of_a_way_goes_to_its_first_connection() {
+        let t = server_with_ways();
+        let def = rolid_config::ProxyConfig { kind: rolid_config::ProxyKind::Http, host: "default.example.net".into(), port: 3128, ..Default::default() };
+        assert_eq!(check_address(&way_target(&t, 0), Some(&def)), Some(("default.example.net".into(), 3128)), "the default proxy");
+        assert_eq!(check_address(&way_target(&t, 0), None), Some(("10.0.0.5".into(), 2222)));
+        assert_eq!(check_address(&way_target(&t, 1), None), Some(("jump.example.com".into(), 22)));
+        assert_eq!(check_address(&way_target(&t, 2), Some(&def)), Some(("proxy.example.net".into(), 1080)));
+        assert_eq!(check_address(&way_target(&t, 3), Some(&def)), None, "a proxy command is not checked");
+    }
+
+    #[ignore = "tests first (0.9.3): the terminal by ways"]
+    #[tokio::test]
+    async fn without_a_connection_the_first_way_that_answers_is_taken() {
+        let listening = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let open = ("127.0.0.1".to_string(), listening.local_addr().unwrap().port());
+        let refused = {
+            let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            ("127.0.0.1".to_string(), l.local_addr().unwrap().port())
+        };
+        // Dropped packets: a listening socket with a full queue.
+        let sock = tokio::net::TcpSocket::new_v4().unwrap();
+        sock.bind("127.0.0.1:0".parse().unwrap()).unwrap();
+        let hole_l = sock.listen(0).unwrap();
+        let hole_addr = hole_l.local_addr().unwrap();
+        let mut held = Vec::new();
+        while let Ok(Ok(s)) = tokio::time::timeout(std::time::Duration::from_millis(300), tokio::net::TcpStream::connect(hole_addr)).await {
+            held.push(s);
+        }
+        let hole = ("127.0.0.1".to_string(), hole_addr.port());
+        let t = std::time::Instant::now();
+        assert_eq!(choose_way(vec![Some(refused.clone()), Some(open.clone())]).await, 1);
+        assert!(t.elapsed() < std::time::Duration::from_secs(1));
+        let t = std::time::Instant::now();
+        assert_eq!(choose_way(vec![Some(hole.clone()), Some(open.clone()), Some(refused.clone())]).await, 1);
+        let took = t.elapsed();
+        assert!(took >= std::time::Duration::from_millis(2800) && took < std::time::Duration::from_secs(5), "{took:?}");
+        assert_eq!(choose_way(vec![Some(open.clone()), Some(refused.clone())]).await, 0);
+        assert_eq!(choose_way(vec![Some(refused.clone()), None, Some(open.clone())]).await, 1, "a proxy command counts as answering");
+        assert_eq!(choose_way(vec![Some(refused.clone()), Some(refused.clone())]).await, 1, "the last is taken without a check");
+        drop((held, hole_l, listening));
     }
 
     #[test]
