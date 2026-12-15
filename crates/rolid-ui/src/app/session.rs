@@ -1781,9 +1781,35 @@ fn copy_base(name: &str) -> &str {
     name
 }
 
+/// The log line of a connection attempt made by hand (0.9.3): the server,
+/// the address the TCP connection went to and the phase it ended in. A
+/// firewall that silently drops the packets left nothing in the log before.
+#[allow(dead_code)] // used from 0.9.3's implementation on
+pub(super) fn attempt_line(key: &str, t: &rolid_ssh::ConnectTrace, error: Option<&SshError>) -> String {
+    let _ = (key, t, error);
+    String::new()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[ignore = "tests first (0.9.3): a server that does not answer"]
+    fn an_attempt_by_hand_is_logged_with_its_address_and_phase() {
+        use rolid_ssh::{ConnectTrace, Phase};
+        let t = ConnectTrace { phase: Phase::Tcp, address: Some("192.0.2.7:22".into()) };
+        let e = SshError::NoAnswer { server: "srv.example.com:22".into(), detail: rolid_i18n::rolid_text::txt!("the connection timed out") };
+        let line = attempt_line("alex@srv.example.com:22", &t, Some(&e));
+        for part in ["alex@srv.example.com:22", "192.0.2.7:22", "TCP", "does not answer"] {
+            assert!(line.contains(part), "{part} in {line}");
+        }
+        let ok = attempt_line("alex@srv.example.com:22", &ConnectTrace { phase: Phase::Connected, address: Some("192.0.2.7:22".into()) }, None);
+        assert!(ok.contains("connected") && ok.contains("192.0.2.7:22"), "{ok}");
+        // No address yet (the name was not found).
+        let none = attempt_line("alex@nothing.invalid:22", &ConnectTrace::default(), Some(&e));
+        assert!(none.contains("name lookup") && none.contains("no address"), "{none}");
+    }
 
     #[test]
     fn a_copy_of_a_copy_is_numbered_from_the_original() {

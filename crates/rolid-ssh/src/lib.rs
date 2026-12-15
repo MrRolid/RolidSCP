@@ -85,6 +85,46 @@ pub struct ConnectParams {
     /// check, and this server is reached by a channel through it. It may have
     /// a jump host of its own.
     pub via: Option<Box<ConnectParams>>,
+    /// Where the attempt got to (0.9.3): filled in as it goes, for the log.
+    pub trace: Option<Arc<Mutex<ConnectTrace>>>,
+}
+
+/// The phases of a connection attempt, in order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Phase {
+    /// Looking up the server's name.
+    #[default]
+    Lookup,
+    /// The TCP connection to the server.
+    Tcp,
+    /// The connection to the proxy and through it.
+    Proxy,
+    /// Starting the proxy command.
+    ProxyCommand,
+    /// The connection to a jump host and through it.
+    JumpHost,
+    /// The key exchange and the check of the server key.
+    KeyExchange,
+    /// The login.
+    Login,
+    /// Connected.
+    Connected,
+}
+
+impl Phase {
+    /// The English name of the phase (the log).
+    pub fn name(self) -> &'static str {
+        ""
+    }
+}
+
+/// How far a connection attempt got ([`ConnectParams::trace`]).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ConnectTrace {
+    /// The phase the attempt ended in (or got to, while it runs).
+    pub phase: Phase,
+    /// The address the TCP connection went to (or was tried), `ip:port`.
+    pub address: Option<String>,
 }
 
 impl ConnectParams {
@@ -133,6 +173,9 @@ pub enum SshError {
     ProxyCommandNotApproved { host: String, command: String },
     /// The proxy refused the user name or password (`host:port` of it).
     ProxyAuthFailed { proxy: String },
+    /// No answer: the name cannot be looked up, or the TCP connection to
+    /// `server` (`host:port`, maybe a proxy) timed out or was blocked here.
+    NoAnswer { server: String, detail: Text },
     UnknownHostKey {
         host: String,
         port: u16,
@@ -210,6 +253,11 @@ impl SshError {
                 command = command
             ),
             SshError::ProxyAuthFailed { proxy } => txt!("the proxy {proxy} refused the user name or password", proxy = proxy),
+            SshError::NoAnswer { server, detail } => txt!(
+                "{server} does not answer, check the network or a firewall ({detail})",
+                server = server,
+                detail = detail
+            ),
             SshError::Other(t) => t.clone(),
         }
     }

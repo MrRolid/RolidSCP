@@ -564,6 +564,8 @@ async fn reconnect_once(
         Err(e @ SshError::ProxyCommandNotApproved { .. }) => Attempt::NeedsUser(NeedUser::Credentials, e.text()),
         Err(e @ SshError::ProxyAuthFailed { .. }) => Attempt::NeedsUser(NeedUser::Credentials, e.text()),
         Err(SshError::Other(m)) => Attempt::Retry(m),
+        // The network may come back: tried again later.
+        Err(e @ SshError::NoAnswer { .. }) => Attempt::Retry(e.text()),
     }
 }
 
