@@ -505,7 +505,6 @@ async fn a_request_waiting_in_the_sftp_process_is_not_carried_out() {
 // recorded); the finished file is the source.
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tests first (0.9.3): the fallback of ADR 0024"]
 async fn through_socks5_without_a_shell_the_file_starts_over_and_nothing_is_left() {
     use rolid_core::copy::{Conflict, CopyJob, Progress};
     let Some(e) = env_with("late-job", Way::Socks5, "ForceCommand internal-sftp").await else { return };

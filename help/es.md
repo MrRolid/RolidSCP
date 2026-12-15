@@ -118,6 +118,18 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
 - Reanudar continúa solo un archivo parcial (`.filepart`) del mismo archivo de origen: su ruta,
   tamaño y fecha de modificación se guardan a su lado. Un archivo parcial de otro origen o de uno
   desconocido se deja intacto y se avisa; elija **Sobrescribir** para empezar de nuevo.
+- **Por qué a veces un archivo se envía de nuevo desde el principio:** tras una caída, un archivo
+  interrumpido continúa desde su archivo parcial. Antes, la nueva conexión termina en el servidor la
+  sesión de la conexión anterior, para que nada de lo que envió la conexión anterior pueda llegar
+  tarde. Cuando eso no es posible (un servidor sin shell, por ejemplo una cuenta solo SFTP) y la
+  conexión pasa por un proxy o un comando proxy, continuar no es seguro: el proxy aún puede entregar
+  las últimas peticiones de la conexión anterior. El archivo se envía entonces de nuevo desde el
+  principio con un nombre de archivo parcial propio (`nombre.r….filepart`); la cola y el registro lo
+  indican. Los archivos parciales que quedan así se borran al final de la transferencia y en la
+  siguiente conexión, pero solo los que el programa anotó y que siguen siendo como se anotaron. Una
+  petición tardía aún puede dejar después un archivo parcial vacío; nunca se continúa. En esos
+  servidores tampoco están protegidos contra peticiones tardías borrar, renombrar y crear carpetas
+  justo después de una caída a través de un proxy.
 - Cuando el disco de destino se llena o se agota la cuota de disco, la transferencia se detiene y lo
   indica; un archivo anterior con el mismo nombre queda como estaba y se conserva la parte escrita.
   Libere espacio y pulse **Reintentar** en la cola de transferencias: la transferencia continúa donde
@@ -266,6 +278,12 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
 - Si se pierde la conexión, RolidSCP vuelve a conectarse solo y las transferencias interrumpidas
   continúan. Una transferencia sigue mientras avance entre los cortes; tras cinco cortes seguidos
   sin avanzar se detiene y puede iniciarla de nuevo desde la cola.
+- Justo después de conectar, el programa averigua qué proceso del servidor atiende la conexión (una
+  orden corta, solo donde el servidor tiene shell). Tras una caída, la nueva conexión termina ese
+  proceso y sus hijos en el servidor antes de volver a escribir nada, de modo que el servidor rechaza
+  las peticiones de la conexión anterior que aún estén en camino. Solo se termina ese proceso,
+  comprobado por su número y su hora de inicio; cuando el programa no está seguro, no termina nada. El
+  registro indica qué se terminó o por qué no.
 - Si no llega nada del servidor durante 15 segundos mientras el programa lo espera, la conexión se
   considera muerta y se vuelve a establecer enseguida (una breve comprobación a los 5 segundos
   distingue un servidor lento de una línea muerta). En los tres primeros minutos tras un corte se

@@ -75,6 +75,12 @@ fn init_logging() {
 }
 
 /// Records of the part files of packing and extracting (see `rolid_archive::journal`).
+/// The records of part files of their own that transfers start over in
+/// after an unsafe reconnection (ADR 0024), next to the archive jobs' records.
+pub fn part_records() -> rolid_core::partrec::PartRecords {
+    rolid_core::partrec::PartRecords::new(parts_dir())
+}
+
 pub fn parts_dir() -> std::path::PathBuf {
     rolid_config::state_dir().join("parts")
 }

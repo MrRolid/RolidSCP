@@ -1573,13 +1573,20 @@ impl App {
             }
             progress.lock().unwrap().started = Some(Instant::now());
             let ctx2 = ctx.clone();
+            let note2 = note.clone();
+            let restarted = std::sync::atomic::AtomicU64::new(0);
             let cb = move |p: &Progress| {
+                if p.restarted > restarted.swap(p.restarted, Ordering::Relaxed) {
+                    // ADR 0024: the old connection could not be ended on the server.
+                    *note2.lock().unwrap() = Some(tr!("continuing through a proxy is not safe, the file starts over"));
+                }
                 *progress.lock().unwrap() = p.clone();
                 ctx2.request_repaint_after(Duration::from_millis(100));
             };
             let mut job = CopyJob::new(spec.sfs.as_ref(), spec.dfs.as_ref(), cancel.clone(), &cb)
                 .with_conflict(spec.conflict)
-                .with_limit(limit);
+                .with_limit(limit)
+                .with_part_records(crate::part_records());
             if let Some(st) = spec.state.clone() {
                 job = job.with_state(st);
             }
@@ -1622,12 +1629,41 @@ impl App {
             let failures = drop_ui::merge_failures(spec.pre_failed.clone(), job.failures());
             // Partial files that were not resumed (another or unknown source).
             let not_resumed = job.not_resumed().to_vec();
+            let restarted = job.restarted().to_vec();
+            if !restarted.is_empty() {
+                tracing::warn!(
+                    "continuing through a proxy is not safe (the old session could not be ended on the server): started over: {}",
+                    restarted.join(", ")
+                );
+            }
             drop(job);
             let refresh = spec.refresh.clone();
             let mut spec = spec;
             let mut then = if result.is_ok() { spec.then.take() } else { None };
             if let Some(c) = cleanup.filter(|c| !c.kept.is_empty() || c.kept_dirs > 0 || !c.changed.is_empty() || !c.mismatch.is_empty()) {
                 let report: Then = Box::new(move |a: &mut App| a.last_error = Some(move_report(&c)));
+                then = Some(match then {
+                    Some(f) => Box::new(move |a: &mut App| {
+                        f(a);
+                        report(a);
+                    }),
+                    None => report,
+                });
+            }
+            if !restarted.is_empty() {
+                let report: Then = Box::new(move |a: &mut App| {
+                    let mut msg = trn!(
+                        "{n} file was sent again from the start: the connection was lost and came back through a proxy, and the old connection could not be ended on the server, so continuing the file was not safe (requests of the old connection can still arrive late). Nothing is wrong with the file.",
+                        "{n} files were sent again from the start: the connection was lost and came back through a proxy, and the old connection could not be ended on the server, so continuing the files was not safe (requests of the old connection can still arrive late). Nothing is wrong with the files.",
+                        restarted.len()
+                    );
+                    msg += " ";
+                    msg += &tr!("E.g. {path}", path = restarted[0].as_str());
+                    a.last_error = Some(match a.last_error.take() {
+                        Some(prev) => format!("{prev}\n\n{msg}"),
+                        None => msg,
+                    });
+                });
                 then = Some(match then {
                     Some(f) => Box::new(move |a: &mut App| {
                         f(a);

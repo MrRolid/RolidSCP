@@ -111,6 +111,17 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
 - Wznawiany jest tylko plik częściowy (`.filepart`) tego samego pliku źródłowego: obok niego
   zapisywane są jego ścieżka, rozmiar i czas modyfikacji. Plik częściowy z innego lub nieznanego
   źródła zostaje nietknięty i jest zgłaszany; aby zacząć od nowa, wybierz **Nadpisz**.
+- **Dlaczego plik bywa wysyłany ponownie od początku:** po awarii połączenia przerwany plik jest
+  kontynuowany z pliku częściowego. Wcześniej nowe połączenie kończy na serwerze sesję starego
+  połączenia, aby nic, co wysłało stare połączenie, nie mogło tam dotrzeć z opóźnieniem. Gdy to nie
+  jest możliwe (serwer bez powłoki, na przykład konto tylko do SFTP), a połączenie biegnie przez proxy
+  lub polecenie proxy, kontynuowanie nie jest bezpieczne: proxy może jeszcze dostarczyć ostatnie
+  żądania starego połączenia. Plik jest wtedy wysyłany ponownie od początku pod własną nazwą pliku
+  częściowego (`nazwa.r….filepart`); kolejka i dziennik o tym informują. Tak pozostawione pliki
+  częściowe są usuwane na końcu transferu i przy następnym połączeniu, ale tylko te, które program
+  zapisał i które nadal wyglądają tak, jak je zapisał. Spóźnione żądanie może potem jeszcze zostawić
+  pusty plik częściowy; nigdy nie jest on kontynuowany. Na takich serwerach także usuwanie, zmiana
+  nazwy i tworzenie folderów tuż po awarii przez proxy nie są chronione przed spóźnionymi żądaniami.
 - Gdy dysk docelowy się zapełni lub skończy się limit dyskowy, transfer zatrzymuje się i to mówi;
   starszy plik o tej samej nazwie zostaje bez zmian, a zapisana część jest zachowana. Zwolnij
   miejsce i naciśnij **Spróbuj ponownie** w kolejce transferów: transfer będzie kontynuowany tam,
@@ -250,6 +261,12 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
 - Gdy połączenie zostanie zerwane, RolidSCP sam łączy się ponownie, a przerwane transfery są
   kontynuowane. Transfer trwa, dopóki posuwa się naprzód między przerwami; po pięciu przerwach z
   rzędu bez postępu zatrzymuje się i można go uruchomić ponownie z kolejki.
+- Zaraz po połączeniu program ustala, który proces serwera obsługuje połączenie (jedno krótkie
+  polecenie, tylko tam, gdzie serwer ma powłokę). Po awarii połączenia nowe połączenie kończy ten
+  proces i jego procesy potomne na serwerze, zanim cokolwiek zostanie znowu zapisane, więc serwer
+  odrzuca żądania starego połączenia, które są jeszcze w drodze. Kończony jest tylko ten proces,
+  sprawdzony po numerze i czasie uruchomienia; gdy program nie ma pewności, nie kończy niczego.
+  Dziennik podaje, co zostało zakończone albo dlaczego nie.
 - Gdy z serwera przez 15 sekund nic nie przychodzi, choć program na niego czeka, połączenie uznaje
   się za martwe i od razu nawiązuje na nowo (krótkie sprawdzenie po 5 sekundach odróżnia wolny
   serwer od martwej linii). W pierwszych trzech minutach po zerwaniu próby są co kilka sekund, potem

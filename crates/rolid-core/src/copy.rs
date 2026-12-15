@@ -75,6 +75,15 @@ pub struct CopyState {
     moved_files: Vec<Moved>,
     /// Moving: source folders whose contents were copied (children first).
     moved_dirs: Vec<String>,
+    /// [`Vfs::resume_epoch`] of the target when the job started: while it is
+    /// the same, part files are continued (ADR 0024).
+    epoch: Option<u64>,
+    /// The part file of the file in flight.
+    in_flight_part: Option<String>,
+    /// Part files a lost connection left behind (part file, the largest size
+    /// it can have, the epoch it was written in): after an unsafe
+    /// reconnection they are recorded for cleanup.
+    left: Vec<(String, u64, u64)>,
 }
 
 /// A file a move wrote to the target, with the source as it was when read.
@@ -142,6 +151,9 @@ pub struct Progress {
     /// Bytes not transferred because they were already present (resume).
     pub bytes_resumed: u64,
     pub started: Option<Instant>,
+    /// Files written again from the start because continuing them through a
+    /// proxy was not safe (ADR 0024).
+    pub restarted: u64,
     /// Extracting / testing an archive: bytes of the archive read and its size
     /// (the progress, speed and remaining time go by these).
     pub read: Option<(u64, u64)>,
@@ -265,6 +277,10 @@ pub struct CopyJob<'a> {
     restarted: Vec<String>,
     /// Where the records of such part files go.
     records: Option<crate::partrec::PartRecords>,
+    /// Names this job's part files of its own.
+    job_n: u64,
+    /// The records this job made and still holds (part file → record).
+    own_records: std::sync::Mutex<HashMap<String, crate::partrec::RecordId>>,
     /// Bytes of the file being written that `progress.bytes_done` counts.
     in_flight_counted: u64,
     /// Bytes of the file being written that `progress.bytes_resumed` counts.
@@ -291,18 +307,22 @@ impl<'a> CopyJob<'a> {
         cancel: Arc<AtomicBool>,
         on_progress: &'a (dyn Fn(&Progress) + Send + Sync),
     ) -> Self {
+        static JOBS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let state = CopyState { epoch: Some(dst.resume_epoch()), ..Default::default() };
         Self {
             src,
             dst,
             cancel,
             on_progress,
+            job_n: JOBS.fetch_add(1, Ordering::Relaxed),
+            own_records: std::sync::Mutex::new(HashMap::new()),
             conflict: Conflict::default(),
             limit: None,
             progress: Progress {
                 started: Some(Instant::now()),
                 ..Default::default()
             },
-            state: CopyState::default(),
+            state,
             keep_going: false,
             failures: Vec::new(),
             moving: false,
@@ -342,6 +362,69 @@ impl<'a> CopyJob<'a> {
         match &self.records {
             Some(r) => crate::partrec::clean(r, self.dst).await,
             None => crate::partrec::Cleaned::default(),
+        }
+    }
+
+    /// The part file for `dst_path`: `name.filepart`, or after an unsafe
+    /// reconnection since the job started (ADR 0024) a name of its own,
+    /// `name.r<pid>-<job>-<epoch>.filepart`, which no request of a given-up
+    /// connection can know.
+    fn part_path(&self, dst_path: &str) -> String {
+        let now = self.dst.resume_epoch();
+        if Some(now) == self.state.epoch {
+            crate::vfs::with_suffix(dst_path, PARTIAL_SUFFIX)
+        } else {
+            crate::vfs::with_suffix(dst_path, &format!(".r{}-{}-{now}{PARTIAL_SUFFIX}", std::process::id(), self.job_n))
+        }
+    }
+
+    /// `part_path` is a part file of its own (see [`CopyJob::part_path`]).
+    fn own_part(dst_path: &str, part_path: &str) -> bool {
+        part_path != crate::vfs::with_suffix(dst_path, PARTIAL_SUFFIX)
+    }
+
+    /// Record `part_path` (ADR 0024) before it is opened, or before it is
+    /// left behind; held while the job runs, so no cleanup takes it.
+    fn record_part(&self, part_path: &str, max_size: u64) {
+        let (Some(recs), Some(server)) = (&self.records, self.dst.journal_key()) else { return };
+        let mut own = self.own_records.lock().unwrap();
+        if own.contains_key(part_path) {
+            return;
+        }
+        if let Ok(id) = recs.add(&server, part_path, max_size) {
+            crate::partrec::hold(&id);
+            own.insert(part_path.to_owned(), id);
+        }
+    }
+
+    /// `part_path` is gone (put in place or deleted): its record goes too.
+    fn part_done(&self, part_path: &str) {
+        if let (Some(recs), Some(id)) = (&self.records, self.own_records.lock().unwrap().remove(part_path)) {
+            recs.remove(&id);
+        }
+    }
+
+    /// After a reconnection: the part files a lost connection left behind are
+    /// recorded for cleanup when the reconnection was not safe (requests of
+    /// the given-up connection can still reach them).
+    fn after_reconnect(&mut self) {
+        let now = self.dst.resume_epoch();
+        for (part, max, epoch) in std::mem::take(&mut self.state.left) {
+            if epoch != now {
+                self.record_part(&part, max);
+            }
+        }
+    }
+
+    /// At the end of the job: delete this job's recorded part files that are
+    /// left and still look as recorded (ADR 0024).
+    async fn finish_parts(&mut self) {
+        let ids: Vec<_> = self.own_records.lock().unwrap().drain().map(|(_, id)| id).collect();
+        for id in &ids {
+            crate::partrec::let_go(id);
+        }
+        if let (Some(recs), false) = (&self.records, ids.is_empty()) {
+            crate::partrec::clean_only(recs, self.dst, &ids).await;
         }
     }
 
@@ -458,6 +541,9 @@ impl<'a> CopyJob<'a> {
     /// being written continues from its `.filepart`.
     pub fn with_state(mut self, mut state: CopyState) -> Self {
         state.retrying = true;
+        if state.epoch.is_none() {
+            state.epoch = self.state.epoch;
+        }
         self.state = state;
         self
     }
@@ -475,6 +561,23 @@ impl<'a> CopyJob<'a> {
     /// lost, `wait_reconnect(n)` is awaited (n = 1, 2, … up to `max_retries`); if it
     /// returns true the job continues where it stopped, otherwise it fails.
     pub async fn copy_items_retrying<F, Fut>(
+        &mut self,
+        items: &[(String, String)],
+        dst_dir: &str,
+        max_retries: u32,
+        wait_reconnect: F,
+    ) -> VfsResult<()>
+    where
+        F: FnMut(u32) -> Fut,
+        Fut: std::future::Future<Output = bool>,
+    {
+        let r = self.copy_items_retrying_inner(items, dst_dir, max_retries, wait_reconnect).await;
+        self.after_reconnect();
+        self.finish_parts().await;
+        r
+    }
+
+    async fn copy_items_retrying_inner<F, Fut>(
         &mut self,
         items: &[(String, String)],
         dst_dir: &str,
@@ -516,6 +619,7 @@ impl<'a> CopyJob<'a> {
                     if !wait_reconnect(retries).await {
                         return Err(e);
                     }
+                    self.after_reconnect();
                     self.prepare_retry();
                 }
                 Err(e) => return Err(e),
@@ -733,9 +837,16 @@ impl<'a> CopyJob<'a> {
         self.progress.current = files[0].0.clone();
         (self.on_progress)(&self.progress);
         let this = &*self;
-        let results = futures_util::future::join_all(files.iter().map(|(s, d, e)| this.small_file(s, d, e))).await;
+        let epoch = this.dst.resume_epoch();
+        let parts: Vec<String> = files.iter().map(|(_, d, _)| this.part_path(d)).collect();
+        let results =
+            futures_util::future::join_all(files.iter().zip(&parts).map(|((s, d, e), part)| this.small_file(s, d, e, part))).await;
         let mut first_err = None;
-        for ((s, d, e), r) in files.into_iter().zip(results) {
+        for (((s, d, e), r), part) in files.into_iter().zip(results).zip(parts) {
+            if r.as_ref().is_err_and(|e| e.is_connection_lost()) {
+                let cap = self.read_cap(e.size);
+                self.state.left.push((part, cap, epoch));
+            }
             match r {
                 Ok(true) => {
                     self.progress.files_done += 1;
@@ -763,10 +874,13 @@ impl<'a> CopyJob<'a> {
     /// One small file of [`CopyJob::copy_small`]: through `.filepart`, put in
     /// place only if the name is still free (or the conflict choice says so).
     /// Returns false when skipped.
-    async fn small_file(&self, src_path: &str, dst_path: &str, src: &Entry) -> VfsResult<bool> {
+    async fn small_file(&self, src_path: &str, dst_path: &str, src: &Entry, part_path: &str) -> VfsResult<bool> {
         self.check_cancel()?;
-        let part_path = crate::vfs::with_suffix(dst_path, PARTIAL_SUFFIX);
+        let part_path = part_path.to_owned();
         let mut r = self.src.open_read(src_path).await?;
+        if Self::own_part(dst_path, &part_path) {
+            self.record_part(&part_path, self.read_cap(src.size));
+        }
         let mut w = self.dst.open_write(&part_path).await?;
         let mut buf = vec![0u8; (src.size.saturating_add(1)).clamp(4096, BUF_SIZE as u64) as usize];
         let mut write_failed = false;
@@ -794,7 +908,9 @@ impl<'a> CopyJob<'a> {
             let _ = w.flush().await;
             if got > cap {
                 drop(w);
-                let _ = self.dst.remove_file(&part_path).await;
+                if self.dst.remove_file(&part_path).await.is_ok() {
+                    self.part_done(&part_path);
+                }
             }
             return Err(if write_failed { self.write_error(e, dst_path).await } else { e });
         }
@@ -804,6 +920,7 @@ impl<'a> CopyJob<'a> {
         drop(w);
         drop(r);
         let placed = self.put_new(&part_path, dst_path, src).await?;
+        self.part_done(&part_path);
         if placed {
             // Keep permission bits (without setuid/setgid/sticky) and modification time.
             let _ = self.dst.set_attrs(dst_path, src.mode.map(|m| m & 0o777), src.modified).await;
@@ -833,8 +950,26 @@ impl<'a> CopyJob<'a> {
             }
         }
 
-        let part_path = crate::vfs::with_suffix(dst_path, PARTIAL_SUFFIX);
-        let plan = if free && !self.state.completed.contains(dst_path) {
+        let part_path = self.part_path(dst_path);
+        let own = Self::own_part(dst_path, &part_path);
+        // The file in flight was written to another part file before an
+        // unsafe reconnection (ADR 0024): it starts over in a part file of its
+        // own; the old one is recorded for cleanup.
+        let restart = self.state.in_flight.as_deref() == Some(dst_path)
+            && self.state.in_flight_part.as_ref().is_some_and(|old| *old != part_path);
+        if restart {
+            let old = self.state.in_flight_part.take().unwrap_or_default();
+            self.record_part(&old, self.read_cap(src.size));
+            if !Self::own_part(dst_path, &old) {
+                // It describes the old part file only.
+                let _ = self.dst.remove_file(&info_path(dst_path)).await;
+            }
+            if !self.restarted.iter().any(|r| r == dst_path) {
+                self.restarted.push(dst_path.to_owned());
+            }
+            self.progress.restarted = self.restarted.len() as u64;
+        }
+        let plan = if restart || (free && !self.state.completed.contains(dst_path)) {
             Plan::Write { offset: 0 }
         } else {
             self.plan(src_path, src, dst_path, &part_path).await
@@ -875,15 +1010,30 @@ impl<'a> CopyJob<'a> {
         self.in_flight_counted = 0;
         self.in_flight_resumed = offset;
         self.state.in_flight = Some(dst_path.to_owned());
+        self.state.in_flight_part = Some(part_path.clone());
         let info = info_path(dst_path);
-        let with_info = offset == 0 && src.size >= RESUME_INFO_MIN;
+        // A part file of its own is never continued after the program ends:
+        // cleanup deletes it.
+        let with_info = offset == 0 && src.size >= RESUME_INFO_MIN && !own;
         if with_info {
             // Which source this part file belongs to (for resuming it later).
             // Best effort: without it the file is just not resumable.
             let _ = write_info(self.dst, &info, &PartInfo::of(src_path, src)).await;
         }
         let mut r = self.src.open_read_at(src_path, offset).await?;
-        let mut w = self.dst.open_write_at(&part_path, offset).await?;
+        if own {
+            self.record_part(&part_path, self.read_cap(src.size));
+        }
+        let epoch = self.dst.resume_epoch();
+        let mut w = match self.dst.open_write_at(&part_path, offset).await {
+            Ok(w) => w,
+            Err(e) => {
+                if e.is_connection_lost() {
+                    self.state.left.push((part_path.clone(), self.read_cap(src.size), epoch));
+                }
+                return Err(e);
+            }
+        };
         self.progress.bytes_resumed = self.progress.bytes_resumed.saturating_add(offset);
         let mut buf = vec![0u8; BUF_SIZE];
         let mut write_failed = false;
@@ -921,9 +1071,14 @@ impl<'a> CopyJob<'a> {
             if got > cap {
                 // Nothing to continue: the file is not taken.
                 drop(w);
-                let _ = self.dst.remove_file(&part_path).await;
+                if self.dst.remove_file(&part_path).await.is_ok() {
+                    self.part_done(&part_path);
+                }
                 let _ = self.dst.remove_file(&info).await;
                 self.state.in_flight = None;
+                self.state.in_flight_part = None;
+            } else if e.is_connection_lost() {
+                self.state.left.push((part_path.clone(), self.read_cap(src.size), epoch));
             }
             return Err(if write_failed { self.write_error(e, dst_path).await } else { e });
         }
@@ -936,11 +1091,14 @@ impl<'a> CopyJob<'a> {
         // In place of the target: atomically where possible, never deleting
         // the old target before the new one is there.
         if free {
-            if !self.put_new(&part_path, dst_path, src).await? {
+            let placed = self.put_new(&part_path, dst_path, src).await?;
+            self.part_done(&part_path);
+            if !placed {
                 if with_info {
                     let _ = self.dst.remove_file(&info).await;
                 }
                 self.state.in_flight = None;
+                self.state.in_flight_part = None;
                 self.progress.files_skipped += 1;
                 self.state.completed.insert(dst_path.to_owned());
                 (self.on_progress)(&self.progress);
@@ -948,12 +1106,14 @@ impl<'a> CopyJob<'a> {
             }
         } else {
             crate::replace::safe_replace(self.dst, &part_path, dst_path).await?;
+            self.part_done(&part_path);
         }
         if (with_info || !free) && self.dst.stat(&info).await.is_ok() {
             let _ = self.dst.remove_file(&info).await;
         }
         self.state.completed.insert(dst_path.to_owned());
         self.state.in_flight = None;
+        self.state.in_flight_part = None;
         if self.moving {
             self.state.moved_files.push(Moved {
                 src: src_path.to_owned(),

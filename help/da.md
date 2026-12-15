@@ -109,6 +109,17 @@ det er markeret), knapperne og dialogerne deres navne.
 - Genoptagelse fortsætter kun en delfil (`.filepart`) fra den samme kildefil: dens sti, størrelse og
   ændringstid gemmes ved siden af. En delfil fra en anden eller ukendt kilde bliver ikke rørt og
   meldes; vælg **Overskriv** for at starte forfra.
+- **Hvorfor en fil nogle gange sendes igen fra begyndelsen:** efter et udfald fortsætter en afbrudt
+  fil fra sin delfil. Før det afslutter den nye forbindelse den gamle forbindelses session på
+  serveren, så intet af det, den gamle forbindelse sendte, kan nå frem for sent. Når det ikke er muligt
+  (en server uden shell, for eksempel en konto kun til SFTP) og forbindelsen går gennem en proxy eller
+  en proxykommando, er det ikke sikkert at fortsætte: proxyen kan stadig levere den gamle forbindelses
+  sidste forespørgsler. Filen sendes så igen fra begyndelsen under sit eget delfilnavn
+  (`navn.r….filepart`); køen og loggen siger det. Delfiler, der bliver tilbage på den måde, slettes
+  ved slutningen af overførslen og ved næste forbindelse, men kun dem, programmet har noteret, og som
+  stadig ser ud som noteret. En sen forespørgsel kan stadig efterlade en tom delfil bagefter; den
+  fortsættes aldrig. På sådanne servere er sletning, omdøbning og oprettelse af mapper lige efter et
+  udfald gennem en proxy heller ikke beskyttet mod sene forespørgsler.
 - Når destinationsdisken bliver fuld, eller diskkvoten er brugt op, stopper overførslen og siger det;
   en ældre fil med samme navn forbliver uændret, og den skrevne del beholdes. Frigør plads, og tryk
   på **Prøv igen** i overførselskøen: overførslen fortsætter, hvor den stoppede. En server melder
@@ -245,6 +256,12 @@ det er markeret), knapperne og dialogerne deres navne.
 - Når forbindelsen afbrydes, forbinder RolidSCP igen af sig selv, og afbrudte overførsler
   fortsætter. En overførsel fortsætter, så længe den kommer videre mellem afbrydelserne; efter fem
   afbrydelser i træk uden fremskridt stopper den, og du kan starte den igen fra køen.
+- Lige efter forbindelsen finder programmet ud af, hvilken proces på serveren der betjener
+  forbindelsen (én kort kommando, kun hvor serveren har en shell). Efter et udfald afslutter den nye
+  forbindelse den proces og dens børn på serveren, før noget skrives igen, så forespørgsler fra den
+  gamle forbindelse, der stadig er undervejs, afvises af serveren. Kun den proces afsluttes, kontrolleret
+  ud fra nummer og starttidspunkt; når programmet ikke er sikkert, afslutter det intet. Loggen siger,
+  hvad der blev afsluttet, eller hvorfor ikke.
 - Når der intet kommer fra serveren i 15 sekunder, mens programmet venter på den, regnes
   forbindelsen for død og oprettes straks igen (et kort tjek efter 5 sekunder skelner en langsom
   server fra en død linje). I de første tre minutter efter et udfald forsøges det med få sekunders

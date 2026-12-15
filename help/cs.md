@@ -104,6 +104,16 @@ označená), tlačítka a dialogy své názvy.
 - Navazuje se jen rozpracovaný soubor (`.filepart`) téhož zdrojového souboru: vedle něj se ukládá
   jeho cesta, velikost a čas změny. Rozpracovaný soubor jiného nebo neznámého zdroje zůstane
   nedotčený a program to ohlásí; pro nový začátek zvolte **Přepsat**.
+- **Proč se soubor někdy posílá znovu od začátku:** po výpadku se přerušený soubor navazuje
+  z rozpracovaného souboru. Předtím nové spojení ukončí na serveru sezení starého spojení, aby tam nic,
+  co staré spojení poslalo, nemohlo dorazit pozdě. Když to nejde (server bez shellu, třeba účet jen
+  pro SFTP) a spojení vede přes proxy nebo příkaz proxy, navázání není bezpečné: proxy může poslední
+  požadavky starého spojení ještě doručit. Soubor se pak pošle znovu od začátku do rozpracovaného
+  souboru s vlastním jménem (`jméno.r….filepart`); fronta i log to uvádějí. Takto zbylé rozpracované
+  soubory se smažou na konci přenosu a při dalším připojení, ale jen ty, které si program zapsal
+  a které stále vypadají tak, jak je zapsal. Pozdní požadavek může i potom zanechat prázdný
+  rozpracovaný soubor; ten se nikdy nenavazuje. Na takových serverech nejsou proti pozdním požadavkům
+  chráněné ani mazání, přejmenování a vytváření složek hned po výpadku přes proxy.
 - Když se cílový disk zaplní nebo dojde disková kvóta, přenos se zastaví a řekne to; starší soubor
   stejného jména zůstane, jak byl, a zapsaná část se ponechá. Uvolněte místo a ve frontě přenosů
   stiskněte **Zkusit znovu**: přenos pokračuje tam, kde skončil. Server často hlásí jen „Failure“;
@@ -232,6 +242,11 @@ označená), tlačítka a dialogy své názvy.
 - Když spojení spadne, RolidSCP se sám připojí znovu a přerušené přenosy pokračují. Přenos
   pokračuje, dokud se mezi výpadky posouvá; po pěti výpadcích za sebou bez posunu se zastaví a
   můžete ho spustit znovu z fronty.
+- Hned po připojení si program zjistí, který proces serveru spojení obsluhuje (jeden krátký příkaz,
+  jen kde má server shell). Po výpadku nové spojení tento proces a jeho potomky na serveru ukončí
+  dřív, než se znovu cokoli zapíše, takže požadavky starého spojení, které jsou ještě na cestě, server
+  odmítne. Ukončí se jen ten jeden proces, ověřený podle čísla a času spuštění; když si program není
+  jistý, neukončí nic. Log uvádí, co bylo ukončeno, nebo proč ne.
 - Když ze serveru 15 sekund nic nepřijde, ač na něj program čeká, bere se spojení jako mrtvé a hned
   se naváže znovu (krátká zkouška po 5 sekundách odliší pomalý server od mrtvé linky). V prvních
   třech minutách po výpadku se to zkouší každých pár sekund, pak každých 10 sekund, po deseti

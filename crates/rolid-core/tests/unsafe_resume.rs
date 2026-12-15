@@ -271,7 +271,6 @@ async fn interrupted(name: &str, unsafe_reconnection: bool) -> (Mem, Vec<u8>, Ve
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.3): the fallback of ADR 0024"]
 async fn after_an_unsafe_reconnection_the_file_starts_over_in_a_part_file_of_its_own() {
     let (dst, body, restarted, recs) = interrupted("unsafe", true).await;
     assert_eq!(dst.get("/dst/big.bin").as_deref(), Some(&body[..]), "the finished file is the source");
@@ -289,7 +288,6 @@ async fn after_an_unsafe_reconnection_the_file_starts_over_in_a_part_file_of_its
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.3): the fallback of ADR 0024"]
 async fn after_a_safe_reconnection_the_file_continues() {
     let (dst, body, restarted, recs) = interrupted("safe", false).await;
     assert_eq!(dst.get("/dst/big.bin").as_deref(), Some(&body[..]));

@@ -118,6 +118,18 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
 - Fortgesetzt wird nur eine Teildatei (`.filepart`) derselben Quelldatei: Ihr Pfad, ihre Größe und
   Änderungszeit werden daneben gespeichert. Eine Teildatei einer anderen oder unbekannten Quelle
   bleibt unangetastet und wird gemeldet; wählen Sie **Überschreiben**, um neu zu beginnen.
+- **Warum eine Datei manchmal noch einmal von vorn gesendet wird:** nach einem Ausfall wird eine
+  unterbrochene Datei aus ihrer Teildatei fortgesetzt. Vorher beendet die neue Verbindung die Sitzung
+  der alten Verbindung auf dem Server, damit nichts, was die alte Verbindung gesendet hat, dort
+  verspätet ankommen kann. Geht das nicht (ein Server ohne Shell, zum Beispiel ein reines SFTP-Konto)
+  und läuft die Verbindung über einen Proxy oder einen Proxy-Befehl, ist das Fortsetzen nicht sicher:
+  der Proxy kann die letzten Anfragen der alten Verbindung noch zustellen. Die Datei wird dann noch
+  einmal von vorn unter einem eigenen Teildateinamen gesendet (`name.r….filepart`); die Warteschlange
+  und das Protokoll sagen es. So übrig gebliebene Teildateien werden am Ende der Übertragung und bei
+  der nächsten Verbindung gelöscht, aber nur die, die das Programm vermerkt hat und die noch so
+  aussehen wie vermerkt. Eine verspätete Anfrage kann danach noch eine leere Teildatei hinterlassen;
+  sie wird nie fortgesetzt. Auf solchen Servern sind auch Löschen, Umbenennen und Anlegen von Ordnern
+  direkt nach einem Ausfall über einen Proxy nicht gegen verspätete Anfragen geschützt.
 - Wenn der Zieldatenträger voll wird oder das Speicherkontingent aufgebraucht ist, hält die
   Übertragung an und sagt das; eine ältere Datei gleichen Namens bleibt unverändert, und der
   geschriebene Teil bleibt erhalten. Schaffen Sie Platz und drücken Sie in der
@@ -271,6 +283,12 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   laufen weiter. Eine Übertragung läuft weiter, solange sie zwischen den Abbrüchen vorankommt; nach
   fünf Abbrüchen in Folge ohne Fortschritt hält sie an, und Sie können sie in der Warteschlange
   erneut starten.
+- Gleich nach dem Verbinden ermittelt das Programm, welcher Prozess des Servers die Verbindung
+  bedient (ein kurzer Befehl, nur wo der Server eine Shell hat). Nach einem Ausfall beendet die neue
+  Verbindung diesen Prozess und seine Kinder auf dem Server, bevor wieder etwas geschrieben wird, so
+  dass Anfragen der alten Verbindung, die noch unterwegs sind, vom Server abgewiesen werden. Nur dieser
+  Prozess wird beendet, geprüft anhand seiner Nummer und Startzeit; ist das Programm nicht sicher,
+  beendet es nichts. Das Protokoll sagt, was beendet wurde oder warum nicht.
 - Kommt 15 Sekunden lang nichts vom Server, während das Programm auf ihn wartet, gilt die Verbindung
   als tot und wird sofort neu aufgebaut (eine kurze Prüfung nach 5 Sekunden unterscheidet einen
   langsamen Server von einer toten Leitung). In den ersten drei Minuten nach einem Ausfall wird es

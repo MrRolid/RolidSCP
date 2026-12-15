@@ -49,7 +49,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   la racine (**Alt+↓** ; flèches, **Entrée**, **Échap**), pour un panneau local aussi les disques de
   cet ordinateur avec leur taille ; puis Précédent, Suivant, Niveau supérieur, Dossier racine
   (**`Ctrl+\`**), Dossier personnel (**Ctrl+H**), Actualiser et les favoris (★). Dans une archive, la
-  liste commence par le dossier où se trouve l'archive ; dans les résultats d'une recherche, elle n'est
+  liste commence par le dossier où se trouve l'archive ; dans les résultats d’une recherche, elle n’est
   pas disponible. **Affichage → Barre au-dessus des panneaux** masque la barre ; les boutons `/ .. ~ *`
   reviennent alors dans la ligne du chemin.
 - Chaque partie du chemin est un bouton : un clic ouvre ce dossier (aussi sur un serveur et dans une
@@ -101,7 +101,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - Les dialogues de masque de **Num+** et **Alt+−** retiennent le dernier masque et l'état de
   **Inclure les dossiers**, chacun pour soi et aussi après un redémarrage. Sur un serveur marqué
   comme production, **Inclure les dossiers** est toujours désactivé à l'ouverture du dialogue, et le
-  choix fait alors n'est pas retenu.
+  choix fait alors n’est pas retenu.
 - La ligne sous la liste indique le nombre d'éléments sélectionnés et leur taille.
 - **Alt+Space** (ou **Shift+Space**) calcule la taille du dossier sous le curseur ou des dossiers
   sélectionnés, **Alt+Shift+Enter** celle de tous les dossiers du panneau.
@@ -124,6 +124,18 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - La reprise ne continue qu’un fichier partiel (`.filepart`) du même fichier source : son chemin, sa
   taille et sa date de modification sont gardés à côté. Un fichier partiel d’une autre source ou
   d’une source inconnue n’est pas touché et est signalé ; choisissez **Écraser** pour recommencer.
+- **Pourquoi un fichier est parfois renvoyé depuis le début :** après une coupure, un fichier
+  interrompu reprend depuis son fichier partiel. Avant cela, la nouvelle connexion termine sur le
+  serveur la session de l’ancienne connexion, afin que rien de ce que l’ancienne connexion a envoyé ne
+  puisse y arriver en retard. Quand ce n’est pas possible (un serveur sans shell, par exemple un compte
+  SFTP uniquement) et que la connexion passe par un proxy ou une commande proxy, reprendre n’est pas
+  sûr : le proxy peut encore livrer les dernières requêtes de l’ancienne connexion. Le fichier est
+  alors renvoyé depuis le début sous un nom de fichier partiel propre (`nom.r….filepart`) ; la file et
+  le journal l’indiquent. Les fichiers partiels laissés ainsi sont supprimés à la fin du transfert et à
+  la connexion suivante, mais seulement ceux que le programme a notés et qui sont encore tels qu’ils
+  ont été notés. Une requête tardive peut encore laisser ensuite un fichier partiel vide ; il n’est
+  jamais repris. Sur ces serveurs, supprimer, renommer et créer des dossiers juste après une coupure à
+  travers un proxy ne sont pas non plus protégés contre les requêtes tardives.
 - Quand le disque cible est plein ou que le quota disque est épuisé, le transfert s’arrête et le dit ;
   un fichier plus ancien du même nom reste tel quel et la partie écrite est conservée. Libérez de
   l’espace et appuyez sur **Réessayer** dans la file des transferts : le transfert reprend là où il
@@ -139,7 +151,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - **F7** crée un dossier. **F8** met les fichiers des disques de cet ordinateur à la corbeille du
   bureau (avec confirmation) : les gestionnaires de fichiers la montrent et peuvent restaurer les
   fichiers ; un fichier sur un autre disque va dans la corbeille propre à ce disque, et là où il n'y en
-  a pas (disque en lecture seule), rien n'est supprimé et le programme le dit. **Shift+F8** supprime
+  a pas (disque en lecture seule), rien n’est supprimé et le programme le dit. **Shift+F8** supprime
   définitivement ; les fichiers sur un serveur sont toujours supprimés définitivement (la question dit
   SUR LE SERVEUR). La corbeille peut être désactivée dans **Paramètres → Copie et déplacement**. La suppression
   s’exécute dans la file des transferts avec le nombre d’éléments supprimés ; **Annuler** l’arrête (ce
@@ -165,11 +177,11 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   serveur aussi, quel que soit le fuseau du serveur. **Écraser seulement les plus anciens** compare les
   dates à la seconde près, indépendamment des fuseaux horaires. Une copie garde la date de sa source,
   une horloge de serveur déréglée ne gêne donc pas pour les fichiers copiés ; elle gêne pour les
-  fichiers modifiés sur le serveur, qui reçoivent l'heure du serveur : si son horloge avance d'une
-  heure, un fichier modifié là-bas paraît plus récent d'une heure.
+  fichiers modifiés sur le serveur, qui reçoivent l'heure du serveur : si son horloge avance d’une
+  heure, un fichier modifié là-bas paraît plus récent d’une heure.
 - **Glisser vers d'autres applications** (X11) : faites glisser des fichiers ou des dossiers hors de la
   fenêtre, par exemple vers un gestionnaire de fichiers ou un éditeur. Les fichiers locaux sont copiés,
-  avec **Shift** déplacés. Les fichiers d'un serveur ou d'une archive sont seulement copiés : une
+  avec **Shift** déplacés. Les fichiers d'un serveur ou d’une archive sont seulement copiés : une
   application qui prend en charge l'enregistrement direct (XDS) les reçoit téléchargés dans son dossier
   par la file des transferts ; sinon ils sont d'abord téléchargés dans un dossier temporaire privé (au-delà
   de 1 Gio, une confirmation est demandée), supprimé quand plus rien ne l'utilise et à la fermeture.
@@ -224,11 +236,11 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   une question sur une clé inconnue indique duquel il s'agit. Un serveur de rebond peut lui-même en
   avoir un (au plus quatre à la suite). Après une coupure, la connexion est rétablie par le même
   chemin, et le terminal (**Ctrl+P**) passe aussi par là. Un serveur enregistré par lequel passent
-  d'autres serveurs ne peut pas être supprimé tant qu'ils n'ont pas un autre chemin.
+  d'autres serveurs ne peut pas être supprimé tant qu’ils n'ont pas un autre chemin.
 - **Hôtes de `~/.ssh/config`** (menu Paramètres → Hôtes de ~/.ssh/config, ou le groupe sous les
   serveurs enregistrés dans le gestionnaire de serveurs) : les entrées `Host` de votre
   `~/.ssh/config` sans caractères génériques, en lecture seule. Le fichier est relu à l'ouverture du
-  gestionnaire et à chaque connexion, et n'est jamais modifié. Sont repris `HostName`, `Port`,
+  gestionnaire et à chaque connexion, et n’est jamais modifié. Sont repris `HostName`, `Port`,
   `User`, `IdentityFile`, `IdentitiesOnly`, `ProxyJump`, `ProxyCommand` (voir plus bas), `HostKeyAlias`, `ConnectTimeout`,
   `UserKnownHostsFile` et `GlobalKnownHostsFile` (lus seulement), avec `Host`, `Match` (`host`,
   `originalhost`, `user`, `localuser`, `all`) et `Include`, comme dans OpenSSH. Un bloc `Match exec`
@@ -239,12 +251,12 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   de ses serveurs de rebond) un serveur enregistré ordinaire ; le fichier ne le modifie plus. Les
   serveurs enregistrés ne reprennent jamais rien du fichier.
 - **Commande de proxy** (ProxyCommand dans OpenSSH) : un serveur enregistré peut être atteint par
-  une commande au lieu d'une connexion directe, par exemple `nc -X connect -x proxy:3128 %h %p`.
+  une commande au lieu d’une connexion directe, par exemple `nc -X connect -x proxy:3128 %h %p`.
   Elle est lancée avec `sh -c` sur cet ordinateur (`%h`, `%p`, `%r` sont l'adresse, le port et
   l'utilisateur, `%%` un signe pourcent), sa sortie d'erreur va dans le journal et explique une
   connexion échouée, et elle est arrêtée quand la connexion se termine. Une commande saisie dans le
   gestionnaire de serveurs est lancée sans question. Un `ProxyCommand` de `~/.ssh/config` est
-  affiché entièrement rempli et n'est lancé qu'après votre confirmation ; c'est exactement ce texte
+  affiché entièrement rempli et n’est lancé qu'après votre confirmation ; c'est exactement ce texte
   qui est retenu, et si le fichier le change, la question est reposée (une reconnexion ne lance
   jamais d'elle-même une commande modifiée). Une commande de proxy et **Se connecter via**
   s'excluent, comme dans OpenSSH.
@@ -255,15 +267,15 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   serveur, donc les noms que seul son réseau connaît fonctionnent aussi. Seule la première connexion
   qui quitte cet ordinateur passe par lui : le serveur lui-même ou le premier serveur de rebond. Les
   variables d'environnement `ALL_PROXY` et `https_proxy` ne sont pas utilisées. Le mot de passe du
-  proxy n'est gardé que dans les mots de passe enregistrés (derrière le mot de passe principal) ; un
-  proxy HTTP le reçoit en clair, c'est pourquoi le mot de passe d'un proxy HTTP n'est enregistré
+  proxy n’est gardé que dans les mots de passe enregistrés (derrière le mot de passe principal) ; un
+  proxy HTTP le reçoit en clair, c'est pourquoi le mot de passe d'un proxy HTTP n’est enregistré
   qu'après confirmation d'un avertissement. Le terminal (Ctrl+P) suit le même chemin : ssh reçoit ce
   programme comme `ProxyCommand`, et le mot de passe enregistré du proxy lui est transmis comme un
   mot de passe ssh, jamais sur une ligne de commande. Un proxy ne peut pas être combiné avec une
   commande proxy ; les hôtes de `~/.ssh/config` prennent leur chemin dans le fichier.
 - La clé du serveur est vérifiée dans deux listes : la liste des serveurs connus propre au
   programme (`~/.config/rolidscp/known_hosts`) et `~/.ssh/known_hosts`, que le programme lit seulement
-  et ne modifie jamais. Une nouvelle clé n'est ajoutée à la liste du programme qu'après confirmation
+  et ne modifie jamais. Une nouvelle clé n’est ajoutée à la liste du programme qu'après confirmation
   de son empreinte ; une clé modifiée est refusée, de même qu'une clé marquée `@revoked`. Quand les
   deux listes ne s'accordent pas sur un serveur (l'une a la clé envoyée par le serveur, l'autre une
   clé différente), le programme ne se connecte pas et indique les deux lignes : demandez à
@@ -278,9 +290,15 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - Si la connexion est coupée, RolidSCP se reconnecte de lui-même et les transferts interrompus
   reprennent. Un transfert continue tant qu'il progresse entre les coupures ; après cinq coupures
   d'affilée sans progrès, il s'arrête et vous pouvez le relancer depuis la file d'attente.
+- Juste après la connexion, le programme apprend quel processus du serveur sert la connexion (une
+  courte commande, seulement là où le serveur a un shell). Après une coupure, la nouvelle connexion
+  termine ce processus et ses enfants sur le serveur avant que quoi que ce soit ne soit de nouveau
+  écrit, de sorte que le serveur refuse les requêtes de l’ancienne connexion encore en route. Seul ce
+  processus est terminé, vérifié par son numéro et son heure de démarrage ; quand le programme n’est
+  pas sûr, il ne termine rien. Le journal indique ce qui a été terminé ou pourquoi non.
 - Quand rien ne vient du serveur pendant 15 secondes alors que le programme l'attend, la connexion
   est considérée comme morte et rétablie aussitôt (une courte vérification après 5 secondes
-  distingue un serveur lent d'une ligne morte). Dans les trois premières minutes après une coupure,
+  distingue un serveur lent d’une ligne morte). Dans les trois premières minutes après une coupure,
   une tentative a lieu toutes les quelques secondes, puis toutes les 10 secondes, et après dix
   minutes toutes les 30 secondes. Un envoi reprend à la dernière partie confirmée par le serveur.
 - Une connexion que rien n'attend (une fenêtre inactive) est surveillée aussi : quand le serveur ne
@@ -296,7 +314,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - Un serveur défaillant ou malveillant ne peut pas faire écrire le programme hors du dossier cible :
   les noms contenant `/`, `..` ou vides sont refusés, les caractères de contrôle des noms sont
   affichés comme `\xNN`. Une liste de dossier de plus de 5 millions d'éléments est arrêtée, et un
-  fichier que le serveur envoie bien au-delà de sa taille n'est pas pris.
+  fichier que le serveur envoie bien au-delà de sa taille n’est pas pris.
 - **Ctrl+P** ouvre le terminal du système (`$TERMINAL` ou `x-terminal-emulator`) dans le dossier du
   panneau. Sur un serveur, il lance `ssh` dans ce dossier, avec la même vérification de la clé du
   serveur que RolidSCP (une clé inconnue ou modifiée met fin à la connexion). Un mot de passe
@@ -311,7 +329,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   de cet hôte et le fichier, mais la vérification des clés du programme vient en premier sur la ligne
   de commande et l'emporte, aussi pour les serveurs de rebond.
 - Après la connexion, le programme demande l'heure au serveur (`date -u +%s`, seulement si le serveur
-  a un shell, 5 secondes au plus). Si l'horloge du serveur est décalée de plus d'une minute, la ligne
+  a un shell, 5 secondes au plus). Si l'horloge du serveur est décalée de plus d’une minute, la ligne
   du bas le signale une fois, l'info-bulle de l'onglet l'affiche et les dialogues de copie et de
   déplacement avertissent sous « Écraser les plus anciens » : les fichiers modifiés sur ce serveur ont
   des dates décalées d'autant. L'avertissement se désactive dans **Paramètres → Connexions aux
@@ -325,7 +343,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   visionneuse n'exécute jamais rien et ne charge rien de l'extérieur : HTML, XML et SVG sont affichés
   comme du texte.
 - Les fichiers de toute taille s'ouvrent aussitôt : seule la partie à l'écran est lue. Un fichier sur
-  un serveur n'est pas téléchargé en entier ; un fichier dans une archive est d'abord extrait dans un
+  un serveur n’est pas téléchargé en entier ; un fichier dans une archive est d'abord extrait dans un
   fichier temporaire. Les numéros de ligne avec **~** sont estimés tant que les lignes ne sont pas
   comptées.
 - **1**, **2** et **3** passent du texte à l'hexadécimal et à l'image ; les fichiers binaires
@@ -345,7 +363,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - Images (JPEG, PNG, GIF aussi animé, WebP, BMP) : **F** ajuste l'image à la fenêtre, **0** l'affiche
   à 100 %, la molette zoome, le glisser la déplace, **R** et **L** font pivoter l'affichage, les
   flèches et **PgUp**/**PgDn** montrent l'image précédente et suivante du dossier. Une image sur un
-  serveur n'est téléchargée que jusqu'à 50 Mo (réglable).
+  serveur n’est téléchargée que jusqu'à 50 Mo (réglable).
 - **F4** modifie le fichier comme dans le panneau ; **Esc** ou **Q** ferme la visionneuse.
 
 ## Modifier et ouvrir des fichiers
@@ -380,7 +398,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - **Enter** sur une archive l'ouvre comme dossier en lecture seule ; **F5** en copie des fichiers vers
   l'extérieur.
 - Les dates dans un zip sont gardées à la seconde près et en UTC (comme le fait Info-ZIP), elles sont
-  donc justes dans un autre fuseau horaire aussi. Un zip d'un programme qui n'écrit que l'ancienne heure
+  donc justes dans un autre fuseau horaire aussi. Un zip d'un programme qui n'écrit que l’ancienne heure
   DOS (sans fuseau horaire, secondes paires seulement) est lu dans le fuseau horaire de cet ordinateur.
 
 ## Recherche et sommes de contrôle
@@ -436,7 +454,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - Configuration : `~/.config/rolidscp/` (lisible uniquement par vous).
 - **Le programme lancé deux fois :** les deux fenêtres travaillent ensemble. Les serveurs, les
   paramètres et les mots de passe enregistrés par une fenêtre apparaissent dans l'autre en quelques
-  secondes, et si les deux les modifient, rien n'est perdu (là où les deux ont modifié la même
+  secondes, et si les deux les modifient, rien n’est perdu (là où les deux ont modifié la même
   chose, la modification la plus récente l'emporte). Chaque fenêtre enregistre ses propres onglets ;
   la fenêtre fermée en dernier décide des onglets ouverts la prochaine fois. Les dossiers favoris
   ajoutés ou retirés dans une fenêtre le restent quand l'autre fenêtre enregistre.

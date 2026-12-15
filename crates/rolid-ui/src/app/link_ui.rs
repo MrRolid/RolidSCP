@@ -372,6 +372,15 @@ impl App {
         let fs = rolid_ssh::RemoteFs::new(link);
         self.spawn(async move {
             let r = rolid_core::replace::repair(&fs).await;
+            // Part files a transfer left after an unsafe reconnection (ADR 0024):
+            // only those with a record that still look as it says.
+            let parts = rolid_core::partrec::clean(&crate::part_records(), &fs).await;
+            if !parts.deleted.is_empty() {
+                tracing::info!("left part files on {key} deleted from their records: {}", parts.deleted.join(", "));
+            }
+            if !parts.kept.is_empty() {
+                tracing::warn!("left part files on {key} changed since they were recorded, kept: {}", parts.kept.join(", "));
+            }
             super::Msg::Then { job: None, f: Box::new(move |a: &mut App| a.on_repaired(&key, r, restored)) }
         });
     }

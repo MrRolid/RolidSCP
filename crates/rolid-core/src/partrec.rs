@@ -111,6 +111,7 @@ impl PartRecords {
 
     /// The file of the record is gone (put in place, or deleted).
     pub fn remove(&self, id: &RecordId) {
+        let_go(id);
         let _ = std::fs::remove_file(&id.0);
     }
 
@@ -135,6 +136,33 @@ impl PartRecords {
     }
 }
 
+/// The records held by running jobs of this program: no cleanup takes them.
+static HELD: std::sync::Mutex<Vec<PathBuf>> = std::sync::Mutex::new(Vec::new());
+
+/// A running job uses the file of record `id` ([`clean`] leaves it alone).
+pub fn hold(id: &RecordId) {
+    HELD.lock().unwrap_or_else(|e| e.into_inner()).push(id.0.clone());
+}
+
+/// The job is done with the file of record `id`.
+pub fn let_go(id: &RecordId) {
+    HELD.lock().unwrap_or_else(|e| e.into_inner()).retain(|p| *p != id.0);
+}
+
+fn held(id: &RecordId) -> bool {
+    HELD.lock().unwrap_or_else(|e| e.into_inner()).contains(&id.0)
+}
+
+/// The record was made by another running copy of the program (its name
+/// starts with that process's PID): its jobs may still use the file.
+fn of_another_running_copy(id: &RecordId) -> bool {
+    let Some(pid) = id.0.file_name().and_then(|n| n.to_str()).and_then(|n| n.split('-').next()).and_then(|p| p.parse::<u32>().ok())
+    else {
+        return false;
+    };
+    pid != std::process::id() && Path::new("/proc").join(pid.to_string()).exists()
+}
+
 /// What [`clean`] did.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Cleaned {
@@ -147,11 +175,21 @@ pub struct Cleaned {
 
 /// Delete the part files of `fs`'s server that have a record and still look
 /// as it says; drop the records of files that are gone or changed. Records
-/// whose file cannot be checked now (the connection is down) stay for later.
+/// whose file cannot be checked now (the connection is down) stay for later,
+/// and so do the records running jobs hold, here or in another running copy.
 pub async fn clean(records: &PartRecords, fs: &dyn Vfs) -> Cleaned {
+    clean_where(records, fs, |id| !held(id) && !of_another_running_copy(id)).await
+}
+
+/// [`clean`] for the records `ids` only (a job's own, at its end).
+pub async fn clean_only(records: &PartRecords, fs: &dyn Vfs, ids: &[RecordId]) -> Cleaned {
+    clean_where(records, fs, |id| ids.contains(id) && !held(id)).await
+}
+
+async fn clean_where(records: &PartRecords, fs: &dyn Vfs, take: impl Fn(&RecordId) -> bool) -> Cleaned {
     let mut out = Cleaned::default();
     let Some(server) = fs.journal_key() else { return out };
-    for (id, r) in records.of_server(&server) {
+    for (id, r) in records.of_server(&server).into_iter().filter(|(id, _)| take(id)) {
         match fs.stat(&r.path).await {
             Ok(e) if r.matches(e.kind, e.size, e.modified) => match fs.remove_file(&r.path).await {
                 Ok(()) => {

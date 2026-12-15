@@ -108,6 +108,17 @@ and whether it is selected), the buttons and dialogs their names.
 - Resuming continues only a part file (`.filepart`) of the same source file: its path, size and
   modification time are kept next to it. A part file of another or an unknown source is left alone
   and reported; choose **Overwrite** to start over.
+- **Why a file is sometimes sent again from the start:** after a drop-out an interrupted file
+  continues from its part file. Before that, the new connection ends the old connection's session on
+  the server, so nothing the old connection sent can arrive there late. When that is not possible (a
+  server without a shell, for example an SFTP-only account) and the connection goes through a proxy
+  or a proxy command, continuing is not safe: the proxy can still deliver the old connection's last
+  requests. The file is then sent again from the start under a part file name of its own
+  (`name.r….filepart`); the queue and the log say so. Part files left behind this way are deleted at
+  the end of the transfer and at the next connection, but only those the program recorded and that
+  still look as recorded. A late request can still leave an empty part file after that; it is never
+  continued. On such servers deleting, renaming and creating folders right after a drop-out through a
+  proxy are not protected against late requests either.
 - When the target disk fills up or the disk quota is used up, the transfer stops and says so; an
   older file of the same name stays as it was and the written part is kept. Free some space and press
   **Try again** in the transfer queue: the transfer continues where it stopped. A server often
@@ -238,6 +249,12 @@ and whether it is selected), the buttons and dialogs their names.
 - When the connection drops, RolidSCP connects again by itself and interrupted transfers continue. A
   transfer goes on as long as it gets further between the drop-outs; after five drop-outs in a row
   without progress it stops, and you can start it again from the queue.
+- Right after connecting, the program learns which process of the server serves the connection
+  (one short command, only where the server has a shell). After a drop-out the new connection ends
+  that process and its children on the server before anything is written again, so requests of the
+  old connection still on their way are refused by the server. Only that process is ended, checked by
+  its number and start time; when the program is not sure, it ends nothing. The log says what was
+  ended or why not.
 - When nothing comes from the server for 15 seconds while the program waits for it, the connection
   is taken as dead and made again at once (a short check after 5 seconds tells a slow server from a
   dead line). In the first three minutes after a drop-out it is tried every few seconds, then every
