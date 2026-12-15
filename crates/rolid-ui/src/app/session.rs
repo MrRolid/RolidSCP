@@ -495,7 +495,9 @@ impl App {
         if let Some(p) = req.target.profile.as_deref().and_then(|id| self.profiles.get(id)).filter(|_| !req.interactive) {
             let t = &req.target;
             if p.host == t.host && p.port == t.port && p.user == t.user {
-                req.target.jump = self.profiles.target(p).jump;
+                let saved = self.profiles.target(p);
+                req.target.jump = saved.jump;
+                req.target.ways = saved.ways;
             }
         }
         let key = req.target.key();
@@ -549,7 +551,8 @@ impl App {
         }
         // A jump host with a saved password: the vault has to be open too.
         let (hops, hop_needs) = self.hop_passwords(&req.target);
-        if cached.is_none() && self.vault.open.is_none() && self.vault.exists() && hop_needs.iter().any(|n| *n) {
+        let (routes, way_needs) = self.way_routes(&req.target);
+        if cached.is_none() && self.vault.open.is_none() && self.vault.exists() && (hop_needs.iter().any(|n| *n) || way_needs) {
             let jump = req.target.jumps().into_iter().zip(&hop_needs).find(|(_, n)| **n).map(|(j, _)| j.clone());
             let name = jump
                 .as_ref()
@@ -638,6 +641,7 @@ impl App {
                             &hops,
                             Some(prompter),
                             proxy.as_ref(),
+                            &routes,
                         );
                         drop(hops);
                         // Every attempt goes to the log with its address and phase (0.9.3).

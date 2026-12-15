@@ -87,7 +87,14 @@ pub struct ConnectParams {
     pub via: Option<Box<ConnectParams>>,
     /// Where the attempt got to (0.9.3): filled in as it goes, for the log.
     pub trace: Option<Arc<Mutex<ConnectTrace>>>,
+    /// The other ways to the same saved server (ADR 0014, 0025), tried in
+    /// order when this one cannot be connected; this one and every way but
+    /// the last get at most [`WAY_LIMIT`].
+    pub ways: Vec<ConnectParams>,
 }
+
+/// How long every way but the last may take to connect (ADR 0025).
+pub const WAY_LIMIT: Duration = Duration::from_secs(3);
 
 /// The phases of a connection attempt, in order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -147,6 +154,9 @@ impl ConnectParams {
         }
         if let Some(v) = &mut self.via {
             v.wipe();
+        }
+        for w in &mut self.ways {
+            w.wipe();
         }
     }
 
@@ -494,6 +504,17 @@ where
     }
 }
 
+/// The way could not be connected (ADR 0025: only then the next way is
+/// tried): no answer, or an error before the login that is not about the
+/// server key, a password or a command to confirm.
+fn cannot_connect(e: &SshError, phase: Phase) -> bool {
+    match e {
+        SshError::NoAnswer { .. } => true,
+        SshError::Other(_) => !matches!(phase, Phase::Login | Phase::Connected),
+        _ => false,
+    }
+}
+
 /// An error of the jump host `j`, said as such. Key errors name their server
 /// already and stay as they are.
 fn jump_error(j: &ConnectParams, e: SshError) -> SshError {
@@ -557,12 +578,14 @@ pub struct SshConnection {
     session: tokio::sync::watch::Receiver<SessionInfo>,
     /// Through a proxy or a proxy command ([`SshConnection::through_proxy`]).
     proxied: bool,
+    /// Which way of the saved server it went (0: the first).
+    way: usize,
 }
 
 impl SshConnection {
     /// Connect, and learn the server session in the background (ADR 0024).
     pub async fn connect(p: &ConnectParams) -> Result<Self, SshError> {
-        let mut c = Self::connect_hop(p).await?;
+        let mut c = Self::connect_ways(p).await?;
         let (tx, rx) = tokio::sync::watch::channel(SessionInfo::Pending);
         c.session = rx;
         let (handle, label) = (c.handle.clone(), c.label.clone());
@@ -576,6 +599,47 @@ impl SshConnection {
             let _ = tx.send(info);
         });
         Ok(c)
+    }
+
+    /// The ways of `p` in order (ADR 0014, 0025): every way but the last for
+    /// at most [`WAY_LIMIT`]; only a failure to connect moves to the next
+    /// one. A server key that is unknown, changed or revoked, a refused login
+    /// and a proxy command not confirmed end the attempt on any way.
+    async fn connect_ways(p: &ConnectParams) -> Result<Self, SshError> {
+        if p.ways.is_empty() {
+            return Self::connect_hop(p).await;
+        }
+        let count = p.ways.len() + 1;
+        for (i, w) in std::iter::once(p).chain(p.ways.iter()).enumerate() {
+            let last = i + 1 == count;
+            let trace = Arc::new(Mutex::new(ConnectTrace::default()));
+            let mut one = ConnectParams { ways: Vec::new(), trace: Some(trace.clone()), ..w.clone() };
+            if !last {
+                one.connect_timeout = Some(w.connect_timeout.unwrap_or(CONNECT_TIMEOUT).min(WAY_LIMIT));
+            }
+            let r = Self::connect_hop(&one).await;
+            one.wipe();
+            let t = trace.lock().unwrap_or_else(|e| e.into_inner()).clone();
+            if let Some(outer) = &p.trace {
+                *outer.lock().unwrap_or_else(|e| e.into_inner()) = t.clone();
+            }
+            match r {
+                Ok(mut c) => {
+                    if i > 0 {
+                        tracing::info!("{} went the way {} ({}:{})", p.key(), i + 1, w.host, w.port);
+                    }
+                    c.way = i;
+                    // Named by the first way, whichever way it went.
+                    c.key = p.key();
+                    return Ok(c);
+                }
+                Err(e) if !last && cannot_connect(&e, t.phase) => {
+                    tracing::warn!("{}: the way {} ({}:{}) cannot be connected in the {}: {e}; the next way is tried", p.key(), i + 1, w.host, w.port, t.phase.name());
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Err(SshError::Other(txt!("connection failed: {error}", error = "no way")))
     }
 
     /// One connection of a route: a jump host's session is not learned (the
@@ -667,7 +731,7 @@ impl SshConnection {
             }
             Some(j) => {
                 mark(trace, Phase::JumpHost);
-                let jump = Box::pin(Self::connect_hop(j)).await.map_err(|e| jump_error(j, e))?;
+                let jump = Box::pin(Self::connect_ways(j)).await.map_err(|e| jump_error(j, e))?;
                 let channel = tokio::time::timeout_at(
                     deadline,
                     jump.handle.channel_open_direct_tcpip(p.host.clone(), u32::from(p.port), "127.0.0.1", 0),
@@ -707,6 +771,7 @@ impl SshConnection {
             tcp,
             session: tokio::sync::watch::channel(SessionInfo::Unknown("a jump host".into())).1,
             proxied,
+            way: 0,
         })
     }
 
@@ -714,6 +779,11 @@ impl SshConnection {
     /// after the connection was given up).
     pub(crate) fn session_watch(&self) -> tokio::sync::watch::Receiver<SessionInfo> {
         self.session.clone()
+    }
+
+    /// Which way of the saved server the connection went (0: the first).
+    pub fn way(&self) -> usize {
+        self.way
     }
 
     /// What is known now about the server session of this connection.

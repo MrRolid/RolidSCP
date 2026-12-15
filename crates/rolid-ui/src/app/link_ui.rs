@@ -240,10 +240,11 @@ impl App {
         let (hop_pw, hop_needs) = self.hop_passwords(&target);
         *hops.lock().unwrap() = hop_pw;
         let proxy = effective_proxy(&target, self.settings.default_proxy.as_ref()).map(|p| p.0);
+        let routes = Arc::new(self.way_routes(&target).0);
         tracing::info!("reconnecting {key}");
         self.rt.spawn(drive_reconnect(link, move |_attempt| {
-            let (target, slot, hops, hop_needs, proxy) = (target.clone(), slot.clone(), hops.clone(), hop_needs.clone(), proxy.clone());
-            async move { reconnect_once(target, slot, needs_vault, keyring, hops, hop_needs, proxy).await }
+            let (target, slot, hops, hop_needs, proxy, routes) = (target.clone(), slot.clone(), hops.clone(), hop_needs.clone(), proxy.clone(), routes.clone());
+            async move { reconnect_once(target, slot, needs_vault, keyring, hops, hop_needs, proxy, &routes).await }
         }));
     }
 
@@ -267,6 +268,22 @@ impl App {
             needs.push(saved);
         }
         (pw, needs)
+    }
+
+    /// The secrets and proxies of the other ways of `target` (ADR 0025), and
+    /// whether one of them needs the vault.
+    pub(super) fn way_routes(&self, target: &RemoteTarget) -> (Vec<Route>, bool) {
+        let mut needs = false;
+        let routes = target
+            .ways
+            .iter()
+            .map(|w| {
+                let (hops, n) = self.hop_passwords(w);
+                needs |= n.iter().any(|x| *x);
+                Route { hops, proxy: effective_proxy(w, self.settings.default_proxy.as_ref()).map(|p| p.0) }
+            })
+            .collect();
+        (routes, needs)
     }
 
     /// The connection is back: reload panels (keeping cursor, marks and scroll
@@ -513,6 +530,7 @@ impl App {
 
 /// One reconnection attempt with what is available without asking: the saved
 /// password (if unlocked), ssh-agent, keys.
+#[allow(clippy::too_many_arguments)]
 async fn reconnect_once(
     target: RemoteTarget,
     slot: Arc<Mutex<Option<Zeroizing<String>>>>,
@@ -521,6 +539,7 @@ async fn reconnect_once(
     hops: Arc<Mutex<Vec<Option<Zeroizing<String>>>>>,
     hop_needs: Vec<bool>,
     proxy: Option<rolid_config::ProxyConfig>,
+    routes: &[Route],
 ) -> Attempt {
     let mut password = slot.lock().unwrap().clone();
     if password.is_none() && keyring {
@@ -534,7 +553,7 @@ async fn reconnect_once(
     let hop_pw = hops.lock().unwrap().clone();
     let hop_locked = hop_needs.iter().enumerate().any(|(i, n)| *n && hop_pw.get(i).is_none_or(|p| p.is_none()));
     let asked = Arc::new(AtomicBool::new(false));
-    let mut params = params_for(&target, password.as_deref().map(|p| p.as_str()), None, None, &hop_pw, Some(Arc::new(NoPrompt { asked: asked.clone() })), proxy.as_ref());
+    let mut params = params_for(&target, password.as_deref().map(|p| p.as_str()), None, None, &hop_pw, Some(Arc::new(NoPrompt { asked: asked.clone() })), proxy.as_ref(), routes);
     drop(hop_pw);
     let r = SshConnection::connect(&params).await;
     params.wipe();
@@ -607,6 +626,7 @@ pub(super) fn vault_keep_ids(profiles: &rolid_config::Profiles, default: Option<
 /// after them is the proxy's (`proxy`, for the first connection only).
 /// `accept`: a server key the user trusted, for the server (of the route)
 /// with that address and port.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn params_for(
     target: &RemoteTarget,
     password: Option<&str>,
@@ -615,6 +635,7 @@ pub(super) fn params_for(
     hops: &[Option<Zeroizing<String>>],
     prompter: Option<Arc<dyn rolid_ssh::KbdPrompter>>,
     proxy: Option<&rolid_config::ProxyConfig>,
+    ways: &[Route],
 ) -> ConnectParams {
     let one = |t: &RemoteTarget, pw: Option<&str>| ConnectParams {
         host: t.host.clone(),
@@ -669,13 +690,50 @@ pub(super) fn params_for(
             jp.proxy = proxy.clone();
         }
         jp.via = via.take();
+        // A jump host takes its own ways in order (ADR 0025); their own jump
+        // hosts connect without saved passwords.
+        if !j.ways.is_empty() && j.ssh_config.is_none() {
+            let alias = rolid_ssh::hostkeys::host_port(&j.host, j.port);
+            jp.host_key_alias = Some(alias.clone());
+            let pw = hops.get(i).and_then(|x| x.as_deref()).map(|s| s.as_str());
+            jp.ways = j
+                .ways
+                .iter()
+                .map(|w| ConnectParams { host_key_alias: Some(alias.clone()), ..params_for(w, pw, None, accept, &[], prompter.clone(), None, &[]) })
+                .collect();
+        }
         via = Some(Box::new(jp));
     }
     if jumps.is_empty() && p.proxy_command.is_none() {
         p.proxy = proxy;
     }
     p.via = via;
+    // The other ways of a saved server (ADR 0014, 0025): the same login, the
+    // key checked under the name of the first way on every way.
+    if !target.ways.is_empty() && target.ssh_config.is_none() {
+        let alias = rolid_ssh::hostkeys::host_port(&target.host, target.port);
+        p.host_key_alias = Some(alias.clone());
+        p.ways = target
+            .ways
+            .iter()
+            .enumerate()
+            .map(|(i, w)| {
+                let r = ways.get(i).cloned().unwrap_or_default();
+                let q = params_for(w, password, passphrase, accept, &r.hops, prompter.clone(), r.proxy.as_ref(), &[]);
+                ConnectParams { host_key_alias: Some(alias.clone()), ..q }
+            })
+            .collect();
+    }
     p
+}
+
+/// The secrets and the proxy of one way of a saved server (ADR 0025): the
+/// passwords of its jump hosts and of its proxy (as `hops` of
+/// [`params_for`]) and its proxy.
+#[derive(Default, Clone)]
+pub(super) struct Route {
+    pub hops: Vec<Option<Zeroizing<String>>>,
+    pub proxy: Option<rolid_config::ProxyConfig>,
 }
 
 /// How far a clock is off, in words: "5 min 12 s", "2 h 3 min", "3 days".
@@ -715,7 +773,7 @@ mod tests {
     fn the_system_lists_are_read_for_the_server_and_its_jump_hosts() {
         let jump = RemoteTarget { profile: None, host: "jump.example.com".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default(), ways: Vec::new() };
         let t = RemoteTarget { host: "srv.example.com".into(), jump: Some(Box::new(jump.clone())), ..jump };
-        let p = params_for(&t, None, None, None, &[], None, None);
+        let p = params_for(&t, None, None, None, &[], None, None, &[]);
         let system: Vec<std::path::PathBuf> = rolid_ssh::hostkeys::SYSTEM_KNOWN_HOSTS.iter().map(Into::into).collect();
         assert_eq!(p.known_hosts_system, system);
         assert_eq!(p.via.as_ref().expect("jump host").known_hosts_system, system);
@@ -758,7 +816,7 @@ mod tests {
             proxy: Default::default(),
             ways: Vec::new(),
         };
-        let p = params_for(&t, None, None, None, &[], None, None);
+        let p = params_for(&t, None, None, None, &[], None, None, &[]);
         let pc = p.proxy_command.expect("a command");
         assert_eq!(pc.command, "nc -X connect -x proxy.example.net:3128 srv.example.com 2200");
         assert!(pc.approved, "typed by the user in the program");
@@ -794,7 +852,7 @@ mod tests {
         let t = RemoteTarget { host: "srv.example.com".into(), jump: Some(Box::new(near)), ..far.clone() };
         let px = proxy_cfg("proxy.example.net", Some("alex"));
         let hops = [None, None, Some(Zeroizing::new("pp".to_string()))];
-        let p = params_for(&t, None, None, None, &hops, None, Some(&px));
+        let p = params_for(&t, None, None, None, &hops, None, Some(&px), &[]);
         assert!(p.proxy.is_none());
         let near = p.via.as_deref().unwrap();
         assert!(near.proxy.is_none());
@@ -804,8 +862,45 @@ mod tests {
         assert_eq!((fp.kind, fp.host.as_str(), fp.port, fp.user.as_deref(), fp.password.as_deref()), (rolid_ssh::ProxyKind::Socks5, "proxy.example.net", 1080, Some("alex"), Some("pp")));
         // Without jump hosts: the server itself.
         let direct = RemoteTarget { jump: None, ..t };
-        let p = params_for(&direct, None, None, None, &[None], None, Some(&px));
+        let p = params_for(&direct, None, None, None, &[None], None, Some(&px), &[]);
         assert!(p.proxy.is_some());
+    }
+
+    #[test]
+    fn a_saved_server_with_ways_is_checked_under_its_name_on_every_way() {
+        let base = RemoteTarget { profile: Some("s".into()), host: "10.0.0.5".into(), port: 22, user: "alex".into(), key_path: None, jump: None, ssh_config: None, proxy_command: None, proxy: Default::default(), ways: Vec::new() };
+        let jump = RemoteTarget { profile: Some("j".into()), host: "jump.example.com".into(), ..base.clone() };
+        let px = proxy_cfg("proxy.example.net", Some("alex"));
+        let t = RemoteTarget {
+            ways: vec![
+                RemoteTarget { jump: Some(Box::new(jump)), ..base.clone() },
+                RemoteTarget { host: "srv.example.com".into(), port: 443, proxy: rolid_config::ProxyChoice::Own(Box::new(px.clone())), ..base.clone() },
+                RemoteTarget { host: "srv.example.com".into(), proxy_command: Some("nc %h %p".into()), ..base.clone() },
+            ],
+            ..base.clone()
+        };
+        let pw = |s: &str| Some(Zeroizing::new(s.to_string()));
+        let routes = [
+            Route { hops: vec![pw("jp")], proxy: None },
+            Route { hops: vec![pw("pp")], proxy: Some(px) },
+            Route::default(),
+        ];
+        let p = params_for(&t, Some("secret"), None, None, &[], None, None, &routes);
+        assert_eq!(p.host_key_alias.as_deref(), Some("10.0.0.5"));
+        assert_eq!(p.ways.len(), 3);
+        for w in &p.ways {
+            assert_eq!(w.host_key_alias.as_deref(), Some("10.0.0.5"), "{}", w.host);
+            assert_eq!((w.user.as_str(), w.password.as_deref()), ("alex", Some("secret")));
+            assert!(w.ways.is_empty());
+        }
+        let via = p.ways[0].via.as_deref().expect("through the jump host");
+        assert_eq!((via.host.as_str(), via.password.as_deref()), ("jump.example.com", Some("jp")));
+        let wp = p.ways[1].proxy.as_ref().expect("its own proxy");
+        assert_eq!((wp.host.as_str(), wp.password.as_deref(), p.ways[1].port), ("proxy.example.net", Some("pp"), 443));
+        assert_eq!(p.ways[2].proxy_command.as_ref().map(|c| c.command.as_str()), Some("nc srv.example.com 22"));
+        // One way: as in 0.9.2, the key is checked under the address.
+        let one = params_for(&base, None, None, None, &[], None, None, &[]);
+        assert!(one.host_key_alias.is_none() && one.ways.is_empty());
     }
 
     #[test]

@@ -247,7 +247,12 @@ impl Link {
     }
 
     /// Incremented by every new connection.
-    pub fn generation(&self) -> u64 {
+    /// The way of the saved server the connection goes now (ADR 0025).
+    pub fn way(&self) -> Option<usize> {
+        self.current().map(|(_, c)| c.way())
+    }
+
+        pub fn generation(&self) -> u64 {
         self.inner.lock().unwrap().generation
     }
 
