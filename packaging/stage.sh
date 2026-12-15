@@ -12,6 +12,9 @@ cargo build --release --locked -p rolidscp
 
 rm -rf "$STAGE"
 install -Dm755 target/release/rolidscp "$STAGE/usr/bin/rolidscp"
+# The same binary whatever the update of the C toolchain (packaging/build_id.py).
+objcopy --remove-section=.comment "$STAGE/usr/bin/rolidscp"
+python3 packaging/build_id.py "$STAGE/usr/bin/rolidscp"
 install -Dm644 packaging/rolidscp.desktop "$STAGE/usr/share/applications/rolidscp.desktop"
 install -Dm644 packaging/rolidscp.svg "$STAGE/usr/share/icons/hicolor/scalable/apps/rolidscp.svg"
 install -Dm644 README.md "$STAGE/usr/share/doc/rolidscp/README.md"

@@ -482,6 +482,9 @@ clippy on every push. How a release is made: [docs/releases/README.md](docs/rele
 From 0.8.20 on, the same commit gives the same packages, byte for byte: every time stamp in them is
 the time of the commit (`SOURCE_DATE_EPOCH`), the folder the code was built in and the cargo folder
 are not built into the binary, and file modes and order are fixed (`packaging/reproducible.sh`).
+From 0.9.3 on, the binary also leaves out the `.comment` section, which names the exact update of
+gcc's package, and its build id is the hash of the rest (`packaging/build_id.py`): two runners one
+gcc update apart built different packages before.
 CI checks it on every build: a second job builds everything again on another runner in another
 folder and compares it with the first build's `SHA256SUMS`; a release is made only when they are
 the same. To check a release yourself, build its tag on Ubuntu 22.04 with the Rust version of
