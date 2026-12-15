@@ -114,7 +114,16 @@ pub enum Phase {
 impl Phase {
     /// The English name of the phase (the log).
     pub fn name(self) -> &'static str {
-        ""
+        match self {
+            Phase::Lookup => "name lookup",
+            Phase::Tcp => "TCP connection",
+            Phase::Proxy => "proxy",
+            Phase::ProxyCommand => "proxy command",
+            Phase::JumpHost => "jump host",
+            Phase::KeyExchange => "key exchange",
+            Phase::Login => "login",
+            Phase::Connected => "connected",
+        }
     }
 }
 
@@ -610,15 +619,19 @@ impl SshConnection {
         }
         let mut proxy = None;
         let mut tcp = None;
+        let trace = p.trace.as_deref();
+        mark(trace, Phase::Lookup);
         let (mut handle, peer, via) = match &p.via {
             None if p.proxy_command.is_some() => {
                 let pc = p.proxy_command.as_ref().ok_or_else(|| SshError::Other(txt!("connection failed: {error}", error = "no command")))?;
                 if !pc.approved {
                     return Err(SshError::ProxyCommandNotApproved { host: p.host.clone(), command: pc.command.clone() });
                 }
+                mark(trace, Phase::ProxyCommand);
                 let (stream, child) = proxy::spawn(&pc.command)?;
                 let child = Arc::new(child);
                 proxy = Some(child.clone());
+                mark(trace, Phase::KeyExchange);
                 match handshake(config, stream, handler, deadline, p, &verdict).await {
                     Ok(h) => (h, None, None),
                     Err(e) => return Err(child.explain(e).await),
@@ -626,7 +639,8 @@ impl SshConnection {
             }
             None if p.proxy.is_some() => {
                 let px = p.proxy.as_ref().ok_or_else(|| SshError::Other(txt!("connection failed: {error}", error = "no proxy")))?;
-                let mut stream = tcp_connect((px.host.as_str(), px.port), deadline).await?;
+                mark(trace, Phase::Proxy);
+                let mut stream = tcp_connect(&px.host, px.port, deadline, trace, true).await?;
                 if let Err(e) = stream.set_nodelay(true) {
                     tracing::warn!("set_nodelay failed: {e}");
                 }
@@ -636,20 +650,23 @@ impl SshConnection {
                 }
                 tracing::info!(proxy = %format!("{}:{}", px.host, px.port), kind = ?px.kind, "connected through the proxy");
                 tcp = second_descriptor(&stream);
+                mark(trace, Phase::KeyExchange);
                 (handshake(config, stream, handler, deadline, p, &verdict).await?, None, None)
             }
             None => {
                 // The TCP connection is opened here (not by russh) to learn which of
                 // the addresses of the name it went to.
-                let stream = tcp_connect((p.host.as_str(), p.port), deadline).await?;
+                let stream = tcp_connect(&p.host, p.port, deadline, trace, false).await?;
                 if let Err(e) = stream.set_nodelay(true) {
                     tracing::warn!("set_nodelay failed: {e}");
                 }
                 let peer = stream.peer_addr().ok();
                 tcp = second_descriptor(&stream);
+                mark(trace, Phase::KeyExchange);
                 (handshake(config, stream, handler, deadline, p, &verdict).await?, peer, None)
             }
             Some(j) => {
+                mark(trace, Phase::JumpHost);
                 let jump = Box::pin(Self::connect_hop(j)).await.map_err(|e| jump_error(j, e))?;
                 let channel = tokio::time::timeout_at(
                     deadline,
@@ -668,12 +685,15 @@ impl SshConnection {
                     }
                     Err(_) => return Err(SshError::Other(txt!("the connection timed out"))),
                 };
+                mark(trace, Phase::KeyExchange);
                 let h = handshake(config, channel.into_stream(), handler, deadline, p, &verdict).await?;
                 (h, None, Some(Arc::new(jump)))
             }
         };
 
+        mark(trace, Phase::Login);
         auth::authenticate(&mut handle, p).await?;
+        mark(trace, Phase::Connected);
         alive.heard();
         let proxied = p.proxy.is_some() || p.proxy_command.is_some() || via.as_ref().is_some_and(|v| v.proxied);
         Ok(Self {
@@ -1011,12 +1031,11 @@ async fn learn_session(handle: &client::Handle<ClientHandler>) -> SessionInfo {
 /// (the flapping line of the bad-line test: down for 30 s, up for 8).
 pub const TCP_TRY: Duration = Duration::from_secs(4);
 
-/// Open the TCP connection to `addr` until `deadline`, a new try every [`TCP_TRY`].
 /// A TCP connection to `host:port` through `proxy` (ADR 0013), for the
 /// terminal's relay (`rolidscp --proxy-relay`): the name goes to the proxy.
 pub async fn connect_through_proxy(proxy: &Proxy, host: &str, port: u16, timeout: Duration) -> Result<tokio::net::TcpStream, SshError> {
     let deadline = tokio::time::Instant::now() + timeout;
-    let mut stream = tcp_connect((proxy.host.as_str(), proxy.port), deadline).await?;
+    let mut stream = tcp_connect(&proxy.host, proxy.port, deadline, None, true).await?;
     match tokio::time::timeout_at(deadline, netproxy::open(&mut stream, proxy, host, port)).await {
         Ok(r) => r.map(|()| stream),
         Err(_) => Err(SshError::Other(txt!("the connection timed out"))),
@@ -1035,14 +1054,69 @@ fn second_descriptor(stream: &tokio::net::TcpStream) -> Option<Arc<std::os::fd::
     }
 }
 
-async fn tcp_connect(addr: (&str, u16), deadline: tokio::time::Instant) -> Result<tokio::net::TcpStream, SshError> {
+/// Set the phase of the attempt ([`ConnectParams::trace`]).
+fn mark(trace: Option<&Mutex<ConnectTrace>>, phase: Phase) {
+    if let Some(t) = trace {
+        t.lock().unwrap_or_else(|e| e.into_inner()).phase = phase;
+    }
+}
+
+/// `host:port`, an IPv6 address in brackets.
+fn host_port_label(host: &str, port: u16) -> String {
+    if host.contains(':') {
+        format!("[{host}]:{port}")
+    } else {
+        format!("{host}:{port}")
+    }
+}
+
+/// Look up `host` and open the TCP connection until `deadline`, a new try
+/// every [`TCP_TRY`]. A name that cannot be looked up, a connection that times
+/// out and one blocked on this computer say the server does not answer
+/// (0.9.3: a firewall that drops the packets looks like this); `proxy`: the
+/// address is the proxy's, said so. `trace` gets the address and, for the
+/// server itself, the phase.
+async fn tcp_connect(
+    host: &str,
+    port: u16,
+    deadline: tokio::time::Instant,
+    trace: Option<&Mutex<ConnectTrace>>,
+    proxy: bool,
+) -> Result<tokio::net::TcpStream, SshError> {
+    let server = host_port_label(host, port);
+    let no_answer = |detail: Text| SshError::NoAnswer {
+        server: server.clone(),
+        detail: if proxy { txt!("the proxy: {detail}", detail = detail) } else { detail },
+    };
+    let addrs: Vec<std::net::SocketAddr> = match tokio::time::timeout_at(deadline, tokio::net::lookup_host((host, port))).await {
+        Ok(Ok(a)) => a.collect(),
+        Ok(Err(e)) => return Err(no_answer(txt!("the name cannot be looked up: {error}", error = e.to_string()))),
+        Err(_) => return Err(no_answer(txt!("the name lookup timed out"))),
+    };
+    let Some(first) = addrs.first() else { return Err(no_answer(txt!("the name has no address"))) };
+    if let Some(t) = trace {
+        let mut t = t.lock().unwrap_or_else(|e| e.into_inner());
+        t.address = Some(first.to_string());
+        if !proxy {
+            t.phase = Phase::Tcp;
+        }
+    }
     loop {
         let try_until = (tokio::time::Instant::now() + TCP_TRY).min(deadline);
-        match tokio::time::timeout_at(try_until, tokio::net::TcpStream::connect(addr)).await {
-            Ok(Ok(s)) => return Ok(s),
+        match tokio::time::timeout_at(try_until, tokio::net::TcpStream::connect(&addrs[..])).await {
+            Ok(Ok(s)) => {
+                if let (Some(t), Ok(peer)) = (trace, s.peer_addr()) {
+                    t.lock().unwrap_or_else(|e| e.into_inner()).address = Some(peer.to_string());
+                }
+                return Ok(s);
+            }
+            // A firewall of this computer that rejects (EPERM, EACCES).
+            Ok(Err(e)) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+                return Err(no_answer(txt!("the connection was blocked on this computer: {error}", error = e.to_string())))
+            }
             // Refused, unreachable: said at once (the reconnection tries again later).
             Ok(Err(e)) => return Err(SshError::Other(txt!("connection failed: {error}", error = e.to_string()))),
-            Err(_) if try_until >= deadline => return Err(SshError::Other(txt!("the connection timed out"))),
+            Err(_) if try_until >= deadline => return Err(no_answer(txt!("the connection timed out"))),
             Err(_) => {}
         }
     }

@@ -409,6 +409,12 @@ and whether it is selected), the buttons and dialogs their names.
   `<name>.damaged`. Going back to an older version and returning keeps the settings (tested back to
   0.8.13); from 0.8.20 on, values that the older version does not know stay in the files.
 - Log: `~/.local/state/rolidscp/rolidscp.log` (Help menu → Open log). It never contains passwords.
+- **The server does not answer, check the network or a firewall**: the name of the server could not
+  be looked up, or the server's computer did not answer the connection at all (nothing came back, not
+  even a refusal). Usually the network is down, the address is wrong, or a firewall drops the
+  connection, also one on this computer (such as OpenSnitch). Every connection you start goes to the
+  log with the address it went to and the step it ended in (name lookup, TCP connection, proxy, key
+  exchange, login).
 - The AppImage can be updated with AppImageUpdate (or `appimageupdatetool
   RolidSCP-<version>-x86_64.AppImage`): it finds the newest release on GitHub and downloads only the
   parts that changed. The new AppImage is saved next to the old one under the name of the release;

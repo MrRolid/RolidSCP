@@ -449,6 +449,12 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   permanecen en los archivos.
 - Registro: `~/.local/state/rolidscp/rolidscp.log` (menú Ayuda → Abrir registro (diagnóstico de
   inicio de sesión)). Nunca contiene contraseñas.
+- **El servidor no responde, compruebe la red o un cortafuegos**: no se pudo resolver el nombre del
+  servidor, o el equipo del servidor no respondió en absoluto a la conexión (no volvió nada, ni
+  siquiera un rechazo). Normalmente la red no funciona, la dirección es incorrecta o un cortafuegos
+  descarta la conexión, también uno de este equipo (como OpenSnitch). Cada conexión que inicia queda
+  en el registro con la dirección a la que fue y el paso en el que terminó (resolución del nombre,
+  conexión TCP, proxy, intercambio de claves, inicio de sesión).
 - El AppImage se puede actualizar con AppImageUpdate (o `appimageupdatetool
   RolidSCP-<versión>-x86_64.AppImage`): encuentra la versión más reciente en GitHub y descarga solo
   las partes que han cambiado. El nuevo AppImage se guarda junto al anterior con el nombre de la

@@ -429,6 +429,12 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   (sprawdzone aż do 0.8.13); od 0.8.20 w plikach zostają też wartości, których starsza wersja nie
   zna.
 - Log: `~/.local/state/rolidscp/rolidscp.log` (menu Pomoc → Otwórz log). Nigdy nie zawiera haseł.
+- **Serwer nie odpowiada, sprawdź sieć lub zaporę**: nazwy serwera nie udało się przetłumaczyć albo
+  komputer serwera w ogóle nie odpowiedział na połączenie (nic nie wróciło, nawet odmowa). Zwykle nie
+  działa sieć, adres jest błędny albo połączenie odrzuca zapora, także na tym komputerze (np.
+  OpenSnitch). Każde połączenie, które uruchomisz, trafia do logu z adresem, pod który poszło, i
+  krokiem, na którym się skończyło (tłumaczenie nazwy, połączenie TCP, proxy, wymiana kluczy,
+  logowanie).
 - AppImage można zaktualizować programem AppImageUpdate (lub `appimageupdatetool
   RolidSCP-<wersja>-x86_64.AppImage`): znajduje on najnowsze wydanie na GitHubie i pobiera tylko te
   części, które się zmieniły. Nowy AppImage zapisuje się obok starego pod nazwą wydania; stary

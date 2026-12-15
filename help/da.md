@@ -419,6 +419,12 @@ det er markeret), knapperne og dialogerne deres navne.
   filerne.
 - Log: `~/.local/state/rolidscp/rolidscp.log` (menuen Hjælp → Åbn log (logindiagnostik)). Den
   indeholder aldrig adgangskoder.
+- **Serveren svarer ikke, kontrollér netværket eller en firewall**: serverens navn kunne ikke slås op,
+  eller serverens computer svarede slet ikke på forbindelsen (intet kom tilbage, heller ikke en
+  afvisning). Som regel er netværket nede, adressen forkert, eller en firewall smider forbindelsen
+  væk, også en på denne computer (fx OpenSnitch). Hver forbindelse, du starter, skrives i loggen med
+  adressen, den gik til, og det trin, den endte i (navneopslag, TCP-forbindelse, proxy,
+  nøgleudveksling, login).
 - AppImage-filen kan opdateres med AppImageUpdate (eller `appimageupdatetool
   RolidSCP-<version>-x86_64.AppImage`): den finder den nyeste udgivelse på GitHub og henter kun de
   dele, der er ændret. Den nye AppImage-fil gemmes ved siden af den gamle under udgivelsens navn;

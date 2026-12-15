@@ -127,7 +127,10 @@ fn supervise(link: Arc<Link>, params: ConnectParams, stop: Arc<AtomicBool>) -> t
 async fn copy(link: &Arc<Link>, src: &dyn Vfs, from_dir: &Path, dst: &dyn Vfs, to_dir: &Path) -> (Duration, u32, Option<String>) {
     static NOOP: fn(&Progress) = |_| {};
     let cancel = Arc::new(AtomicBool::new(false));
-    let mut job = CopyJob::new(src, dst, cancel.clone(), &NOOP);
+    // Part records as in the program (ADR 0024): a part file left by an unsafe
+    // resume through a proxy is deleted at the job's end.
+    let mut job = CopyJob::new(src, dst, cancel.clone(), &NOOP)
+        .with_part_records(rolid_core::partrec::PartRecords::new(to_dir.with_extension("part-records")));
     let waits = AtomicU64::new(0);
     let t = Instant::now();
     let r = job

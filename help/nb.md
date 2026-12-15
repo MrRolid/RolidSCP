@@ -418,6 +418,12 @@ om det er merket), knappene og dialogene sine navn.
   (testet tilbake til 0.8.13); fra 0.8.20 blir verdier som den eldre versjonen ikke kjenner, værende
   i filene.
 - Logg: `~/.local/state/rolidscp/rolidscp.log` (Hjelp-menyen → Åpne logg (innloggingsdiagnostikk)). Den inneholder aldri passord.
+- **Serveren svarer ikke, sjekk nettverket eller en brannmur**: navnet på serveren kunne ikke slås
+  opp, eller serverens datamaskin svarte ikke på tilkoblingen i det hele tatt (ingenting kom tilbake,
+  ikke engang en avvisning). Som regel er nettverket nede, adressen feil, eller en brannmur kaster
+  tilkoblingen, også en på denne datamaskinen (for eksempel OpenSnitch). Hver tilkobling du starter,
+  skrives i loggen med adressen den gikk til og trinnet den endte i (navneoppslag, TCP-tilkobling,
+  proxy, nøkkelutveksling, pålogging).
 - AppImage-filen kan oppdateres med AppImageUpdate (eller `appimageupdatetool
   RolidSCP-<versjon>-x86_64.AppImage`): den finner den nyeste utgivelsen på GitHub og laster ned
   bare delene som er endret. Den nye AppImage-filen lagres ved siden av den gamle under utgivelsens

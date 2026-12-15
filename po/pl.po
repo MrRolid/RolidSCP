@@ -902,82 +902,102 @@ msgstr "keyboard-interactive z odpowiedzią użytkownika"
 msgid "too many rounds of prompts"
 msgstr "zbyt wiele rund pytań"
 
-#: crates/rolid-ssh/src/lib.rs:216
+#: crates/rolid-ssh/src/lib.rs:225
 msgid "unknown server key {host}:{port} ({algorithm}) {fingerprint}"
 msgstr "nieznany klucz serwera {host}:{port} ({algorithm}) {fingerprint}"
 
-#: crates/rolid-ssh/src/lib.rs:223
+#: crates/rolid-ssh/src/lib.rs:232
 msgid "WARNING: the key of server {host}:{port} has changed compared to {file}, line {line}! It may be a man-in-the-middle attack. Connection refused."
 msgstr "OSTRZEŻENIE: klucz serwera {host}:{port} różni się od zapisanego w {file}, wiersz {line}! Może to być atak typu man-in-the-middle. Połączenie odrzucone."
 
-#: crates/rolid-ssh/src/lib.rs:230
+#: crates/rolid-ssh/src/lib.rs:239
 msgid "The key of server {host}:{port} is marked as revoked in {file}, line {line}. Connection refused."
 msgstr "Klucz serwera {host}:{port} jest oznaczony jako unieważniony w {file}, wiersz {line}. Połączenie odrzucone."
 
-#: crates/rolid-ssh/src/lib.rs:237
+#: crates/rolid-ssh/src/lib.rs:246
 msgid "The lists of known servers disagree about server {host}:{port}: {knows}, line {knows_line}, has the key the server sent, but {other}, line {other_line}, has a different key of the same type. Connection refused. Find out from the server's administrator which key is right and delete the wrong line."
 msgstr "Listy znanych serwerów nie zgadzają się co do serwera {host}:{port}: {knows}, wiersz {knows_line}, ma klucz wysłany przez serwer, ale {other}, wiersz {other_line}, ma inny klucz tego samego typu. Połączenie odrzucone. Zapytaj administratora serwera, który klucz jest właściwy, i usuń błędny wiersz."
 
-#: crates/rolid-ssh/src/lib.rs:246
+#: crates/rolid-ssh/src/lib.rs:255
 msgid "login failed. {report}"
 msgstr "logowanie nie powiodło się. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:248
+#: crates/rolid-ssh/src/lib.rs:257
 msgid "login to the jump host {server} failed. {report}"
 msgstr "logowanie do serwera pośredniczącego {server} nie powiodło się. {report}"
 
-#: crates/rolid-ssh/src/lib.rs:250
+#: crates/rolid-ssh/src/lib.rs:259
 msgid "~/.ssh/config reaches {host} through a command that has not been confirmed: {command}"
 msgstr "~/.ssh/config łączy się z {host} przez polecenie, które nie zostało potwierdzone: {command}"
 
-#: crates/rolid-ssh/src/lib.rs:255
+#: crates/rolid-ssh/src/lib.rs:264
 msgid "the proxy {proxy} refused the user name or password"
 msgstr "proxy {proxy} odrzuciło nazwę użytkownika lub hasło"
 
-#: crates/rolid-ssh/src/lib.rs:256
+#: crates/rolid-ssh/src/lib.rs:265
 msgid "{server} does not answer, check the network or a firewall ({detail})"
-msgstr ""
+msgstr "serwer {server} nie odpowiada, sprawdź sieć lub zaporę ({detail})"
 
-#: crates/rolid-ssh/src/lib.rs:365
+#: crates/rolid-ssh/src/lib.rs:374
 msgid "cannot read the list of known servers {file}: {error}. Connection refused."
 msgstr "nie można odczytać listy znanych serwerów {file}: {error}. Połączenie odrzucone."
 
-#: crates/rolid-ssh/src/lib.rs:473
-#: crates/rolid-ssh/src/lib.rs:635
-#: crates/rolid-ssh/src/lib.rs:669
-#: crates/rolid-ssh/src/lib.rs:1022
-#: crates/rolid-ssh/src/lib.rs:1045
+#: crates/rolid-ssh/src/lib.rs:482
+#: crates/rolid-ssh/src/lib.rs:649
+#: crates/rolid-ssh/src/lib.rs:686
+#: crates/rolid-ssh/src/lib.rs:1041
+#: crates/rolid-ssh/src/lib.rs:1119
 msgid "the connection timed out"
 msgstr "przekroczono limit czasu połączenia"
 
-#: crates/rolid-ssh/src/lib.rs:483
-#: crates/rolid-ssh/src/lib.rs:615
-#: crates/rolid-ssh/src/lib.rs:628
-#: crates/rolid-ssh/src/lib.rs:1044
+#: crates/rolid-ssh/src/lib.rs:492
+#: crates/rolid-ssh/src/lib.rs:626
+#: crates/rolid-ssh/src/lib.rs:641
+#: crates/rolid-ssh/src/lib.rs:1118
 msgid "connection failed: {error}"
 msgstr "połączenie nie powiodło się: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:494
+#: crates/rolid-ssh/src/lib.rs:503
 msgid "jump host {server}: {error}"
 msgstr "serwer pośredniczący {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:605
+#: crates/rolid-ssh/src/lib.rs:614
 msgid "a ProxyCommand and a jump host cannot be used together"
 msgstr "ProxyCommand i serwera pośredniczącego nie można używać razem"
 
-#: crates/rolid-ssh/src/lib.rs:609
+#: crates/rolid-ssh/src/lib.rs:618
 msgid "a proxy is used only for the first connection, without a ProxyCommand"
 msgstr "proxy jest używane tylko do pierwszego połączenia i bez ProxyCommand"
 
-#: crates/rolid-ssh/src/lib.rs:662
+#: crates/rolid-ssh/src/lib.rs:679
 msgid "the jump host {jump} could not connect to {server}: {error}"
 msgstr "serwer pośredniczący {jump} nie mógł połączyć się z {server}: {error}"
 
-#: crates/rolid-ssh/src/lib.rs:878
+#: crates/rolid-ssh/src/lib.rs:898
 msgid "the command on the server did not answer within {n} s"
 msgstr "polecenie na serwerze nie odpowiedziało w ciągu {n} s"
 
-#: crates/rolid-ssh/src/lib.rs:1244
+#: crates/rolid-ssh/src/lib.rs:1089
+msgid "the proxy: {detail}"
+msgstr "proxy: {detail}"
+
+#: crates/rolid-ssh/src/lib.rs:1093
+msgid "the name cannot be looked up: {error}"
+msgstr "nie można przetłumaczyć nazwy: {error}"
+
+#: crates/rolid-ssh/src/lib.rs:1094
+msgid "the name lookup timed out"
+msgstr "przekroczono czas tłumaczenia nazwy"
+
+#: crates/rolid-ssh/src/lib.rs:1096
+msgid "the name has no address"
+msgstr "nazwa nie ma żadnego adresu"
+
+#: crates/rolid-ssh/src/lib.rs:1115
+msgid "the connection was blocked on this computer: {error}"
+msgstr "połączenie zostało zablokowane na tym komputerze: {error}"
+
+#: crates/rolid-ssh/src/lib.rs:1318
 msgid "{name}: unexpected answer from the server"
 msgstr "{name}: nieoczekiwana odpowiedź serwera"
 
@@ -1185,7 +1205,7 @@ msgstr "Plik w archiwum jest zaszyfrowany."
 
 #: crates/rolid-ui/src/app/archdir_ui.rs:381
 #: crates/rolid-ui/src/app/session.rs:438
-#: crates/rolid-ui/src/app/session.rs:1421
+#: crates/rolid-ui/src/app/session.rs:1433
 #: crates/rolid-ui/src/app/unpack_ui.rs:432
 #: crates/rolid-ui/src/app/unpack_ui.rs:840
 msgid "Password:"
@@ -1388,7 +1408,7 @@ msgid "Calculate checksums"
 msgstr "Oblicz sumy kontrolne"
 
 #: crates/rolid-ui/src/app/checksum_ui.rs:151
-#: crates/rolid-ui/src/app/session.rs:1539
+#: crates/rolid-ui/src/app/session.rs:1551
 msgid "Options"
 msgstr "Opcje"
 
@@ -1474,7 +1494,7 @@ msgstr "Zapisz do pliku"
 
 #: crates/rolid-ui/src/app/checksum_ui.rs:248
 #: crates/rolid-ui/src/app/newfile_ui.rs:87
-#: crates/rolid-ui/src/app/session.rs:1397
+#: crates/rolid-ui/src/app/session.rs:1409
 #: crates/rolid-ui/src/app.rs:2974
 msgid "Name:"
 msgstr "Nazwa:"
@@ -2895,7 +2915,7 @@ msgid "Enter credentials…"
 msgstr "Podaj dane…"
 
 #: crates/rolid-ui/src/app/link_ui.rs:484
-#: crates/rolid-ui/src/app/session.rs:1369
+#: crates/rolid-ui/src/app/session.rs:1381
 #: crates/rolid-ui/src/app/viewer/text/find.rs:241
 #: crates/rolid-ui/src/app/viewer/text.rs:479
 #: crates/rolid-ui/src/app.rs:2618
@@ -3019,7 +3039,7 @@ msgid "New folder"
 msgstr "Nowy folder"
 
 #: crates/rolid-ui/src/app/menu.rs:135
-#: crates/rolid-ui/src/app/session.rs:1383
+#: crates/rolid-ui/src/app/session.rs:1395
 #: crates/rolid-ui/src/pane/views.rs:335
 msgid "Delete"
 msgstr "Usuń"
@@ -4302,7 +4322,7 @@ msgstr "Użytkownik proxy:"
 
 #: crates/rolid-ui/src/app/proxy_ui.rs:165
 #: crates/rolid-ui/src/app/search.rs:304
-#: crates/rolid-ui/src/app/session.rs:1425
+#: crates/rolid-ui/src/app/session.rs:1437
 msgid "optional"
 msgstr "opcjonalnie"
 
@@ -4343,7 +4363,7 @@ msgid "The proxy password will be saved protected by the master password."
 msgstr "Hasło do proxy zostanie zapisane, chronione hasłem głównym."
 
 #: crates/rolid-ui/src/app/proxy_ui.rs:264
-#: crates/rolid-ui/src/app/session.rs:1124
+#: crates/rolid-ui/src/app/session.rs:1136
 #: crates/rolid-ui/src/app/vault_ui.rs:243
 msgid "Cannot save the password: {error}"
 msgstr "Nie można zapisać hasła: {error}"
@@ -4700,23 +4720,23 @@ msgid "Host:"
 msgstr "Host:"
 
 #: crates/rolid-ui/src/app/session.rs:423
-#: crates/rolid-ui/src/app/session.rs:1404
+#: crates/rolid-ui/src/app/session.rs:1416
 msgid "Server:"
 msgstr "Serwer:"
 
 #: crates/rolid-ui/src/app/session.rs:427
-#: crates/rolid-ui/src/app/session.rs:1439
+#: crates/rolid-ui/src/app/session.rs:1451
 msgid "Connect through:"
 msgstr "Połącz przez:"
 
 #: crates/rolid-ui/src/app/session.rs:439
 #: crates/rolid-ui/src/app/session.rs:442
-#: crates/rolid-ui/src/app/session.rs:1437
+#: crates/rolid-ui/src/app/session.rs:1449
 msgid "optional, not saved"
 msgstr "opcjonalne, nie jest zapisywane"
 
 #: crates/rolid-ui/src/app/session.rs:441
-#: crates/rolid-ui/src/app/session.rs:1436
+#: crates/rolid-ui/src/app/session.rs:1448
 msgid "Key passphrase:"
 msgstr "Hasło klucza:"
 
@@ -4745,289 +4765,289 @@ msgstr "Połączenie prowadzi przez serwer pośredniczący „{name}”, który 
 msgid "The connection goes through a proxy with a saved password."
 msgstr "Połączenie idzie przez proxy z zapisanym hasłem."
 
-#: crates/rolid-ui/src/app/session.rs:644
+#: crates/rolid-ui/src/app/session.rs:656
 msgid "{report}; system keyring unavailable: {error}"
 msgstr "{report}; systemowy pęk kluczy niedostępny: {error}"
 
-#: crates/rolid-ui/src/app/session.rs:752
+#: crates/rolid-ui/src/app/session.rs:764
 msgid "Not connected: {error}  (Enter or Ctrl+R = try again)"
 msgstr "Nie połączono: {error}  (Enter lub Ctrl+R = spróbuj ponownie)"
 
-#: crates/rolid-ui/src/app/session.rs:819
+#: crates/rolid-ui/src/app/session.rs:831
 msgid "There are no hosts in {file}."
 msgstr "W {file} nie ma żadnych hostów."
 
-#: crates/rolid-ui/src/app/session.rs:954
-#: crates/rolid-ui/src/app/session.rs:1026
-#: crates/rolid-ui/src/app/session.rs:1102
-#: crates/rolid-ui/src/app/session.rs:1168
+#: crates/rolid-ui/src/app/session.rs:966
+#: crates/rolid-ui/src/app/session.rs:1038
+#: crates/rolid-ui/src/app/session.rs:1114
+#: crates/rolid-ui/src/app/session.rs:1180
 #: crates/rolid-ui/src/app/vault_ui.rs:479
 msgid "Cannot write the saved servers: {error}"
 msgstr "Nie można zapisać pliku zapisanych serwerów: {error}"
 
-#: crates/rolid-ui/src/app/session.rs:959
+#: crates/rolid-ui/src/app/session.rs:971
 msgid "Saved as a server. Changes of ~/.ssh/config no longer change it."
 msgstr "Zapisano jako serwer. Zmiany ~/.ssh/config już go nie zmieniają."
 
-#: crates/rolid-ui/src/app/session.rs:1023
+#: crates/rolid-ui/src/app/session.rs:1035
 msgid "Server saved."
 msgstr "Serwer zapisany."
 
-#: crates/rolid-ui/src/app/session.rs:1051
+#: crates/rolid-ui/src/app/session.rs:1063
 msgid "Password saved (protected by the master password)."
 msgstr "Hasło zapisane (chronione hasłem głównym)."
 
-#: crates/rolid-ui/src/app/session.rs:1061
+#: crates/rolid-ui/src/app/session.rs:1073
 msgid "Server saved, the saved password did not change (the master password was not entered)."
 msgstr "Serwer zapisany, zapisane hasło się nie zmieniło (nie wpisano hasła głównego)."
 
-#: crates/rolid-ui/src/app/session.rs:1063
+#: crates/rolid-ui/src/app/session.rs:1075
 msgid "Server saved without a password (the master password was not entered)."
 msgstr "Serwer zapisany bez hasła (nie wpisano hasła głównego)."
 
-#: crates/rolid-ui/src/app/session.rs:1077
+#: crates/rolid-ui/src/app/session.rs:1089
 msgid "The password did not change (the master password was not entered)."
 msgstr "Hasło nie zmieniło się (nie podano hasła głównego)."
 
-#: crates/rolid-ui/src/app/session.rs:1079
+#: crates/rolid-ui/src/app/session.rs:1091
 msgid "The password was not saved (the master password was not entered)."
 msgstr "Hasło nie zostało zapisane (nie podano hasła głównego)."
 
-#: crates/rolid-ui/src/app/session.rs:1108
+#: crates/rolid-ui/src/app/session.rs:1120
 msgid "Copy created: {name}"
 msgstr "Utworzono kopię: {name}"
 
-#: crates/rolid-ui/src/app/session.rs:1115
+#: crates/rolid-ui/src/app/session.rs:1127
 msgid "The saved password of “{name}” will be copied to the new server."
 msgstr "Zapisane hasło „{name}” zostanie skopiowane do nowego serwera."
 
-#: crates/rolid-ui/src/app/session.rs:1118
+#: crates/rolid-ui/src/app/session.rs:1130
 msgid "Copy created without a password: the original has no saved password."
 msgstr "Utworzono kopię bez hasła: oryginał nie ma zapisanego hasła."
 
-#: crates/rolid-ui/src/app/session.rs:1133
+#: crates/rolid-ui/src/app/session.rs:1145
 msgid "Copy created with the saved password."
 msgstr "Utworzono kopię z zapisanym hasłem."
 
-#: crates/rolid-ui/src/app/session.rs:1136
+#: crates/rolid-ui/src/app/session.rs:1148
 msgid "Copy created without the password (the master password was not entered)."
 msgstr "Utworzono kopię bez hasła (nie podano hasła głównego)."
 
-#: crates/rolid-ui/src/app/session.rs:1158
+#: crates/rolid-ui/src/app/session.rs:1170
 msgid "This server is the jump host of {servers}. Choose another way for them first (Connect through)."
 msgstr "Ten serwer jest serwerem pośredniczącym dla {servers}. Najpierw wybierz dla nich inną drogę (Połącz przez)."
 
-#: crates/rolid-ui/src/app/session.rs:1176
+#: crates/rolid-ui/src/app/session.rs:1188
 msgid "Saved server deleted."
 msgstr "Zapisany serwer usunięty."
 
-#: crates/rolid-ui/src/app/session.rs:1239
+#: crates/rolid-ui/src/app/session.rs:1251
 msgid "Login – {target}"
 msgstr "Logowanie – {target}"
 
-#: crates/rolid-ui/src/app/session.rs:1242
+#: crates/rolid-ui/src/app/session.rs:1254
 msgid "The password was not accepted. Enter it again."
 msgstr "Hasło nie zostało przyjęte. Wpisz je ponownie."
 
-#: crates/rolid-ui/src/app/session.rs:1250
+#: crates/rolid-ui/src/app/session.rs:1262
 msgid "The server asks (keyboard-interactive):"
 msgstr "Serwer pyta (keyboard-interactive):"
 
-#: crates/rolid-ui/src/app/session.rs:1262
+#: crates/rolid-ui/src/app/session.rs:1274
 msgid "Send"
 msgstr "Wyślij"
 
-#: crates/rolid-ui/src/app/session.rs:1290
+#: crates/rolid-ui/src/app/session.rs:1302
 msgid "Server manager"
 msgstr "Menedżer serwerów"
 
-#: crates/rolid-ui/src/app/session.rs:1296
+#: crates/rolid-ui/src/app/session.rs:1308
 msgid "＋ New / quick connect"
 msgstr "＋ Nowy / szybkie połączenie"
 
-#: crates/rolid-ui/src/app/session.rs:1304
+#: crates/rolid-ui/src/app/session.rs:1316
 msgid "No saved servers yet."
 msgstr "Brak zapisanych serwerów."
 
-#: crates/rolid-ui/src/app/session.rs:1342
+#: crates/rolid-ui/src/app/session.rs:1354
 msgid "Duplicate…"
 msgstr "Duplikuj…"
 
-#: crates/rolid-ui/src/app/session.rs:1342
+#: crates/rolid-ui/src/app/session.rs:1354
 msgid "A copy of the saved server with all its settings, under a new name. Changes in the form that are not saved are not copied."
 msgstr "Kopia zapisanego serwera ze wszystkimi ustawieniami pod nową nazwą. Niezapisane zmiany w formularzu nie są kopiowane."
 
-#: crates/rolid-ui/src/app/session.rs:1358
+#: crates/rolid-ui/src/app/session.rs:1370
 msgid "Copy the saved password too"
 msgstr "Skopiuj także zapisane hasło"
 
-#: crates/rolid-ui/src/app/session.rs:1360
+#: crates/rolid-ui/src/app/session.rs:1372
 msgid "The password is still in the system keyring of an older version: move it first (Settings → Master password)."
 msgstr "Hasło jest jeszcze w systemowym pęku kluczy ze starszej wersji: najpierw je przenieś (Ustawienia → Hasło główne)."
 
-#: crates/rolid-ui/src/app/session.rs:1362
+#: crates/rolid-ui/src/app/session.rs:1374
 msgid "Needs the master password."
 msgstr "Wymaga hasła głównego."
 
-#: crates/rolid-ui/src/app/session.rs:1365
+#: crates/rolid-ui/src/app/session.rs:1377
 msgid "Create copy"
 msgstr "Utwórz kopię"
 
-#: crates/rolid-ui/src/app/session.rs:1380
+#: crates/rolid-ui/src/app/session.rs:1392
 msgid "Really delete?"
 msgstr "Na pewno usunąć?"
 
-#: crates/rolid-ui/src/app/session.rs:1400
+#: crates/rolid-ui/src/app/session.rs:1412
 msgid "e.g. Web production"
 msgstr "np. Web produkcja"
 
-#: crates/rolid-ui/src/app/session.rs:1407
+#: crates/rolid-ui/src/app/session.rs:1419
 msgid "host or user@host:port"
 msgstr "host lub user@host:port"
 
-#: crates/rolid-ui/src/app/session.rs:1415
+#: crates/rolid-ui/src/app/session.rs:1427
 msgid "Port:"
 msgstr "Port:"
 
-#: crates/rolid-ui/src/app/session.rs:1418
+#: crates/rolid-ui/src/app/session.rs:1430
 msgid "User:"
 msgstr "Użytkownik:"
 
-#: crates/rolid-ui/src/app/session.rs:1423
+#: crates/rolid-ui/src/app/session.rs:1435
 msgid "saved (protected by the master password)"
 msgstr "zapisane (chronione hasłem głównym)"
 
-#: crates/rolid-ui/src/app/session.rs:1424
+#: crates/rolid-ui/src/app/session.rs:1436
 msgid "saved in the system keyring (older version)"
 msgstr "zapisane w systemowym pęku kluczy (starsza wersja)"
 
-#: crates/rolid-ui/src/app/session.rs:1429
+#: crates/rolid-ui/src/app/session.rs:1441
 msgid "Key:"
 msgstr "Klucz:"
 
-#: crates/rolid-ui/src/app/session.rs:1432
+#: crates/rolid-ui/src/app/session.rs:1444
 msgid "default: agent, ~/.ssh/id_*"
 msgstr "domyślnie: agent, ~/.ssh/id_*"
 
-#: crates/rolid-ui/src/app/session.rs:1444
+#: crates/rolid-ui/src/app/session.rs:1456
 msgid "A jump host (ProxyJump in OpenSSH): the program first connects to this saved server, with its own key or saved password, and from there to the server above. The keys of both servers are checked. The server's address is then the one the jump host sees, for example an address in its local network."
 msgstr "Serwer pośredniczący (ProxyJump w OpenSSH): program najpierw łączy się z tym zapisanym serwerem, jego własnym kluczem lub zapisanym hasłem, a stamtąd z serwerem powyżej. Sprawdzane są klucze obu serwerów. Adres serwera to wtedy adres widziany przez serwer pośredniczący, na przykład adres w jego sieci lokalnej."
 
-#: crates/rolid-ui/src/app/session.rs:1450
+#: crates/rolid-ui/src/app/session.rs:1462
 msgid "Proxy command:"
 msgstr "Polecenie proxy:"
 
-#: crates/rolid-ui/src/app/session.rs:1455
+#: crates/rolid-ui/src/app/session.rs:1467
 msgid "optional, e.g. nc -X connect -x proxy:3128 %h %p"
 msgstr "opcjonalne, np. nc -X connect -x proxy:3128 %h %p"
 
-#: crates/rolid-ui/src/app/session.rs:1460
+#: crates/rolid-ui/src/app/session.rs:1472
 msgid "ProxyCommand in OpenSSH: the connection goes through this command instead of a direct connection. It is run with sh -c on this computer; %h, %p and %r stand for the address, port and user above, %% for a percent sign. Its error output goes to the log, and it is ended when the connection ends. It cannot be used together with “Connect through”."
 msgstr "ProxyCommand w OpenSSH: połączenie idzie przez to polecenie zamiast bezpośrednio. Jest uruchamiane przez sh -c na tym komputerze; %h, %p i %r oznaczają adres, port i użytkownika powyżej, %% znak procentu. Jego wyjście błędów trafia do logu, a polecenie kończy się wraz z połączeniem. Nie można go używać razem z „Połącz przez”."
 
-#: crates/rolid-ui/src/app/session.rs:1466
+#: crates/rolid-ui/src/app/session.rs:1478
 msgid "the default of Settings"
 msgstr "domyślne z Ustawień"
 
-#: crates/rolid-ui/src/app/session.rs:1467
+#: crates/rolid-ui/src/app/session.rs:1479
 msgid "Start folder:"
 msgstr "Folder startowy:"
 
-#: crates/rolid-ui/src/app/session.rs:1470
+#: crates/rolid-ui/src/app/session.rs:1482
 msgid "home"
 msgstr "domowy"
 
-#: crates/rolid-ui/src/app/session.rs:1474
+#: crates/rolid-ui/src/app/session.rs:1486
 msgid "Tab color:"
 msgstr "Kolor karty:"
 
-#: crates/rolid-ui/src/app/session.rs:1504
+#: crates/rolid-ui/src/app/session.rs:1516
 msgid "Do not change the tab color"
 msgstr "Nie zmieniaj koloru karty"
 
-#: crates/rolid-ui/src/app/session.rs:1518
+#: crates/rolid-ui/src/app/session.rs:1530
 msgid "Any color (16M shades)"
 msgstr "Dowolny kolor (16M odcieni)"
 
-#: crates/rolid-ui/src/app/session.rs:1542
+#: crates/rolid-ui/src/app/session.rs:1554
 msgid "Save password (protected by the master password)"
 msgstr "Zapisz hasło (chronione hasłem głównym)"
 
-#: crates/rolid-ui/src/app/session.rs:1545
+#: crates/rolid-ui/src/app/session.rs:1557
 msgid "The password is saved in an encrypted file. The first time you create a master password; after the application starts, you enter it once when a saved password is first used."
 msgstr "Hasło jest zapisywane w zaszyfrowanym pliku. Za pierwszym razem tworzysz hasło główne; po uruchomieniu aplikacji wpisujesz je raz, przy pierwszym użyciu zapisanego hasła."
 
-#: crates/rolid-ui/src/app/session.rs:1552
+#: crates/rolid-ui/src/app/session.rs:1564
 msgid "⚠ Production server (red stripe, stricter confirmations)"
 msgstr "⚠ Serwer produkcyjny (czerwony pasek, ostrzejsze potwierdzenia)"
 
-#: crates/rolid-ui/src/app/session.rs:1557
+#: crates/rolid-ui/src/app/session.rs:1569
 msgid "Unknown server: its key is neither in the program's list of known servers nor in ~/.ssh/known_hosts."
 msgstr "Nieznany serwer: jego klucza nie ma ani na liście znanych serwerów programu, ani w ~/.ssh/known_hosts."
 
-#: crates/rolid-ui/src/app/session.rs:1568
+#: crates/rolid-ui/src/app/session.rs:1580
 msgid "Jump host: {server}"
 msgstr "Serwer pośredniczący: {server}"
 
-#: crates/rolid-ui/src/app/session.rs:1570
+#: crates/rolid-ui/src/app/session.rs:1582
 msgid "Server: {server}"
 msgstr "Serwer: {server}"
 
-#: crates/rolid-ui/src/app/session.rs:1572
+#: crates/rolid-ui/src/app/session.rs:1584
 msgid "Key type: {algorithm}"
 msgstr "Typ klucza: {algorithm}"
 
-#: crates/rolid-ui/src/app/session.rs:1576
+#: crates/rolid-ui/src/app/session.rs:1588
 msgid "Trust and connect"
 msgstr "Zaufaj i połącz"
 
-#: crates/rolid-ui/src/app/session.rs:1579
+#: crates/rolid-ui/src/app/session.rs:1591
 msgid "Check the fingerprint with the server administrator. Once confirmed, it is saved to the program's list of known servers ({file}); ~/.ssh/known_hosts is not changed."
 msgstr "Sprawdź odcisk u administratora serwera. Po potwierdzeniu zostanie zapisany na liście znanych serwerów programu ({file}); ~/.ssh/known_hosts nie jest zmieniany."
 
-#: crates/rolid-ui/src/app/session.rs:1596
+#: crates/rolid-ui/src/app/session.rs:1608
 msgid "~/.ssh/config reaches {host} through this command. It runs on this computer with your rights: run it only if you know it."
 msgstr "~/.ssh/config łączy się z {host} przez to polecenie. Uruchomi się na tym komputerze z Twoimi uprawnieniami: uruchom je tylko, jeśli je znasz."
 
-#: crates/rolid-ui/src/app/session.rs:1602
+#: crates/rolid-ui/src/app/session.rs:1614
 msgid "Run the command and connect"
 msgstr "Uruchom polecenie i połącz"
 
-#: crates/rolid-ui/src/app/session.rs:1605
+#: crates/rolid-ui/src/app/session.rs:1617
 msgid "Confirmed is exactly this text. When the command in ~/.ssh/config changes, you are asked again; a reconnection never runs a changed command by itself."
 msgstr "Potwierdzany jest dokładnie ten tekst. Gdy polecenie w ~/.ssh/config się zmieni, pytanie pojawi się ponownie; ponowne połączenie nigdy samo nie uruchomi zmienionego polecenia."
 
-#: crates/rolid-ui/src/app/session.rs:1614
+#: crates/rolid-ui/src/app/session.rs:1626
 msgid "Cannot save the confirmation: {error}"
 msgstr "Nie można zapisać potwierdzenia: {error}"
 
-#: crates/rolid-ui/src/app/session.rs:1627
+#: crates/rolid-ui/src/app/session.rs:1639
 msgid "Connecting…"
 msgstr "Łączenie…"
 
-#: crates/rolid-ui/src/app/session.rs:1631
+#: crates/rolid-ui/src/app/session.rs:1643
 msgid "Save as server"
 msgstr "Zapisz jako serwer"
 
-#: crates/rolid-ui/src/app/session.rs:1632
+#: crates/rolid-ui/src/app/session.rs:1644
 msgid "Save server"
 msgstr "Zapisz serwer"
 
-#: crates/rolid-ui/src/app/session.rs:1635
+#: crates/rolid-ui/src/app/session.rs:1647
 msgid "Connect"
 msgstr "Połącz"
 
-#: crates/rolid-ui/src/app/session.rs:1703
+#: crates/rolid-ui/src/app/session.rs:1715
 msgid "Cannot save the workspace: {error}"
 msgstr "Nie można zapisać obszaru roboczego: {error}"
 
-#: crates/rolid-ui/src/app/session.rs:1751
-#: crates/rolid-ui/src/app/session.rs:1764
+#: crates/rolid-ui/src/app/session.rs:1763
+#: crates/rolid-ui/src/app/session.rs:1776
 msgid "{name} (copy)"
 msgstr "{name} (kopia)"
 
-#: crates/rolid-ui/src/app/session.rs:1756
-#: crates/rolid-ui/src/app/session.rs:1770
+#: crates/rolid-ui/src/app/session.rs:1768
+#: crates/rolid-ui/src/app/session.rs:1782
 msgid "{name} (copy {n})"
 msgstr "{name} (kopia {n})"
 

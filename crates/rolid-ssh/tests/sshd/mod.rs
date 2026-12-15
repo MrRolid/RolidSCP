@@ -330,8 +330,15 @@ impl Proxy {
                     tokio::time::sleep(Duration::from_millis(20)).await;
                 }
                 let n = match cr.read(&mut buf).await {
-                    Ok(0) | Err(_) => return,
-                    Ok(n) => n,
+                    Ok(n) if n > 0 => n,
+                    // A frozen line carries no end of the connection either:
+                    // the server does not learn the client closed it.
+                    _ => {
+                        while frozen.load(Ordering::SeqCst) {
+                            tokio::time::sleep(Duration::from_millis(20)).await;
+                        }
+                        return;
+                    }
                 };
                 // Data read just before the line froze is held too.
                 while frozen.load(Ordering::SeqCst) {
@@ -350,8 +357,13 @@ impl Proxy {
                     tokio::time::sleep(Duration::from_millis(20)).await;
                 }
                 let n = match sr.read(&mut buf).await {
-                    Ok(0) | Err(_) => return,
-                    Ok(n) => n,
+                    Ok(n) if n > 0 => n,
+                    _ => {
+                        while frozen.load(Ordering::SeqCst) {
+                            tokio::time::sleep(Duration::from_millis(20)).await;
+                        }
+                        return;
+                    }
                 };
                 while frozen.load(Ordering::SeqCst) {
                     tokio::time::sleep(Duration::from_millis(20)).await;

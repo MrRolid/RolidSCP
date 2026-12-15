@@ -456,6 +456,12 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   die die ältere Version nicht kennt, in den Dateien.
 - Protokoll: `~/.local/state/rolidscp/rolidscp.log` (Menü Hilfe → Protokoll öffnen
   (Anmeldediagnose)). Es enthält nie Passwörter.
+- **Server antwortet nicht, prüfen Sie das Netzwerk oder eine Firewall**: Der Name des Servers konnte
+  nicht aufgelöst werden, oder der Rechner des Servers hat auf die Verbindung gar nicht geantwortet
+  (nichts kam zurück, nicht einmal eine Ablehnung). Meist ist das Netzwerk weg, die Adresse falsch,
+  oder eine Firewall verwirft die Verbindung, auch eine auf diesem Rechner (etwa OpenSnitch). Jede
+  Verbindung, die Sie starten, kommt ins Protokoll, mit der Adresse, zu der sie ging, und dem Schritt,
+  in dem sie endete (Namensauflösung, TCP-Verbindung, Proxy, Schlüsselaustausch, Anmeldung).
 - Das AppImage lässt sich mit AppImageUpdate aktualisieren (oder `appimageupdatetool
   RolidSCP-<Version>-x86_64.AppImage`): Es findet die neueste Version auf GitHub und lädt nur die
   geänderten Teile herunter. Das neue AppImage wird neben dem alten unter dem Namen der Version

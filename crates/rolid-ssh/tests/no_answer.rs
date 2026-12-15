@@ -45,7 +45,6 @@ async fn black_hole() -> (u16, Vec<tokio::net::TcpStream>, tokio::net::TcpListen
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.3): a server that does not answer"]
 async fn a_name_that_cannot_be_looked_up_does_not_answer() {
     let (p, t) = traced(plain("nothing-here.invalid", 22));
     let e = SshConnection::connect(&p).await.err().expect("no such name");
@@ -57,7 +56,6 @@ async fn a_name_that_cannot_be_looked_up_does_not_answer() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.3): a server that does not answer"]
 async fn a_tcp_connection_that_times_out_does_not_answer() {
     let (port, _held, _l) = black_hole().await;
     let (mut p, t) = traced(plain("127.0.0.1", port));
@@ -72,7 +70,6 @@ async fn a_tcp_connection_that_times_out_does_not_answer() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.3): a server that does not answer"]
 async fn a_proxy_that_does_not_answer_is_named() {
     let (port, _held, _l) = black_hole().await;
     let mut p = plain("srv.example.com", 22);
@@ -86,7 +83,6 @@ async fn a_proxy_that_does_not_answer_is_named() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.3): a server that does not answer"]
 async fn a_refused_connection_is_said_as_before() {
     // The server's computer answered (refused): not a dropped packet.
     let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -99,7 +95,6 @@ async fn a_refused_connection_is_said_as_before() {
 }
 
 #[tokio::test]
-#[ignore = "tests first (0.9.3): a server that does not answer"]
 async fn the_phase_of_every_attempt_is_known() {
     let Some(s) = sshd::Sshd::start("no-answer-phases") else { return };
     // Connected.

@@ -465,6 +465,12 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   valeurs que la version antérieure ne connaît pas restent dans les fichiers.
 - Journal : `~/.local/state/rolidscp/rolidscp.log` (menu Aide → Ouvrir le journal (diagnostic de
   connexion)). Il ne contient jamais de mots de passe.
+- **Le serveur ne répond pas, vérifiez le réseau ou un pare-feu** : le nom du serveur n’a pas pu être
+  résolu, ou l’ordinateur du serveur n’a pas du tout répondu à la connexion (rien n’est revenu, pas
+  même un refus). Le plus souvent le réseau est coupé, l’adresse est fausse ou un pare-feu jette la
+  connexion, y compris un pare-feu de cet ordinateur (comme OpenSnitch). Chaque connexion que vous
+  lancez est notée dans le journal avec l’adresse visée et l’étape où elle s’est arrêtée (résolution
+  du nom, connexion TCP, proxy, échange de clés, connexion de l’utilisateur).
 - L’AppImage peut être mise à jour avec AppImageUpdate (ou `appimageupdatetool
   RolidSCP-<version>-x86_64.AppImage`) : il trouve la version la plus récente sur GitHub et ne
   télécharge que les parties qui ont changé. La nouvelle AppImage est enregistrée à côté de

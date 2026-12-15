@@ -609,10 +609,14 @@ impl App {
         // session is ended before anything is done (ADR 0024).
         let given_up = self.link(&target.key()).filter(|l| l.has_given_up());
         self.spawn(async move {
+            let key = target.key();
             let result: ConnectResult = async {
                 // Reuse an existing connection to the same server (only a new SFTP channel).
                 let conn = match cached {
-                    Some(c) if c.sftp().await.is_ok() => c,
+                    Some(c) if c.sftp().await.is_ok() => {
+                        tracing::info!("connection attempt to {key}: the open connection is used");
+                        c
+                    }
                     _ => {
                         let mut password = password;
                         let mut keyring_note = None;
@@ -636,9 +640,17 @@ impl App {
                             proxy.as_ref(),
                         );
                         drop(hops);
+                        // Every attempt goes to the log with its address and phase (0.9.3).
+                        let trace = Arc::new(std::sync::Mutex::new(rolid_ssh::ConnectTrace::default()));
+                        params.trace = Some(trace.clone());
                         let r = SshConnection::connect(&params).await;
                         // ConnectParams holds plain copies of the secrets: wipe them.
                         params.wipe();
+                        let t = trace.lock().unwrap_or_else(|e| e.into_inner()).clone();
+                        match &r {
+                            Ok(_) => tracing::info!("{}", attempt_line(&key, &t, None)),
+                            Err(e) => tracing::warn!("{}", attempt_line(&key, &t, Some(e))),
+                        }
                         match r {
                             Err(SshError::AuthFailed(m)) if keyring_note.is_some() => {
                                 return Err(SshError::AuthFailed(txt!(
@@ -1784,10 +1796,12 @@ fn copy_base(name: &str) -> &str {
 /// The log line of a connection attempt made by hand (0.9.3): the server,
 /// the address the TCP connection went to and the phase it ended in. A
 /// firewall that silently drops the packets left nothing in the log before.
-#[allow(dead_code)] // used from 0.9.3's implementation on
 pub(super) fn attempt_line(key: &str, t: &rolid_ssh::ConnectTrace, error: Option<&SshError>) -> String {
-    let _ = (key, t, error);
-    String::new()
+    let address = t.address.as_deref().unwrap_or("no address");
+    match error {
+        None => format!("connection attempt to {key} ({address}): connected"),
+        Some(e) => format!("connection attempt to {key} ({address}): ended in the {}: {e}", t.phase.name()),
+    }
 }
 
 #[cfg(test)]
@@ -1795,7 +1809,6 @@ mod tests {
     use super::*;
 
     #[test]
-    #[ignore = "tests first (0.9.3): a server that does not answer"]
     fn an_attempt_by_hand_is_logged_with_its_address_and_phase() {
         use rolid_ssh::{ConnectTrace, Phase};
         let t = ConnectTrace { phase: Phase::Tcp, address: Some("192.0.2.7:22".into()) };

@@ -197,7 +197,8 @@ for s in "${ALL[@]}"; do
   [ "$start" = - ] || line $start
   note "$name: ${start} ${dist}"
   start_way "$name"
-  traced=$(cat "$TRACE" 2>/dev/null | wc -l)
+  traced=0
+  [ -e "$TRACE" ] && traced=$(wc -l <"$TRACE")
   DPID=
   if [ "$dist" != - ]; then "$dist" & DPID=$!; fi
   t0=$(date +%s)
@@ -207,6 +208,8 @@ for s in "${ALL[@]}"; do
   set -e
   [ -n "$DPID" ] && { kill "$DPID" 2>/dev/null || true; wait "$DPID" 2>/dev/null || true; }
   stop_way
+  # The scenario's log is kept when it failed (the base folder is deleted).
+  [ "$rc" = 0 ] || cp "$BASE/$name.log" "${OUT%.tsv}-$name.log" 2>/dev/null || true
   if [ -n "${ROLIDSCP_NET_SFTP_TRACE:-}" ]; then
     # Only this scenario's part of the trace.
     tail -n +$((traced + 1)) "$TRACE" >"$BASE/$name-trace.log" 2>/dev/null || true
