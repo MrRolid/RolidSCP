@@ -97,6 +97,9 @@ pub struct Pane {
     /// The panel shows a remote location that is not connected yet.
     pub offline: bool,
     pub connecting: bool,
+    /// The way of the saved server the connection goes (ADR 0025), set by
+    /// the app every frame; `None` for a server with one way.
+    pub way: Option<String>,
     /// Showing search results instead of a directory listing.
     pub search: Option<SearchView>,
     scroll_offset: f32,
@@ -360,6 +363,7 @@ impl Pane {
             path_edit: None,
             remote: None,
             offline: false,
+            way: None,
             connecting: false,
             search: None,
             scroll_offset: 0.0,
@@ -1534,6 +1538,8 @@ impl Pane {
             label += &format!(" · {}", tr!("connecting…"));
         } else if self.offline {
             label += &format!(" · {}", tr!("not connected"));
+        } else if let Some(w) = &self.way {
+            label += &format!(" · {w}");
         }
         let lgal = painter.layout_no_wrap(label, crate::fonts::prop(14.0), hfg);
         let label_w = lgal.size().x;

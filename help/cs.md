@@ -216,6 +216,15 @@ označená), tlačítka a dialogy své názvy.
   doplněným a spustí se až po vašem potvrzení; zapamatuje se přesně tento text, a když ho soubor
   změní, program se zeptá znovu (znovupřipojení změněný příkaz samo nikdy nespustí). Příkaz proxy
   a **Připojit přes** se vylučují, jako v OpenSSH.
+- **Více cest k serveru** (menu Nastavení → Cesty k tomuto serveru…, nebo **Další cesty** ve správci
+  serverů): k uloženému serveru může vést víc cest, třeba jeho adresa v místní síti a zvenku přes
+  přestupní server nebo proxy. Každá cesta má svou adresu a port a nejvýš jedno z: přestupní server,
+  proxy, příkaz proxy; uživatel, klíč a heslo patří serveru. Cesty se zkoušejí popořadě, nejdřív
+  adresa nahoře; každá cesta kromě poslední dostane 3 sekundy a na další cestu se přejde jen tehdy,
+  když se cesta nedá připojit. Klíč serveru se na všech cestách kontroluje pod jménem první cesty:
+  jiný klíč na kterékoli cestě spojení odmítne a další cesta se nezkouší. Použitá cesta je vidět
+  v liště nad panelem a v bublině záložky; po výpadku začne spojení znovu od první cesty. Hostitelé
+  z `~/.ssh/config` mají jednu cestu, kterou dává soubor.
 - **Proxy** (SOCKS5 nebo HTTP CONNECT): ve správci serverů může uložený server jít přes proxy:
   „výchozí z Nastavení“, „bez proxy“ nebo vlastní (adresa, port, nepovinně uživatel a heslo).
   Výchozí proxy nastavíte v Nastavení → **Výchozí proxy…**; používají ji i rychlá připojení. Jméno

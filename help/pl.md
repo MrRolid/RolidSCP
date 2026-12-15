@@ -233,6 +233,16 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   dopiero po Twoim potwierdzeniu; zapamiętywany jest dokładnie ten tekst, a gdy plik go zmieni,
   pytanie pojawi się ponownie (ponowne połączenie nigdy samo nie uruchomi zmienionego polecenia).
   Polecenie proxy i **Połącz przez** wykluczają się, jak w OpenSSH.
+- **Kilka dróg do serwera** (menu Ustawienia → Drogi do tego serwera…, albo **Inne drogi**
+  w menedżerze serwerów): do zapisanego serwera może prowadzić więcej dróg, np. jego adres w sieci
+  lokalnej, a z zewnątrz przez serwer pośredniczący lub proxy. Każda droga ma własny adres i port
+  i najwyżej jedno z: serwer pośredniczący, proxy, polecenie proxy; użytkownik, klucz i hasło należą
+  do serwera. Drogi są próbowane po kolei, najpierw adres powyżej; każda droga oprócz ostatniej ma
+  3 sekundy, a do następnej przechodzi się tylko wtedy, gdy drogi nie da się połączyć. Klucz serwera
+  jest na wszystkich drogach sprawdzany pod nazwą pierwszej drogi: inny klucz na którejkolwiek
+  drodze odrzuca połączenie i żadna inna droga nie jest próbowana. Używana droga jest widoczna na
+  pasku nad panelem i w podpowiedzi karty; po przerwie połączenie zaczyna znowu od pierwszej drogi.
+  Hosty z `~/.ssh/config` mają jedną drogę, którą daje plik.
 - **Proxy** (SOCKS5 lub HTTP CONNECT): w menedżerze serwerów zapisany serwer może łączyć się przez
   proxy: „domyślne z Ustawień”, „bez proxy” albo własne (adres, port, opcjonalnie użytkownik i
   hasło). Domyślne proxy ustawia się w Ustawienia → **Domyślne proxy…**; używają go też szybkie

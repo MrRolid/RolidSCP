@@ -226,6 +226,16 @@ om det er merket), knappene og dialogene sine navn.
   den; nøyaktig den teksten huskes, og når filen endrer den, blir du spurt igjen (en ny tilkobling
   kjører aldri en endret kommando av seg selv). En proxykommando og **Koble til via** utelukker
   hverandre, som i OpenSSH.
+- **Flere veier til én server** (menyen Innstillinger → Veier til denne serveren…, eller **Andre
+  veier** i serverbehandleren): en lagret server kan nås på mer enn én vei, for eksempel med adressen
+  i det lokale nettverket og utenfra gjennom en hoppserver eller en proxy. Hver vei har sin egen
+  adresse og port og høyst én av en hoppserver, en proxy og en proxykommando; bruker, nøkkel og
+  passord hører til serveren. Veiene prøves i rekkefølge, adressen over først; hver vei unntatt den
+  siste får 3 sekunder, og bare en vei som ikke kan kobles til, går videre til den neste.
+  Servernøkkelen kontrolleres under navnet på den første veien på alle veier: en annen nøkkel på
+  hvilken som helst vei avviser tilkoblingen, og ingen annen vei prøves. Veien som brukes, vises i
+  linjen over panelet og i fanens verktøytips; etter et brudd starter tilkoblingen igjen fra den
+  første veien. Verter fra `~/.ssh/config` har den ene veien filen gir.
 - **Proxy** (SOCKS5 eller HTTP CONNECT): i serverbehandleren kan en lagret server gå gjennom en
   proxy: «standarden fra Innstillinger», «ingen proxy» eller sin egen (adresse, port, valgfritt
   bruker og passord). Standardproxyen settes i Innstillinger → **Standardproxy…**;

@@ -699,6 +699,21 @@ impl App {
         }
     }
 
+    /// The way the connection of panel `at` goes, for a saved server with
+    /// several ways (ADR 0025).
+    pub(super) fn way_note(&self, at: PaneRef) -> Option<String> {
+        let p = self.pane(at)?;
+        let r = p.remote.as_ref()?;
+        if r.target.ways.is_empty() || p.offline || p.connecting {
+            return None;
+        }
+        let link = self.pane_link(at)?;
+        if !link.state().is_up() {
+            return None;
+        }
+        super::ways_ui::way_text(&r.target, link.way()?)
+    }
+
     /// The tooltip of a tab: the full path; for a server also the user, the
     /// server name, the address really connected to and the connection state.
     pub(super) fn tab_tooltip(&self, side: usize, t: &Tab) -> String {
@@ -736,6 +751,9 @@ impl App {
             tr!("Path: {path}", path = p.path.as_str()),
             tr!("State: {state}", state = state),
         ];
+        if let Some(w) = link.as_ref().and_then(|l| l.way()).and_then(|w| super::ways_ui::way_text(&r.target, w)) {
+            lines.push(tr!("Way: {way}", way = w));
+        }
         if r.production {
             lines.push(tr!("Production server"));
         }

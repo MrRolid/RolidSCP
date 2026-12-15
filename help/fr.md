@@ -260,6 +260,18 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   qui est retenu, et si le fichier le change, la question est reposée (une reconnexion ne lance
   jamais d'elle-même une commande modifiée). Une commande de proxy et **Se connecter via**
   s'excluent, comme dans OpenSSH.
+- **Plusieurs chemins vers un serveur** (menu Paramètres → Chemins vers ce serveur…, ou **Autres
+  chemins** dans le gestionnaire de serveurs) : un serveur enregistré peut être atteint par plus d’un
+  chemin, par exemple par son adresse sur le réseau local et de l’extérieur via un serveur de rebond
+  ou un proxy. Chaque chemin a sa propre adresse et son port et au plus un parmi : un serveur de
+  rebond, un proxy, une commande de proxy ; l’utilisateur, la clé et le mot de passe sont ceux du
+  serveur. Les chemins sont essayés dans l’ordre, l’adresse ci-dessus d’abord ; chaque chemin sauf le
+  dernier a 3 secondes, et seul un chemin qui ne peut pas être connecté passe au suivant. La clé du
+  serveur est vérifiée sous le nom du premier chemin sur tous les chemins : une autre clé sur
+  n’importe quel chemin refuse la connexion, et aucun autre chemin n’est essayé. Le chemin utilisé
+  est affiché dans la barre au-dessus du panneau et dans l’info-bulle de l’onglet ; après une
+  coupure, la connexion repart du premier chemin. Les hôtes de `~/.ssh/config` ont le seul chemin que
+  donne le fichier.
 - **Proxy** (SOCKS5 ou HTTP CONNECT) : dans le gestionnaire de serveurs, un serveur enregistré peut
   passer par un proxy : « celui par défaut des Paramètres », « aucun proxy » ou le sien (adresse,
   port, utilisateur et mot de passe facultatifs). Le proxy par défaut se règle dans Paramètres →

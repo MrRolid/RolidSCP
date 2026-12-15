@@ -210,6 +210,8 @@ pub struct ConnectForm {
     pub proxy_consent: Option<(String, String)>,
     /// The SOCKS5 or HTTP proxy of the saved server (ADR 0013).
     pub proxy: super::proxy_ui::ProxyEdit,
+    /// The other ways of the server, after the address above (ADR 0025).
+    pub ways: Vec<super::ways_ui::WayEdit>,
 }
 
 impl ConnectForm {
@@ -249,6 +251,7 @@ impl ConnectForm {
         self.jump = p.jump.clone();
         self.proxy_command = p.proxy_command.clone().unwrap_or_default();
         self.proxy = super::proxy_ui::ProxyEdit::from_choice(&p.proxy);
+        self.ways = p.ways.iter().map(super::ways_ui::WayEdit::from_way).collect();
         self.proxy_consent = None;
         self.error = None;
         self.info = None;
@@ -838,6 +841,18 @@ impl App {
         }
     }
 
+    /// The server manager on the saved server of the active panel, where its
+    /// other ways are edited (menu Settings → Ways to this server, ADR 0025).
+    pub(super) fn open_ways(&mut self) {
+        self.open_connect();
+        if let Dialog::Connect(f) = &mut self.dialog {
+            f.info = Some(match f.selected {
+                Some(_) => tr!("The other ways to this server are under “Other ways”: tried in order after the address above."),
+                None => tr!("Only saved servers have other ways: choose a saved server or save this one first."),
+            });
+        }
+    }
+
     pub(super) fn open_connect(&mut self) {
         let at = self.active_ref();
         let target = self
@@ -865,6 +880,20 @@ impl App {
                 return;
             }
         };
+        // The other ways as the form shows them, saved or not.
+        let ways = match super::ways_ui::to_ways(&f.ways) {
+            Ok(w) => w,
+            Err(e) => {
+                f.error = Some(e);
+                return;
+            }
+        };
+        let own = f.selected.clone().unwrap_or_default();
+        if let Some(e) = super::ways_ui::chain_error(&self.profiles, &own, &ways) {
+            f.error = Some(e);
+            return;
+        }
+        let way_targets = self.profiles.target(&Profile { id: own, host: host.clone(), port, user: user.clone(), key_path: f.key_path_opt(), ways, ..Default::default() }).ways;
         f.busy = true;
         f.error = None;
         let profile = f
@@ -886,8 +915,8 @@ impl App {
                 proxy_command: f.proxy_opt(),
                 // What the form shows, saved or not (checked by route_error).
                 proxy: f.proxy.to_choice().unwrap_or_default(),
-                // The other ways of the saved server (0.9.3).
-                ways: profile.as_ref().map(|p| self.profiles.target(p).ways).unwrap_or_default(),
+                // The other ways (0.9.3).
+                ways: way_targets,
             },
             name: profile
                 .as_ref()
@@ -993,6 +1022,17 @@ impl App {
             }
         };
         let id = f.selected.clone().unwrap_or_else(rolid_config::new_id);
+        let ways = match super::ways_ui::to_ways(&f.ways) {
+            Ok(w) => w,
+            Err(e) => {
+                f.error = Some(e);
+                return;
+            }
+        };
+        if let Some(e) = super::ways_ui::chain_error(&self.profiles, &id, &ways) {
+            f.error = Some(e);
+            return;
+        }
         let old = self.profiles.get(&id).cloned();
         let name = match f.name.trim() {
             "" => format!("{user}@{host}"),
@@ -1016,8 +1056,7 @@ impl App {
             jump: f.jump.clone().filter(|j| self.profiles.route_problem(&id, j).is_none()),
             proxy_command: f.proxy_opt(),
             proxy: f.proxy.to_choice().unwrap_or_default(),
-            // The other ways are edited in the window of ways (0.9.3).
-            ways: old.as_ref().map(|o| o.ways.clone()).unwrap_or_default(),
+            ways,
         };
         let proxy_id = rolid_config::proxy_vault_id(&id);
         let proxy_password = f.proxy.new_password();
@@ -1480,6 +1519,10 @@ impl App {
                             });
                             ui.end_row();
                             super::proxy_ui::rows(ui, &mut f.proxy, Some(tr!("the default of Settings")));
+                            ui.label(tr!("Other ways:"));
+                            let own = f.selected.clone().unwrap_or_default();
+                            super::ways_ui::rows(ui, &mut f.ways, &own, profiles);
+                            ui.end_row();
                             ui.label(tr!("Start folder:"));
                             ui.add(
                                 egui::TextEdit::singleline(&mut f.start_path)

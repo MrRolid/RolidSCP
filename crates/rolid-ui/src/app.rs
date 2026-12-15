@@ -2422,6 +2422,10 @@ impl App {
                 .painter()
                 .rect_filled(pane_rect, 3.0, ui.visuals().panel_fill);
             let at = PaneRef { tab: tab_id, side };
+            let way = self.way_note(at);
+            if let Some(p) = self.pane_mut(at) {
+                p.way = way;
+            }
             if let Some(a) = self.link_bar(&mut pane_ui, at) {
                 link_actions.push(a);
             }

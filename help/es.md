@@ -248,6 +248,17 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   se ejecuta después de que lo confirme; se recuerda exactamente ese texto y, si el archivo lo
   cambia, se le vuelve a preguntar (una reconexión nunca ejecuta por sí sola un comando cambiado).
   Un comando de proxy y **Conectar a través de** se excluyen, como en OpenSSH.
+- **Varias vías a un servidor** (menú Configuración → Vías a este servidor…, o **Otras vías** en el
+  gestor de servidores): a un servidor guardado se puede llegar por más de una vía, por ejemplo por
+  su dirección en la red local y desde fuera a través de un servidor de salto o un proxy. Cada vía
+  tiene su propia dirección y puerto y como mucho uno de: un servidor de salto, un proxy o un comando
+  de proxy; el usuario, la clave y la contraseña son del servidor. Las vías se prueban en orden,
+  primero la dirección de arriba; cada vía salvo la última tiene 3 segundos, y solo una vía que no se
+  puede conectar pasa a la siguiente. La clave del servidor se comprueba en todas las vías con el
+  nombre de la primera: una clave distinta en cualquier vía rechaza la conexión y no se prueba otra
+  vía. La vía en uso se muestra en la barra sobre el panel y en la información de la pestaña; tras
+  un corte la conexión empieza de nuevo por la primera vía. Los hosts de `~/.ssh/config` tienen la
+  única vía que da el archivo.
 - **Proxy** (SOCKS5 o HTTP CONNECT): en el gestor de servidores, un servidor guardado puede ir a
   través de un proxy: «el predeterminado de Configuración», «sin proxy» o uno propio (dirección, puerto y,
   opcionalmente, usuario y contraseña). El proxy predeterminado se configura en Configuración → **Proxy

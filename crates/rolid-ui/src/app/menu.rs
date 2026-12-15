@@ -188,6 +188,9 @@ impl App {
                 if keyed(ui, tr!("Server manager…"), "Ctrl+O") {
                     set(Box::new(|a| a.open_connect()));
                 }
+                if keyed(ui, tr!("Ways to this server…"), "") {
+                    set(Box::new(|a| a.open_ways()));
+                }
                 if keyed(ui, tr!("Hosts from ~/.ssh/config…"), "") {
                     set(Box::new(|a| a.open_ssh_hosts()));
                 }

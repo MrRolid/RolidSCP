@@ -228,6 +228,16 @@ det er markeret), knapperne og dialogerne deres navne.
   præcis den tekst huskes, og når filen ændrer den, bliver du spurgt igen (en genforbindelse kører
   aldrig selv en ændret kommando). En proxykommando og **Forbind via** udelukker hinanden, som i
   OpenSSH.
+- **Flere veje til én server** (menuen Indstillinger → Veje til denne server…, eller **Andre veje**
+  i serverhåndteringen): en gemt server kan nås ad mere end én vej, fx med dens adresse i det lokale
+  netværk og udefra gennem en springserver eller en proxy. Hver vej har sin egen adresse og port og
+  højst én af en springserver, en proxy og en proxykommando; bruger, nøgle og adgangskode hører til
+  serveren. Vejene prøves i rækkefølge, adressen ovenfor først; hver vej undtagen den sidste får 3
+  sekunder, og kun en vej, der ikke kan forbindes, går videre til den næste. Servernøglen kontrolleres
+  under navnet på den første vej på alle veje: en anden nøgle på en hvilken som helst vej afviser
+  forbindelsen, og ingen anden vej prøves. Den brugte vej vises i linjen over panelet og i fanens
+  værktøjstip; efter et udfald starter forbindelsen igen fra den første vej. Værter fra
+  `~/.ssh/config` har den ene vej, filen giver.
 - **Proxy** (SOCKS5 eller HTTP CONNECT): i serverhåndteringen kan en gemt server gå gennem en proxy:
   „standarden fra Indstillinger“, „ingen proxy“ eller sin egen (adresse, port, valgfrit bruger og
   adgangskode). Standardproxyen sættes i Indstillinger → **Standardproxy…**; hurtige forbindelser

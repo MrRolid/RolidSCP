@@ -222,6 +222,16 @@ and whether it is selected), the buttons and dialogs their names.
   confirm it; exactly that text is remembered, and when the file changes it, you are asked again (a
   reconnection never runs a changed command by itself). A proxy command and **Connect through**
   exclude each other, as in OpenSSH.
+- **Several ways to one server** (Settings menu → Ways to this server…, or **Other ways** in the
+  server manager): a saved server can be reached by more than one way, for example by its address in
+  the local network and from outside through a jump host or a proxy. Each way has its own address and
+  port and at most one of a jump host, a proxy and a proxy command; the user, key and password are
+  the server's. The ways are tried in order, the address above first; every way but the last gets 3
+  seconds, and only a way that cannot be connected moves to the next one. The server key is checked
+  under the name of the first way on every way: a different key on any way refuses the connection,
+  and no other way is tried. The way in use is shown in the bar above the panel and in the tab's
+  tooltip; after a drop-out the connection starts again from the first way. Hosts of
+  `~/.ssh/config` have the one way the file gives.
 - **Proxy** (SOCKS5 or HTTP CONNECT): in the server manager a saved server can go through a proxy:
   “the default of Settings”, “no proxy”, or its own (address, port, optional user and password). The
   default proxy is set in Settings → **Default proxy…**; quick connections use it too. The proxy

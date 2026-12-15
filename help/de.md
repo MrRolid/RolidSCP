@@ -251,6 +251,17 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   gemerkt, und ändert ihn die Datei, werden Sie erneut gefragt (eine Wiederverbindung führt einen
   geänderten Befehl nie von selbst aus). Ein Proxy-Befehl und **Verbinden über** schließen sich aus,
   wie in OpenSSH.
+- **Mehrere Wege zu einem Server** (Menü Einstellungen → Wege zu diesem Server…, oder **Weitere
+  Wege** in der Serververwaltung): Ein gespeicherter Server kann auf mehr als einem Weg erreicht
+  werden, etwa über seine Adresse im lokalen Netz und von außen über einen Sprungserver oder einen
+  Proxy. Jeder Weg hat eigene Adresse und eigenen Port und höchstens eines von Sprungserver, Proxy
+  und Proxy-Befehl; Benutzer, Schlüssel und Passwort gehören zum Server. Die Wege werden der Reihe
+  nach versucht, zuerst die Adresse oben; jeder Weg außer dem letzten hat 3 Sekunden, und nur ein Weg,
+  der sich nicht verbinden lässt, führt zum nächsten. Der Serverschlüssel wird auf jedem Weg unter dem
+  Namen des ersten Wegs geprüft: Ein anderer Schlüssel auf irgendeinem Weg lehnt die Verbindung ab,
+  und kein weiterer Weg wird versucht. Der benutzte Weg steht in der Leiste über dem Panel und im
+  Tooltip des Tabs; nach einem Ausfall beginnt die Verbindung wieder beim ersten Weg. Hosts aus
+  `~/.ssh/config` haben den einen Weg, den die Datei angibt.
 - **Proxy** (SOCKS5 oder HTTP CONNECT): In der Serververwaltung kann ein gespeicherter Server über
   einen Proxy gehen: „der Standard aus den Einstellungen“, „kein Proxy“ oder ein eigener (Adresse,
   Port, optional Benutzer und Passwort). Den Standard-Proxy legen Sie unter Einstellungen →
