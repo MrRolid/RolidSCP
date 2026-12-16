@@ -6,6 +6,11 @@
 //! The proxy's user and password come from `PROXY_USER` and `PROXY_PASSWORD`
 //! (only for this test). Prints the server's host name (`hostname` run there)
 //! and the number of entries of the home folder over SFTP.
+//!
+//! `PROBE_DEAD_FIRST_WAY=PORT` (0.9.3, ADR 0025): a saved server with two
+//! ways, the first directly to PORT of the same name without the proxy (a
+//! port nobody listens on), the second as above; the key is checked under
+//! the server's name on both. Prints the way that was taken.
 
 use std::sync::atomic::AtomicBool;
 
@@ -22,7 +27,7 @@ async fn main() {
     let kind = if a[1] == "http" { ProxyKind::HttpConnect } else { ProxyKind::Socks5 };
     let (user, rest) = a[4].split_once('@').expect("USER@HOST");
     let (host, port) = rest.rsplit_once(':').map(|(h, p)| (h, p.parse().expect("port"))).unwrap_or((rest, 22));
-    let p = ConnectParams {
+    let mut p = ConnectParams {
         host: host.into(),
         port,
         user: user.into(),
@@ -40,6 +45,11 @@ async fn main() {
         }),
         ..Default::default()
     };
+    if let Some(dead) = std::env::var("PROBE_DEAD_FIRST_WAY").ok().and_then(|v| v.parse::<u16>().ok()) {
+        p.host_key_alias = Some(rolid_ssh::hostkeys::host_port(&p.host, p.port));
+        let second = p.clone();
+        p = ConnectParams { port: dead, proxy: None, ways: vec![second], ..p };
+    }
     let t = std::time::Instant::now();
     let conn = match SshConnection::connect(&p).await {
         Ok(c) => c,
@@ -60,8 +70,9 @@ async fn main() {
     let home = sftp.home().await.expect("home");
     let n = sftp.list(&home).await.expect("list").len();
     println!(
-        "RESULT: OK in {} ms, server says it is {:?} (exit {:?}), {n} entries in its home over SFTP",
+        "RESULT: OK in {} ms by way {}, server says it is {:?} (exit {:?}), {n} entries in its home over SFTP",
         t.elapsed().as_millis(),
+        conn.way() + 1,
         String::from_utf8_lossy(&name).trim(),
         r.ok().and_then(|x| x.0)
     );

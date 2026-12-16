@@ -125,6 +125,12 @@ else
     check "without the proxy localhost is this computer: no server there" "RESULT: FAILED" "$PROBE" none - 0 "$SERVER" "$TM_KEY" "$SKH"
 fi
 
+# 0.9.3 (ADR 0025): a saved server whose first way (directly, a refused
+# port) fails at once and whose second way goes through the proxy.
+DEAD=$(free_port)
+check "two ways: the first refused, the second through SOCKS5" "RESULT: OK in [0-9]* ms by way 2" env PROBE_DEAD_FIRST_WAY="$DEAD" "$PROBE" socks5 127.0.0.1 "$PD" "$SERVER" "$TM_KEY" "$SKH"
+check "two ways: the first refused, the second through HTTP CONNECT" "RESULT: OK in [0-9]* ms by way 2" env PROBE_DEAD_FIRST_WAY="$DEAD" PROXY_USER=alex PROXY_PASSWORD="$PW" "$PROBE" http 127.0.0.1 "$PL" "$SERVER" "$TM_KEY" "$SKH"
+
 note terminal "the terminal's way (ssh with rolidscp --proxy-relay)"
 export HOME=$W/home XDG_CONFIG_HOME=$W/home/.config XDG_DATA_HOME=$W/home/.local/share XDG_STATE_HOME=$W/home/.local/state XDG_CACHE_HOME=$W/home/.cache
 mkdir -p "$HOME"
