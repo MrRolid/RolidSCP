@@ -22,6 +22,12 @@
 # and a proxy command (ssh -W): what the proxy holds can still reach the
 # server late, unless the program ends the old session there.
 #
+# ways: a saved server with two ways (127.0.0.2 and 127.0.0.3, ADR 0025). The
+# first way drops its packets from the start (the connection takes the second
+# after 3 s); during the upload the second way drops its packets and the first
+# comes back, so the reconnection goes from the first way again. Only the
+# packets of one way are dropped (tc prio with a u32 filter on the loopback).
+#
 # No root needed: everything runs in a private user and network namespace
 # (unshare -rn). In it this script is "root" only for that namespace and
 # sets the line on its loopback with `tc netem`; the SSH server runs in a
@@ -76,8 +82,9 @@ note() { echo "== $(date +%T) $*" >&2; }
 # emulator queue 64 MB, minutes at a low speed, which no real network does).
 ip link set lo mtu 1500 up
 mkdir -p "$BASE/w"
-# The SSH server as the normal user (sshd refuses to run as a mapped root).
-SSHD_SFTP_TRACE=${ROLIDSCP_NET_SFTP_TRACE:-} unshare --map-user="$REAL_UID" --map-group="$REAL_GID" -U bash -c '
+# The SSH server as the normal user (sshd refuses to run as a mapped root),
+# also on the addresses of the ways.
+SSHD_LISTEN_EXTRA="127.0.0.2 127.0.0.3" SSHD_SFTP_TRACE=${ROLIDSCP_NET_SFTP_TRACE:-} unshare --map-user="$REAL_UID" --map-group="$REAL_GID" -U bash -c '
   . "$1/sshd-lib.sh"; start_sshd "$2/ssh"; echo "$ROLIDSCP_BIG_SSH" >"$2/ssh.env.tmp"; mv "$2/ssh.env.tmp" "$2/ssh.env"; wait "$SSHD_PID"' _ "$HERE" "$BASE" &
 SSHD_NS=$!
 for _ in $(seq 100); do [ -e "$BASE/ssh.env" ] && break; sleep 0.1; done
@@ -90,6 +97,17 @@ line() {
   case " $* " in *" rate "*) $TC qdisc replace dev lo root netem limit 300 "$@" ;; *) $TC qdisc replace dev lo root netem "$@" ;; esac
 }
 clear_line() { $TC qdisc del dev lo root 2>/dev/null || true; }
+# The slow line, and every packet to or from the address $1 dropped (that way's
+# cable is out); the rest of the loopback goes on.
+way_down() {
+  clear_line
+  $TC qdisc add dev lo root handle 1: prio bands 3 priomap 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  # shellcheck disable=SC2086
+  $TC qdisc add dev lo parent 1:2 handle 20: netem limit 300 $SLOW
+  $TC qdisc add dev lo parent 1:3 handle 30: netem loss 100%
+  $TC filter add dev lo parent 1: protocol ip prio 1 u32 match ip dst "$1/32" flowid 1:3
+  $TC filter add dev lo parent 1: protocol ip prio 1 u32 match ip src "$1/32" flowid 1:3
+}
 
 # Disturbers: change the line while a transfer runs (stopped by their PID).
 rates() { while :; do for r in 20mbit 2mbit 512kbit 50mbit 1mbit; do line delay 20ms rate "$r"; sleep 5; done; done; }
@@ -107,6 +125,9 @@ long_outages() { sleep 8; while :; do line loss 100%; sleep 30; line $SLOW; slee
 flapping() { while :; do sleep 8; line loss 100%; sleep 30; line $SLOW; done; }
 # Frozen for longer than the keepalive limit: the program must notice, reconnect and resume.
 frozen() { sleep 8; line loss 100%; sleep 75; line $SLOW; sleep 100000; }
+# The first way is down from the start; after 8 s of the upload by the second
+# way, the second goes down and the first comes back (for good).
+ways_switch() { way_down 127.0.0.2; sleep 8; way_down 127.0.0.3; sleep 100000; }
 everything() {
   while :; do
     line delay 80ms 30ms loss 1% rate 8mbit; sleep 8
@@ -129,6 +150,7 @@ SCENARIOS=(
   "frozen|delay 30ms 10ms rate 4mbit|frozen"
   "frozen_socks|delay 30ms 10ms rate 4mbit|frozen"
   "frozen_cmd|delay 30ms 10ms rate 4mbit|frozen"
+  "ways|delay 30ms 10ms rate 4mbit|ways_switch"
   "everything|delay 80ms 30ms loss 1% rate 8mbit|everything"
 )
 # Run only when named with -s.
@@ -160,8 +182,9 @@ IFS='|' read -r SPORT SUSER SKEY SKH <<<"$ROLIDSCP_BIG_SSH"
 SSH_ARGS="-F /dev/null -i $SKEY -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$SKH -o GlobalKnownHostsFile=/dev/null -p $SPORT"
 PROXY_PID=
 start_way() {
-  unset ROLIDSCP_NET_PROXY ROLIDSCP_NET_PROXY_COMMAND
+  unset ROLIDSCP_NET_PROXY ROLIDSCP_NET_PROXY_COMMAND ROLIDSCP_NET_WAYS
   case $1 in
+    ways) export ROLIDSCP_NET_WAYS="127.0.0.2 127.0.0.3" ;;
     frozen_socks)
       local sp
       sp=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
@@ -182,7 +205,7 @@ start_way() {
 stop_way() {
   if [ -n "$PROXY_PID" ]; then kill "$PROXY_PID" 2>/dev/null || true; wait "$PROXY_PID" 2>/dev/null || true; fi
   PROXY_PID=
-  unset ROLIDSCP_NET_PROXY ROLIDSCP_NET_PROXY_COMMAND
+  unset ROLIDSCP_NET_PROXY ROLIDSCP_NET_PROXY_COMMAND ROLIDSCP_NET_WAYS
 }
 TRACE=$BASE/ssh/sftp-trace.log
 
@@ -208,6 +231,15 @@ for s in "${ALL[@]}"; do
   set -e
   [ -n "$DPID" ] && { kill "$DPID" 2>/dev/null || true; wait "$DPID" 2>/dev/null || true; }
   stop_way
+  if [ "$name" = ways ]; then
+    # By the second way first, by the first way after the reconnection.
+    cw=$(awk -F'\t' '$2 == "net.ways.connect_way" {print $3 + 0}' "$BASE/$name.log")
+    lw=$(awk -F'\t' '$2 == "net.ways.last_way" {print $3 + 0}' "$BASE/$name.log")
+    if [ "$cw" != 2 ] || [ "$lw" != 1 ]; then
+      echo "ways: connected by way ${cw:-?}, the last way ${lw:-?} (expected 2, then 1)" | tee -a "$BASE/$name.log" >&2
+      rc=1
+    fi
+  fi
   # The scenario's log is kept when it failed (the base folder is deleted).
   [ "$rc" = 0 ] || cp "$BASE/$name.log" "${OUT%.tsv}-$name.log" 2>/dev/null || true
   if [ -n "${ROLIDSCP_NET_SFTP_TRACE:-}" ]; then

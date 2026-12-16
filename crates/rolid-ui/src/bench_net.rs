@@ -19,6 +19,9 @@
 //!   that SOCKS5 proxy (0.9.3)
 //! - `ROLIDSCP_NET_PROXY_COMMAND`: a proxy command (`%h`, `%p`, `%r` filled
 //!   in) the connections go through (0.9.3)
+//! - `ROLIDSCP_NET_WAYS`: the addresses of the server's ways, separated by
+//!   spaces (a saved server with several ways, ADR 0025; 0.9.3); the key is
+//!   checked under the name of 127.0.0.1 on every way
 //!
 //! Prints `BENCH net.<tag>.<value>` lines; a wrong checksum or a transfer
 //! that does not finish fails the test.
@@ -109,7 +112,10 @@ fn supervise(link: Arc<Link>, params: ConnectParams, stop: Arc<AtomicBool>) -> t
                     let p = p.clone();
                     async move {
                         match SshConnection::connect(&p).await {
-                            Ok(c) => Attempt::Connected(c),
+                            Ok(c) => {
+                                eprintln!("connected again by way {} ({})", c.way() + 1, c.key);
+                                Attempt::Connected(c)
+                            }
                             Err(e) => Attempt::Retry(e.text()),
                         }
                     }
@@ -195,6 +201,15 @@ fn bench_net() {
         params.proxy_command = Some(rolid_ssh::ProxyCommand { command, approved: true });
         report(&format!("net.{tag}.through_proxy_command"), 1.0, "bool");
     }
+    if let Some(ways) = std::env::var("ROLIDSCP_NET_WAYS").ok().filter(|v| !v.trim().is_empty()) {
+        let alias = rolid_ssh::hostkeys::host_port("127.0.0.1", params.port);
+        let mut hosts = ways.split_whitespace();
+        params.host = hosts.next().unwrap().into();
+        params.host_key_alias = Some(alias.clone());
+        let base = params.clone();
+        params.ways = hosts.map(|h| ConnectParams { host: h.into(), ..base.clone() }).collect();
+        report(&format!("net.{tag}.ways"), (params.ways.len() + 1) as f64, "ways");
+    }
     let rt = crate::bench::rt();
     rt.block_on(async {
         let t = Instant::now();
@@ -210,6 +225,9 @@ fn bench_net() {
             }
         };
         report(&format!("net.{tag}.connect_ms"), ms(t.elapsed()), "ms");
+        if !params.ways.is_empty() {
+            report(&format!("net.{tag}.connect_way"), (conn.way() + 1) as f64, "way");
+        }
         let link = Link::new(conn);
         let stop = Arc::new(AtomicBool::new(false));
         let sup = supervise(link.clone(), params.clone(), stop.clone());
@@ -240,6 +258,9 @@ fn bench_net() {
             }
         }
         report(&format!("net.{tag}.reconnections"), (link.generation() - gen0) as f64, "times");
+        if !params.ways.is_empty() {
+            report(&format!("net.{tag}.last_way"), link.way().map_or(0.0, |w| (w + 1) as f64), "way");
+        }
         // ADR 0024: was the old server session ended at the last reconnection,
         // and how many reconnections could not end it through a proxy.
         let ended = matches!(link.last_session_end(), Some(rolid_ssh::SessionEnd::Ended { .. }));

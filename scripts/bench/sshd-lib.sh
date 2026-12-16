@@ -7,6 +7,9 @@
 # operation in DIR/sftp-trace.log with the time and the PID of its session
 # (what an old session still did after the client connected again).
 #
+# SSHD_LISTEN_EXTRA="127.0.0.2 127.0.0.3": more addresses to listen on, with
+# the same port (the ways of badnet.sh; 0.9.3).
+#
 # The caller stops it with `kill "$SSHD_PID"` (the PID it was started with).
 start_sshd() {
   S=$1
@@ -28,6 +31,7 @@ SH
   cat >"$S/sshd_config" <<CFG
 Port $PORT
 ListenAddress 127.0.0.1
+$(for a in ${SSHD_LISTEN_EXTRA:-}; do echo "ListenAddress $a"; done)
 HostKey $S/host
 AuthorizedKeysFile $S/authorized_keys
 PasswordAuthentication no

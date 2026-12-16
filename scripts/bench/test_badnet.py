@@ -96,6 +96,29 @@ class Badnet(unittest.TestCase):
         self.assertIn("stale.py", self.text)
         self.assertIn("stale_requests", self.text)
 
+    def test_two_ways_switch_by_dropping_the_packets_of_one_way(self):
+        """0.9.3 (ADR 0025): the connection takes the second way while the first
+        drops its packets, and the reconnection after the second goes down
+        starts from the first way again."""
+        self.assertEqual(self.scenarios().get("ways"), "ways_switch")
+        body = re.search(r"^ways_switch\(\) \{(.*?)\}$", self.text, re.M).group(1)
+        self.assertLess(body.index("way_down 127.0.0.2"), body.index("way_down 127.0.0.3"))
+        down = re.search(r"^way_down\(\) \{(.*?)^\}", self.text, re.S | re.M).group(1)
+        self.assertRegex(down, r"u32 match ip dst \"\$1/32\"")
+        self.assertRegex(down, r"u32 match ip src \"\$1/32\"")
+        self.assertIn("loss 100%", down)
+        self.assertIn('ROLIDSCP_NET_WAYS="127.0.0.2 127.0.0.3"', self.text)
+        self.assertIn('SSHD_LISTEN_EXTRA="127.0.0.2 127.0.0.3"', self.text)
+        with open(os.path.join(HERE, "sshd-lib.sh")) as f:
+            self.assertIn("SSHD_LISTEN_EXTRA", f.read())
+        with open(BENCH_NET) as f:
+            bench = f.read()
+        for word in ("ROLIDSCP_NET_WAYS", "connect_way", "last_way", "host_key_alias"):
+            self.assertIn(word, bench)
+        # The scenario fails unless it went by the second way, then the first.
+        self.assertRegex(self.text, r"net\.ways\.connect_way")
+        self.assertRegex(self.text, r"net\.ways\.last_way")
+
 
 if __name__ == "__main__":
     unittest.main()
