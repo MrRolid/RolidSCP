@@ -264,6 +264,9 @@ fn bench_net() {
         // ADR 0024: was the old server session ended at the last reconnection,
         // and how many reconnections could not end it through a proxy.
         let ended = matches!(link.last_session_end(), Some(rolid_ssh::SessionEnd::Ended { .. }));
+        if let Some(rolid_ssh::SessionEnd::Unsure(why)) = link.last_session_end() {
+            eprintln!("old session not ended: {why}");
+        }
         report(&format!("net.{tag}.old_session_ended"), if ended { 1.0 } else { 0.0 }, "bool");
         report(&format!("net.{tag}.unsafe_resumes"), link.unsafe_resumes() as f64, "times");
         stop.store(true, Ordering::Relaxed);
