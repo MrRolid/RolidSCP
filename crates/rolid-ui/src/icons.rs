@@ -89,6 +89,7 @@ pub const HOUSE_SIMPLE: &str = "\u{E2C6}";
 pub const FOLDER_SIMPLE: &str = "\u{E25A}";
 pub const STAR: &str = "\u{E46A}";
 pub const CARET_DOWN: &str = "\u{E136}";
+pub const CARET_UP: &str = "\u{E13C}";
 pub const HARD_DRIVES: &str = "\u{E2A0}";
 pub const HEARTBEAT: &str = "\u{E2AC}";
 pub const HISTORY: &str = "\u{E1A0}";

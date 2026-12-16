@@ -7,6 +7,7 @@ use eframe::egui;
 use rolid_config::{Profiles, ProxyChoice, ProxyConfig, ProxyKind, RouteProblem, Way};
 
 use crate::dialog;
+use crate::icons;
 
 /// How a way goes.
 #[derive(Clone, Debug, PartialEq, Default)]
@@ -148,9 +149,10 @@ pub fn rows(ui: &mut egui::Ui, list: &mut Vec<WayEdit>, own: &str, profiles: &Pr
         let count = list.len();
         for (i, w) in list.iter_mut().enumerate() {
             ui.push_id(("way", i), |ui| {
+                // First line: the number, the address, the port and how the way goes.
                 ui.horizontal(|ui| {
-                    ui.label(format!("{}.", i + 2));
-                    ui.add(egui::TextEdit::singleline(&mut w.host).hint_text(tr!("address")).desired_width(140.0));
+                    ui.add_sized([18.0, 18.0], egui::Label::new(format!("{}.", i + 2)));
+                    ui.add(egui::TextEdit::singleline(&mut w.host).hint_text(tr!("address")).desired_width(150.0));
                     ui.label(":");
                     ui.add(egui::TextEdit::singleline(&mut w.port).desired_width(40.0));
                     let names = [
@@ -162,7 +164,7 @@ pub fn rows(ui: &mut egui::Ui, list: &mut Vec<WayEdit>, own: &str, profiles: &Pr
                     ];
                     let kind = |r: &Route| std::mem::discriminant(r);
                     let current = names.iter().find(|(r, _)| kind(r) == kind(&w.route)).map(|(_, n)| n.clone()).unwrap_or_default();
-                    egui::ComboBox::from_id_salt("way-route").width(150.0).selected_text(current).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt("way-route").width(170.0).selected_text(current).show_ui(ui, |ui| {
                         for (r, name) in &names {
                             if ui.selectable_label(kind(r) == kind(&w.route), name).clicked() && kind(r) != kind(&w.route) {
                                 w.route = r.clone();
@@ -170,6 +172,25 @@ pub fn rows(ui: &mut egui::Ui, list: &mut Vec<WayEdit>, own: &str, profiles: &Pr
                             }
                         }
                     });
+                    let color = ui.visuals().text_color();
+                    let small = |g: &str| egui::Button::new(icons::icon(g, color, 14.0)).min_size(egui::vec2(24.0, 20.0));
+                    if ui.add_enabled(i > 0, small(icons::CARET_UP)).on_hover_text(tr!("Try this way earlier")).clicked() {
+                        up = Some(i);
+                    }
+                    if ui.add_enabled(i + 1 < count, small(icons::CARET_DOWN)).on_hover_text(tr!("Try this way later")).clicked() {
+                        down = Some(i);
+                    }
+                    if ui.add(small(icons::X)).on_hover_text(tr!("Delete this way")).clicked() {
+                        delete = Some(i);
+                    }
+                });
+                // Second line: what the route needs.
+                let needs_line = matches!(w.route, Route::Jump(_) | Route::Command(_) | Route::Proxy(_)) || w.two_routes;
+                if !needs_line {
+                    return;
+                }
+                ui.horizontal(|ui| {
+                    ui.add_space(26.0);
                     match &mut w.route {
                         Route::Jump(j) => {
                             let label = |p: &rolid_config::Profile| format!("{}  ({}@{}:{})", p.name, p.user, p.host, p.port);
@@ -177,7 +198,7 @@ pub fn rows(ui: &mut egui::Ui, list: &mut Vec<WayEdit>, own: &str, profiles: &Pr
                                 None => tr!("choose…"),
                                 Some(id) => profiles.get(id).map(label).unwrap_or_else(|| tr!("(deleted server)")),
                             };
-                            egui::ComboBox::from_id_salt("way-jump").width(200.0).selected_text(shown).show_ui(ui, |ui| {
+                            egui::ComboBox::from_id_salt("way-jump").width(300.0).selected_text(shown).show_ui(ui, |ui| {
                                 for p in profiles.list.iter().filter(|p| p.id != own) {
                                     let ok = profiles.route_problem(own, &p.id).is_none();
                                     let r = ui.add_enabled(ok, egui::Button::selectable(j.as_deref() == Some(p.id.as_str()), label(p)));
@@ -188,7 +209,7 @@ pub fn rows(ui: &mut egui::Ui, list: &mut Vec<WayEdit>, own: &str, profiles: &Pr
                             });
                         }
                         Route::Command(c) => {
-                            ui.add(egui::TextEdit::singleline(c).hint_text(tr!("e.g. nc -X connect -x proxy:3128 %h %p")).desired_width(200.0));
+                            ui.add(egui::TextEdit::singleline(c).hint_text(tr!("e.g. nc -X connect -x proxy:3128 %h %p")).desired_width(300.0));
                         }
                         Route::Proxy(c) => {
                             egui::ComboBox::from_id_salt("way-proxy-kind")
@@ -201,7 +222,8 @@ pub fn rows(ui: &mut egui::Ui, list: &mut Vec<WayEdit>, own: &str, profiles: &Pr
                                     ui.selectable_value(&mut c.kind, ProxyKind::Socks5, "SOCKS5");
                                     ui.selectable_value(&mut c.kind, ProxyKind::Http, "HTTP");
                                 });
-                            ui.add(egui::TextEdit::singleline(&mut c.host).hint_text(tr!("proxy address")).desired_width(110.0));
+                            ui.add(egui::TextEdit::singleline(&mut c.host).hint_text(tr!("proxy address")).desired_width(150.0));
+                            ui.label(":");
                             let mut port = if c.port == 0 { String::new() } else { c.port.to_string() };
                             if ui.add(egui::TextEdit::singleline(&mut port).desired_width(40.0)).changed() {
                                 c.port = port.trim().parse().unwrap_or(0);
@@ -210,18 +232,10 @@ pub fn rows(ui: &mut egui::Ui, list: &mut Vec<WayEdit>, own: &str, profiles: &Pr
                         Route::Default | Route::NoProxy => {}
                     }
                     if w.two_routes {
-                        ui.colored_label(ui.visuals().warn_fg_color, "⚠").on_hover_text(tr!("This way has more than one of a jump host, a proxy and a proxy command: choose one."));
-                    }
-                    if ui.add_enabled(i > 0, egui::Button::new("⬆").small()).on_hover_text(tr!("Try this way earlier")).clicked() {
-                        up = Some(i);
-                    }
-                    if ui.add_enabled(i + 1 < count, egui::Button::new("⬇").small()).on_hover_text(tr!("Try this way later")).clicked() {
-                        down = Some(i);
-                    }
-                    if ui.add(egui::Button::new("✕").small()).on_hover_text(tr!("Delete this way")).clicked() {
-                        delete = Some(i);
+                        dialog::warn(ui, tr!("This way has more than one of a jump host, a proxy and a proxy command: choose one."), false);
                     }
                 });
+                ui.add_space(2.0);
             });
         }
         if let Some(i) = up {

@@ -4653,12 +4653,12 @@ msgstr "Fyll inn server og bruker"
 
 #: crates/rolid-ui/src/app/session.rs:342
 #: crates/rolid-ui/src/app/session.rs:349
-#: crates/rolid-ui/src/app/ways_ui.rs:157
+#: crates/rolid-ui/src/app/ways_ui.rs:159
 msgid "directly"
 msgstr "direkte"
 
 #: crates/rolid-ui/src/app/session.rs:345
-#: crates/rolid-ui/src/app/ways_ui.rs:178
+#: crates/rolid-ui/src/app/ways_ui.rs:199
 msgid "(deleted server)"
 msgstr "(slettet server)"
 
@@ -6293,111 +6293,111 @@ msgstr "Gå"
 msgid "Enter a line number, a percentage or an offset."
 msgstr "Skriv et linjenummer, en prosent eller en posisjon."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:68
+#: crates/rolid-ui/src/app/ways_ui.rs:69
 msgid "Way {n} has more than one of a jump host, a proxy and a proxy command: choose one."
 msgstr "Vei {n} har mer enn én av en hoppserver, en proxy og en proxykommando: velg én."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:72
+#: crates/rolid-ui/src/app/ways_ui.rs:73
 msgid "Way {n}: enter the address."
 msgstr "Vei {n}: skriv inn adressen."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:76
+#: crates/rolid-ui/src/app/ways_ui.rs:77
 msgid "Way {n}: the port must be a number from 1 to 65535."
 msgstr "Vei {n}: porten må være et tall fra 1 til 65535."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:83
+#: crates/rolid-ui/src/app/ways_ui.rs:84
 msgid "Way {n}: choose the jump host."
 msgstr "Vei {n}: velg hoppserveren."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:84
+#: crates/rolid-ui/src/app/ways_ui.rs:85
 msgid "Way {n}: enter the proxy command."
 msgstr "Vei {n}: skriv inn proxykommandoen."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:87
+#: crates/rolid-ui/src/app/ways_ui.rs:88
 msgid "Way {n}: enter the address and port of the proxy."
 msgstr "Vei {n}: skriv inn adressen og porten til proxyen."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:104
+#: crates/rolid-ui/src/app/ways_ui.rs:105
 msgid "A jump host of the ways is no longer among the saved servers: choose another."
 msgstr "En hoppserver for veiene er ikke lenger blant de lagrede serverne: velg en annen."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:105
+#: crates/rolid-ui/src/app/ways_ui.rs:106
 msgid "A way goes through this server itself (through the ways of its jump hosts): choose another jump host."
 msgstr "En vei går gjennom denne serveren selv (gjennom veiene til hoppserverne): velg en annen hoppserver."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:106
+#: crates/rolid-ui/src/app/ways_ui.rs:107
 msgid "A way goes through too many jump hosts one after another (at most {n})."
 msgstr "En vei går gjennom for mange hoppservere etter hverandre (høyst {n})."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:119
+#: crates/rolid-ui/src/app/ways_ui.rs:120
 msgid "{address} through {jump}"
 msgstr "{address} via {jump}"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:121
+#: crates/rolid-ui/src/app/ways_ui.rs:122
 msgid "{address} through a proxy command"
 msgstr "{address} via en proxykommando"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:123
+#: crates/rolid-ui/src/app/ways_ui.rs:124
 msgid "{address} through the proxy {proxy}"
 msgstr "{address} via proxyen {proxy}"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:127
+#: crates/rolid-ui/src/app/ways_ui.rs:128
 msgid "way {n}/{count}: {route}"
 msgstr "vei {n}/{count}: {route}"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:153
+#: crates/rolid-ui/src/app/ways_ui.rs:155
 msgid "address"
 msgstr "adresse"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:158
+#: crates/rolid-ui/src/app/ways_ui.rs:160
 msgid "directly, no proxy"
 msgstr "direkte, uten proxy"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:159
+#: crates/rolid-ui/src/app/ways_ui.rs:161
 msgid "through a jump host"
 msgstr "via en hoppserver"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:160
+#: crates/rolid-ui/src/app/ways_ui.rs:162
 msgid "through a proxy"
 msgstr "via en proxy"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:161
+#: crates/rolid-ui/src/app/ways_ui.rs:163
 msgid "through a proxy command"
 msgstr "via en proxykommando"
 
 #: crates/rolid-ui/src/app/ways_ui.rs:177
-msgid "choose…"
-msgstr "velg…"
-
-#: crates/rolid-ui/src/app/ways_ui.rs:191
-msgid "e.g. nc -X connect -x proxy:3128 %h %p"
-msgstr "f.eks. nc -X connect -x proxy:3128 %h %p"
-
-#: crates/rolid-ui/src/app/ways_ui.rs:204
-msgid "proxy address"
-msgstr "proxyadresse"
-
-#: crates/rolid-ui/src/app/ways_ui.rs:213
-msgid "This way has more than one of a jump host, a proxy and a proxy command: choose one."
-msgstr "Denne veien har mer enn én av en hoppserver, en proxy og en proxykommando: velg én."
-
-#: crates/rolid-ui/src/app/ways_ui.rs:215
 msgid "Try this way earlier"
 msgstr "Prøv denne veien tidligere"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:218
+#: crates/rolid-ui/src/app/ways_ui.rs:180
 msgid "Try this way later"
 msgstr "Prøv denne veien senere"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:221
+#: crates/rolid-ui/src/app/ways_ui.rs:183
 msgid "Delete this way"
 msgstr "Slett denne veien"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:237
+#: crates/rolid-ui/src/app/ways_ui.rs:198
+msgid "choose…"
+msgstr "velg…"
+
+#: crates/rolid-ui/src/app/ways_ui.rs:212
+msgid "e.g. nc -X connect -x proxy:3128 %h %p"
+msgstr "f.eks. nc -X connect -x proxy:3128 %h %p"
+
+#: crates/rolid-ui/src/app/ways_ui.rs:225
+msgid "proxy address"
+msgstr "proxyadresse"
+
+#: crates/rolid-ui/src/app/ways_ui.rs:235
+msgid "This way has more than one of a jump host, a proxy and a proxy command: choose one."
+msgstr "Denne veien har mer enn én av en hoppserver, en proxy og en proxykommando: velg én."
+
+#: crates/rolid-ui/src/app/ways_ui.rs:251
 msgid "Add a way"
 msgstr "Legg til en vei"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:242
+#: crates/rolid-ui/src/app/ways_ui.rs:256
 msgid "Other ways to the same server, for example its address in the local network first and a way through a jump host or a proxy from outside. The ways are tried in order: the address above first, then these; every way but the last gets 3 seconds, and only a way that cannot be connected moves to the next one. The user, key and password are the same on every way, and the server key is checked under the name of the first way on all of them: a different key on any way refuses the connection."
 msgstr "Andre veier til samme server, for eksempel først adressen i det lokale nettverket og utenfra en vei gjennom en hoppserver eller en proxy. Veiene prøves i rekkefølge: adressen over først, så disse; hver vei unntatt den siste får 3 sekunder, og bare en vei som ikke kan kobles til, går videre til den neste. Bruker, nøkkel og passord er de samme på alle veier, og servernøkkelen kontrolleres på alle under navnet på den første veien: en annen nøkkel på hvilken som helst vei avviser tilkoblingen."
 

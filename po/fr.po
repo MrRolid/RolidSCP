@@ -4653,12 +4653,12 @@ msgstr "Renseignez le serveur et l'utilisateur"
 
 #: crates/rolid-ui/src/app/session.rs:342
 #: crates/rolid-ui/src/app/session.rs:349
-#: crates/rolid-ui/src/app/ways_ui.rs:157
+#: crates/rolid-ui/src/app/ways_ui.rs:159
 msgid "directly"
 msgstr "directement"
 
 #: crates/rolid-ui/src/app/session.rs:345
-#: crates/rolid-ui/src/app/ways_ui.rs:178
+#: crates/rolid-ui/src/app/ways_ui.rs:199
 msgid "(deleted server)"
 msgstr "(serveur supprimé)"
 
@@ -6293,111 +6293,111 @@ msgstr "Aller"
 msgid "Enter a line number, a percentage or an offset."
 msgstr "Saisissez un numéro de ligne, un pourcentage ou une position."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:68
+#: crates/rolid-ui/src/app/ways_ui.rs:69
 msgid "Way {n} has more than one of a jump host, a proxy and a proxy command: choose one."
 msgstr "Le chemin {n} a plus d’un parmi un serveur de rebond, un proxy et une commande de proxy : choisissez-en un."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:72
+#: crates/rolid-ui/src/app/ways_ui.rs:73
 msgid "Way {n}: enter the address."
 msgstr "Chemin {n} : saisissez l’adresse."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:76
+#: crates/rolid-ui/src/app/ways_ui.rs:77
 msgid "Way {n}: the port must be a number from 1 to 65535."
 msgstr "Chemin {n} : le port doit être un nombre de 1 à 65535."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:83
+#: crates/rolid-ui/src/app/ways_ui.rs:84
 msgid "Way {n}: choose the jump host."
 msgstr "Chemin {n} : choisissez le serveur de rebond."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:84
+#: crates/rolid-ui/src/app/ways_ui.rs:85
 msgid "Way {n}: enter the proxy command."
 msgstr "Chemin {n} : saisissez la commande de proxy."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:87
+#: crates/rolid-ui/src/app/ways_ui.rs:88
 msgid "Way {n}: enter the address and port of the proxy."
 msgstr "Chemin {n} : saisissez l’adresse et le port du proxy."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:104
+#: crates/rolid-ui/src/app/ways_ui.rs:105
 msgid "A jump host of the ways is no longer among the saved servers: choose another."
 msgstr "Un serveur de rebond des chemins n’est plus parmi les serveurs enregistrés : choisissez-en un autre."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:105
+#: crates/rolid-ui/src/app/ways_ui.rs:106
 msgid "A way goes through this server itself (through the ways of its jump hosts): choose another jump host."
 msgstr "Un chemin passe par ce serveur lui-même (par les chemins de ses serveurs de rebond) : choisissez un autre serveur de rebond."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:106
+#: crates/rolid-ui/src/app/ways_ui.rs:107
 msgid "A way goes through too many jump hosts one after another (at most {n})."
 msgstr "Un chemin passe par trop de serveurs de rebond à la suite (au plus {n})."
 
-#: crates/rolid-ui/src/app/ways_ui.rs:119
+#: crates/rolid-ui/src/app/ways_ui.rs:120
 msgid "{address} through {jump}"
 msgstr "{address} via {jump}"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:121
+#: crates/rolid-ui/src/app/ways_ui.rs:122
 msgid "{address} through a proxy command"
 msgstr "{address} via une commande de proxy"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:123
+#: crates/rolid-ui/src/app/ways_ui.rs:124
 msgid "{address} through the proxy {proxy}"
 msgstr "{address} via le proxy {proxy}"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:127
+#: crates/rolid-ui/src/app/ways_ui.rs:128
 msgid "way {n}/{count}: {route}"
 msgstr "chemin {n}/{count} : {route}"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:153
+#: crates/rolid-ui/src/app/ways_ui.rs:155
 msgid "address"
 msgstr "adresse"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:158
+#: crates/rolid-ui/src/app/ways_ui.rs:160
 msgid "directly, no proxy"
 msgstr "directement, sans proxy"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:159
+#: crates/rolid-ui/src/app/ways_ui.rs:161
 msgid "through a jump host"
 msgstr "via un serveur de rebond"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:160
+#: crates/rolid-ui/src/app/ways_ui.rs:162
 msgid "through a proxy"
 msgstr "via un proxy"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:161
+#: crates/rolid-ui/src/app/ways_ui.rs:163
 msgid "through a proxy command"
 msgstr "via une commande de proxy"
 
 #: crates/rolid-ui/src/app/ways_ui.rs:177
-msgid "choose…"
-msgstr "choisir…"
-
-#: crates/rolid-ui/src/app/ways_ui.rs:191
-msgid "e.g. nc -X connect -x proxy:3128 %h %p"
-msgstr "p. ex. nc -X connect -x proxy:3128 %h %p"
-
-#: crates/rolid-ui/src/app/ways_ui.rs:204
-msgid "proxy address"
-msgstr "adresse du proxy"
-
-#: crates/rolid-ui/src/app/ways_ui.rs:213
-msgid "This way has more than one of a jump host, a proxy and a proxy command: choose one."
-msgstr "Ce chemin a plus d’un parmi un serveur de rebond, un proxy et une commande de proxy : choisissez-en un."
-
-#: crates/rolid-ui/src/app/ways_ui.rs:215
 msgid "Try this way earlier"
 msgstr "Essayer ce chemin plus tôt"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:218
+#: crates/rolid-ui/src/app/ways_ui.rs:180
 msgid "Try this way later"
 msgstr "Essayer ce chemin plus tard"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:221
+#: crates/rolid-ui/src/app/ways_ui.rs:183
 msgid "Delete this way"
 msgstr "Supprimer ce chemin"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:237
+#: crates/rolid-ui/src/app/ways_ui.rs:198
+msgid "choose…"
+msgstr "choisir…"
+
+#: crates/rolid-ui/src/app/ways_ui.rs:212
+msgid "e.g. nc -X connect -x proxy:3128 %h %p"
+msgstr "p. ex. nc -X connect -x proxy:3128 %h %p"
+
+#: crates/rolid-ui/src/app/ways_ui.rs:225
+msgid "proxy address"
+msgstr "adresse du proxy"
+
+#: crates/rolid-ui/src/app/ways_ui.rs:235
+msgid "This way has more than one of a jump host, a proxy and a proxy command: choose one."
+msgstr "Ce chemin a plus d’un parmi un serveur de rebond, un proxy et une commande de proxy : choisissez-en un."
+
+#: crates/rolid-ui/src/app/ways_ui.rs:251
 msgid "Add a way"
 msgstr "Ajouter un chemin"
 
-#: crates/rolid-ui/src/app/ways_ui.rs:242
+#: crates/rolid-ui/src/app/ways_ui.rs:256
 msgid "Other ways to the same server, for example its address in the local network first and a way through a jump host or a proxy from outside. The ways are tried in order: the address above first, then these; every way but the last gets 3 seconds, and only a way that cannot be connected moves to the next one. The user, key and password are the same on every way, and the server key is checked under the name of the first way on all of them: a different key on any way refuses the connection."
 msgstr "D’autres chemins vers le même serveur, par exemple d’abord son adresse sur le réseau local et de l’extérieur un chemin via un serveur de rebond ou un proxy. Les chemins sont essayés dans l’ordre : l’adresse ci-dessus d’abord, puis ceux-ci ; chaque chemin sauf le dernier a 3 secondes, et seul un chemin qui ne peut pas être connecté passe au suivant. L’utilisateur, la clé et le mot de passe sont les mêmes sur tous les chemins, et la clé du serveur est vérifiée sur tous sous le nom du premier chemin : une autre clé sur n’importe quel chemin refuse la connexion."
 
