@@ -128,7 +128,6 @@ pub struct SshTarget {
     pub proxy_relay: Option<String>,
     /// The name the server key is checked under: the first way of a saved
     /// server with several ways (ADR 0025), whichever way ssh goes.
-    #[allow(dead_code)] // tests first (0.9.3)
     pub host_key_alias: Option<String>,
 }
 
@@ -252,6 +251,9 @@ pub fn ssh_command(t: &SshTarget, known_hosts: &[PathBuf], askpass: Option<(&Pat
     c.extend(["-o".into(), "StrictHostKeyChecking=yes".into()]);
     c.extend(["-o".into(), known_hosts_option(known_hosts)]);
     c.extend(["-o".into(), global_known_hosts_option(global)]);
+    if let Some(a) = t.host_key_alias.as_ref().filter(|_| t.alias.is_none()) {
+        c.extend(["-o".into(), format!("HostKeyAlias={a}")]);
+    }
     if let Some(k) = t.key.as_ref().filter(|_| t.alias.is_none()) {
         c.extend(["-i".into(), k.clone()]);
     }
@@ -784,7 +786,6 @@ mod tests {
 
     /// Another way of a saved server (ADR 0025): ssh goes to that way's
     /// address and checks the key under the name of the first way.
-    #[ignore = "tests first (0.9.3): the terminal by ways"]
     #[test]
     fn another_way_is_checked_under_the_servers_name() {
         if find_program("ssh").is_none() {

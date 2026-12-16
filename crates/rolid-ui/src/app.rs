@@ -128,6 +128,12 @@ fn find_pane(sides: &[Side; 2], at: PaneRef) -> Option<&Pane> {
 }
 
 enum Msg {
+    /// The way the terminal of a server with several ways goes (ADR 0025).
+    TermWay {
+        remote: Box<crate::pane::RemoteInfo>,
+        path: String,
+        way: usize,
+    },
     /// A watched local folder changed.
     DirChanged(String),
     /// A listing made in the background (see `refresh`).
@@ -1095,6 +1101,7 @@ impl App {
                 }
             }
             Msg::Connected { at, meta, result } => self.on_connected(at, meta, *result),
+            Msg::TermWay { remote, path, way } => self.terminal_by_way(*remote, path, way),
             Msg::AuthPrompt(f) => self.auth_prompts.push(*f),
             Msg::Vault(m) => self.on_vault_msg(*m),
             Msg::Edit(m) => self.on_edit_msg(*m),

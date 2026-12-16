@@ -262,6 +262,9 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   und kein weiterer Weg wird versucht. Der benutzte Weg steht in der Leiste über dem Panel und im
   Tooltip des Tabs; nach einem Ausfall beginnt die Verbindung wieder beim ersten Weg. Hosts aus
   `~/.ssh/config` haben den einen Weg, den die Datei angibt.
+- Das Terminal (Ctrl+P) eines Servers mit mehreren Wegen nimmt den Weg der Verbindung des Panels;
+  ohne Verbindung nimmt es den ersten Weg, der auf eine kurze Prüfung antwortet (3 Sekunden für jeden
+  außer dem letzten), und ssh prüft den Schlüssel ebenfalls unter dem Namen des ersten Wegs.
 - **Proxy** (SOCKS5 oder HTTP CONNECT): In der Serververwaltung kann ein gespeicherter Server über
   einen Proxy gehen: „der Standard aus den Einstellungen“, „kein Proxy“ oder ein eigener (Adresse,
   Port, optional Benutzer und Passwort). Den Standard-Proxy legen Sie unter Einstellungen →

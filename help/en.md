@@ -232,6 +232,9 @@ and whether it is selected), the buttons and dialogs their names.
   and no other way is tried. The way in use is shown in the bar above the panel and in the tab's
   tooltip; after a drop-out the connection starts again from the first way. Hosts of
   `~/.ssh/config` have the one way the file gives.
+- The terminal (Ctrl+P) of a server with several ways goes the way the panel's connection goes;
+  without a connection it takes the first way that answers a short check (3 seconds for each but the
+  last), and ssh checks the key under the name of the first way as well.
 - **Proxy** (SOCKS5 or HTTP CONNECT): in the server manager a saved server can go through a proxy:
   “the default of Settings”, “no proxy”, or its own (address, port, optional user and password). The
   default proxy is set in Settings → **Default proxy…**; quick connections use it too. The proxy

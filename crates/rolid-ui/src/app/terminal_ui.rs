@@ -100,35 +100,47 @@ fn ssh_target_in(
 }
 
 /// Way `way` of `t` (0: the first) as a target of one way, for ssh.
-#[allow(dead_code)] // tests first (0.9.3)
 pub(super) fn way_target(t: &rolid_config::RemoteTarget, way: usize) -> rolid_config::RemoteTarget {
-    let _ = way;
-    t.clone()
+    let chosen = match way {
+        0 => t,
+        n => t.ways.get(n - 1).unwrap_or(t),
+    };
+    rolid_config::RemoteTarget { ways: Vec::new(), ..chosen.clone() }
 }
 
 /// The name the terminal checks the server key under: the first way's, for
 /// a saved server with several ways (ADR 0025).
-#[allow(dead_code)] // tests first (0.9.3)
 pub(super) fn key_alias(t: &rolid_config::RemoteTarget) -> Option<String> {
-    let _ = t;
-    None
+    (!t.ways.is_empty() && t.ssh_config.is_none()).then(|| rolid_ssh::hostkeys::host_port(&t.host, t.port))
 }
 
 /// Where the short TCP check of a way connects: the first connection that
 /// leaves this computer (the farthest jump host, or the proxy); `None` for a
 /// proxy command, which cannot be checked and counts as answering.
-#[allow(dead_code)] // tests first (0.9.3)
 pub(super) fn check_address(t: &rolid_config::RemoteTarget, default_proxy: Option<&rolid_config::ProxyConfig>) -> Option<(String, u16)> {
-    let _ = (t, default_proxy);
-    None
+    let has_command = |t: &rolid_config::RemoteTarget| t.proxy_command.as_deref().is_some_and(|c| !c.trim().is_empty() && !c.trim().eq_ignore_ascii_case("none"));
+    let first = t.jumps().last().copied().unwrap_or(t);
+    if has_command(t) || has_command(first) {
+        return None;
+    }
+    if let Some((p, _)) = super::link_ui::effective_proxy(t, default_proxy) {
+        return Some((p.host, p.port));
+    }
+    Some((first.host.clone(), first.port))
 }
 
 /// The first way whose check answers, every way but the last within
 /// [`rolid_ssh::WAY_LIMIT`]; the last is taken without a check.
-#[allow(dead_code)] // tests first (0.9.3)
 pub(super) async fn choose_way(checks: Vec<Option<(String, u16)>>) -> usize {
-    let _ = checks;
-    0
+    let last = checks.len().saturating_sub(1);
+    for (i, c) in checks.into_iter().enumerate() {
+        let Some((host, port)) = c.filter(|_| i < last) else { return i };
+        if let Ok(Ok(_)) = tokio::time::timeout(rolid_ssh::WAY_LIMIT, tokio::net::TcpStream::connect((host.as_str(), port))).await {
+            return i;
+        }
+        tracing::info!("terminal: the way {} ({host}:{port}) does not answer, the next way is tried", i + 1);
+    }
+    last
 }
 
 impl App {
@@ -150,6 +162,30 @@ impl App {
             self.launch_terminal(Vec::new(), Some(dir));
             return;
         };
+        // Several ways (ADR 0025): the panel's way, or the first that answers.
+        if !r.target.ways.is_empty() {
+            if let Some(w) = self.pane_link(at).filter(|l| l.state().is_up()).and_then(|l| l.way()) {
+                return self.terminal_by_way(r, path, w);
+            }
+            let default = self.settings.default_proxy.clone();
+            let checks: Vec<_> = (0..=r.target.ways.len()).map(|i| check_address(&way_target(&r.target, i), default.as_ref())).collect();
+            self.last_error = Some(tr!("Opening the terminal: looking for a way to the server…"));
+            self.spawn(async move {
+                let way = choose_way(checks).await;
+                super::Msg::TermWay { remote: Box::new(r), path, way }
+            });
+            return;
+        }
+        self.terminal_by_way(r, path, 0);
+    }
+
+    /// Ctrl+P on a server, by way `way` of it (0: the first).
+    pub(super) fn terminal_by_way(&mut self, r: crate::pane::RemoteInfo, path: String, way: usize) {
+        if self.last_error.as_deref() == Some(tr!("Opening the terminal: looking for a way to the server…").as_str()) {
+            self.last_error = None;
+        }
+        let alias = key_alias(&r.target);
+        let r = crate::pane::RemoteInfo { target: way_target(&r.target, way), ..r };
         let name = r.name.clone().unwrap_or_else(|| format!("{}@{}", r.target.user, r.target.host));
         let (target, known_hosts) = match ssh_target(&r.target, path) {
             Ok(x) => x,
@@ -159,6 +195,7 @@ impl App {
             }
         };
         let mut target = target;
+        target.host_key_alias = alias;
         // The first connection through a SOCKS5 or HTTP proxy: this program
         // as the relay, as in the panel (ADR 0013).
         let proxy = super::link_ui::effective_proxy(&r.target, self.settings.default_proxy.as_ref());
@@ -332,7 +369,6 @@ mod tests {
         }
     }
 
-    #[ignore = "tests first (0.9.3): the terminal by ways"]
     #[test]
     fn the_terminal_goes_the_chosen_way_and_checks_the_key_under_the_servers_name() {
         let t = server_with_ways();
@@ -348,7 +384,6 @@ mod tests {
         assert_eq!(key_alias(&RemoteTarget { ways: Vec::new(), ..t }), None);
     }
 
-    #[ignore = "tests first (0.9.3): the terminal by ways"]
     #[test]
     fn the_check_of_a_way_goes_to_its_first_connection() {
         let t = server_with_ways();
@@ -360,7 +395,6 @@ mod tests {
         assert_eq!(check_address(&way_target(&t, 3), Some(&def)), None, "a proxy command is not checked");
     }
 
-    #[ignore = "tests first (0.9.3): the terminal by ways"]
     #[tokio::test]
     async fn without_a_connection_the_first_way_that_answers_is_taken() {
         let listening = std::net::TcpListener::bind("127.0.0.1:0").unwrap();

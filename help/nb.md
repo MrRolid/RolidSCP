@@ -236,6 +236,9 @@ om det er merket), knappene og dialogene sine navn.
   hvilken som helst vei avviser tilkoblingen, og ingen annen vei prøves. Veien som brukes, vises i
   linjen over panelet og i fanens verktøytips; etter et brudd starter tilkoblingen igjen fra den
   første veien. Verter fra `~/.ssh/config` har den ene veien filen gir.
+- Terminalen (Ctrl+P) til en server med flere veier går veien panelets tilkobling går; uten
+  tilkobling tar den den første veien som svarer på en kort kontroll (3 sekunder for hver unntatt den
+  siste), og ssh kontrollerer også nøkkelen under navnet på den første veien.
 - **Proxy** (SOCKS5 eller HTTP CONNECT): i serverbehandleren kan en lagret server gå gjennom en
   proxy: «standarden fra Innstillinger», «ingen proxy» eller sin egen (adresse, port, valgfritt
   bruker og passord). Standardproxyen settes i Innstillinger → **Standardproxy…**;

@@ -243,6 +243,9 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   drodze odrzuca połączenie i żadna inna droga nie jest próbowana. Używana droga jest widoczna na
   pasku nad panelem i w podpowiedzi karty; po przerwie połączenie zaczyna znowu od pierwszej drogi.
   Hosty z `~/.ssh/config` mają jedną drogę, którą daje plik.
+- Terminal (Ctrl+P) serwera z kilkoma drogami idzie drogą połączenia panelu; bez połączenia bierze
+  pierwszą drogę, która odpowie na krótkie sprawdzenie (3 sekundy na każdą oprócz ostatniej), a ssh
+  również sprawdza klucz pod nazwą pierwszej drogi.
 - **Proxy** (SOCKS5 lub HTTP CONNECT): w menedżerze serwerów zapisany serwer może łączyć się przez
   proxy: „domyślne z Ustawień”, „bez proxy” albo własne (adres, port, opcjonalnie użytkownik i
   hasło). Domyślne proxy ustawia się w Ustawienia → **Domyślne proxy…**; używają go też szybkie

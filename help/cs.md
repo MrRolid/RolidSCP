@@ -225,6 +225,9 @@ označená), tlačítka a dialogy své názvy.
   jiný klíč na kterékoli cestě spojení odmítne a další cesta se nezkouší. Použitá cesta je vidět
   v liště nad panelem a v bublině záložky; po výpadku začne spojení znovu od první cesty. Hostitelé
   z `~/.ssh/config` mají jednu cestu, kterou dává soubor.
+- Terminál (Ctrl+P) serveru s více cestami jde cestou, kterou jde spojení panelu; bez spojení
+  vezme první cestu, která odpoví na krátkou zkoušku (3 sekundy na každou kromě poslední), a ssh
+  kontroluje klíč také pod jménem první cesty.
 - **Proxy** (SOCKS5 nebo HTTP CONNECT): ve správci serverů může uložený server jít přes proxy:
   „výchozí z Nastavení“, „bez proxy“ nebo vlastní (adresa, port, nepovinně uživatel a heslo).
   Výchozí proxy nastavíte v Nastavení → **Výchozí proxy…**; používají ji i rychlá připojení. Jméno

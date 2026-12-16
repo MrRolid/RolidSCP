@@ -272,6 +272,10 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   est affiché dans la barre au-dessus du panneau et dans l’info-bulle de l’onglet ; après une
   coupure, la connexion repart du premier chemin. Les hôtes de `~/.ssh/config` ont le seul chemin que
   donne le fichier.
+- Le terminal (Ctrl+P) d’un serveur à plusieurs chemins prend le chemin de la connexion du
+  panneau ; sans connexion, il prend le premier chemin qui répond à une courte vérification (3
+  secondes pour chacun sauf le dernier), et ssh vérifie lui aussi la clé sous le nom du premier
+  chemin.
 - **Proxy** (SOCKS5 ou HTTP CONNECT) : dans le gestionnaire de serveurs, un serveur enregistré peut
   passer par un proxy : « celui par défaut des Paramètres », « aucun proxy » ou le sien (adresse,
   port, utilisateur et mot de passe facultatifs). Le proxy par défaut se règle dans Paramètres →

@@ -259,6 +259,9 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   vía. La vía en uso se muestra en la barra sobre el panel y en la información de la pestaña; tras
   un corte la conexión empieza de nuevo por la primera vía. Los hosts de `~/.ssh/config` tienen la
   única vía que da el archivo.
+- La terminal (Ctrl+P) de un servidor con varias vías va por la vía de la conexión del panel; sin
+  conexión toma la primera vía que responde a una comprobación corta (3 segundos para cada una salvo
+  la última), y ssh también comprueba la clave con el nombre de la primera vía.
 - **Proxy** (SOCKS5 o HTTP CONNECT): en el gestor de servidores, un servidor guardado puede ir a
   través de un proxy: «el predeterminado de Configuración», «sin proxy» o uno propio (dirección, puerto y,
   opcionalmente, usuario y contraseña). El proxy predeterminado se configura en Configuración → **Proxy

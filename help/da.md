@@ -238,6 +238,9 @@ det er markeret), knapperne og dialogerne deres navne.
   forbindelsen, og ingen anden vej prøves. Den brugte vej vises i linjen over panelet og i fanens
   værktøjstip; efter et udfald starter forbindelsen igen fra den første vej. Værter fra
   `~/.ssh/config` har den ene vej, filen giver.
+- Terminalen (Ctrl+P) til en server med flere veje går den vej, panelets forbindelse går; uden
+  forbindelse tager den den første vej, der svarer på en kort kontrol (3 sekunder for hver undtagen
+  den sidste), og ssh kontrollerer også nøglen under navnet på den første vej.
 - **Proxy** (SOCKS5 eller HTTP CONNECT): i serverhåndteringen kan en gemt server gå gennem en proxy:
   „standarden fra Indstillinger“, „ingen proxy“ eller sin egen (adresse, port, valgfrit bruger og
   adgangskode). Standardproxyen sættes i Indstillinger → **Standardproxy…**; hurtige forbindelser
