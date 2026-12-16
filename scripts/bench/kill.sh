@@ -13,6 +13,9 @@
 # ROUNDS  kills in all, spread over the operations (default 200).
 # OPS     only these operations, comma-separated (e.g. pack,unpack).
 #
+# copy_up_socks uploads through a SOCKS5 proxy (ssh -D, started here) and
+# copy_up_ways connects by two ways, the first refused (0.9.3).
+#
 # Needs OpenSSH (sshd, ssh-keygen). Nothing is written to ~/.ssh. Processes
 # are stopped by the PIDs they were started with.
 set -euo pipefail
@@ -38,9 +41,11 @@ free_before=$(df -B1 --output=avail "$BASE" | tail -1)
 note() { echo "== $(date +%T) $*" >&2; }
 bench() { echo -e "BENCH\t$1\t$2\t$3" | tee -a "$OUT"; }
 
-SSHD_PID= JOB_PID=
+SSHD_PID= JOB_PID= PROXY_PID=
 cleanup() {
   [ -n "$JOB_PID" ] && kill -KILL "$JOB_PID" 2>/dev/null || true
+  [ -n "$PROXY_PID" ] && kill "$PROXY_PID" 2>/dev/null || true
+  [ -n "$PROXY_PID" ] && wait "$PROXY_PID" 2>/dev/null || true
   [ -n "$SSHD_PID" ] && kill "$SSHD_PID" 2>/dev/null || true
   [ -n "$SSHD_PID" ] && wait "$SSHD_PID" 2>/dev/null || true
   rm -rf "$BASE"
@@ -60,6 +65,17 @@ for l in sys.stdin:
 start_sshd "$BASE/ssh"
 export ROLIDSCP_KILL_DIR="$BASE/w"
 W="$BASE/w"
+# The SOCKS5 proxy of copy_up_socks: OpenSSH's own settings only, the key from the file.
+IFS='|' read -r SPORT SUSER SKEY SKH <<<"$ROLIDSCP_BIG_SSH"
+PPORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
+ssh -F /dev/null -i "$SKEY" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$SKH" \
+  -o GlobalKnownHostsFile=/dev/null -p "$SPORT" -N -D "127.0.0.1:$PPORT" "$SUSER@127.0.0.1" 2>>"$BASE/proxy.err" &
+PROXY_PID=$!
+for _ in $(seq 100); do
+  python3 -c 'import socket,sys; socket.create_connection(("127.0.0.1", int(sys.argv[1])), 1)' "$PPORT" 2>/dev/null && break
+  sleep 0.1
+done
+export ROLIDSCP_KILL_PROXY="socks5:127.0.0.1:$PPORT"
 
 stage() { # OP STAGE
   ROLIDSCP_KILL_OP=$1 ROLIDSCP_KILL_STAGE=$2 "$TEST_BIN" --ignored --exact bench_kill::bench_kill --test-threads=1 --nocapture 2>&1
@@ -72,7 +88,7 @@ fresh_source() { # OP: an empty target (also after a failed check) and a new sou
 note "preparing"
 stage prepare prepare | grep -E "panicked|SKIP" >&2 || true
 
-OPS=(copy_up copy_down move_up move_down f4 pack unpack settings vault trash)
+OPS=(copy_up copy_down move_up move_down f4 pack unpack settings vault trash copy_up_socks copy_up_ways)
 [ -z "$ONLY" ] || IFS=, read -r -a OPS <<<"$ONLY"
 declare -A LONG OK FAIL FINISHED
 note "how long each operation takes when it is not killed"

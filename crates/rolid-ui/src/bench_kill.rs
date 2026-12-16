@@ -10,7 +10,10 @@
 //! - `ROLIDSCP_BIG_SSH`: the server (see `bench_big`)
 //! - `ROLIDSCP_KILL_DIR`: the work folder (seen by the server too)
 //! - `ROLIDSCP_KILL_OP`: `copy_up`, `copy_down`, `move_up`, `move_down`, `f4`,
-//!   `pack`, `unpack`, `settings`, `vault`, `trash`
+//!   `pack`, `unpack`, `settings`, `vault`, `trash`; `copy_up_socks` (the
+//!   upload through the SOCKS5 proxy of `ROLIDSCP_KILL_PROXY`,
+//!   `socks5:HOST:PORT`) and `copy_up_ways` (a saved server with two ways, the
+//!   first refused; ADR 0025) since 0.9.3
 //! - `ROLIDSCP_KILL_STAGE`: `prepare` (once), `do`, `check`
 //!
 //! `check` prints `KILLCHECK <op> ok <what was found>` or panics.
@@ -104,10 +107,10 @@ fn all_complete(root: &Path) {
     real_files_complete(root);
 }
 
-async fn connect() -> (Arc<dyn Vfs>, rolid_ssh::SshConnection) {
+async fn connect(op: &str) -> (Arc<dyn Vfs>, rolid_ssh::SshConnection) {
     let spec = std::env::var("ROLIDSCP_BIG_SSH").expect("ROLIDSCP_BIG_SSH");
     let p: Vec<&str> = spec.split('|').collect();
-    let params = rolid_ssh::ConnectParams {
+    let mut params = rolid_ssh::ConnectParams {
         host: "127.0.0.1".into(),
         port: p[0].parse().unwrap(),
         user: p[1].into(),
@@ -117,7 +120,25 @@ async fn connect() -> (Arc<dyn Vfs>, rolid_ssh::SshConnection) {
         skip_default_keys: true,
         ..Default::default()
     };
+    if op.ends_with("_socks") {
+        let px = std::env::var("ROLIDSCP_KILL_PROXY").expect("ROLIDSCP_KILL_PROXY");
+        let v: Vec<&str> = px.splitn(3, ':').collect();
+        assert_eq!(v[0], "socks5", "ROLIDSCP_KILL_PROXY: {px}");
+        params.proxy = Some(rolid_ssh::Proxy { kind: rolid_ssh::ProxyKind::Socks5, host: v[1].into(), port: v[2].parse().unwrap(), user: None, password: None });
+    }
+    if op.ends_with("_ways") {
+        // The first way is a port nobody listens on; the key is known under
+        // the server's name and checked under it on both ways.
+        let refused = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        params.host_key_alias = Some(rolid_ssh::hostkeys::host_port("127.0.0.1", params.port));
+        let second = params.clone();
+        params.port = refused;
+        params.ways = vec![second];
+    }
     let conn = rolid_ssh::SshConnection::connect(&params).await.expect("connect");
+    if op.ends_with("_ways") {
+        assert_eq!(conn.way(), 1, "the second way");
+    }
     let fs: Arc<dyn Vfs> = Arc::new(conn.sftp().await.expect("sftp"));
     (fs, conn)
 }
@@ -165,9 +186,9 @@ fn bench_kill() {
     rolid_core::replace::set_journal_dir(journal.clone());
     let src = w.join("src");
     let (up, mv_src, mv_dst) = (w.join(format!("{op}-to")), w.join(format!("{op}-from")), w.join(format!("{op}-to")));
-    let needs_ssh = matches!(op.as_str(), "copy_up" | "copy_down" | "move_up" | "move_down" | "f4");
+    let needs_ssh = matches!(op.as_str(), "copy_up" | "copy_down" | "move_up" | "move_down" | "f4" | "copy_up_socks" | "copy_up_ways");
     let (sftp, _conn) = if needs_ssh {
-        let (f, c) = rt.block_on(connect());
+        let (f, c) = rt.block_on(connect(&op));
         (Some(f), Some(c))
     } else {
         (None, None)
@@ -197,14 +218,14 @@ fn bench_kill() {
             std::fs::write(w.join("f4-new"), content("new", 8 << 20)).unwrap();
             std::fs::copy(w.join("f4-old"), w.join("f4-target")).unwrap();
         }
-        ("copy_up" | "copy_down", "do") => {
-            let (a, b) = pair(op == "copy_up");
+        ("copy_up" | "copy_down" | "copy_up_socks" | "copy_up_ways", "do") => {
+            let (a, b) = pair(op != "copy_down");
             std::fs::create_dir_all(&up).unwrap();
             rt.block_on(copy(a.as_ref(), b.as_ref(), &src, &up, Conflict::Overwrite, false));
         }
-        ("copy_up" | "copy_down", "check") => {
+        ("copy_up" | "copy_down" | "copy_up_socks" | "copy_up_ways", "check") => {
             let (ok, parts) = real_files_complete(&up.join("data"));
-            let (a, b) = pair(op == "copy_up");
+            let (a, b) = pair(op != "copy_down");
             // Killed before it made the target folder (in the program it is
             // the other panel's folder: always there).
             std::fs::create_dir_all(&up).unwrap();
