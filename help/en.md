@@ -237,7 +237,7 @@ and whether it is selected), the buttons and dialogs their names.
   last), and ssh checks the key under the name of the first way as well.
 - **Proxy** (SOCKS5 or HTTP CONNECT): in the server manager a saved server can go through a proxy:
   “the default of Settings”, “no proxy”, or its own (address, port, optional user and password). The
-  default proxy is set in Settings → **Default proxy…**; quick connections use it too. The proxy
+  default proxy is set in Settings → **Default proxy…** (the section Default proxy of the settings window, saved with its Save, the password only in the saved passwords); quick connections use it too. The proxy
   resolves the server's name, so names only its network knows work too. Only the first connection
   that leaves this computer goes through it: the server itself, or the first jump host. The
   environment variables `ALL_PROXY` and `https_proxy` are not used. The proxy password is kept only

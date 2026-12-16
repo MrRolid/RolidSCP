@@ -6,9 +6,8 @@ use eframe::egui;
 use rolid_config::{ProxyChoice, ProxyConfig, ProxyKind};
 use zeroize::Zeroizing;
 
-use super::{App, Dialog};
+use super::App;
 use crate::dialog;
-use crate::look::Role;
 
 /// What the user chose in the form.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -187,71 +186,7 @@ pub fn rows(ui: &mut egui::Ui, e: &mut ProxyEdit, default: Option<String>) {
     }
 }
 
-/// The dialog "Default proxy…" of the Settings menu.
-pub struct DefaultProxy {
-    pub edit: ProxyEdit,
-    pub error: Option<String>,
-}
-
 impl App {
-    pub(super) fn open_default_proxy(&mut self) {
-        self.dialog = Dialog::DefaultProxy(Box::new(DefaultProxy { edit: ProxyEdit::from_default(self.settings.default_proxy.as_ref()), error: None }));
-    }
-
-    pub(super) fn default_proxy_ui(&mut self, ctx: &egui::Context) {
-        let Dialog::DefaultProxy(d) = &mut self.dialog else { return };
-        let mut press = None;
-        dialog::window("default-proxy", tr!("Default proxy")).icon(Role::Connect).show(ctx, |ui| {
-            ui.label(tr!("Saved servers whose proxy is “the default of Settings” and quick connections go through this proxy."));
-            ui.add_space(6.0);
-            egui::Grid::new("default-proxy-grid").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| rows(ui, &mut d.edit, None));
-            if let Some(e) = &d.error {
-                dialog::warn(ui, e.clone(), true);
-            }
-            let b = dialog::buttons(ui, [dialog::confirm(Role::Save, tr!("Save"), false), dialog::cancel()]);
-            press = if b[0] {
-                Some(true)
-            } else if b[1] {
-                Some(false)
-            } else {
-                None
-            };
-        });
-        match press {
-            Some(true) => self.save_default_proxy(),
-            Some(false) => {
-                if let Dialog::DefaultProxy(mut d) = std::mem::replace(&mut self.dialog, Dialog::None) {
-                    d.edit.wipe();
-                }
-            }
-            None => {}
-        }
-    }
-
-    fn save_default_proxy(&mut self) {
-        let Dialog::DefaultProxy(d) = &mut self.dialog else { return };
-        let cfg = match d.edit.to_config() {
-            Ok(c) => c,
-            Err(e) => {
-                d.error = Some(e);
-                return;
-            }
-        };
-        let password = d.edit.new_password();
-        if let Dialog::DefaultProxy(mut d) = std::mem::replace(&mut self.dialog, Dialog::None) {
-            d.edit.wipe();
-        }
-        let keeps = cfg.as_ref().is_some_and(|c| c.save_password);
-        self.settings.default_proxy = cfg;
-        self.save_settings();
-        let id = rolid_config::DEFAULT_PROXY_VAULT_ID.to_owned();
-        match password {
-            Some(pw) => self.store_proxy_password(id, pw),
-            None if !keeps => self.forget_password(&id),
-            None => {}
-        }
-    }
-
     /// Saves a proxy password into the vault under `id` (asks for the master
     /// password when needed). The proxy is saved already.
     pub(super) fn store_proxy_password(&mut self, id: String, pw: Zeroizing<String>) {

@@ -453,7 +453,6 @@ pub struct SettingsWin {
     note: Option<Instant>,
     /// The default proxy as edited (ADR 0026); its password goes only to
     /// the saved passwords, on Save.
-    #[allow(dead_code)] // tests first (0.9.3)
     pub proxy: super::proxy_ui::ProxyEdit,
 }
 
@@ -475,23 +474,32 @@ impl SettingsWin {
     }
 
     /// Everything in the window can be saved.
-    #[allow(dead_code)] // tests first (0.9.3)
     pub fn valid(&self) -> bool {
-        self.form.valid()
+        self.form.valid() && self.proxy.to_config().is_ok()
+    }
+
+    /// The settings as the window would save them, before the merge.
+    fn ours(&self) -> Settings {
+        let mut s = self.orig.clone();
+        self.form.apply(&mut s);
+        if let Ok(p) = self.proxy.to_config() {
+            // Unchanged: written back as it was (the flags of a saved
+            // password stay as they are).
+            if p != self.orig.default_proxy {
+                s.default_proxy = p;
+            }
+        }
+        s
     }
 
     /// The form differs from the settings it was opened with.
     pub fn dirty(&self) -> bool {
-        let mut s = self.orig.clone();
-        self.form.apply(&mut s);
-        s != self.orig
+        self.ours() != self.orig || self.proxy.new_password().is_some()
     }
 
     /// The new settings: what the form changed, merged into `current`.
     pub fn merged(&self, current: &Settings) -> Settings {
-        let mut ours = self.orig.clone();
-        self.form.apply(&mut ours);
-        rolid_config::merge_edits(&self.orig, &ours, current)
+        rolid_config::merge_edits(&self.orig, &self.ours(), current)
     }
 }
 
@@ -524,6 +532,11 @@ impl App {
         }
     }
 
+    /// Settings → Default proxy…: the window at the proxy (ADR 0026).
+    pub(super) fn open_default_proxy(&mut self) {
+        self.open_settings_at(Sec::Proxy);
+    }
+
     pub(super) fn open_settings(&mut self) {
         let section = self.settings_win.as_ref().map(|w| w.section).unwrap_or(Sec::Language);
         self.open_settings_at(section);
@@ -532,11 +545,13 @@ impl App {
     /// Save what the window changed (the window stays open on Apply).
     fn save_settings_window(&mut self) {
         let Some(w) = &mut self.settings_win else { return };
-        if !w.form.valid() {
+        if !w.valid() {
             return;
         }
         let before = self.settings.clone();
         let merged = w.merged(&self.settings);
+        let password = w.proxy.new_password();
+        crate::secret::wipe(&mut w.proxy.password);
         self.settings = merged;
         self.save_settings();
         let lock_changed = before.vault_lock_after() != self.settings.vault_lock_after();
@@ -545,12 +560,21 @@ impl App {
             self.vault.touch();
         }
         tracing::info!("settings saved from the settings window");
+        // The proxy password only into the saved passwords (ADR 0013, 0026).
+        let keeps = self.settings.default_proxy.as_ref().is_some_and(|c| c.save_password);
+        let id = rolid_config::DEFAULT_PROXY_VAULT_ID.to_owned();
+        match password {
+            Some(pw) if keeps => self.store_proxy_password(id, pw),
+            None if !keeps && before.default_proxy.as_ref().is_some_and(|c| c.save_password) => self.forget_password(&id),
+            _ => {}
+        }
         if let Some(w) = &mut self.settings_win {
             // Go on from what is saved now (Apply, then more changes).
             w.orig = self.settings.clone();
             let keep = std::mem::replace(&mut w.form, SettingsForm::from_settings(&self.settings));
             // Typed text that means the same value stays as typed.
             w.form.remote_max_kib = keep.remote_max_kib;
+            w.proxy = super::proxy_ui::ProxyEdit::from_default(self.settings.default_proxy.as_ref());
             w.note = Some(Instant::now());
         }
     }
@@ -584,7 +608,10 @@ impl App {
             }
         });
         match press {
-            Some(Press::Cancel) => w.close = true,
+            Some(Press::Cancel) => {
+                crate::secret::wipe(&mut w.proxy.password);
+                w.close = true;
+            }
             Some(p) => {
                 self.settings_win = Some(w);
                 self.save_settings_window();
@@ -636,7 +663,7 @@ fn window_body(ui: &mut egui::Ui, w: &mut SettingsWin, env: &Env) -> Option<Pres
     let found = matching(&w.filter);
     egui::Panel::bottom("settings-buttons").show(ui, |ui| {
         ui.add_space(6.0);
-        let valid = w.form.valid();
+        let valid = w.valid();
         let dirty = w.dirty();
         ui.horizontal(|ui| {
             if !valid {
@@ -711,6 +738,10 @@ fn window_body(ui: &mut egui::Ui, w: &mut SettingsWin, env: &Env) -> Option<Pres
                 let rows: Vec<RowId> = found.iter().filter(|(fs, _)| *fs == s).map(|(_, r)| *r).collect();
                 egui::Grid::new(("settings-grid", s as u8)).num_columns(2).spacing([14.0, 10.0]).show(ui, |ui| {
                     for r in rows {
+                        if r == RowId::Proxy {
+                            super::proxy_ui::rows(ui, &mut w.proxy, None);
+                            continue;
+                        }
                         draw_row(ui, r, w, env);
                         ui.end_row();
                     }
@@ -1076,6 +1107,12 @@ fn section_footer(ui: &mut egui::Ui, s: Sec, w: &SettingsWin, env: &Env) {
         Sec::Font => dialog::note(ui, tr!("Now: {font}", font = env.font_desc.as_str())),
         Sec::Thumbs => dialog::note(ui, tr!("Previews in memory: {size} (at most 48 MB).", size = rolid_i18n::size(env.thumb_mem as u64))),
         Sec::Dragging => dialog::note(ui, dragging_now(w.form.x11_on_wayland)),
+        Sec::Proxy => {
+            dialog::note(ui, tr!("Saved servers whose proxy is “the default of Settings” and quick connections go through this proxy."));
+            if let Err(e) = w.proxy.to_config() {
+                dialog::warn(ui, e, true);
+            }
+        }
         Sec::Passwords => dialog::note(
             ui,
             tr!("Creating, unlocking and changing the master password: Settings → Master password (saved passwords) in the menu bar."),
@@ -1096,7 +1133,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.3): the default proxy in the settings window"]
     fn the_default_proxy_is_saved_with_save_and_its_password_never_in_the_settings() {
         use super::super::proxy_ui::Mode;
         let s = Settings::default();
@@ -1119,7 +1155,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.3): the default proxy in the settings window"]
     fn an_http_proxy_with_a_password_needs_the_warning_confirmed() {
         use super::super::proxy_ui::Mode;
         let mut w = proxy_win(&Settings::default());
@@ -1137,7 +1172,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.3): the default proxy in the settings window"]
     fn an_untouched_proxy_keeps_what_another_copy_saved_meanwhile() {
         let s = Settings::default();
         let mut w = proxy_win(&s);
@@ -1157,7 +1191,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first (0.9.3): the default proxy in the settings window"]
     fn the_menu_item_opens_the_window_at_the_proxy() {
         let rt = crate::runtime();
         let ctx = egui::Context::default();

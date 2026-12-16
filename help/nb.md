@@ -241,7 +241,7 @@ om det er merket), knappene og dialogene sine navn.
   siste), og ssh kontrollerer også nøkkelen under navnet på den første veien.
 - **Proxy** (SOCKS5 eller HTTP CONNECT): i serverbehandleren kan en lagret server gå gjennom en
   proxy: «standarden fra Innstillinger», «ingen proxy» eller sin egen (adresse, port, valgfritt
-  bruker og passord). Standardproxyen settes i Innstillinger → **Standardproxy…**;
+  bruker og passord). Standardproxyen settes i Innstillinger → **Standardproxy…** (delen Standardproxy i innstillingsvinduet, lagret med Lagre der, passordet bare i de lagrede passordene);
   hurtigtilkoblinger bruker den også. Proxyen slår opp servernavnet, så navn som bare nettverket
   dens kjenner, virker også. Bare den første tilkoblingen som forlater denne datamaskinen, går
   gjennom den: serveren selv eller den første hoppserveren. Miljøvariablene `ALL_PROXY` og

@@ -268,7 +268,7 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
 - **Proxy** (SOCKS5 oder HTTP CONNECT): In der Serververwaltung kann ein gespeicherter Server über
   einen Proxy gehen: „der Standard aus den Einstellungen“, „kein Proxy“ oder ein eigener (Adresse,
   Port, optional Benutzer und Passwort). Den Standard-Proxy legen Sie unter Einstellungen →
-  **Standard-Proxy…** fest; Schnellverbindungen verwenden ihn auch. Der Proxy löst den Namen des
+  **Standard-Proxy…** (der Abschnitt Standard-Proxy des Einstellungsfensters, gespeichert mit dessen Speichern, das Passwort nur in den gespeicherten Passwörtern) fest; Schnellverbindungen verwenden ihn auch. Der Proxy löst den Namen des
   Servers auf, daher funktionieren auch Namen, die nur sein Netz kennt. Nur die erste Verbindung,
   die diesen Rechner verlässt, geht über ihn: der Server selbst oder der erste Sprungserver. Die
   Umgebungsvariablen `ALL_PROXY` und `https_proxy` werden nicht verwendet. Das Proxy-Passwort liegt

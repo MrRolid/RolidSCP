@@ -279,7 +279,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - **Proxy** (SOCKS5 ou HTTP CONNECT) : dans le gestionnaire de serveurs, un serveur enregistré peut
   passer par un proxy : « celui par défaut des Paramètres », « aucun proxy » ou le sien (adresse,
   port, utilisateur et mot de passe facultatifs). Le proxy par défaut se règle dans Paramètres →
-  **Proxy par défaut…** ; les connexions rapides l'utilisent aussi. Le proxy résout le nom du
+  **Proxy par défaut…** (la section Proxy par défaut de la fenêtre des paramètres, enregistrée avec son bouton Enregistrer, le mot de passe seulement dans les mots de passe enregistrés) ; les connexions rapides l'utilisent aussi. Le proxy résout le nom du
   serveur, donc les noms que seul son réseau connaît fonctionnent aussi. Seule la première connexion
   qui quitte cet ordinateur passe par lui : le serveur lui-même ou le premier serveur de rebond. Les
   variables d'environnement `ALL_PROXY` et `https_proxy` ne sont pas utilisées. Le mot de passe du

@@ -265,7 +265,7 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
 - **Proxy** (SOCKS5 o HTTP CONNECT): en el gestor de servidores, un servidor guardado puede ir a
   través de un proxy: «el predeterminado de Configuración», «sin proxy» o uno propio (dirección, puerto y,
   opcionalmente, usuario y contraseña). El proxy predeterminado se configura en Configuración → **Proxy
-  predeterminado…**; las conexiones rápidas también lo usan. El proxy resuelve el nombre del
+  predeterminado…** (la sección Proxy predeterminado de la ventana de configuración, guardada con su Guardar, la contraseña solo en las contraseñas guardadas); las conexiones rápidas también lo usan. El proxy resuelve el nombre del
   servidor, así que también funcionan los nombres que solo conoce su red. Solo la primera conexión
   que sale de este equipo pasa por él: el propio servidor o el primer servidor de salto. No se usan
   las variables de entorno `ALL_PROXY` ni `https_proxy`. La contraseña del proxy se guarda solo en

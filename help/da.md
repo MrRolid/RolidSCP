@@ -243,7 +243,7 @@ det er markeret), knapperne og dialogerne deres navne.
   den sidste), og ssh kontrollerer også nøglen under navnet på den første vej.
 - **Proxy** (SOCKS5 eller HTTP CONNECT): i serverhåndteringen kan en gemt server gå gennem en proxy:
   „standarden fra Indstillinger“, „ingen proxy“ eller sin egen (adresse, port, valgfrit bruger og
-  adgangskode). Standardproxyen sættes i Indstillinger → **Standardproxy…**; hurtige forbindelser
+  adgangskode). Standardproxyen sættes i Indstillinger → **Standardproxy…** (afsnittet Standardproxy i indstillingsvinduet, gemt med dets Gem, adgangskoden kun i de gemte adgangskoder); hurtige forbindelser
   bruger den også. Proxyen slår serverens navn op, så navne, som kun dens netværk kender, virker
   også. Kun den første forbindelse, der forlader denne computer, går gennem den: serveren selv eller
   den første springserver. Miljøvariablerne `ALL_PROXY` og `https_proxy` bruges ikke. Proxyens

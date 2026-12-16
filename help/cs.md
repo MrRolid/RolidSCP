@@ -230,7 +230,7 @@ označená), tlačítka a dialogy své názvy.
   kontroluje klíč také pod jménem první cesty.
 - **Proxy** (SOCKS5 nebo HTTP CONNECT): ve správci serverů může uložený server jít přes proxy:
   „výchozí z Nastavení“, „bez proxy“ nebo vlastní (adresa, port, nepovinně uživatel a heslo).
-  Výchozí proxy nastavíte v Nastavení → **Výchozí proxy…**; používají ji i rychlá připojení. Jméno
+  Výchozí proxy nastavíte v Nastavení → **Výchozí proxy…** (oddíl Výchozí proxy okna Nastavení, uloží se jeho tlačítkem Uložit, heslo jen do uložených hesel); používají ji i rychlá připojení. Jméno
   serveru překládá proxy, takže fungují i jména, která zná jen její síť. Přes proxy jde jen první
   spojení, které opouští tento počítač: server sám, nebo první přestupní server. Proměnné prostředí
   `ALL_PROXY` a `https_proxy` se nepoužívají. Heslo k proxy je jen v uložených heslech (za hlavním

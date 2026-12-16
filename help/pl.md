@@ -248,7 +248,7 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   również sprawdza klucz pod nazwą pierwszej drogi.
 - **Proxy** (SOCKS5 lub HTTP CONNECT): w menedżerze serwerów zapisany serwer może łączyć się przez
   proxy: „domyślne z Ustawień”, „bez proxy” albo własne (adres, port, opcjonalnie użytkownik i
-  hasło). Domyślne proxy ustawia się w Ustawienia → **Domyślne proxy…**; używają go też szybkie
+  hasło). Domyślne proxy ustawia się w Ustawienia → **Domyślne proxy…** (sekcja Domyślne proxy okna ustawień, zapisywana jego przyciskiem Zapisz, hasło tylko w zapisanych hasłach); używają go też szybkie
   połączenia. Nazwę serwera rozwiązuje proxy, więc działają też nazwy znane tylko w jego sieci.
   Przez proxy idzie tylko pierwsze połączenie wychodzące z tego komputera: sam serwer albo pierwszy
   serwer pośredni. Zmienne środowiskowe `ALL_PROXY` i `https_proxy` nie są używane. Hasło do proxy
