@@ -219,7 +219,7 @@ msgid "Skip existing"
 msgstr "Pomiń istniejące"
 
 #: crates/rolid-config/src/lib.rs:929
-#: crates/rolid-ui/src/app/settings_ui.rs:167
+#: crates/rolid-ui/src/app/settings_ui.rs:171
 msgid "Overwrite only older"
 msgstr "Nadpisz tylko starsze"
 
@@ -739,8 +739,8 @@ msgid "kB"
 msgstr "kB"
 
 #: crates/rolid-i18n/src/lib.rs:335
-#: crates/rolid-ui/src/app/settings_ui.rs:929
-#: crates/rolid-ui/src/app/settings_ui.rs:941
+#: crates/rolid-ui/src/app/settings_ui.rs:947
+#: crates/rolid-ui/src/app/settings_ui.rs:959
 msgctxt "unit"
 msgid "MB"
 msgstr "MB"
@@ -3161,9 +3161,9 @@ msgid "Default choice on conflict"
 msgstr "Domyślny wybór przy konflikcie"
 
 #: crates/rolid-ui/src/app/menu.rs:228
-#: crates/rolid-ui/src/app/settings_ui.rs:154
-#: crates/rolid-ui/src/app/settings_ui.rs:155
-#: crates/rolid-ui/src/app/settings_ui.rs:919
+#: crates/rolid-ui/src/app/settings_ui.rs:158
+#: crates/rolid-ui/src/app/settings_ui.rs:159
+#: crates/rolid-ui/src/app/settings_ui.rs:937
 msgid "What is preselected (Enter) when the file already exists in the target."
 msgstr "Co jest wstępnie wybrane (Enter), gdy plik już istnieje w miejscu docelowym."
 
@@ -3180,7 +3180,7 @@ msgid "External editor (F4)…"
 msgstr "Edytor zewnętrzny (F4)…"
 
 #: crates/rolid-ui/src/app/menu.rs:248
-#: crates/rolid-ui/src/app/settings_ui.rs:168
+#: crates/rolid-ui/src/app/settings_ui.rs:173
 msgid "Master password (saved passwords)"
 msgstr "Hasło główne (zapisane hasła)"
 
@@ -3259,12 +3259,12 @@ msgid "Toolbar"
 msgstr "Pasek narzędzi"
 
 #: crates/rolid-ui/src/app/menu.rs:327
-#: crates/rolid-ui/src/app/settings_ui.rs:142
+#: crates/rolid-ui/src/app/settings_ui.rs:146
 msgid "Bar above the panels (path tree, navigation)"
 msgstr "Pasek nad panelami (drzewo ścieżki, nawigacja)"
 
 #: crates/rolid-ui/src/app/menu.rs:332
-#: crates/rolid-ui/src/app/settings_ui.rs:144
+#: crates/rolid-ui/src/app/settings_ui.rs:148
 msgid "Extension column"
 msgstr "Kolumna Rozszerzenie"
 
@@ -3273,7 +3273,7 @@ msgid "Folders in [square brackets]"
 msgstr "Foldery w [nawiasach kwadratowych]"
 
 #: crates/rolid-ui/src/app/menu.rs:342
-#: crates/rolid-ui/src/app/settings_ui.rs:145
+#: crates/rolid-ui/src/app/settings_ui.rs:149
 msgid "Modified time with seconds"
 msgstr "Czas modyfikacji z sekundami"
 
@@ -3291,24 +3291,24 @@ msgid "Automatic refresh"
 msgstr "Automatyczne odświeżanie"
 
 #: crates/rolid-ui/src/app/menu.rs:359
-#: crates/rolid-ui/src/app/settings_ui.rs:147
-#: crates/rolid-ui/src/app/settings_ui.rs:842
+#: crates/rolid-ui/src/app/settings_ui.rs:151
+#: crates/rolid-ui/src/app/settings_ui.rs:860
 msgid "Server folders while the window is active; local folders follow changes at once."
 msgstr "Foldery na serwerze, dopóki okno jest aktywne; lokalne foldery śledzą zmiany natychmiast."
 
 #: crates/rolid-ui/src/app/menu.rs:362
-#: crates/rolid-ui/src/app/settings_ui.rs:835
+#: crates/rolid-ui/src/app/settings_ui.rs:853
 msgctxt "refresh"
 msgid "Off"
 msgstr "Wyłączone"
 
 #: crates/rolid-ui/src/app/menu.rs:363
-#: crates/rolid-ui/src/app/settings_ui.rs:836
+#: crates/rolid-ui/src/app/settings_ui.rs:854
 msgid "Every {n} s"
 msgstr "Co {n} s"
 
 #: crates/rolid-ui/src/app/menu.rs:364
-#: crates/rolid-ui/src/app/settings_ui.rs:837
+#: crates/rolid-ui/src/app/settings_ui.rs:855
 msgid "Every {n} min"
 msgstr "Co {n} min"
 
@@ -3576,7 +3576,7 @@ msgid "settings (a window of their own; Ctrl+F finds a setting)"
 msgstr "ustawienia (we własnym oknie; Ctrl+F znajduje ustawienie)"
 
 #: crates/rolid-ui/src/app/menu.rs:597
-#: crates/rolid-ui/src/app/settings_ui.rs:91
+#: crates/rolid-ui/src/app/settings_ui.rs:94
 msgid "Files"
 msgstr "Pliki"
 
@@ -3746,7 +3746,7 @@ msgid "menu of the active tab: color, rename, close other tabs"
 msgstr "menu aktywnej karty: kolor, zmiana nazwy, zamknięcie pozostałych kart"
 
 #: crates/rolid-ui/src/app/menu.rs:641
-#: crates/rolid-ui/src/app/settings_ui.rs:69
+#: crates/rolid-ui/src/app/settings_ui.rs:71
 msgid "Viewer (F3)"
 msgstr "Podgląd (F3)"
 
@@ -4097,7 +4097,7 @@ msgstr "(nazwa)"
 
 #: crates/rolid-ui/src/app/places.rs:147
 #: crates/rolid-ui/src/app/proxy_ui.rs:211
-#: crates/rolid-ui/src/app/settings_ui.rs:641
+#: crates/rolid-ui/src/app/settings_ui.rs:657
 msgid "Save"
 msgstr "Zapisz"
 
@@ -4298,6 +4298,7 @@ msgid "Confirm the warning about the password for the HTTP proxy, or choose SOCK
 msgstr "Potwierdź ostrzeżenie o haśle do proxy HTTP albo wybierz SOCKS5."
 
 #: crates/rolid-ui/src/app/proxy_ui.rs:126
+#: crates/rolid-ui/src/app/settings_ui.rs:172
 msgid "Proxy:"
 msgstr "Proxy:"
 
@@ -4360,6 +4361,7 @@ msgid "I understand, send the password to the HTTP proxy"
 msgstr "Rozumiem, wyślij hasło do proxy HTTP"
 
 #: crates/rolid-ui/src/app/proxy_ui.rs:204
+#: crates/rolid-ui/src/app/settings_ui.rs:74
 msgid "Default proxy"
 msgstr "Domyślne proxy"
 
@@ -5074,371 +5076,375 @@ msgstr "{name} (kopia)"
 msgid "{name} (copy {n})"
 msgstr "{name} (kopia {n})"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:61
+#: crates/rolid-ui/src/app/settings_ui.rs:63
 msgid "Language and dates"
 msgstr "Język i daty"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:62
+#: crates/rolid-ui/src/app/settings_ui.rs:64
 msgctxt "settings"
 msgid "Font"
 msgstr "Czcionka"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:63
+#: crates/rolid-ui/src/app/settings_ui.rs:65
 msgctxt "settings"
 msgid "Panels"
 msgstr "Panele"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:64
+#: crates/rolid-ui/src/app/settings_ui.rs:66
 msgid "Colors by file type"
 msgstr "Kolory wg typu pliku"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:65
+#: crates/rolid-ui/src/app/settings_ui.rs:67
 msgctxt "settings"
 msgid "Thumbnails"
 msgstr "Miniatury"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:66
+#: crates/rolid-ui/src/app/settings_ui.rs:68
 msgid "Copying and moving"
 msgstr "Kopiowanie i przenoszenie"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:67
+#: crates/rolid-ui/src/app/settings_ui.rs:69
 msgctxt "settings"
 msgid "Archives"
 msgstr "Archiwa"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:68
+#: crates/rolid-ui/src/app/settings_ui.rs:70
 msgctxt "settings"
 msgid "Drag and drop"
 msgstr "Przeciąganie i upuszczanie"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:70
+#: crates/rolid-ui/src/app/settings_ui.rs:72
 msgid "External editor (F4)"
 msgstr "Edytor zewnętrzny (F4)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:71
+#: crates/rolid-ui/src/app/settings_ui.rs:73
 msgid "Server connections"
 msgstr "Połączenia z serwerami"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:72
+#: crates/rolid-ui/src/app/settings_ui.rs:75
 msgid "Saved passwords"
 msgstr "Zapisane hasła"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:90
+#: crates/rolid-ui/src/app/settings_ui.rs:93
 msgid "Appearance"
 msgstr "Wygląd"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:92
+#: crates/rolid-ui/src/app/settings_ui.rs:95
 msgid "Tools"
 msgstr "Narzędzia"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:93
+#: crates/rolid-ui/src/app/settings_ui.rs:96
 msgid "Servers and security"
 msgstr "Serwery i bezpieczeństwo"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:134
+#: crates/rolid-ui/src/app/settings_ui.rs:138
 msgid "Language:"
 msgstr "Język:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:135
+#: crates/rolid-ui/src/app/settings_ui.rs:139
 msgid "Date format:"
 msgstr "Format daty:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:135
-#: crates/rolid-ui/src/app/settings_ui.rs:755
+#: crates/rolid-ui/src/app/settings_ui.rs:139
+#: crates/rolid-ui/src/app/settings_ui.rs:773
 msgid "ISO (2026-11-08 21:08)"
 msgstr "ISO (2026-11-08 21:08)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:136
+#: crates/rolid-ui/src/app/settings_ui.rs:140
 msgid "Font:"
 msgstr "Czcionka:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:136
-#: crates/rolid-ui/src/app/settings_ui.rs:762
+#: crates/rolid-ui/src/app/settings_ui.rs:140
+#: crates/rolid-ui/src/app/settings_ui.rs:780
 msgid "System (fontconfig)"
 msgstr "Systemowa (fontconfig)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:137
+#: crates/rolid-ui/src/app/settings_ui.rs:141
 msgid "Font name:"
 msgstr "Nazwa czcionki:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:138
+#: crates/rolid-ui/src/app/settings_ui.rs:142
 msgid "Text size in the list:"
 msgstr "Rozmiar tekstu na liście:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:139
+#: crates/rolid-ui/src/app/settings_ui.rs:143
 msgid "Hinting (sharpness):"
 msgstr "Hinting (ostrość):"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:140
+#: crates/rolid-ui/src/app/settings_ui.rs:144
 msgid "Font contrast:"
 msgstr "Kontrast czcionki:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:141
+#: crates/rolid-ui/src/app/settings_ui.rs:145
 msgid "Toolbar under the menu"
 msgstr "Pasek narzędzi pod menu"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:143
+#: crates/rolid-ui/src/app/settings_ui.rs:147
 msgid "Folders in [square brackets] (full and brief listing)"
 msgstr "Foldery w [nawiasach kwadratowych] (widok szczegółowy i skrócony)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:146
+#: crates/rolid-ui/src/app/settings_ui.rs:150
 msgid "Selecting by mask includes folders too (also Invert selection)"
 msgstr "Zaznaczanie maską obejmuje także foldery (również Odwróć zaznaczenie)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:147
+#: crates/rolid-ui/src/app/settings_ui.rs:151
 msgid "Automatic refresh:"
 msgstr "Automatyczne odświeżanie:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:148
+#: crates/rolid-ui/src/app/settings_ui.rs:152
 msgid "Name colors by file type"
 msgstr "Kolory nazw wg typu pliku"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:149
+#: crates/rolid-ui/src/app/settings_ui.rs:153
 msgid "Thumbnail size:"
 msgstr "Rozmiar miniatur:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:150
+#: crates/rolid-ui/src/app/settings_ui.rs:154
 msgid "Image previews on servers too"
 msgstr "Podglądy obrazów także na serwerach"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:151
+#: crates/rolid-ui/src/app/settings_ui.rs:155
 msgid "Download only files up to"
 msgstr "Pobieraj tylko pliki do"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:152
+#: crates/rolid-ui/src/app/settings_ui.rs:156
 msgid "Also on production servers"
 msgstr "Także na serwerach produkcyjnych"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:153
+#: crates/rolid-ui/src/app/settings_ui.rs:157
 msgid "Transfer speed limit:"
 msgstr "Limit prędkości transferów:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:154
+#: crates/rolid-ui/src/app/settings_ui.rs:158
 msgid "Dragging from a system window:"
 msgstr "Przeciąganie z okna systemu:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:155
+#: crates/rolid-ui/src/app/settings_ui.rs:159
 msgid "Copying with F5:"
 msgstr "Kopiowanie klawiszem F5:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:156
+#: crates/rolid-ui/src/app/settings_ui.rs:160
 msgid "F8 moves local files to the trash"
 msgstr "F8 przenosi pliki lokalne do kosza"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:156
+#: crates/rolid-ui/src/app/settings_ui.rs:160
 msgid "Deleting. Shift+F8 deletes permanently. Files on a server are always deleted permanently."
 msgstr "Usuwanie. Shift+F8 usuwa trwale. Pliki na serwerze są zawsze usuwane trwale."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:157
+#: crates/rolid-ui/src/app/settings_ui.rs:161
 msgid "Extract at most"
 msgstr "Rozpakuj najwyżej"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:158
+#: crates/rolid-ui/src/app/settings_ui.rs:162
 msgid "At most items in an archive"
 msgstr "Najwyżej elementów w archiwum"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:159
+#: crates/rolid-ui/src/app/settings_ui.rs:163
 msgid "Ask at a compression ratio above"
 msgstr "Pytaj przy współczynniku kompresji powyżej"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:160
+#: crates/rolid-ui/src/app/settings_ui.rs:164
 msgid "Download and open a remote archive up to"
 msgstr "Pobierz i otwórz zdalne archiwum do"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:161
+#: crates/rolid-ui/src/app/settings_ui.rs:165
 msgid "Number of compression threads"
 msgstr "Liczba wątków kompresji"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:162
+#: crates/rolid-ui/src/app/settings_ui.rs:166
 msgid "On Wayland, use X11 (XWayland)"
 msgstr "W Waylandzie używaj X11 (XWayland)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:162
-#: crates/rolid-ui/src/app/settings_ui.rs:1009
+#: crates/rolid-ui/src/app/settings_ui.rs:166
+#: crates/rolid-ui/src/app/settings_ui.rs:1027
 msgid "Dragging files to and from other programs. Takes effect after the program is restarted."
 msgstr "Przeciąganie plików do innych programów i z nich. Działa po ponownym uruchomieniu programu."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:163
+#: crates/rolid-ui/src/app/settings_ui.rs:167
 msgid "Syntax highlighting"
 msgstr "Podświetlanie składni"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:164
+#: crates/rolid-ui/src/app/settings_ui.rs:168
 msgid "Highlight files up to"
 msgstr "Podświetlaj pliki do"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:165
+#: crates/rolid-ui/src/app/settings_ui.rs:169
 msgid "Download images from a server up to"
 msgstr "Pobieraj obrazy z serwera do"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:166
+#: crates/rolid-ui/src/app/settings_ui.rs:170
 msgid "Editor command:"
 msgstr "Polecenie edytora:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:166
-#: crates/rolid-ui/src/app/settings_ui.rs:957
+#: crates/rolid-ui/src/app/settings_ui.rs:170
+#: crates/rolid-ui/src/app/settings_ui.rs:975
 msgid "The command that opens the file. {{file}} is replaced by the path to the file."
 msgstr "Polecenie, które otwiera plik. {{file}} zostanie zastąpione ścieżką do pliku."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:167
+#: crates/rolid-ui/src/app/settings_ui.rs:171
 msgid "Warn when a server's clock is off by more than a minute"
 msgstr "Ostrzegaj, gdy zegar serwera różni się o więcej niż minutę"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:168
+#: crates/rolid-ui/src/app/settings_ui.rs:172
+msgid "SOCKS5 HTTP CONNECT default proxy"
+msgstr ""
+
+#: crates/rolid-ui/src/app/settings_ui.rs:173
 msgid "Lock automatically:"
 msgstr "Blokuj automatycznie:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:550
+#: crates/rolid-ui/src/app/settings_ui.rs:566
 #: crates/rolid-ui/src/app/view_ui.rs:269
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:603
-#: crates/rolid-ui/src/app/settings_ui.rs:606
+#: crates/rolid-ui/src/app/settings_ui.rs:619
+#: crates/rolid-ui/src/app/settings_ui.rs:622
 msgid "Find a setting (Ctrl+F)"
 msgstr "Znajdź ustawienie (Ctrl+F)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:614
+#: crates/rolid-ui/src/app/settings_ui.rs:630
 msgid "Clear"
 msgstr "Wyczyść"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:627
+#: crates/rolid-ui/src/app/settings_ui.rs:643
 msgid "Some values are out of range (marked in red)."
 msgstr "Niektóre wartości są poza zakresem (zaznaczone na czerwono)."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:629
+#: crates/rolid-ui/src/app/settings_ui.rs:645
 msgid "Changes are not saved yet."
 msgstr "Zmiany nie są jeszcze zapisane."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:631
+#: crates/rolid-ui/src/app/settings_ui.rs:647
 msgid "Saved."
 msgstr "Zapisano."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:642
+#: crates/rolid-ui/src/app/settings_ui.rs:658
 msgid "Apply"
 msgstr "Zastosuj"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:680
+#: crates/rolid-ui/src/app/settings_ui.rs:696
 msgid "No setting matches the filter."
 msgstr "Żadne ustawienie nie pasuje do filtru."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:727
+#: crates/rolid-ui/src/app/settings_ui.rs:743
 msgid "number {lo} to {hi}"
 msgstr "liczba od {lo} do {hi}"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:739
+#: crates/rolid-ui/src/app/settings_ui.rs:757
 msgid "Automatic (from the system)"
 msgstr "Automatycznie (z systemu)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:748
+#: crates/rolid-ui/src/app/settings_ui.rs:766
 msgid "The language changes at once. Your own translations: {dir}/<language>.po"
 msgstr "Język zmienia się od razu. Własne tłumaczenia: {dir}/<język>.po"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:754
+#: crates/rolid-ui/src/app/settings_ui.rs:772
 msgid "By language"
 msgstr "Wg języka"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:761
+#: crates/rolid-ui/src/app/settings_ui.rs:779
 msgid "Built-in ({font})"
 msgstr "Wbudowana ({font})"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:767
+#: crates/rolid-ui/src/app/settings_ui.rs:785
 msgid "empty = default sans-serif"
 msgstr "puste = domyślna sans-serif"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:777
+#: crates/rolid-ui/src/app/settings_ui.rs:795
 msgid "points (default {size})"
 msgstr "pkt (domyślnie {size})"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:788
+#: crates/rolid-ui/src/app/settings_ui.rs:806
 msgid "How strongly the letter shapes snap to the pixel grid. Strong (default) = vertical strokes on whole pixels, the sharpest; medium = following the font's instructions (vertical only); off = shapes exactly as the font was designed, but softer."
 msgstr "Jak mocno kształty liter są przyciągane do siatki pikseli. Silny (domyślnie) = pionowe kreski na całych pikselach, najostrzejszy; średni = według instrukcji czcionki (tylko w pionie); wyłączony = kształty dokładnie takie, jak zaprojektowano czcionkę, ale bardziej miękkie."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:804
+#: crates/rolid-ui/src/app/settings_ui.rs:822
 msgid "How dark the edges of the letters are drawn (how light in the dark theme). Higher (default) balances the thinner strokes of strong hinting; highest = the font looks bolder."
 msgstr "Jak ciemno rysowane są krawędzie liter (w ciemnym motywie: jak jasno). Wyższy (domyślnie) równoważy cieńsze kreski silnego hintingu; najwyższy = czcionka wygląda na grubszą."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:850
+#: crates/rolid-ui/src/app/settings_ui.rs:868
 msgid "The colors apply to the light theme; the dark theme uses lighter shades."
 msgstr "Kolory dotyczą jasnego motywu; ciemny motyw używa jaśniejszych odcieni."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:865
+#: crates/rolid-ui/src/app/settings_ui.rs:883
 msgid "Default colors"
 msgstr "Domyślne kolory"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:889
+#: crates/rolid-ui/src/app/settings_ui.rs:907
 msgid "At most 2 previews are downloaded from a server at the same time; images larger than {px} px are not processed."
 msgstr "Z serwera pobierane są najwyżej 2 podglądy jednocześnie; obrazy większe niż {px} px nie są przetwarzane."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:897
+#: crates/rolid-ui/src/app/settings_ui.rs:915
 msgctxt "unit"
 msgid "KiB"
 msgstr "KiB"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:924
+#: crates/rolid-ui/src/app/settings_ui.rs:942
 msgid "(default {threads} = number of cores − 1)"
 msgstr "(domyślnie {threads} = liczba rdzeni − 1)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:926
+#: crates/rolid-ui/src/app/settings_ui.rs:944
 msgid "GB (and always leave 1 GB free)"
 msgstr "GB (i zawsze zostaw 1 GB wolnego)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:952
+#: crates/rolid-ui/src/app/settings_ui.rs:970
 msgid "Empty = automatic (now: {command})."
 msgstr "Puste = automatycznie (teraz: {command})."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:953
+#: crates/rolid-ui/src/app/settings_ui.rs:971
 msgid "A terminal editor only through a terminal, e.g.: x-terminal-emulator -e nano {{file}}"
 msgstr "Edytor terminalowy tylko przez terminal, np.: x-terminal-emulator -e nano {{file}}"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:969
+#: crates/rolid-ui/src/app/settings_ui.rs:987
 msgid "After connecting, the program asks the server for its time (with the date command, only where the server has a shell). When it is off by more than a minute, the line at the bottom of the window says so: \"Overwrite only older\" compares the times of files, and a file changed on that server gets a wrong time."
 msgstr "Po połączeniu program pyta serwer o jego czas (poleceniem date, tylko tam, gdzie serwer ma powłokę). Gdy różni się o więcej niż minutę, informuje o tym wiersz na dole okna: „Nadpisz tylko starsze” porównuje czasy plików, a plik zmieniony na takim serwerze dostaje błędny czas."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:985
+#: crates/rolid-ui/src/app/settings_ui.rs:1003
 msgid "The trash of the desktop: file managers show what is in it and put it back. A file on another disk goes to that disk's own trash. Where there is none (a read-only disk), the program says so and nothing is deleted."
 msgstr "Kosz środowiska: menedżery plików pokazują jego zawartość i ją przywracają. Plik na innym dysku trafia do własnego kosza tego dysku. Gdzie go nie ma (dysk tylko do odczytu), program to mówi i nic nie usuwa."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:992
+#: crates/rolid-ui/src/app/settings_ui.rs:1010
 msgid "Shift+F8 deletes permanently. Files on a server are always deleted permanently."
 msgstr "Shift+F8 usuwa trwale. Pliki na serwerze są zawsze usuwane trwale."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1002
+#: crates/rolid-ui/src/app/settings_ui.rs:1020
 msgid "On Wayland the window library of the program cannot drag files to and from other programs yet. Through XWayland the window is an X11 one, and dragging works where the desktop passes it on between X11 and Wayland programs (GNOME does)."
 msgstr "W Waylandzie biblioteka okien programu nie umie jeszcze przeciągać plików do innych programów ani z nich. Przez XWayland okno jest oknem X11 i przeciąganie działa tam, gdzie środowisko przekazuje je między programami X11 i Wayland (GNOME tak robi)."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1012
+#: crates/rolid-ui/src/app/settings_ui.rs:1030
 msgid "What you lose: text is less sharp with fractional scaling (for example 125 % or 150 %), and other X11 programs can read what you type in this window, the master password too. A Wayland window keeps programs apart."
 msgstr "Co tracisz: tekst jest mniej ostry przy skalowaniu ułamkowym (na przykład 125 % lub 150 %), a inne programy X11 mogą odczytać, co wpisujesz w tym oknie, także hasło główne. Okno Wayland oddziela programy od siebie."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1038
+#: crates/rolid-ui/src/app/settings_ui.rs:1056
 msgid "No X11 display (XWayland) is available here: the window stays a Wayland one."
 msgstr "Ekran X11 (XWayland) nie jest tu dostępny: okno pozostaje oknem Wayland."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1039
+#: crates/rolid-ui/src/app/settings_ui.rs:1057
 msgid "This is an X11 session: dragging works, the setting matters only on Wayland."
 msgstr "To jest sesja X11: przeciąganie działa, ustawienie ma znaczenie tylko w Waylandzie."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1044
+#: crates/rolid-ui/src/app/settings_ui.rs:1062
 msgid "Now: X11 through XWayland."
 msgstr "Teraz: X11 przez XWayland."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1046
+#: crates/rolid-ui/src/app/settings_ui.rs:1064
 msgid "Now: Wayland."
 msgstr "Teraz: Wayland."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1050
+#: crates/rolid-ui/src/app/settings_ui.rs:1068
 msgid "The change takes effect after the program is restarted."
 msgstr "Zmiana zadziała po ponownym uruchomieniu programu."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1058
+#: crates/rolid-ui/src/app/settings_ui.rs:1076
 msgid "Now: {font}"
 msgstr "Teraz: {font}"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1059
+#: crates/rolid-ui/src/app/settings_ui.rs:1077
 msgid "Previews in memory: {size} (at most 48 MB)."
 msgstr "Podglądy w pamięci: {size} (najwyżej 48 MB)."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1063
+#: crates/rolid-ui/src/app/settings_ui.rs:1081
 msgid "Creating, unlocking and changing the master password: Settings → Master password (saved passwords) in the menu bar."
 msgstr "Tworzenie, odblokowanie i zmiana hasła głównego: Ustawienia → Hasło główne (zapisane hasła) na pasku menu."
 

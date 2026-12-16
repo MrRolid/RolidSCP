@@ -36,11 +36,12 @@ pub enum Sec {
     Viewer,
     Editor,
     Servers,
+    Proxy,
     Passwords,
 }
 
 impl Sec {
-    pub const ALL: [Sec; 12] = [
+    pub const ALL: [Sec; 13] = [
         Sec::Language,
         Sec::Font,
         Sec::Panels,
@@ -52,6 +53,7 @@ impl Sec {
         Sec::Viewer,
         Sec::Editor,
         Sec::Servers,
+        Sec::Proxy,
         Sec::Passwords,
     ];
 
@@ -69,6 +71,7 @@ impl Sec {
             Sec::Viewer => n!("Viewer (F3)"),
             Sec::Editor => n!("External editor (F4)"),
             Sec::Servers => n!("Server connections"),
+            Sec::Proxy => n!("Default proxy"),
             Sec::Passwords => n!("Saved passwords"),
         }
     }
@@ -90,7 +93,7 @@ const GROUPS: &[(&str, &[Sec])] = &[
     (n!("Appearance"), &[Sec::Language, Sec::Font, Sec::Panels, Sec::Colors, Sec::Thumbs]),
     (n!("Files"), &[Sec::Copying, Sec::Archives, Sec::Dragging]),
     (n!("Tools"), &[Sec::Viewer, Sec::Editor]),
-    (n!("Servers and security"), &[Sec::Servers, Sec::Passwords]),
+    (n!("Servers and security"), &[Sec::Servers, Sec::Proxy, Sec::Passwords]),
 ];
 
 /// One setting: what the filter searches in, and what [`draw_row`] draws.
@@ -126,6 +129,7 @@ pub enum RowId {
     VaultLock,
     X11OnWayland,
     Trash,
+    Proxy,
 }
 
 /// Every setting: (section, row, English label, more words to search in).
@@ -165,6 +169,7 @@ const ROWS: &[(Sec, RowId, &str, &str)] = &[
     (Sec::Viewer, RowId::ViewerMax(1), n!("Download images from a server up to"), ""),
     (Sec::Editor, RowId::EditorCmd, n!("Editor command:"), n!("The command that opens the file. {{file}} is replaced by the path to the file.")),
     (Sec::Servers, RowId::ClockWarning, n!("Warn when a server's clock is off by more than a minute"), n!("Overwrite only older")),
+    (Sec::Proxy, RowId::Proxy, n!("Proxy:"), n!("SOCKS5 HTTP CONNECT default proxy")),
     (Sec::Passwords, RowId::VaultLock, n!("Lock automatically:"), n!("Master password (saved passwords)")),
 ];
 
@@ -446,6 +451,10 @@ pub struct SettingsWin {
     editor_default: String,
     /// "Saved." after Apply, for a few seconds.
     note: Option<Instant>,
+    /// The default proxy as edited (ADR 0026); its password goes only to
+    /// the saved passwords, on Save.
+    #[allow(dead_code)] // tests first (0.9.3)
+    pub proxy: super::proxy_ui::ProxyEdit,
 }
 
 impl SettingsWin {
@@ -461,7 +470,14 @@ impl SettingsWin {
             languages,
             editor_default: rolid_edit::editor::detect_default(),
             note: None,
+            proxy: super::proxy_ui::ProxyEdit::from_default(s.default_proxy.as_ref()),
         }
+    }
+
+    /// Everything in the window can be saved.
+    #[allow(dead_code)] // tests first (0.9.3)
+    pub fn valid(&self) -> bool {
+        self.form.valid()
     }
 
     /// The form differs from the settings it was opened with.
@@ -733,6 +749,8 @@ fn draw_row(ui: &mut egui::Ui, r: RowId, w: &mut SettingsWin, env: &Env) {
     let label = t_str(label_of(r));
     let f = &mut w.form;
     match r {
+        // Drawn by the editor of the proxy (several rows).
+        RowId::Proxy => {}
         RowId::Language => {
             ui.label(label);
             ui.horizontal(|ui| {
@@ -1070,6 +1088,84 @@ fn section_footer(ui: &mut egui::Ui, s: Sec, w: &SettingsWin, env: &Env) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn proxy_win(s: &Settings) -> SettingsWin {
+        let mut w = SettingsWin::new(s, Sec::Proxy, vec![]);
+        w.editor_default = "x".into();
+        w
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): the default proxy in the settings window"]
+    fn the_default_proxy_is_saved_with_save_and_its_password_never_in_the_settings() {
+        use super::super::proxy_ui::Mode;
+        let s = Settings::default();
+        let mut w = proxy_win(&s);
+        assert!(!w.dirty());
+        w.proxy.mode = Mode::Own;
+        w.proxy.kind = rolid_config::ProxyKind::Socks5;
+        w.proxy.host = "proxy.example.net".into();
+        w.proxy.port = "1080".into();
+        w.proxy.user = "alex".into();
+        *w.proxy.password = "hunter2-proxy".into();
+        assert!(w.dirty() && w.valid());
+        let m = w.merged(&s);
+        let p = m.default_proxy.clone().expect("the proxy");
+        assert_eq!((p.host.as_str(), p.port, p.user.as_deref(), p.save_password), ("proxy.example.net", 1080, Some("alex"), true));
+        assert!(!format!("{m:?}").contains("hunter2"), "the password goes to the saved passwords only");
+        // Cancel: the window is dropped, the settings stay as they were.
+        drop(w);
+        assert_eq!(s.default_proxy, None);
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): the default proxy in the settings window"]
+    fn an_http_proxy_with_a_password_needs_the_warning_confirmed() {
+        use super::super::proxy_ui::Mode;
+        let mut w = proxy_win(&Settings::default());
+        w.proxy.mode = Mode::Own;
+        w.proxy.kind = rolid_config::ProxyKind::Http;
+        w.proxy.host = "proxy.example.net".into();
+        w.proxy.port = "3128".into();
+        w.proxy.user = "alex".into();
+        *w.proxy.password = "pw".into();
+        assert!(!w.valid(), "not before the warning is confirmed");
+        w.proxy.plain_http_ok = true;
+        assert!(w.valid());
+        w.proxy.port = "0".into();
+        assert!(!w.valid(), "a wrong port");
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): the default proxy in the settings window"]
+    fn an_untouched_proxy_keeps_what_another_copy_saved_meanwhile() {
+        let s = Settings::default();
+        let mut w = proxy_win(&s);
+        w.form.seconds = true;
+        let mut now = s.clone();
+        now.default_proxy = Some(rolid_config::ProxyConfig { kind: rolid_config::ProxyKind::Socks5, host: "other.example.org".into(), port: 1080, ..Default::default() });
+        let m = w.merged(&now);
+        assert!(m.seconds);
+        assert_eq!(m.default_proxy, now.default_proxy, "the other copy's proxy stays");
+        // And the other way round: the proxy changed here, a setting there.
+        let mut w = proxy_win(&s);
+        w.proxy = super::super::proxy_ui::ProxyEdit::from_default(now.default_proxy.as_ref());
+        let mut there = s.clone();
+        there.speed_limit_kib = Some(64);
+        let m = w.merged(&there);
+        assert_eq!((m.default_proxy.as_ref().map(|p| p.host.as_str()), m.speed_limit_kib), (Some("other.example.org"), Some(64)));
+    }
+
+    #[test]
+    #[ignore = "tests first (0.9.3): the default proxy in the settings window"]
+    fn the_menu_item_opens_the_window_at_the_proxy() {
+        let rt = crate::runtime();
+        let ctx = egui::Context::default();
+        let mut app = App::blank(&ctx, rt.handle().clone());
+        app.open_default_proxy();
+        assert_eq!(app.settings_win.as_ref().map(|w| w.section), Some(Sec::Proxy));
+        assert!(matching("socks5").contains(&(Sec::Proxy, RowId::Proxy)));
+    }
 
     fn customized() -> Settings {
         let mut s = Settings {
