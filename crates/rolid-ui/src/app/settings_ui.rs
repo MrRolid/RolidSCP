@@ -1200,6 +1200,72 @@ mod tests {
         assert!(matching("socks5").contains(&(Sec::Proxy, RowId::Proxy)));
     }
 
+    /// The test of two copies before a release (0.9.3): two running copies,
+    /// 25 rounds each, change the ways of their own server and, through the
+    /// settings window as it saves (opened from the settings, merged with
+    /// what is saved meanwhile), one the default proxy and the other the
+    /// speed limit. Nothing either of them changed is lost.
+    #[test]
+    fn two_copies_changing_ways_and_the_default_proxy_in_the_window_lose_nothing() {
+        use rolid_config::{Profile, ProxyConfig, ProxyKind, Way};
+        const EACH: u16 = 25;
+        let proxy = |port: u16| ProxyConfig { kind: ProxyKind::Socks5, host: "proxy.example.net".into(), port, user: Some("alex".into()), save_password: true, plain_http_ok: false };
+        let ways = |id: &str, i: u16| vec![Way { host: format!("{id}.lan"), port: 22, ..Default::default() }, Way { host: format!("{id}.example.com"), port: 1000 + i, ..Default::default() }];
+        if std::env::var_os("ROLIDSCP_TEST_WINDOW_COPY").is_some_and(|w| w == "check") {
+            let p = rolid_config::load_profiles().expect("the servers");
+            for id in ["wa", "wb"] {
+                let sv = p.get(id).unwrap_or_else(|| panic!("server {id} lost"));
+                assert_eq!(sv.all_ways(), ways(id, EACH - 1), "the ways of {id}");
+            }
+            let st: Settings = rolid_config::load_file("settings.toml").expect("the settings");
+            assert_eq!(st.default_proxy, Some(proxy(2000 + EACH - 1)));
+            assert_eq!(st.speed_limit_kib, Some(u64::from(EACH)));
+            return;
+        }
+        if let Some(who) = std::env::var_os("ROLIDSCP_TEST_WINDOW_COPY") {
+            let a = who == "a";
+            let id = if a { "wa" } else { "wb" };
+            let mut profiles = rolid_config::load_profiles().unwrap_or_default();
+            let mut settings: Settings = rolid_config::load_file("settings.toml").unwrap_or_default();
+            for i in 0..EACH {
+                rolid_config::reload_profiles(&mut profiles).unwrap();
+                let mut sv = profiles.get(id).cloned().unwrap_or_else(|| Profile { id: id.into(), name: id.into(), host: "x".into(), port: 22, ..Default::default() });
+                sv.set_ways(ways(id, i)).unwrap();
+                profiles.upsert(sv);
+                rolid_config::save_profiles(&mut profiles).unwrap();
+                // The window, opened from the settings of this copy.
+                rolid_config::reload_file_shared("settings.toml", &mut settings).unwrap();
+                let mut w = proxy_win(&settings);
+                if a {
+                    w.proxy = super::super::proxy_ui::ProxyEdit::from_default(Some(&proxy(2000 + i)));
+                } else {
+                    w.form.speed_kib = Some(u64::from(i) + 1);
+                }
+                assert!(w.dirty() && w.valid());
+                std::thread::sleep(std::time::Duration::from_millis(5));
+                // Save: what the other copy saved meanwhile is taken first.
+                rolid_config::reload_file_shared("settings.toml", &mut settings).unwrap();
+                settings = w.merged(&settings);
+                rolid_config::save_file_shared("settings.toml", &mut settings).unwrap();
+            }
+            return;
+        }
+        let d = tempfile::tempdir().unwrap();
+        let exe = std::env::current_exe().unwrap();
+        let start = |who: &str| {
+            std::process::Command::new(&exe)
+                .args(["--exact", "app::settings_ui::tests::two_copies_changing_ways_and_the_default_proxy_in_the_window_lose_nothing", "--test-threads=1"])
+                .env("ROLIDSCP_TEST_WINDOW_COPY", who)
+                .env("ROLIDSCP_CONFIG_DIR", d.path())
+                .stdout(std::process::Stdio::null())
+                .spawn()
+                .unwrap()
+        };
+        let (mut a, mut b) = (start("a"), start("b"));
+        assert!(a.wait().unwrap().success() && b.wait().unwrap().success());
+        assert!(start("check").wait().unwrap().success(), "something one of the copies changed was lost");
+    }
+
     fn customized() -> Settings {
         let mut s = Settings {
             hide_toolbar: true,
