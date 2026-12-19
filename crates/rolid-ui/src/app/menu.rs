@@ -855,6 +855,15 @@ pub fn about_ui(ctx: &egui::Context, btc: &str, font_desc: &str) -> bool {
             for news in [
                 trc!(
                     "news",
+                    "0.9.3 several ways to one server: a saved server can have more addresses (the local network \
+                     first, then through a jump host, a proxy or a proxy command), tried in order with 3 s for each \
+                     but the last, the key checked under one name, the way in use shown above the panel, the \
+                     terminal (Ctrl+P) going the same way; after a reconnection the old server session is ended, so \
+                     a proxy cannot deliver its late requests; a server that does not answer says so and every \
+                     connection attempt is logged; the default proxy is a section of the settings window"
+                ),
+                trc!(
+                    "news",
                     "0.9.2 SSH config and proxies: the hosts of ~/.ssh/config in the server manager, read only, with \
                      Save as server and nothing that weakens the key check; a proxy command, from the file only after \
                      you confirm its exact text; SOCKS5 and HTTP CONNECT proxies per saved server and a default one \

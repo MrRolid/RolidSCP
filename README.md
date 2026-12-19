@@ -204,7 +204,17 @@ use it on data that matters: RolidSCP is beta software.
 - **Proxy command** (`ProxyCommand`, since 0.9.2): a saved server can be reached through a command
   run with `sh -c`, ended with the connection; a `ProxyCommand` of `~/.ssh/config` runs only after
   you confirm its exact text. It excludes a jump host, as in OpenSSH.
-- **SOCKS5 and HTTP CONNECT proxies** (since 0.9.2): per saved server or as a default in Settings,
+- **Several ways to one server** (since 0.9.3): a saved server can have more addresses after its own,
+  for example the local network first and then through a jump host, a proxy or a proxy command.
+  They are tried in order, every way but the last for at most 3 s, and only a way that cannot
+  connect moves to the next; the server key is checked under the first way's name on every way, so
+  a different key stops the connection. A reconnection starts from the first way again, the way in
+  use is shown above the panel, and the terminal (Ctrl+P) goes the same way.
+- **A server that does not answer** (since 0.9.3): a name that cannot be looked up, or a connection
+  that times out or is blocked on this computer (for example by a firewall), says so, and every
+  connection attempt is logged with its address and the step where it ended.
+- **SOCKS5 and HTTP CONNECT proxies** (since 0.9.2): per saved server or as a default in Settings
+  (a section of the settings window since 0.9.3),
   with "no proxy" as a choice of its own; the proxy resolves the server's name; only the first
   connection that leaves the computer goes through it; the environment variables are not read; the
   proxy password is kept only in the vault, and for an HTTP proxy only after a warning. The terminal

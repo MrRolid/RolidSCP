@@ -205,7 +205,16 @@ tests are run again.
     `.filepart` of its own for each connection, or waiting until the old connection is surely
     gone), with what each costs and a recommendation.
   - The default proxy moves from its own dialog (Settings → Default proxy…) into the settings
-    window.
+    window ([ADR 0026](docs/adr/0026-default-proxy-in-the-settings-window.md)).
+  - Done: the old server session is ended after a reconnection, else the file starts over in a
+    part file of its own ([ADR 0024](docs/adr/0024-old-session-ended-on-the-server.md)); what a
+    way is, its 3 s limit and the terminal's way
+    ([ADR 0025](docs/adr/0025-what-a-way-is.md)).
+  - Added: a server that does not answer (a name that cannot be looked up, a connection that times
+    out or is blocked by a firewall) says so, and every connection attempt is logged with its
+    address and the step where it ended. Switching ways was verified in network namespaces only;
+    the test on real hardware is postponed. The proxies were verified on this computer only; the
+    test against the separate test machine is postponed.
 - **0.9.4 Looks:**
   - Dark theme and color themes built on one palette.
   - Display density: icon size, row height, font.

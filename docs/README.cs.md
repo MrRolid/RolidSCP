@@ -194,8 +194,17 @@ o beta verzi.
 - **Příkaz proxy** (`ProxyCommand`, od 0.9.2): k uloženému serveru se lze připojit přes příkaz
   spuštěný přes `sh -c`, který skončí se spojením; `ProxyCommand` z `~/.ssh/config` se spustí až po
   potvrzení jeho přesného textu. Vylučuje se s přestupním serverem, jako v OpenSSH.
+- **Více cest k serveru** (od 0.9.3): uložený server může mít za svou adresou další, například
+  nejdřív místní síť a pak přes přestupní server, proxy nebo příkaz proxy. Zkoušejí se po pořadí,
+  každá kromě poslední nejvýš 3 s, a na další se přejde, jen když se cesta nedokáže připojit; klíč
+  serveru se na každé cestě kontroluje pod jménem první cesty, takže jiný klíč spojení zastaví.
+  Znovupřipojení začne zase od první cesty, použitá cesta je vidět nad panelem a terminál (Ctrl+P)
+  jde stejnou cestou.
+- **Server, který neodpovídá** (od 0.9.3): jméno, které nejde přeložit, nebo spojení, kterému vyprší
+  čas nebo které na tomto počítači něco zablokuje (třeba firewall), to řekne, a každý pokus
+  o připojení se zapíše do logu s adresou a krokem, ve kterém skončil.
 - **Proxy SOCKS5 a HTTP CONNECT** (od 0.9.2): u každého uloženého serveru nebo jako výchozí
-  v Nastavení, „bez proxy“ je samostatná volba; jméno serveru překládá proxy; přes proxy jde jen první
+  v Nastavení (od 0.9.3 oddíl okna Nastavení), „bez proxy“ je samostatná volba; jméno serveru překládá proxy; přes proxy jde jen první
   spojení, které opouští počítač; proměnné prostředí se nečtou; heslo k proxy je jen v trezoru, u HTTP
   proxy až po varování. Terminál (Ctrl+P) pro ni používá jako `ProxyCommand` pro ssh sám program.
 - Import relací z WinSCP nebo FileZilly zatím podporovaný není.
