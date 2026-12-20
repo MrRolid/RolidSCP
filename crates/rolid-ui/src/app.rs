@@ -4,7 +4,10 @@ mod archdir_ui;
 mod checksum_ui;
 mod disk_ui;
 mod terminal_ui;
-pub use disk_ui::{badge_width as disk_badge_width, paint_badge as disk_paint_badge, space_color as disk_space_color, Badge as DiskBadge};
+pub use disk_ui::{
+    badge_width as disk_badge_width, paint_badge as disk_paint_badge, space_badge_colors as disk_space_badge_colors, space_color as disk_space_color,
+    space_tip as disk_space_tip, Badge as DiskBadge,
+};
 pub(crate) mod archive_ui;
 mod ctx_ui;
 mod drag_out;

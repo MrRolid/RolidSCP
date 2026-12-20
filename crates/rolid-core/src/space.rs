@@ -34,10 +34,9 @@ pub enum SpaceLevel {
 impl Space {
     /// From the counters of `statvfs` (blocks of `frsize` bytes).
     pub fn from_statvfs(blocks: u64, bfree: u64, bavail: u64, frsize: u64) -> Self {
-        let _ = bfree;
         Space {
             avail: bavail.saturating_mul(frsize),
-            free: bavail.saturating_mul(frsize),
+            free: bfree.saturating_mul(frsize),
             total: blocks.saturating_mul(frsize),
         }
     }
@@ -48,43 +47,50 @@ impl Space {
         self.free.saturating_sub(self.avail)
     }
 
-    /// Used space (`df`'s "Used").
+    /// Used space (`df`'s "Used": all blocks that are not free).
     pub fn used(&self) -> u64 {
-        self.total.saturating_sub(self.avail)
+        self.total.saturating_sub(self.free)
     }
 
     /// The disk as `df` counts the percentage: used + available.
     pub fn size(&self) -> u64 {
-        self.total
+        self.used().saturating_add(self.avail)
     }
 
-    /// Used percentage as `df` shows it (rounded up).
+    /// Used percentage as `df` shows it: used / (used + available), rounded up.
     pub fn percent_used(&self) -> u64 {
-        if self.total == 0 {
+        let size = self.size() as u128;
+        if size == 0 {
             return 0;
         }
-        (self.used() as f64 / self.total as f64 * 100.0).round() as u64
+        (self.used() as u128 * 100).div_ceil(size) as u64
     }
 
-    /// The level of the available space.
+    /// The level of the available space: under the smaller of a share of the
+    /// disk and an amount; 0 available is always critical. A file system
+    /// that reports nothing (size 0) is not known: `Ok`.
     pub fn level(&self) -> SpaceLevel {
         if self.total == 0 {
             return SpaceLevel::Ok;
         }
-        let share = self.avail as f64 / self.total as f64;
-        if share < 0.05 {
+        if self.avail == 0 {
+            return SpaceLevel::Critical;
+        }
+        let size = self.size() as f64;
+        let under = |share: f64, abs: u64| (self.avail as f64) < (size * share).min(abs as f64);
+        if under(CRIT_SHARE, CRIT_ABS) {
             SpaceLevel::Critical
-        } else if share < 0.10 {
+        } else if under(WARN_SHARE, WARN_ABS) {
             SpaceLevel::Low
         } else {
             SpaceLevel::Ok
         }
     }
 
-    /// How much is missing for `need` bytes (`None` = it fits).
+    /// How much is missing for `need` bytes (`None` = it fits). The reserve
+    /// does not count: an ordinary user cannot write there.
     pub fn shortfall(&self, need: u64) -> Option<u64> {
-        let _ = need;
-        None
+        need.checked_sub(self.avail).filter(|&m| m > 0)
     }
 }
 
@@ -108,7 +114,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first: ADR 0027"]
     fn available_space_is_f_bavail_and_the_reserve_is_the_rest_of_f_bfree() {
         let s = after_freeing();
         assert_eq!(s.avail, 16_355_056 * BLOCK);
@@ -125,7 +130,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first: ADR 0027"]
     fn the_used_percentage_is_counted_as_df_does() {
         // df: Used / (Used + Avail), rounded up: 438650550 / 455005606 = 96.41 % → 97 %.
         assert_eq!(after_freeing().percent_used(), 97);
@@ -138,7 +142,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first: ADR 0027"]
     fn thresholds_are_the_smaller_of_a_share_and_an_amount() {
         // The owner's disk: 10 % of 1.7 TB is far above 25 GB, so 25 GB counts.
         assert_eq!(after_freeing().level(), SpaceLevel::Ok, "62.4 GB available");
@@ -165,7 +168,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first: ADR 0027"]
     fn a_reserve_is_never_negative_and_a_shortfall_is_what_is_missing() {
         // Some servers report more available than free.
         assert_eq!(Space { avail: 10, free: 5, total: 100 }.reserved(), 0);

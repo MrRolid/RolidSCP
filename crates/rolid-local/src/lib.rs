@@ -288,7 +288,6 @@ mod tests {
     /// The same numbers as `df` and `stat -f` (ADR 0027).
     #[cfg(unix)]
     #[tokio::test]
-    #[ignore = "tests first: ADR 0027"]
     async fn free_space_is_df_available_with_the_reserve() {
         // The source tree is on a real disk (a temp folder is often tmpfs, without a reserve).
         let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));

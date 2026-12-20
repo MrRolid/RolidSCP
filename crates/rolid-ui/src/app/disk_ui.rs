@@ -4,6 +4,8 @@
 use std::collections::HashMap;
 
 use eframe::egui::{self, Color32, RichText};
+use rolid_core::space::SpaceLevel;
+use rolid_core::vfs::Space;
 use rolid_disk::health::{DiskHealth, Reading};
 use rolid_disk::physical::NoSmart;
 use rolid_disk::smart::{Item, Kind, Level, Report, Source};
@@ -60,34 +62,48 @@ pub fn paint_badge(p: &egui::Painter, rect: egui::Rect, b: &Badge, font: &egui::
 }
 
 /// Colors of the free-space badge (fill, text) for a level of the available
-/// space; `None` = no badge (ADR 0027).
-#[allow(dead_code)] // tests first (ADR 0027): used by the implementation
-pub fn space_badge_colors(level: rolid_core::space::SpaceLevel) -> Option<(Color32, Color32)> {
-    let _ = level;
-    None
+/// space; `None` = no badge (ADR 0027). The text of the path row lies on the
+/// tab color, so a low level is a filled badge, not a colored text.
+pub fn space_badge_colors(level: SpaceLevel) -> Option<(Color32, Color32)> {
+    match level {
+        SpaceLevel::Ok => None,
+        // The colors of the disk health badge: dark on orange, white on red.
+        SpaceLevel::Low => Some(badge_colors(Some(Level::Warn))),
+        SpaceLevel::Critical => Some(badge_colors(Some(Level::Crit))),
+    }
 }
 
 /// The tooltip of the free space: available, size, used as in `df`, and the
 /// space reserved for the system when there is some.
-#[allow(dead_code)] // tests first (ADR 0027): used by the implementation
-pub fn space_tip(s: &rolid_core::vfs::Space) -> String {
-    let _ = s;
-    String::new()
+pub fn space_tip(s: &Space) -> String {
+    let size = crate::pane::human_size;
+    let mut t = tr!(
+        "Available: {avail} of {total}, {percent} % used",
+        avail = size(s.avail),
+        total = size(s.total),
+        percent = s.percent_used()
+    );
+    if s.reserved() > 0 {
+        t.push('\n');
+        t.push_str(&tr!("Reserved for the system: {reserved} (only the administrator can use it)", reserved = size(s.reserved())));
+    }
+    match s.level() {
+        SpaceLevel::Ok => {}
+        SpaceLevel::Low => {
+            t.push('\n');
+            t.push_str(&tr!("Low space: less than 10 % of the disk or 25 GB available."));
+        }
+        SpaceLevel::Critical => {
+            t.push('\n');
+            t.push_str(&tr!("Very low space: less than 5 % of the disk or 10 GB available."));
+        }
+    }
+    t
 }
 
-/// The color of the free-space bar: orange under 10 % free, red under 5 %.
-pub fn space_color(avail: u64, total: u64) -> Option<Color32> {
-    if total == 0 {
-        return None;
-    }
-    let free = avail as f64 / total as f64;
-    if free < 0.05 {
-        Some(Color32::from_rgb(0xd3, 0x2f, 0x2f))
-    } else if free < 0.10 {
-        Some(Color32::from_rgb(0xe8, 0x89, 0x0c))
-    } else {
-        None
-    }
+/// The color of the free-space bar: the badge color under a threshold.
+pub fn space_color(s: &Space) -> Option<Color32> {
+    space_badge_colors(s.level()).map(|(fill, _)| fill)
 }
 
 /// Color of a state (text, badge dot).
@@ -399,15 +415,24 @@ fn space_section(ui: &mut egui::Ui, folder: &str, space: Option<rolid_core::vfs:
         ui.label(tr!("Folder:"));
         ui.label(folder);
         ui.end_row();
-        if let Some(s) = space {
-            let used = s.total.saturating_sub(s.avail);
-            let frac = used as f32 / s.total as f32;
+        if let Some(s) = space.filter(|s| s.total > 0) {
+            let percent = s.percent_used();
             ui.label(tr!("Free space:"));
-            ui.label(tr!("{free} of {total}", free = crate::pane::human_size(s.avail), total = crate::pane::human_size(s.total)));
+            let text = tr!("{free} of {total}", free = crate::pane::human_size(s.avail), total = crate::pane::human_size(s.total));
+            match space_badge_colors(s.level()) {
+                Some((fill, fg)) => ui.label(RichText::new(text).background_color(fill).color(fg).strong()),
+                None => ui.label(text),
+            }
+            .on_hover_text(space_tip(&s));
             ui.end_row();
+            if s.reserved() > 0 {
+                ui.label(tr!("Reserved for the system:"));
+                ui.label(crate::pane::human_size(s.reserved()));
+                ui.end_row();
+            }
             ui.label(tr!("Used:"));
-            let mut bar = egui::ProgressBar::new(frac).desired_width(240.0).text(format!("{} %", (frac * 100.0).round() as u32));
-            if let Some(c) = space_color(s.avail, s.total) {
+            let mut bar = egui::ProgressBar::new(percent as f32 / 100.0).desired_width(240.0).text(format!("{percent} %"));
+            if let Some(c) = space_color(&s) {
                 bar = bar.fill(c);
             }
             ui.add(bar);
@@ -665,7 +690,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first: ADR 0027"]
     fn low_and_critical_space_are_badges_that_can_be_read() {
         use rolid_core::space::SpaceLevel;
         assert_eq!(space_badge_colors(SpaceLevel::Ok), None);
@@ -679,7 +703,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first: ADR 0027"]
     fn the_tooltip_gives_the_reserve_only_when_there_is_one() {
         use rolid_core::vfs::Space;
         // The owner's disk after space was freed.
@@ -696,10 +719,11 @@ mod tests {
 
     #[test]
     fn free_space_bar_color() {
-        assert_eq!(space_color(50, 100), None);
-        assert_eq!(space_color(10, 100), None);
-        assert!(space_color(9, 100).is_some_and(|c| c != space_color(4, 100).unwrap()));
-        assert!(space_color(4, 100).is_some());
-        assert_eq!(space_color(0, 0), None);
+        let s = |avail: u64| Space { avail, free: avail, total: 100 };
+        assert_eq!(space_color(&s(50)), None);
+        assert_eq!(space_color(&s(10)), None);
+        assert!(space_color(&s(9)).is_some_and(|c| c != space_color(&s(4)).unwrap()));
+        assert!(space_color(&s(4)).is_some());
+        assert_eq!(space_color(&Space { avail: 0, free: 0, total: 0 }), None);
     }
 }

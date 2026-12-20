@@ -212,7 +212,7 @@ msgstr "Máximo"
 
 #: crates/rolid-config/src/lib.rs:928
 #: crates/rolid-ui/src/app/unpack_ui.rs:541
-#: crates/rolid-ui/src/app.rs:3184
+#: crates/rolid-ui/src/app.rs:3187
 msgid "Skip existing"
 msgstr "Omitir existentes"
 
@@ -226,7 +226,7 @@ msgstr "Sobrescribir solo más antiguos"
 #: crates/rolid-ui/src/app/checksum_ui.rs:289
 #: crates/rolid-ui/src/app/rename_ui.rs:224
 #: crates/rolid-ui/src/app/unpack_ui.rs:543
-#: crates/rolid-ui/src/app.rs:3186
+#: crates/rolid-ui/src/app.rs:3189
 msgid "Overwrite"
 msgstr "Sobrescribir"
 
@@ -467,8 +467,8 @@ msgid "Pearl"
 msgstr "Perla"
 
 #: crates/rolid-core/src/copy.rs:176
-#: crates/rolid-ui/src/app.rs:3139
-#: crates/rolid-ui/src/pane.rs:1990
+#: crates/rolid-ui/src/app.rs:3142
+#: crates/rolid-ui/src/pane.rs:2013
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "{n} archivo"
@@ -753,7 +753,7 @@ msgid "PB"
 msgstr "PB"
 
 #: crates/rolid-local/src/lib.rs:147
-#: crates/rolid-ui/src/pane.rs:1840
+#: crates/rolid-ui/src/pane.rs:1863
 msgid "Computer"
 msgstr "Equipo"
 
@@ -1383,7 +1383,7 @@ msgstr "«{text}»"
 #: crates/rolid-ui/src/app/archive_ui.rs:640
 #: crates/rolid-ui/src/app/ctx_ui.rs:215
 #: crates/rolid-ui/src/app/drag_ui.rs:243
-#: crates/rolid-ui/src/app.rs:1765
+#: crates/rolid-ui/src/app.rs:1768
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} elemento"
@@ -1439,7 +1439,7 @@ msgstr[0] "{done} de {n} archivo"
 msgstr[1] "{done} de {n} archivos"
 
 #: crates/rolid-ui/src/app/checksum_ui.rs:194
-#: crates/rolid-ui/src/app.rs:2600
+#: crates/rolid-ui/src/app.rs:2603
 msgid "{done} of {total}"
 msgstr "{done} de {total}"
 
@@ -1481,7 +1481,7 @@ msgstr "Guardar en archivo"
 #: crates/rolid-ui/src/app/checksum_ui.rs:248
 #: crates/rolid-ui/src/app/newfile_ui.rs:87
 #: crates/rolid-ui/src/app/session.rs:1452
-#: crates/rolid-ui/src/app.rs:2980
+#: crates/rolid-ui/src/app.rs:2983
 msgid "Name:"
 msgstr "Nombre:"
 
@@ -1636,9 +1636,9 @@ msgstr[1] "Se omitirán {n} elementos (se indican en el resumen final):"
 #: crates/rolid-ui/src/app/newfile_ui.rs:109
 #: crates/rolid-ui/src/app/rename_ui.rs:365
 #: crates/rolid-ui/src/app/terminal_ui.rs:323
-#: crates/rolid-ui/src/app.rs:2930
-#: crates/rolid-ui/src/app.rs:2989
-#: crates/rolid-ui/src/app.rs:3054
+#: crates/rolid-ui/src/app.rs:2933
+#: crates/rolid-ui/src/app.rs:2992
+#: crates/rolid-ui/src/app.rs:3057
 msgid "⚠ PRODUCTION SERVER: Enter is disabled, confirm with the button."
 msgstr "⚠ SERVIDOR DE PRODUCCIÓN: Enter está desactivado, confirme con el botón."
 
@@ -1797,419 +1797,439 @@ msgstr "Permisos de archivos: tres dígitos 0–7 (p. ej. 644)."
 msgid "Folder permissions: three digits 0–7 (e.g. 755)."
 msgstr "Permisos de carpetas: tres dígitos 0–7 (p. ej. 755)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:92
+#: crates/rolid-ui/src/app/disk_ui.rs:80
+msgid "Available: {avail} of {total}, {percent} % used"
+msgstr "Disponible: {avail} de {total}, {percent} % usado"
+
+#: crates/rolid-ui/src/app/disk_ui.rs:88
+msgid "Reserved for the system: {reserved} (only the administrator can use it)"
+msgstr "Reservado para el sistema: {reserved} (solo el administrador puede usarlo)"
+
+#: crates/rolid-ui/src/app/disk_ui.rs:94
+msgid "Low space: less than 10 % of the disk or 25 GB available."
+msgstr "Poco espacio: menos del 10 % del disco o 25 GB disponibles."
+
+#: crates/rolid-ui/src/app/disk_ui.rs:98
+msgid "Very low space: less than 5 % of the disk or 10 GB available."
+msgstr "Muy poco espacio: menos del 5 % del disco o 10 GB disponibles."
+
+#: crates/rolid-ui/src/app/disk_ui.rs:124
 msgid "Disk OK"
 msgstr "Disco OK"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:93
+#: crates/rolid-ui/src/app/disk_ui.rs:125
 msgid "Disk: warning"
 msgstr "Disco: aviso"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:94
+#: crates/rolid-ui/src/app/disk_ui.rs:126
 msgid "Disk: critical"
 msgstr "Disco: crítico"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:114
-#: crates/rolid-ui/src/app/disk_ui.rs:503
+#: crates/rolid-ui/src/app/disk_ui.rs:146
+#: crates/rolid-ui/src/app/disk_ui.rs:544
 msgid "Temperature"
 msgstr "Temperatura"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:117
+#: crates/rolid-ui/src/app/disk_ui.rs:149
 msgid "Wear {used} %"
 msgstr "Desgaste {used} %"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:118
-#: crates/rolid-ui/src/app/disk_ui.rs:487
+#: crates/rolid-ui/src/app/disk_ui.rs:150
+#: crates/rolid-ui/src/app/disk_ui.rs:528
 msgid "Wear"
 msgstr "Desgaste"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:120
+#: crates/rolid-ui/src/app/disk_ui.rs:152
 msgid "Bad sectors"
 msgstr "Sectores defectuosos"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:121
-#: crates/rolid-ui/src/app/disk_ui.rs:533
+#: crates/rolid-ui/src/app/disk_ui.rs:153
+#: crates/rolid-ui/src/app/disk_ui.rs:574
 msgid "Data errors"
 msgstr "Errores de datos"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:122
+#: crates/rolid-ui/src/app/disk_ui.rs:154
 msgid "Disk failing"
 msgstr "Disco fallando"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:123
+#: crates/rolid-ui/src/app/disk_ui.rs:155
 msgid "Self-test failed"
 msgstr "Autoprueba fallida"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:124
-#: crates/rolid-ui/src/app/disk_ui.rs:537
+#: crates/rolid-ui/src/app/disk_ui.rs:156
+#: crates/rolid-ui/src/app/disk_ui.rs:578
 msgid "Critical warning"
 msgstr "Aviso crítico"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:125
+#: crates/rolid-ui/src/app/disk_ui.rs:157
 msgid "Low spare space"
 msgstr "Poca reserva"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:126
+#: crates/rolid-ui/src/app/disk_ui.rs:158
 msgid "Transfer errors"
 msgstr "Errores de transferencia"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:127
+#: crates/rolid-ui/src/app/disk_ui.rs:159
 msgid "Problem"
 msgstr "Problema"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:134
-#: crates/rolid-ui/src/app/disk_ui.rs:135
-#: crates/rolid-ui/src/app/disk_ui.rs:170
+#: crates/rolid-ui/src/app/disk_ui.rs:166
+#: crates/rolid-ui/src/app/disk_ui.rs:167
+#: crates/rolid-ui/src/app/disk_ui.rs:202
 msgid "Disk health unknown"
 msgstr "Estado del disco desconocido"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:144
-#: crates/rolid-ui/src/app/disk_ui.rs:344
+#: crates/rolid-ui/src/app/disk_ui.rs:176
+#: crates/rolid-ui/src/app/disk_ui.rs:376
 msgid "Reading the state of disk {name}…"
 msgstr "Leyendo el estado del disco {name}…"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:155
+#: crates/rolid-ui/src/app/disk_ui.rs:187
 msgid "critical"
 msgstr "crítico"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:155
+#: crates/rolid-ui/src/app/disk_ui.rs:187
 msgid "warning"
 msgstr "aviso"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:179
+#: crates/rolid-ui/src/app/disk_ui.rs:211
 msgid "The disk is healthy. Nothing needs to be done."
 msgstr "El disco está en buen estado. No hay que hacer nada."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:181
+#: crates/rolid-ui/src/app/disk_ui.rs:213
 msgid "The disk is wearing out. Back up regularly and plan to replace it."
 msgstr "El disco se está desgastando. Haga copias de seguridad con regularidad y planifique su sustitución."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:183
+#: crates/rolid-ui/src/app/disk_ui.rs:215
 msgid "The disk has some bad sectors. Back up important data and watch whether their number grows."
 msgstr "El disco tiene algunos sectores defectuosos. Haga copia de seguridad de los datos importantes y vigile si su número crece."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:185
+#: crates/rolid-ui/src/app/disk_ui.rs:217
 msgid "The disk is running hot. Check the cooling and the airflow around it."
 msgstr "El disco se calienta. Revise la refrigeración y el flujo de aire a su alrededor."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:186
+#: crates/rolid-ui/src/app/disk_ui.rs:218
 msgid "The disk has reported data errors. Back up important data."
 msgstr "El disco ha informado de errores de datos. Haga copia de seguridad de los datos importantes."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:187
+#: crates/rolid-ui/src/app/disk_ui.rs:219
 msgid "The disk reports a problem. Back up important data."
 msgstr "El disco informa de un problema. Haga copia de seguridad de los datos importantes."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:191
+#: crates/rolid-ui/src/app/disk_ui.rs:223
 msgid "The number of bad sectors is growing. Back up your data now and replace the disk."
 msgstr "El número de sectores defectuosos está creciendo. Haga copia de seguridad ahora y cambie el disco."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:193
+#: crates/rolid-ui/src/app/disk_ui.rs:225
 msgid "The disk is overheating. Stop heavy work on it and check the cooling now; heat can damage it and the data."
 msgstr "El disco se está sobrecalentando. Detenga el trabajo intenso con él y compruebe ya la refrigeración; el calor puede dañar el disco y los datos."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:195
+#: crates/rolid-ui/src/app/disk_ui.rs:227
 msgid "The disk is almost worn out. Back up your data now and replace the disk."
 msgstr "El disco está casi desgastado. Haga copia de seguridad ahora y cambie el disco."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:197
+#: crates/rolid-ui/src/app/disk_ui.rs:229
 msgid "The disk may fail soon. Back up your data now and replace the disk."
 msgstr "El disco puede fallar pronto. Haga copia de seguridad ahora y cambie el disco."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:205
+#: crates/rolid-ui/src/app/disk_ui.rs:237
 msgid "The health of the server's disks is not read: only the disks of this computer are checked."
 msgstr "No se lee el estado de los discos del servidor: solo se comprueban los discos de este ordenador."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:207
+#: crates/rolid-ui/src/app/disk_ui.rs:239
 msgid "This folder is on a network or remote file system, so the health of its disk cannot be read from here."
 msgstr "Esta carpeta está en un sistema de archivos de red o remoto, así que el estado de su disco no se puede leer desde aquí."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:210
+#: crates/rolid-ui/src/app/disk_ui.rs:242
 msgid "This is a virtual disk (a virtual machine, a disk image or a RAM disk). It has no SMART data."
 msgstr "Es un disco virtual (una máquina virtual, una imagen de disco o un disco RAM). No tiene datos SMART."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:212
+#: crates/rolid-ui/src/app/disk_ui.rs:244
 msgid "This folder is not on a physical disk (for example a file system in memory)."
 msgstr "Esta carpeta no está en un disco físico (por ejemplo, un sistema de archivos en memoria)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:213
+#: crates/rolid-ui/src/app/disk_ui.rs:245
 msgid "The disk did not give any SMART data. USB adapters and card readers often do not pass it on, and smartctl may need administrator rights."
 msgstr "El disco no ha dado datos SMART. Los adaptadores USB y los lectores de tarjetas a menudo no los transmiten, y smartctl puede necesitar permisos de administrador."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:317
+#: crates/rolid-ui/src/app/disk_ui.rs:349
 msgid "Disk properties"
 msgstr "Propiedades del disco"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:317
+#: crates/rolid-ui/src/app/disk_ui.rs:349
 msgid "Disk health (SMART)"
 msgstr "Estado del disco (SMART)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:363
+#: crates/rolid-ui/src/app/disk_ui.rs:395
 #: crates/rolid-ui/src/app/viewer/mod.rs:490
 #: crates/rolid-ui/src/app/viewer/mod.rs:675
 msgid "Reload"
 msgstr "Volver a cargar"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:363
+#: crates/rolid-ui/src/app/disk_ui.rs:395
 msgid "Read the disk again now (otherwise once a day)."
 msgstr "Volver a leer el disco ahora (si no, una vez al día)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:383
+#: crates/rolid-ui/src/app/disk_ui.rs:415
 msgid "Folder:"
 msgstr "Carpeta:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:389
-#: crates/rolid-ui/src/app/disk_ui.rs:400
+#: crates/rolid-ui/src/app/disk_ui.rs:420
+#: crates/rolid-ui/src/app/disk_ui.rs:441
 msgid "Free space:"
 msgstr "Espacio libre:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:390
+#: crates/rolid-ui/src/app/disk_ui.rs:421
 #: crates/rolid-ui/src/pane/navbar.rs:120
 msgid "{free} of {total}"
 msgstr "{free} de {total}"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:392
+#: crates/rolid-ui/src/app/disk_ui.rs:429
+msgid "Reserved for the system:"
+msgstr "Reservado para el sistema:"
+
+#: crates/rolid-ui/src/app/disk_ui.rs:433
 msgid "Used:"
 msgstr "Usado:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:401
+#: crates/rolid-ui/src/app/disk_ui.rs:442
 msgid "unknown"
 msgstr "desconocido"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:405
+#: crates/rolid-ui/src/app/disk_ui.rs:446
 msgid "File system:"
 msgstr "Sistema de archivos:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:410
+#: crates/rolid-ui/src/app/disk_ui.rs:451
 msgid "Disk health:"
 msgstr "Estado del disco:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:427
+#: crates/rolid-ui/src/app/disk_ui.rs:468
 msgid "{hours} h (about {years} years)"
 msgstr "{hours} h (unos {years} años)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:429
+#: crates/rolid-ui/src/app/disk_ui.rs:470
 msgid "{hours} h"
 msgstr "{hours} h"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:435
+#: crates/rolid-ui/src/app/disk_ui.rs:476
 msgid "Hard disk (HDD)"
 msgstr "Disco duro (HDD)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:436
+#: crates/rolid-ui/src/app/disk_ui.rs:477
 msgid "SSD (SATA)"
 msgstr "SSD (SATA)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:437
+#: crates/rolid-ui/src/app/disk_ui.rs:478
 msgid "SSD (NVMe)"
 msgstr "SSD (NVMe)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:473
+#: crates/rolid-ui/src/app/disk_ui.rs:514
 msgid "Model"
 msgstr "Modelo"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:473
+#: crates/rolid-ui/src/app/disk_ui.rs:514
 msgid "The name of the disk as the manufacturer gives it."
 msgstr "El nombre del disco tal como lo da el fabricante."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:475
+#: crates/rolid-ui/src/app/disk_ui.rs:516
 msgid "Serial number"
 msgstr "Número de serie"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:475
+#: crates/rolid-ui/src/app/disk_ui.rs:516
 msgid "Identifies this particular disk (for example for a warranty claim)."
 msgstr "Identifica este disco en concreto (por ejemplo, para la garantía)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:477
+#: crates/rolid-ui/src/app/disk_ui.rs:518
 msgid "Type"
 msgstr "Tipo"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:477
+#: crates/rolid-ui/src/app/disk_ui.rs:518
 msgid "A hard disk has spinning platters; an SSD stores data in flash memory and wears out by writing."
 msgstr "Un disco duro tiene platos giratorios; un SSD guarda los datos en memoria flash y se desgasta al escribir."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:480
+#: crates/rolid-ui/src/app/disk_ui.rs:521
 msgid "{used} % used, {left} % of life left"
 msgstr "{used} % usado, queda un {left} % de vida"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:483
+#: crates/rolid-ui/src/app/disk_ui.rs:524
 msgid " · at the current use about {years} years left"
 msgstr " · al ritmo actual quedan unos {years} años"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:490
+#: crates/rolid-ui/src/app/disk_ui.rs:531
 msgid "How much of the rated write endurance is used up. From {warn} % plan a replacement, from {crit} % replace it."
 msgstr "Cuánta resistencia de escritura nominal se ha gastado. A partir del {warn} % planifique la sustitución; a partir del {crit} %, sustitúyalo."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:504
+#: crates/rolid-ui/src/app/disk_ui.rs:545
 msgid "{t} °C (checked {time})"
 msgstr "{t} °C (comprobada {time})"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:506
+#: crates/rolid-ui/src/app/disk_ui.rs:547
 msgid "The disk's temperature, checked every 5 minutes. From {warn} °C it ages faster, from {crit} °C it is dangerously hot; check the cooling."
 msgstr "La temperatura del disco, comprobada cada 5 minutos. A partir de {warn} °C envejece más rápido; a partir de {crit} °C está peligrosamente caliente; compruebe la refrigeración."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:515
+#: crates/rolid-ui/src/app/disk_ui.rs:556
 msgid "Power-on time"
 msgstr "Tiempo de funcionamiento"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:515
+#: crates/rolid-ui/src/app/disk_ui.rs:556
 msgid "How long the disk has been running in total."
 msgstr "Cuánto tiempo ha funcionado el disco en total."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:518
+#: crates/rolid-ui/src/app/disk_ui.rs:559
 msgid "Power cycles"
 msgstr "Encendidos"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:518
+#: crates/rolid-ui/src/app/disk_ui.rs:559
 msgid "How many times the disk was switched on."
 msgstr "Cuántas veces se ha encendido el disco."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:521
+#: crates/rolid-ui/src/app/disk_ui.rs:562
 msgid "Unexpected shutdowns"
 msgstr "Apagados inesperados"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:521
+#: crates/rolid-ui/src/app/disk_ui.rs:562
 msgid "Power lost without a proper shutdown (power cut, pulled cable). Many of them can damage data."
 msgstr "Pérdida de alimentación sin un apagado correcto (corte de luz, cable desconectado). Muchas pueden dañar los datos."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:524
+#: crates/rolid-ui/src/app/disk_ui.rs:565
 msgid "Bad sectors (replaced)"
 msgstr "Sectores defectuosos (sustituidos)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:524
+#: crates/rolid-ui/src/app/disk_ui.rs:565
 msgid "Damaged places the disk has replaced with spare ones. A few are not a disaster; a growing number is a warning sign."
 msgstr "Zonas dañadas que el disco ha sustituido por otras de reserva. Unas pocas no son un desastre; un número creciente es una señal de alarma."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:527
+#: crates/rolid-ui/src/app/disk_ui.rs:568
 msgid "Unstable sectors (waiting)"
 msgstr "Sectores inestables (pendientes)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:527
+#: crates/rolid-ui/src/app/disk_ui.rs:568
 msgid "Places that could not be read reliably; the disk will try them again. Data in them may be lost."
 msgstr "Zonas que no se pudieron leer de forma fiable; el disco volverá a intentarlo. Sus datos pueden perderse."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:530
+#: crates/rolid-ui/src/app/disk_ui.rs:571
 msgid "Unreadable sectors"
 msgstr "Sectores ilegibles"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:530
+#: crates/rolid-ui/src/app/disk_ui.rs:571
 msgid "Places the disk could not read even with error correction."
 msgstr "Zonas que el disco no pudo leer ni siquiera con corrección de errores."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:533
+#: crates/rolid-ui/src/app/disk_ui.rs:574
 msgid "Errors the NVMe disk could not correct when reading or writing."
 msgstr "Errores que el disco NVMe no pudo corregir al leer o escribir."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:536
+#: crates/rolid-ui/src/app/disk_ui.rs:577
 msgid "none"
 msgstr "ninguno"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:536
+#: crates/rolid-ui/src/app/disk_ui.rs:577
 msgid "yes (code {code})"
 msgstr "sí (código {code})"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:537
+#: crates/rolid-ui/src/app/disk_ui.rs:578
 msgid "The NVMe disk itself reports a serious problem (spare space, temperature, reliability or read-only mode)."
 msgstr "El propio disco NVMe informa de un problema grave (reserva, temperatura, fiabilidad o modo de solo lectura)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:541
+#: crates/rolid-ui/src/app/disk_ui.rs:582
 msgid "{spare} % (limit {limit} %)"
 msgstr "{spare} % (límite {limit} %)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:542
+#: crates/rolid-ui/src/app/disk_ui.rs:583
 msgid "{spare} %"
 msgstr "{spare} %"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:544
+#: crates/rolid-ui/src/app/disk_ui.rs:585
 msgid "Spare space"
 msgstr "Reserva"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:544
+#: crates/rolid-ui/src/app/disk_ui.rs:585
 msgid "Reserve memory for replacing worn-out cells. Under the limit the disk is at the end of its life."
 msgstr "Memoria de reserva para sustituir celdas desgastadas. Por debajo del límite, el disco está al final de su vida."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:549
+#: crates/rolid-ui/src/app/disk_ui.rs:590
 msgid "Transfer errors (CRC)"
 msgstr "Errores de transferencia (CRC)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:550
+#: crates/rolid-ui/src/app/disk_ui.rs:591
 msgid "{n} – usually a cable or a connector"
 msgstr "{n}: normalmente un cable o un conector"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:552
+#: crates/rolid-ui/src/app/disk_ui.rs:593
 msgid "Errors on the way between the disk and the computer, usually a cable or a connector, not the disk itself."
 msgstr "Errores en el camino entre el disco y el ordenador; normalmente un cable o un conector, no el propio disco."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:557
+#: crates/rolid-ui/src/app/disk_ui.rs:598
 msgid "Data written"
 msgstr "Datos escritos"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:557
+#: crates/rolid-ui/src/app/disk_ui.rs:598
 msgid "How much data has been written to the disk in its whole life."
 msgstr "Cuántos datos se han escrito en el disco a lo largo de su vida."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:560
+#: crates/rolid-ui/src/app/disk_ui.rs:601
 msgid "failed"
 msgstr "fallida"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:560
+#: crates/rolid-ui/src/app/disk_ui.rs:601
 msgid "passed"
 msgstr "superada"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:561
+#: crates/rolid-ui/src/app/disk_ui.rs:602
 msgid "Last self-test"
 msgstr "Última autoprueba"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:561
+#: crates/rolid-ui/src/app/disk_ui.rs:602
 msgid "The result of the disk's own test, the last time one was run."
 msgstr "El resultado de la prueba propia del disco la última vez que se ejecutó."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:564
+#: crates/rolid-ui/src/app/disk_ui.rs:605
 msgid "The disk's own verdict"
 msgstr "Veredicto del propio disco"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:564
+#: crates/rolid-ui/src/app/disk_ui.rs:605
 msgid "failing"
 msgstr "fallando"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:564
+#: crates/rolid-ui/src/app/disk_ui.rs:605
 msgid "The disk itself reports that it is about to fail."
 msgstr "El propio disco informa de que va a fallar pronto."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:571
+#: crates/rolid-ui/src/app/disk_ui.rs:612
 msgctxt "smart"
 msgid "sample data"
 msgstr "datos de ejemplo"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:573
+#: crates/rolid-ui/src/app/disk_ui.rs:614
 msgid "Read {time} from {source}."
 msgstr "Leído el {time} desde {source}."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:574
+#: crates/rolid-ui/src/app/disk_ui.rs:615
 msgid "Advanced: all attributes"
 msgstr "Avanzado: todos los atributos"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:577
+#: crates/rolid-ui/src/app/disk_ui.rs:618
 msgid "ID"
 msgstr "ID"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:577
+#: crates/rolid-ui/src/app/disk_ui.rs:618
 msgid "Attribute"
 msgstr "Atributo"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:577
+#: crates/rolid-ui/src/app/disk_ui.rs:618
 msgid "Value"
 msgstr "Valor"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:577
+#: crates/rolid-ui/src/app/disk_ui.rs:618
 msgid "Worst"
 msgstr "Peor"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:577
+#: crates/rolid-ui/src/app/disk_ui.rs:618
 msgid "Threshold"
 msgstr "Umbral"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:577
+#: crates/rolid-ui/src/app/disk_ui.rs:618
 msgid "Raw value"
 msgstr "Valor bruto"
 
@@ -2342,8 +2362,8 @@ msgid "Upload"
 msgstr "Subir"
 
 #: crates/rolid-ui/src/app/drop_ui.rs:571
-#: crates/rolid-ui/src/app.rs:2912
-#: crates/rolid-ui/src/app.rs:2961
+#: crates/rolid-ui/src/app.rs:2915
+#: crates/rolid-ui/src/app.rs:2964
 msgctxt "verb"
 msgid "Copy"
 msgstr "Copiar"
@@ -2371,7 +2391,7 @@ msgstr "Transferencia grande (más de {files} archivos o {size})."
 #: crates/rolid-ui/src/app/drop_ui.rs:594
 #: crates/rolid-ui/src/app/rename_ui.rs:380
 #: crates/rolid-ui/src/app/unpack_ui.rs:527
-#: crates/rolid-ui/src/app.rs:2932
+#: crates/rolid-ui/src/app.rs:2935
 msgid "Existing files"
 msgstr "Archivos existentes"
 
@@ -2394,7 +2414,7 @@ msgid "Upload to production"
 msgstr "Subir a producción"
 
 #: crates/rolid-ui/src/app/drop_ui.rs:615
-#: crates/rolid-ui/src/app.rs:2961
+#: crates/rolid-ui/src/app.rs:2964
 msgid "Copy to production"
 msgstr "Copiar a producción"
 
@@ -2824,7 +2844,7 @@ msgstr "Subir un nivel (Backspace)"
 #: crates/rolid-ui/src/app/folder_pick.rs:139
 #: crates/rolid-ui/src/app/viewer/text.rs:450
 #: crates/rolid-ui/src/app/viewer/text.rs:741
-#: crates/rolid-ui/src/pane.rs:1717
+#: crates/rolid-ui/src/pane.rs:1740
 msgid "Loading…"
 msgstr "Cargando…"
 
@@ -2886,7 +2906,7 @@ msgstr "Introducir credenciales…"
 #: crates/rolid-ui/src/app/session.rs:1424
 #: crates/rolid-ui/src/app/viewer/text/find.rs:241
 #: crates/rolid-ui/src/app/viewer/text.rs:479
-#: crates/rolid-ui/src/app.rs:2629
+#: crates/rolid-ui/src/app.rs:2632
 #: crates/rolid-ui/src/dialog.rs:340
 msgid "Cancel"
 msgstr "Cancelar"
@@ -3000,7 +3020,7 @@ msgid "Rename"
 msgstr "Renombrar"
 
 #: crates/rolid-ui/src/app/menu.rs:130
-#: crates/rolid-ui/src/app.rs:2978
+#: crates/rolid-ui/src/app.rs:2981
 #: crates/rolid-ui/src/pane/views.rs:388
 msgid "New folder"
 msgstr "Nueva carpeta"
@@ -4181,14 +4201,14 @@ msgid "{host}:{port} (not connected)"
 msgstr "{host}:{port} (sin conexión)"
 
 #: crates/rolid-ui/src/app/places.rs:738
-#: crates/rolid-ui/src/pane.rs:1538
+#: crates/rolid-ui/src/pane.rs:1561
 msgid "connecting…"
 msgstr "conectando…"
 
 #: crates/rolid-ui/src/app/places.rs:740
 #: crates/rolid-ui/src/app/places.rs:744
 #: crates/rolid-ui/src/app/session.rs:29
-#: crates/rolid-ui/src/pane.rs:1540
+#: crates/rolid-ui/src/pane.rs:1563
 msgid "not connected"
 msgstr "no conectado"
 
@@ -4384,7 +4404,7 @@ msgid "Cannot move out of an archive (it is read-only), only copy out of it: ope
 msgstr "No se puede mover fuera de un archivo comprimido (es de solo lectura), solo copiar: se abre Copiar (F5)."
 
 #: crates/rolid-ui/src/app/rename_ui.rs:273
-#: crates/rolid-ui/src/app.rs:1395
+#: crates/rolid-ui/src/app.rs:1398
 msgid "The target panel shows search results: open a folder in it first."
 msgstr "El panel de destino muestra resultados de búsqueda: abra antes una carpeta en él."
 
@@ -4413,7 +4433,7 @@ msgid "On the same disk or server the items are only renamed. Otherwise they are
 msgstr "En el mismo disco o servidor los elementos solo se renombran. Si no, se copian mediante la cola de transferencias y el origen se elimina solo tras terminar correctamente (un archivo que no tenga el mismo tamaño en el destino se conserva)."
 
 #: crates/rolid-ui/src/app/rename_ui.rs:344
-#: crates/rolid-ui/src/app.rs:2924
+#: crates/rolid-ui/src/app.rs:2927
 msgid "Browse…"
 msgstr "Examinar…"
 
@@ -4435,7 +4455,7 @@ msgstr "⚠ El destino es un servidor de PRODUCCIÓN."
 
 #: crates/rolid-ui/src/app/rename_ui.rs:385
 #: crates/rolid-ui/src/app/unpack_ui.rs:532
-#: crates/rolid-ui/src/app.rs:2937
+#: crates/rolid-ui/src/app.rs:2940
 msgid "⚠ {n} item already exists in the target. What to do with existing files?"
 msgid_plural "⚠ {n} items already exist in the target. What to do with existing files?"
 msgstr[0] "⚠ {n} elemento ya existe en el destino. ¿Qué hacer con los archivos existentes?"
@@ -5561,7 +5581,7 @@ msgid "Each archive into its own subfolder"
 msgstr "Cada archivo comprimido en su propia subcarpeta"
 
 #: crates/rolid-ui/src/app/unpack_ui.rs:542
-#: crates/rolid-ui/src/app.rs:3185
+#: crates/rolid-ui/src/app.rs:3188
 msgid "Overwrite only older (by modification date)"
 msgstr "Sobrescribir solo más antiguos (por fecha de modificación)"
 
@@ -5764,7 +5784,7 @@ msgid "Creating…"
 msgstr "Creando…"
 
 #: crates/rolid-ui/src/app/vault_ui.rs:656
-#: crates/rolid-ui/src/app.rs:2991
+#: crates/rolid-ui/src/app.rs:2994
 msgid "Create"
 msgstr "Crear"
 
@@ -6094,7 +6114,7 @@ msgid "The file cannot be read: {error}"
 msgstr "No se puede leer el archivo: {error}"
 
 #: crates/rolid-ui/src/app/viewer/mod.rs:661
-#: crates/rolid-ui/src/app.rs:2642
+#: crates/rolid-ui/src/app.rs:2645
 msgid "Try again"
 msgstr "Reintentar"
 
@@ -6406,401 +6426,401 @@ msgstr "Añadir una vía"
 msgid "Other ways to the same server, for example its address in the local network first and a way through a jump host or a proxy from outside. The ways are tried in order: the address above first, then these; every way but the last gets 3 seconds, and only a way that cannot be connected moves to the next one. The user, key and password are the same on every way, and the server key is checked under the name of the first way on all of them: a different key on any way refuses the connection."
 msgstr "Otras vías al mismo servidor, por ejemplo primero su dirección en la red local y desde fuera una vía a través de un servidor de salto o un proxy. Las vías se prueban en orden: primero la dirección de arriba, después estas; cada vía salvo la última tiene 3 segundos, y solo una vía que no se puede conectar pasa a la siguiente. El usuario, la clave y la contraseña son los mismos en todas las vías, y la clave del servidor se comprueba en todas con el nombre de la primera vía: una clave distinta en cualquier vía rechaza la conexión."
 
-#: crates/rolid-ui/src/app.rs:540
+#: crates/rolid-ui/src/app.rs:543
 msgid "Cannot read the saved servers: {error}"
 msgstr "No se pueden leer los servidores guardados: {error}"
 
-#: crates/rolid-ui/src/app.rs:547
+#: crates/rolid-ui/src/app.rs:550
 msgid "Cannot load the workspace: {error}"
 msgstr "No se puede cargar el espacio de trabajo: {error}"
 
-#: crates/rolid-ui/src/app.rs:674
-#: crates/rolid-ui/src/app.rs:726
+#: crates/rolid-ui/src/app.rs:677
+#: crates/rolid-ui/src/app.rs:729
 msgid "Settings: {error}"
 msgstr "Configuración: {error}"
 
-#: crates/rolid-ui/src/app.rs:708
+#: crates/rolid-ui/src/app.rs:711
 msgid "System font: {error}. The built-in {font} is used."
 msgstr "Fuente del sistema: {error}. Se usa la integrada {font}."
 
-#: crates/rolid-ui/src/app.rs:1153
+#: crates/rolid-ui/src/app.rs:1156
 msgid "{error}. On a production server overwriting is not repeated by itself after a lost connection: check the state and press “Try again”."
 msgstr "{error}. En un servidor de producción, la sobrescritura no se repite sola tras una conexión perdida: compruebe el estado y pulse «Reintentar»."
 
-#: crates/rolid-ui/src/app.rs:1169
+#: crates/rolid-ui/src/app.rs:1172
 msgid "{title}: {error}. The source stayed where it was."
 msgstr "{title}: {error}. El origen se ha quedado donde estaba."
 
-#: crates/rolid-ui/src/app.rs:1171
+#: crates/rolid-ui/src/app.rs:1174
 msgid "Copying: {error}"
 msgstr "Copiando: {error}"
 
-#: crates/rolid-ui/src/app.rs:1398
+#: crates/rolid-ui/src/app.rs:1401
 msgid "Cannot copy into an archive"
 msgstr "No se puede copiar a un archivo comprimido"
 
-#: crates/rolid-ui/src/app.rs:1473
+#: crates/rolid-ui/src/app.rs:1476
 msgid "{n} item → {target}"
 msgid_plural "{n} items → {target}"
 msgstr[0] "{n} elemento → {target}"
 msgstr[1] "{n} elementos → {target}"
 
-#: crates/rolid-ui/src/app.rs:1575
+#: crates/rolid-ui/src/app.rs:1578
 msgid "canceled in the queue"
 msgstr "cancelado en la cola"
 
-#: crates/rolid-ui/src/app.rs:1588
+#: crates/rolid-ui/src/app.rs:1591
 msgid "continuing through a proxy is not safe, the file starts over"
 msgstr "continuar a través de un proxy no es seguro, el archivo empieza de nuevo"
 
-#: crates/rolid-ui/src/app.rs:1617
+#: crates/rolid-ui/src/app.rs:1620
 msgid "⚡ waiting for the connection to come back (attempt {n}/{max})"
 msgstr "⚡ esperando a que vuelva la conexión (intento {n}/{max})"
 
-#: crates/rolid-ui/src/app.rs:1662
+#: crates/rolid-ui/src/app.rs:1665
 msgid "{n} file was sent again from the start: the connection was lost and came back through a proxy, and the old connection could not be ended on the server, so continuing the file was not safe (requests of the old connection can still arrive late). Nothing is wrong with the file."
 msgid_plural "{n} files were sent again from the start: the connection was lost and came back through a proxy, and the old connection could not be ended on the server, so continuing the files was not safe (requests of the old connection can still arrive late). Nothing is wrong with the files."
 msgstr[0] "{n} archivo se envió de nuevo desde el principio: la conexión se perdió y volvió a través de un proxy, y la conexión anterior no se pudo terminar en el servidor, así que continuar el archivo no era seguro (las peticiones de la conexión anterior aún pueden llegar tarde). El archivo está bien."
 msgstr[1] "{n} archivos se enviaron de nuevo desde el principio: la conexión se perdió y volvió a través de un proxy, y la conexión anterior no se pudo terminar en el servidor, así que continuar los archivos no era seguro (las peticiones de la conexión anterior aún pueden llegar tarde). Los archivos están bien."
 
-#: crates/rolid-ui/src/app.rs:1668
-#: crates/rolid-ui/src/app.rs:1690
-#: crates/rolid-ui/src/app.rs:3122
-#: crates/rolid-ui/src/app.rs:3132
-#: crates/rolid-ui/src/app.rs:3151
+#: crates/rolid-ui/src/app.rs:1671
+#: crates/rolid-ui/src/app.rs:1693
+#: crates/rolid-ui/src/app.rs:3125
+#: crates/rolid-ui/src/app.rs:3135
+#: crates/rolid-ui/src/app.rs:3154
 msgid "E.g. {path}"
 msgstr "P. ej. {path}"
 
-#: crates/rolid-ui/src/app.rs:1684
+#: crates/rolid-ui/src/app.rs:1687
 msgid "{n} unfinished transfer (.filepart) in the target was not resumed: it cannot be confirmed that it belongs to the same source file (path, size, time). It was left untouched. To start over, copy again with “Overwrite”."
 msgid_plural "{n} unfinished transfers (.filepart) in the target were not resumed: it cannot be confirmed that they belong to the same source files (path, size, time). They were left untouched. To start over, copy again with “Overwrite”."
 msgstr[0] "{n} transferencia sin terminar (.filepart) en el destino no se reanudó: no se puede confirmar que pertenezca al mismo archivo de origen (ruta, tamaño, fecha). Se dejó intacta. Para empezar de nuevo, copie otra vez con «Sobrescribir»."
 msgstr[1] "{n} transferencias sin terminar (.filepart) en el destino no se reanudaron: no se puede confirmar que pertenezcan a los mismos archivos de origen (ruta, tamaño, fecha). Se dejaron intactas. Para empezar de nuevo, copie otra vez con «Sobrescribir»."
 
-#: crates/rolid-ui/src/app.rs:1768
+#: crates/rolid-ui/src/app.rs:1771
 msgid "Moving to the trash: {what}"
 msgstr "Moviendo a la papelera: {what}"
 
-#: crates/rolid-ui/src/app.rs:1770
+#: crates/rolid-ui/src/app.rs:1773
 msgid "Deleting: {what}"
 msgstr "Eliminando: {what}"
 
-#: crates/rolid-ui/src/app.rs:1791
+#: crates/rolid-ui/src/app.rs:1794
 msgid "{n} item deleted"
 msgid_plural "{n} items deleted"
 msgstr[0] "{n} elemento eliminado"
 msgstr[1] "{n} elementos eliminados"
 
-#: crates/rolid-ui/src/app.rs:2151
+#: crates/rolid-ui/src/app.rs:2154
 msgid "Cannot create a folder in search results."
 msgstr "No se puede crear una carpeta en los resultados de búsqueda."
 
-#: crates/rolid-ui/src/app.rs:2154
+#: crates/rolid-ui/src/app.rs:2157
 msgid "Cannot create a folder in an archive"
 msgstr "No se puede crear una carpeta en un archivo comprimido"
 
-#: crates/rolid-ui/src/app.rs:2179
+#: crates/rolid-ui/src/app.rs:2182
 msgid "Cannot delete from an archive"
 msgstr "No se puede eliminar de un archivo comprimido"
 
-#: crates/rolid-ui/src/app.rs:2366
+#: crates/rolid-ui/src/app.rs:2369
 msgid "New tab: home folder, favorites, servers, recent places (Ctrl+T)"
 msgstr "Nueva pestaña: carpeta personal, favoritos, servidores, lugares recientes (Ctrl+T)"
 
-#: crates/rolid-ui/src/app.rs:2532
+#: crates/rolid-ui/src/app.rs:2535
 msgid "F4 = edit another file · click = list of edits"
 msgstr "F4 = editar otro archivo · clic = lista de ediciones"
 
-#: crates/rolid-ui/src/app.rs:2542
+#: crates/rolid-ui/src/app.rs:2545
 msgid "Transfers: {count}"
 msgstr "Transferencias: {count}"
 
-#: crates/rolid-ui/src/app.rs:2544
+#: crates/rolid-ui/src/app.rs:2547
 msgid "Max. speed:"
 msgstr "Vel. máx.:"
 
-#: crates/rolid-ui/src/app.rs:2593
+#: crates/rolid-ui/src/app.rs:2596
 msgid "{done} of {n} item"
 msgid_plural "{done} of {n} items"
 msgstr[0] "{done} de {n} elemento"
 msgstr[1] "{done} de {n} elementos"
 
-#: crates/rolid-ui/src/app.rs:2595
+#: crates/rolid-ui/src/app.rs:2598
 msgid "⏳ waiting in the queue"
 msgstr "⏳ esperando en la cola"
 
-#: crates/rolid-ui/src/app.rs:2598
+#: crates/rolid-ui/src/app.rs:2601
 msgid "archive read {done} of {total}"
 msgstr "archivo comprimido leído {done} de {total}"
 
-#: crates/rolid-ui/src/app.rs:2605
+#: crates/rolid-ui/src/app.rs:2608
 msgid "{size}/s"
 msgstr "{size}/s"
 
-#: crates/rolid-ui/src/app.rs:2606
+#: crates/rolid-ui/src/app.rs:2609
 msgid "speed: measuring"
 msgstr "velocidad: midiendo"
 
-#: crates/rolid-ui/src/app.rs:2613
+#: crates/rolid-ui/src/app.rs:2616
 msgid "{n} skipped"
 msgid_plural "{n} skipped"
 msgstr[0] "{n} omitido"
 msgstr[1] "{n} omitidos"
 
-#: crates/rolid-ui/src/app.rs:2640
+#: crates/rolid-ui/src/app.rs:2643
 msgid "⚠ Transfer {name} failed:"
 msgstr "⚠ Error en la transferencia {name}:"
 
-#: crates/rolid-ui/src/app.rs:2642
+#: crates/rolid-ui/src/app.rs:2645
 msgid "Continues where the transfer stopped"
 msgstr "Continúa donde se detuvo la transferencia"
 
-#: crates/rolid-ui/src/app.rs:2669
+#: crates/rolid-ui/src/app.rs:2672
 msgid "⚠ Dragging files to other programs does not work on Wayland yet."
 msgstr "⚠ Arrastrar archivos a otros programas todavía no funciona en Wayland."
 
-#: crates/rolid-ui/src/app.rs:2671
+#: crates/rolid-ui/src/app.rs:2674
 msgid "What to do…"
 msgstr "Qué hacer…"
 
-#: crates/rolid-ui/src/app.rs:2696
+#: crates/rolid-ui/src/app.rs:2699
 msgctxt "key bar"
 msgid "Help"
 msgstr "Ayuda"
 
-#: crates/rolid-ui/src/app.rs:2697
+#: crates/rolid-ui/src/app.rs:2700
 msgctxt "key bar"
 msgid "Rename"
 msgstr "Renombrar"
 
-#: crates/rolid-ui/src/app.rs:2698
+#: crates/rolid-ui/src/app.rs:2701
 msgctxt "key bar"
 msgid "View"
 msgstr "Ver"
 
-#: crates/rolid-ui/src/app.rs:2699
+#: crates/rolid-ui/src/app.rs:2702
 msgctxt "key bar"
 msgid "Edit"
 msgstr "Editar"
 
-#: crates/rolid-ui/src/app.rs:2700
+#: crates/rolid-ui/src/app.rs:2703
 msgctxt "key bar"
 msgid "Copy"
 msgstr "Copiar"
 
-#: crates/rolid-ui/src/app.rs:2701
+#: crates/rolid-ui/src/app.rs:2704
 msgctxt "key bar"
 msgid "Move"
 msgstr "Mover"
 
-#: crates/rolid-ui/src/app.rs:2702
+#: crates/rolid-ui/src/app.rs:2705
 msgctxt "key bar"
 msgid "New folder"
 msgstr "Nueva carpeta"
 
-#: crates/rolid-ui/src/app.rs:2703
+#: crates/rolid-ui/src/app.rs:2706
 msgctxt "key bar"
 msgid "Delete"
 msgstr "Eliminar"
 
-#: crates/rolid-ui/src/app.rs:2704
+#: crates/rolid-ui/src/app.rs:2707
 msgctxt "key bar"
 msgid "Search"
 msgstr "Buscar"
 
-#: crates/rolid-ui/src/app.rs:2705
+#: crates/rolid-ui/src/app.rs:2708
 msgctxt "key bar"
 msgid "Servers"
 msgstr "Servidores"
 
-#: crates/rolid-ui/src/app.rs:2706
+#: crates/rolid-ui/src/app.rs:2709
 msgctxt "key bar"
 msgid "Local"
 msgstr "Local"
 
-#: crates/rolid-ui/src/app.rs:2707
+#: crates/rolid-ui/src/app.rs:2710
 msgctxt "key bar"
 msgid "Tab"
 msgstr "Pestaña"
 
-#: crates/rolid-ui/src/app.rs:2708
+#: crates/rolid-ui/src/app.rs:2711
 msgctxt "key bar"
 msgid "Refresh"
 msgstr "Actualizar"
 
-#: crates/rolid-ui/src/app.rs:2726
+#: crates/rolid-ui/src/app.rs:2729
 msgid "🔓 Passwords unlocked · {time}"
 msgstr "🔓 Contraseñas desbloqueadas · {time}"
 
-#: crates/rolid-ui/src/app.rs:2727
+#: crates/rolid-ui/src/app.rs:2730
 msgid "Saved passwords are unlocked; they lock in {time} unless used again. Click to lock them now."
 msgstr "Las contraseñas guardadas están desbloqueadas; se bloquearán en {time} si no se vuelven a usar. Haga clic para bloquearlas ahora."
 
-#: crates/rolid-ui/src/app.rs:2730
+#: crates/rolid-ui/src/app.rs:2733
 msgid "🔓 Passwords unlocked"
 msgstr "🔓 Contraseñas desbloqueadas"
 
-#: crates/rolid-ui/src/app.rs:2730
+#: crates/rolid-ui/src/app.rs:2733
 msgid "Saved passwords are unlocked. Click to lock them."
 msgstr "Las contraseñas guardadas están desbloqueadas. Haga clic para bloquearlas."
 
-#: crates/rolid-ui/src/app.rs:2733
+#: crates/rolid-ui/src/app.rs:2736
 msgid "🔒 Passwords locked"
 msgstr "🔒 Contraseñas bloqueadas"
 
-#: crates/rolid-ui/src/app.rs:2733
+#: crates/rolid-ui/src/app.rs:2736
 msgid "Saved passwords are locked. Click to unlock them."
 msgstr "Las contraseñas guardadas están bloqueadas. Haga clic para desbloquearlas."
 
-#: crates/rolid-ui/src/app.rs:2776
+#: crates/rolid-ui/src/app.rs:2779
 msgid "About and supporting the project"
 msgstr "Acerca del proyecto y cómo apoyarlo"
 
-#: crates/rolid-ui/src/app.rs:2914
+#: crates/rolid-ui/src/app.rs:2917
 msgid "Copy “{name}” to {disk}:"
 msgstr "Copiar «{name}» a {disk}:"
 
-#: crates/rolid-ui/src/app.rs:2916
+#: crates/rolid-ui/src/app.rs:2919
 msgid "Copy {n} item to {disk}:"
 msgid_plural "Copy {n} items to {disk}:"
 msgstr[0] "Copiar {n} elemento a {disk}:"
 msgstr[1] "Copiar {n} elementos a {disk}:"
 
-#: crates/rolid-ui/src/app.rs:2947
+#: crates/rolid-ui/src/app.rs:2950
 msgid "Transfer"
 msgstr "Transferencia"
 
-#: crates/rolid-ui/src/app.rs:2950
+#: crates/rolid-ui/src/app.rs:2953
 msgid "Max. speed (all transfers together):"
 msgstr "Vel. máx. (todas las transferencias juntas):"
 
-#: crates/rolid-ui/src/app.rs:2954
+#: crates/rolid-ui/src/app.rs:2957
 msgid "Files are written through a temporary .filepart that is renamed when finished."
 msgstr "Los archivos se escriben mediante un .filepart temporal que se renombra al terminar."
 
-#: crates/rolid-ui/src/app.rs:2956
+#: crates/rolid-ui/src/app.rs:2959
 msgid "Tip: a speed limit keeps a slow line from being flooded (e.g. the server's outgoing line)."
 msgstr "Consejo: un límite de velocidad evita saturar una línea lenta (p. ej. la línea de salida del servidor)."
 
-#: crates/rolid-ui/src/app.rs:2991
+#: crates/rolid-ui/src/app.rs:2994
 msgid "Create on production"
 msgstr "Crear en producción"
 
-#: crates/rolid-ui/src/app.rs:3012
-#: crates/rolid-ui/src/app.rs:3019
+#: crates/rolid-ui/src/app.rs:3015
+#: crates/rolid-ui/src/app.rs:3022
 msgid "Move to the trash"
 msgstr "Mover a la papelera"
 
-#: crates/rolid-ui/src/app.rs:3014
+#: crates/rolid-ui/src/app.rs:3017
 msgid "Move “{name}” to the trash?"
 msgstr "¿Mover «{name}» a la papelera?"
 
-#: crates/rolid-ui/src/app.rs:3015
+#: crates/rolid-ui/src/app.rs:3018
 msgid "Move {n} item to the trash?"
 msgid_plural "Move {n} items to the trash?"
 msgstr[0] "¿Mover {n} elemento a la papelera?"
 msgstr[1] "¿Mover {n} elementos a la papelera?"
 
-#: crates/rolid-ui/src/app.rs:3018
+#: crates/rolid-ui/src/app.rs:3021
 msgid "File managers show the trash and can put the files back. Shift+F8 deletes permanently."
 msgstr "Los gestores de archivos muestran la papelera y pueden restaurar los archivos. Shift+F8 elimina definitivamente."
 
-#: crates/rolid-ui/src/app.rs:3037
-#: crates/rolid-ui/src/app.rs:3056
+#: crates/rolid-ui/src/app.rs:3040
+#: crates/rolid-ui/src/app.rs:3059
 msgctxt "verb"
 msgid "Delete"
 msgstr "Eliminar"
 
-#: crates/rolid-ui/src/app.rs:3039
+#: crates/rolid-ui/src/app.rs:3042
 msgid "Permanently delete “{name}”? Folders are deleted with their contents."
 msgstr "¿Eliminar definitivamente «{name}»? Las carpetas se eliminan con su contenido."
 
-#: crates/rolid-ui/src/app.rs:3040
+#: crates/rolid-ui/src/app.rs:3043
 msgid "Permanently delete “{name}” ON THE SERVER? Folders are deleted with their contents."
 msgstr "¿Eliminar definitivamente «{name}» EN EL SERVIDOR? Las carpetas se eliminan con su contenido."
 
-#: crates/rolid-ui/src/app.rs:3041
+#: crates/rolid-ui/src/app.rs:3044
 msgid "Permanently delete {n} item? Folders are deleted with their contents."
 msgid_plural "Permanently delete {n} items? Folders are deleted with their contents."
 msgstr[0] "¿Eliminar definitivamente {n} elemento? Las carpetas se eliminan con su contenido."
 msgstr[1] "¿Eliminar definitivamente {n} elementos? Las carpetas se eliminan con su contenido."
 
-#: crates/rolid-ui/src/app.rs:3046
+#: crates/rolid-ui/src/app.rs:3049
 msgid "Permanently delete {n} item ON THE SERVER? Folders are deleted with their contents."
 msgid_plural "Permanently delete {n} items ON THE SERVER? Folders are deleted with their contents."
 msgstr[0] "¿Eliminar definitivamente {n} elemento EN EL SERVIDOR? Las carpetas se eliminan con su contenido."
 msgstr[1] "¿Eliminar definitivamente {n} elementos EN EL SERVIDOR? Las carpetas se eliminan con su contenido."
 
-#: crates/rolid-ui/src/app.rs:3056
+#: crates/rolid-ui/src/app.rs:3059
 msgid "Delete on production"
 msgstr "Eliminar en producción"
 
-#: crates/rolid-ui/src/app.rs:3116
+#: crates/rolid-ui/src/app.rs:3119
 msgid "⚠ The copy of {n} file differs from the source (checksum): the source was NOT deleted. Check the copy in the target."
 msgid_plural "⚠ The copies of {n} files differ from the source (checksum): the sources were NOT deleted. Check the copies in the target."
 msgstr[0] "⚠ La copia de {n} archivo difiere del origen (suma de comprobación): el origen NO se eliminó. Revise la copia en el destino."
 msgstr[1] "⚠ Las copias de {n} archivos difieren de los orígenes (suma de comprobación): los orígenes NO se eliminaron. Revise las copias en el destino."
 
-#: crates/rolid-ui/src/app.rs:3126
+#: crates/rolid-ui/src/app.rs:3129
 msgid "{n} file changed in the source while it was being moved (size or modification time): it stayed in the source, the target may hold an older version."
 msgid_plural "{n} files changed in the source while they were being moved (size or modification time): they stayed in the source, the target may hold older versions."
 msgstr[0] "{n} archivo cambió en el origen mientras se movía (tamaño o fecha de modificación): se quedó en el origen, el destino puede tener una versión anterior."
 msgstr[1] "{n} archivos cambiaron en el origen mientras se movían (tamaño o fecha de modificación): se quedaron en el origen, el destino puede tener versiones anteriores."
 
-#: crates/rolid-ui/src/app.rs:3137
+#: crates/rolid-ui/src/app.rs:3140
 msgid "The move finished, but {files} and {dirs} stayed in the source (skipped by the choice for existing files, links, or files changed during the move)."
 msgstr "El movimiento ha terminado, pero {files} y {dirs} se han quedado en el origen (omitidos por la opción para archivos existentes, enlaces o archivos cambiados durante el movimiento)."
 
-#: crates/rolid-ui/src/app.rs:3140
-#: crates/rolid-ui/src/pane.rs:1995
+#: crates/rolid-ui/src/app.rs:3143
+#: crates/rolid-ui/src/pane.rs:2018
 msgid "{n} folder"
 msgid_plural "{n} folders"
 msgstr[0] "{n} carpeta"
 msgstr[1] "{n} carpetas"
 
-#: crates/rolid-ui/src/app.rs:3143
+#: crates/rolid-ui/src/app.rs:3146
 msgid "The move finished, but {n} file stayed in the source (skipped by the choice for existing files, links, or files changed during the move)."
 msgid_plural "The move finished, but {n} files stayed in the source (skipped by the choice for existing files, links, or files changed during the move)."
 msgstr[0] "El movimiento ha terminado, pero {n} archivo se ha quedado en el origen (omitido por la opción para archivos existentes, enlaces o archivos cambiados durante el movimiento)."
 msgstr[1] "El movimiento ha terminado, pero {n} archivos se han quedado en el origen (omitidos por la opción para archivos existentes, enlaces o archivos cambiados durante el movimiento)."
 
-#: crates/rolid-ui/src/app.rs:3187
+#: crates/rolid-ui/src/app.rs:3190
 msgid "Resume an interrupted transfer (.filepart of the same source file)"
 msgstr "Reanudar una transferencia interrumpida (.filepart del mismo archivo de origen)"
 
-#: crates/rolid-ui/src/app.rs:3191
+#: crates/rolid-ui/src/app.rs:3194
 msgid "{choice}  ⚠ existing files will be overwritten"
 msgstr "{choice}  ⚠ se sobrescribirán los archivos existentes"
 
-#: crates/rolid-ui/src/app.rs:3200
+#: crates/rolid-ui/src/app.rs:3203
 msgid "Choose what to do with existing files: nothing is preselected."
 msgstr "Elija qué hacer con los archivos existentes: no hay nada preseleccionado."
 
-#: crates/rolid-ui/src/app.rs:3239
+#: crates/rolid-ui/src/app.rs:3242
 msgid "cannot be moved to the trash: the disk {disk} has no trash this program may use ({why}). Nothing was deleted; Shift+F8 deletes permanently."
 msgstr "no se puede mover a la papelera: el disco {disk} no tiene una papelera que el programa pueda usar ({why}). No se eliminó nada; Shift+F8 elimina definitivamente."
 
-#: crates/rolid-ui/src/app.rs:3420
+#: crates/rolid-ui/src/app.rs:3423
 msgid "{file}: {error}"
 msgstr "{file}: {error}"
 
-#: crates/rolid-ui/src/app.rs:3421
+#: crates/rolid-ui/src/app.rs:3424
 msgid "{file} cannot be read ({error}). The defaults are used; the file is kept as {backup}."
 msgstr "No se puede leer {file} ({error}). Se usan los valores predeterminados; el archivo se conserva como {backup}."
 
-#: crates/rolid-ui/src/app.rs:3427
+#: crates/rolid-ui/src/app.rs:3430
 msgid "{file} is partly damaged ({error}). What can be read is used, without: {items}. The file is kept as {backup}."
 msgstr "{file} está dañado en parte ({error}). Se usa lo que se puede leer, sin: {items}. El archivo se conserva como {backup}."
 
-#: crates/rolid-ui/src/app.rs:3435
+#: crates/rolid-ui/src/app.rs:3438
 msgid "line {number}"
 msgstr "línea {number}"
 
-#: crates/rolid-ui/src/app.rs:3448
+#: crates/rolid-ui/src/app.rs:3451
 msgid "unlimited"
 msgstr "sin límite"
 
-#: crates/rolid-ui/src/app.rs:3487
+#: crates/rolid-ui/src/app.rs:3490
 msgid "Exact value (drag, or double-click and type)"
 msgstr "Valor exacto (arrastrar, o doble clic y escribir)"
 
@@ -7126,128 +7146,128 @@ msgstr "la aplicación elegida en Windows"
 msgid "Root /"
 msgstr "Raíz /"
 
-#: crates/rolid-ui/src/pane.rs:1474
+#: crates/rolid-ui/src/pane.rs:1494
 msgid "Click for details."
 msgstr "Haga clic para ver los detalles."
 
-#: crates/rolid-ui/src/pane.rs:1475
+#: crates/rolid-ui/src/pane.rs:1495
 msgid "Disk health (SMART) – click for details"
 msgstr "Estado del disco (SMART): haga clic para ver los detalles"
 
-#: crates/rolid-ui/src/pane.rs:1531
+#: crates/rolid-ui/src/pane.rs:1554
 msgid "Archive · read-only"
 msgstr "Archivo comprimido · solo lectura"
 
-#: crates/rolid-ui/src/pane.rs:1535
+#: crates/rolid-ui/src/pane.rs:1558
 msgid "PRODUCTION · {label}"
 msgstr "PRODUCCIÓN · {label}"
 
-#: crates/rolid-ui/src/pane.rs:1614
-#: crates/rolid-ui/src/pane.rs:1641
+#: crates/rolid-ui/src/pane.rs:1637
+#: crates/rolid-ui/src/pane.rs:1664
 msgctxt "column"
 msgid "Ext"
 msgstr "Ext"
 
-#: crates/rolid-ui/src/pane.rs:1615
-#: crates/rolid-ui/src/pane.rs:1647
+#: crates/rolid-ui/src/pane.rs:1638
+#: crates/rolid-ui/src/pane.rs:1670
 msgctxt "column"
 msgid "Size"
 msgstr "Tamaño"
 
-#: crates/rolid-ui/src/pane.rs:1616
-#: crates/rolid-ui/src/pane.rs:1653
+#: crates/rolid-ui/src/pane.rs:1639
+#: crates/rolid-ui/src/pane.rs:1676
 msgctxt "column"
 msgid "Modified"
 msgstr "Modificado"
 
-#: crates/rolid-ui/src/pane.rs:1617
-#: crates/rolid-ui/src/pane.rs:1657
+#: crates/rolid-ui/src/pane.rs:1640
+#: crates/rolid-ui/src/pane.rs:1680
 msgctxt "column"
 msgid "Permissions"
 msgstr "Permisos"
 
-#: crates/rolid-ui/src/pane.rs:1635
+#: crates/rolid-ui/src/pane.rs:1658
 msgctxt "column"
 msgid "Name"
 msgstr "Nombre"
 
-#: crates/rolid-ui/src/pane.rs:1686
+#: crates/rolid-ui/src/pane.rs:1709
 msgid "Column width (drag, double-click fits)"
 msgstr "Ancho de columna (arrastrar, doble clic ajusta)"
 
-#: crates/rolid-ui/src/pane.rs:1772
+#: crates/rolid-ui/src/pane.rs:1795
 msgid "computing the size of {n} folder…"
 msgid_plural "computing the size of {n} folders…"
 msgstr[0] "calculando el tamaño de {n} carpeta…"
 msgstr[1] "calculando el tamaño de {n} carpetas…"
 
-#: crates/rolid-ui/src/pane.rs:1776
+#: crates/rolid-ui/src/pane.rs:1799
 msgid "searching… ({count} found, Esc stops)"
 msgstr "buscando… ({count} encontrados, Esc detiene)"
 
-#: crates/rolid-ui/src/pane.rs:1784
+#: crates/rolid-ui/src/pane.rs:1807
 msgid "filter: \"{filter}\" ({n} match, Esc clears)"
 msgid_plural "filter: \"{filter}\" ({n} matches, Esc clears)"
 msgstr[0] "filtro: «{filter}» ({n} coincidencia, Esc borra)"
 msgstr[1] "filtro: «{filter}» ({n} coincidencias, Esc borra)"
 
-#: crates/rolid-ui/src/pane.rs:1788
+#: crates/rolid-ui/src/pane.rs:1811
 msgid "loading…"
 msgstr "cargando…"
 
-#: crates/rolid-ui/src/pane.rs:1974
+#: crates/rolid-ui/src/pane.rs:1997
 msgid "{sel} of {n} file"
 msgid_plural "{sel} of {n} files"
 msgstr[0] "{sel} de {n} archivo"
 msgstr[1] "{sel} de {n} archivos"
 
-#: crates/rolid-ui/src/pane.rs:1975
+#: crates/rolid-ui/src/pane.rs:1998
 msgid "{sel} of {n} folder"
 msgid_plural "{sel} of {n} folders"
 msgstr[0] "{sel} de {n} carpeta"
 msgstr[1] "{sel} de {n} carpetas"
 
-#: crates/rolid-ui/src/pane.rs:1978
+#: crates/rolid-ui/src/pane.rs:2001
 msgid "Selected: {folders}, {size}"
 msgstr "Seleccionado: {folders}, {size}"
 
-#: crates/rolid-ui/src/pane.rs:1980
+#: crates/rolid-ui/src/pane.rs:2003
 msgid "Selected: {folders}"
 msgstr "Seleccionado: {folders}"
 
-#: crates/rolid-ui/src/pane.rs:1985
+#: crates/rolid-ui/src/pane.rs:2008
 msgid "Selected: {files}, {size} of {total} and {folders}"
 msgstr "Seleccionado: {files}, {size} de {total} y {folders}"
 
-#: crates/rolid-ui/src/pane.rs:1987
+#: crates/rolid-ui/src/pane.rs:2010
 msgid "Selected: {files}, {size} of {total}"
 msgstr "Seleccionado: {files}, {size} de {total}"
 
-#: crates/rolid-ui/src/pane.rs:1993
+#: crates/rolid-ui/src/pane.rs:2016
 msgid "{files}, {size}"
 msgstr "{files}, {size}"
 
-#: crates/rolid-ui/src/pane.rs:1997
+#: crates/rolid-ui/src/pane.rs:2020
 msgid "{files}, {size}, {folders} (with folder sizes)"
 msgstr "{files}, {size}, {folders} (con tamaños de carpeta)"
 
-#: crates/rolid-ui/src/pane.rs:1999
+#: crates/rolid-ui/src/pane.rs:2022
 msgid "{files}, {size}, {folders}"
 msgstr "{files}, {size}, {folders}"
 
-#: crates/rolid-ui/src/pane.rs:2399
+#: crates/rolid-ui/src/pane.rs:2422
 msgid "{app} (default)"
 msgstr "{app} (predeterminada)"
 
-#: crates/rolid-ui/src/pane.rs:2403
+#: crates/rolid-ui/src/pane.rs:2426
 msgid "Text editor (F4)"
 msgstr "Editor de texto (F4)"
 
-#: crates/rolid-ui/src/pane.rs:2405
+#: crates/rolid-ui/src/pane.rs:2428
 msgid "Choose an application in Windows…"
 msgstr "Elegir una aplicación en Windows…"
 
-#: crates/rolid-ui/src/pane.rs:2407
+#: crates/rolid-ui/src/pane.rs:2430
 msgid "Other application…"
 msgstr "Otra aplicación…"
 

@@ -20,7 +20,6 @@ fn close(a: u64, b: u64, what: &str) {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-#[ignore = "tests first: ADR 0027"]
 async fn server_space_is_df_available_with_the_reserve() {
     let Some(srv) = sshd::Sshd::start("space") else { return };
     // The source tree is on a real disk (a temp folder is often tmpfs, without a reserve).

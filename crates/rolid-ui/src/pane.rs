@@ -1442,8 +1442,11 @@ impl Pane {
             crate::app::disk_paint_badge(p, badge, b, &font);
             x = badge.left() - 8.0;
         }
+        // Under a threshold the text is a filled badge (ADR 0027): it lies on the tab color.
+        let badge = space.and_then(|sp| crate::app::disk_space_badge_colors(sp.level()));
+        let pad = if badge.is_some() { 6.0 } else { 0.0 };
         let bar_w = if space.is_some() { 40.0 + 6.0 } else { 0.0 };
-        let budget = (x - bar_w - min_left).max(0.0);
+        let budget = (x - bar_w - min_left - 2.0 * pad).max(0.0);
         let text = match space {
             Some(sp) => {
                 let measure = |t: &str| p.layout_no_wrap(t.to_string(), font.clone(), fg).size().x;
@@ -1452,30 +1455,50 @@ impl Pane {
             None => self.fstype.clone().unwrap_or_default(),
         };
         if !text.is_empty() {
-            let t = p.text(egui::pos2(x, cy), Align2::RIGHT_CENTER, text, font, fg);
-            x = t.left() - 6.0;
+            match badge {
+                Some((fill, ink)) => {
+                    let galley = p.layout_no_wrap(text, font, ink);
+                    let r = Rect::from_min_max(egui::pos2(x - galley.size().x - 2.0 * pad, hrect.top() + 4.0), egui::pos2(x, hrect.bottom() - 4.0));
+                    p.rect_filled(r, r.height() / 2.0, fill);
+                    p.galley(egui::pos2(r.left() + pad, cy - galley.size().y / 2.0), galley, ink);
+                    x = r.left() - 6.0;
+                }
+                None => {
+                    let t = p.text(egui::pos2(x, cy), Align2::RIGHT_CENTER, text, font, fg);
+                    x = t.left() - 6.0;
+                }
+            }
         }
         if let Some(sp) = space {
-            let used = 1.0 - sp.avail as f32 / sp.total as f32;
+            let used = sp.percent_used() as f32 / 100.0;
             let bar = Rect::from_min_size(egui::pos2(x - 40.0, cy - 2.0), Vec2::new(40.0, 4.0));
             p.rect_filled(bar, 2.0, fg.gamma_multiply(0.3));
-            let fill = crate::app::disk_space_color(sp.avail, sp.total).unwrap_or(fg);
+            let fill = crate::app::disk_space_color(&sp).unwrap_or(fg);
             p.rect_filled(Rect::from_min_size(bar.min, Vec2::new(40.0 * used.clamp(0.0, 1.0), 4.0)), 2.0, fill);
             x = bar.left();
         }
         let area = Rect::from_min_max(egui::pos2(x - 2.0, hrect.top()), egui::pos2(right, hrect.bottom()));
         let clickable = self.disks.is_some();
         let resp = ui.interact(area, ui.scope_id().with("space-info"), if clickable { Sense::click() } else { Sense::hover() });
+        // The space (with the reserve) first, then the disk health.
+        let space_tip = space.map(|sp| crate::app::disk_space_tip(&sp));
+        let with_space = |t: String| match &space_tip {
+            Some(s) => format!("{s}\n\n{t}"),
+            None => t,
+        };
         let resp = if clickable {
             if resp.hovered() {
                 ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
             }
             match &self.health {
-                Some(b) => resp.on_hover_text(format!("{}\n{}", b.tip, tr!("Click for details."))),
-                None => resp.on_hover_text(tr!("Disk health (SMART) – click for details")),
+                Some(b) => resp.on_hover_text(with_space(format!("{}\n{}", b.tip, tr!("Click for details.")))),
+                None => resp.on_hover_text(with_space(tr!("Disk health (SMART) – click for details"))),
             }
         } else {
-            resp
+            match space_tip {
+                Some(s) => resp.on_hover_text(s),
+                None => resp,
+            }
         };
         Some((area, resp))
     }
