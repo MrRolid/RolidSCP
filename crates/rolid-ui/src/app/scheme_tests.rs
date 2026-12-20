@@ -242,6 +242,16 @@ fn views(choice: ColorScheme) -> Vec<(String, Vec<Finding>)> {
     e.app.active_side = 1;
     out.push(("main window, right panel active".into(), e.frame()));
     e.app.active_side = 0;
+    // A filtered list (the footer says so in its own colors).
+    if let Some(p) = e.app.pane_mut(e.refs[0]) {
+        p.filter = "be".into();
+        p.rebuild_view();
+    }
+    out.push(("a filtered list".into(), e.frame()));
+    if let Some(p) = e.app.pane_mut(e.refs[0]) {
+        p.filter.clear();
+        p.rebuild_view();
+    }
     // A transfer under way, slowly (a speed limit of 1 KiB/s).
     e.app.set_speed_limit(Some(1));
     let big = e.dirs[0].path().join("big.bin");

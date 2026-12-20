@@ -1824,16 +1824,16 @@ impl Pane {
             footer += &format!("  |  {s}");
         }
         let fp = ui.painter_at(frect);
+        // A filtered list says so in the colors of the active path row (up to
+        // 0.9.3 the tab color at 60 % under the list text: unreadable on a
+        // dark list).
+        let mut text = colors.text;
         if !self.filter.is_empty() {
-            fp.rect_filled(frect, 0.0, accent.gamma_multiply(0.6));
+            let (bg, fg) = crate::look::palette(ui.ctx()).list.path_active.unwrap_or_else(|| header_colors(accent, true, dark));
+            fp.rect_filled(frect, 0.0, bg);
+            text = fg;
         }
-        fp.text(
-            frect.left_center() + Vec2::new(6.0, 0.0),
-            Align2::LEFT_CENTER,
-            footer,
-            crate::fonts::prop(12.5),
-            colors.text,
-        );
+        fp.text(frect.left_center() + Vec2::new(6.0, 0.0), Align2::LEFT_CENTER, footer, crate::fonts::prop(12.5), text);
         self.drop_dirs = drop_dirs;
         events
     }
