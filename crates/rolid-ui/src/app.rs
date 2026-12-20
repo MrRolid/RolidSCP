@@ -2705,12 +2705,8 @@ impl App {
                 (job.total_bytes > 0).then_some(job.total_bytes)
             };
             let win = self.eta.entry(job.id).or_default();
-            // Done / total for the speed and remaining time: the archive read
-            // (extracting, testing), else the bytes processed.
-            let (eta_done, eta_total) = match p.read {
-                Some((d, t)) if t > 0 => (d, Some(t)),
-                _ => (p.bytes_done, total.filter(|_| job.count.is_none()).map(|t| t.saturating_sub(p.bytes_resumed))),
-            };
+            // Done / total for the speed and remaining time (without continued parts).
+            let (eta_done, eta_total) = rolid_core::eta::counts(&p, total.filter(|_| job.count.is_none()));
             if let Some(start) = p.started {
                 win.sample(start.elapsed(), eta_done, eta_total.map(|t| t.saturating_sub(eta_done)));
             }

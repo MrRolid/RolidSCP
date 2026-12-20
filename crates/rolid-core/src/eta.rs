@@ -21,6 +21,8 @@ use std::time::Duration;
 
 use rolid_text::{txt, txtn, Text};
 
+use crate::copy::Progress;
+
 /// Seconds in the window of the current speed; also the pause after which the
 /// remaining time is unknown.
 pub const WINDOW: usize = 10;
@@ -202,6 +204,18 @@ impl Window {
     }
 }
 
+/// What the speed and the remaining time of a transfer are counted from: the
+/// archive read (extracting, testing), else the bytes processed in this run
+/// and the total without the bytes of continued parts (`total`: the known
+/// total, `None` when unknown or counted in items). A part that is continued
+/// was there before: counted as done it would show as gigabytes a second.
+pub fn counts(p: &Progress, total: Option<u64>) -> (u64, Option<u64>) {
+    match p.read {
+        Some((d, t)) if t > 0 => (d, Some(t)),
+        _ => (p.bytes_done, total.map(|t| t.saturating_sub(p.bytes_resumed))),
+    }
+}
+
 /// "remaining: 45 s", "remaining: 12 min 30 s", "remaining: 1 h 05 min",
 /// "remaining: calculating", "remaining: unknown".
 pub fn format_eta(e: Eta) -> Text {
@@ -293,6 +307,102 @@ mod tests {
         w.sample(secs(10), 10_000, Some(90_000));
         assert_eq!(w.speed(), Some(1000.0));
         assert_eq!(w.eta(), Eta::Secs(90));
+    }
+
+    /// The owner (0.9.4): the speed 2 s after the start of a transfer, not
+    /// after 10 s – the mean of the seconds so far until there are ten, then
+    /// the last ten. The remaining time still waits until it is reliable.
+    #[test]
+    #[ignore = "0.9.4: tests first, not implemented yet"]
+    fn the_speed_shows_after_two_seconds() {
+        let mut w = Window::default();
+        w.sample(secs(0), 0, Some(1_000_000));
+        w.sample(secs(1), 1_000, Some(999_000));
+        assert_eq!(w.speed(), None, "one second is not a speed yet");
+        w.sample(secs(2), 4_000, Some(996_000));
+        assert_eq!(w.speed(), Some(2_000.0), "the mean of the first two seconds");
+        assert_eq!(w.eta(), Eta::Computing, "the remaining time waits");
+        w.sample(secs(3), 6_000, Some(994_000));
+        assert_eq!(w.speed(), Some(2_000.0));
+        for t in 4..=9 {
+            w.sample(secs(t), 6_000 + (t - 3) * 2_000, None);
+            assert_eq!(w.speed(), Some(2_000.0), "second {t}");
+        }
+        // From ten seconds on the last ten: the slow first second drops out.
+        for t in 10..=11 {
+            w.sample(secs(t), 18_000 + (t - 9) * 2_000, None);
+        }
+        assert_eq!(w.samples(), WINDOW);
+        assert_eq!(w.speed(), Some(2_000.0));
+        w.sample(secs(12), 22_000 + 12_000, None);
+        assert_eq!(w.speed(), Some((9.0 * 2_000.0 + 12_000.0) / 10.0));
+    }
+
+    /// Opening the connection and the file takes a moment: the seconds before
+    /// the first byte are not a speed ("measuring", not 0 B/s), and the speed
+    /// does not drop when they would fall into the window of ten seconds.
+    #[test]
+    #[ignore = "0.9.4: tests first, not implemented yet"]
+    fn the_time_before_the_first_byte_is_not_a_speed() {
+        let mut w = Window::default();
+        for t in 0..=3 {
+            w.sample(secs(t), 0, Some(100_000));
+            assert_eq!(w.speed(), None, "second {t}");
+        }
+        w.sample(secs(4), 1_000, Some(99_000));
+        assert_eq!(w.speed(), None, "one second with bytes");
+        w.sample(secs(5), 2_000, Some(98_000));
+        assert_eq!(w.speed(), Some(1_000.0));
+        for t in 6..=20 {
+            w.sample(secs(t), (t - 3) * 1_000, Some(100_000 - (t - 3) * 1_000));
+            assert_eq!(w.speed(), Some(1_000.0), "second {t}");
+        }
+    }
+
+    /// Bytes counted before the first sample (a transfer that goes on from a
+    /// part, a busy start) are not a speed: only what moves from then on.
+    #[test]
+    #[ignore = "0.9.4: tests first, not implemented yet"]
+    fn bytes_before_the_first_sample_are_not_a_speed() {
+        let mut w = Window::default();
+        w.sample(secs(0), 5_000_000_000, Some(1_000_000));
+        w.sample(secs(1), 5_000_001_000, Some(999_000));
+        w.sample(secs(2), 5_000_002_000, Some(998_000));
+        assert_eq!(w.speed(), Some(1_000.0));
+        // The time of the first sample is where the seconds start (the UI samples
+        // a moment after the start, twice a second).
+        let mut w = Window::default();
+        w.sample(Duration::from_millis(400), 0, Some(10_000));
+        w.sample(Duration::from_millis(1_900), 1_500, Some(8_500));
+        assert_eq!(w.speed(), None);
+        w.sample(Duration::from_millis(2_450), 2_100, Some(7_900));
+        assert_eq!(w.speed(), Some(1_050.0), "two seconds after the first sample");
+    }
+
+    /// A transfer that goes on from a part of 4 GB in its second second (a
+    /// second file, or after a lost connection): the speed is what moves, from
+    /// 2 s on, and the remaining time does not count the part.
+    #[test]
+    #[ignore = "0.9.4: tests first, not implemented yet"]
+    fn a_continued_part_is_not_a_speed() {
+        let mut w = Window::default();
+        let total = Some(10_000_000_000);
+        let mut p = Progress::default();
+        let feed = |w: &mut Window, t: u64, p: &Progress| {
+            let (done, total) = counts(p, total);
+            w.sample(secs(t), done, total.map(|x| x.saturating_sub(done)));
+        };
+        feed(&mut w, 0, &p);
+        p.bytes_done = 1_000_000;
+        feed(&mut w, 1, &p);
+        p.bytes_resumed = 4_000_000_000;
+        p.bytes_done = 2_000_000;
+        feed(&mut w, 2, &p);
+        assert_eq!(w.speed(), Some(1_000_000.0));
+        assert_eq!(counts(&p, total), (2_000_000, Some(6_000_000_000)));
+        // Extracting: the archive read counts.
+        p.read = Some((500, 1_000));
+        assert_eq!(counts(&p, total), (500, Some(1_000)));
     }
 
     #[test]
