@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use eframe::egui::{self, Color32, Pos2, Rect, Stroke, StrokeKind, Vec2};
+use eframe::egui::{self, Pos2, Rect, Stroke, StrokeKind, Vec2};
 use rolid_core::copy::{Conflict, Failure};
 use rolid_core::vfs::validate_name;
 use rolid_core::Vfs;
@@ -59,13 +59,12 @@ impl Refusal {
 
 /// The folder row a drag would drop into: green (the cursor is blue, the
 /// selection has its own color); translucent so the name stays readable.
-const DROP_ROW_FILL: Color32 = Color32::from_rgba_premultiplied(30, 110, 45, 120);
-const DROP_ROW_EDGE: Color32 = Color32::from_rgb(20, 150, 50);
+use crate::look::{DROP_ROW_EDGE, DROP_ROW_FILL};
 
 /// Highlight a drop target: the panel (green, gray when refused), the folder
 /// row under the cursor and a label saying what happens.
 pub fn paint_target(painter: &egui::Painter, panel: Rect, row: Option<Rect>, refused: bool, text: &str) {
-    let color = if refused { Color32::from_gray(120) } else { Color32::from_rgb(30, 130, 60) };
+    let color = if refused { crate::look::DROP_REFUSED } else { crate::look::DROP_OK };
     painter.rect_filled(panel, 4.0, color.gamma_multiply(0.10));
     painter.rect_stroke(panel.shrink(1.0), 4.0, Stroke::new(3.0, color), StrokeKind::Inside);
     if let Some(r) = row {
@@ -75,10 +74,10 @@ pub fn paint_target(painter: &egui::Painter, panel: Rect, row: Option<Rect>, ref
         painter.rect_stroke(r.expand(1.0), 3.0, Stroke::new(3.0, edge), StrokeKind::Inside);
     }
     let at = row.map_or(panel.center(), |r| r.center() + Vec2::new(0.0, 26.0));
-    let galley = painter.layout_no_wrap(text.to_string(), crate::fonts::prop(18.0), Color32::WHITE);
+    let galley = painter.layout_no_wrap(text.to_string(), crate::fonts::prop(18.0), crate::look::BADGE_TEXT);
     let bg = Rect::from_center_size(at, galley.size() + Vec2::new(24.0, 12.0));
     painter.rect_filled(bg, 6.0, color);
-    painter.galley(bg.center() - galley.size() / 2.0, galley, Color32::WHITE);
+    painter.galley(bg.center() - galley.size() / 2.0, galley, crate::look::BADGE_TEXT);
 }
 
 /// Where a panel is on screen and where its (visible) folder rows are.
@@ -666,7 +665,7 @@ impl App {
         for r in &self.drop.reports {
             ui.horizontal(|ui| {
                 ui.colored_label(
-                    Color32::from_rgb(190, 90, 0),
+                    crate::look::tones(ui).orange,
                     trn!("⚠ {title}: {n} item could not be transferred", "⚠ {title}: {n} items could not be transferred", r.failures.len(), title = &r.title),
                 );
                 if ui.small_button(tr!("Details")).clicked() {
@@ -696,7 +695,7 @@ impl App {
             .show(ctx, |ui| {
                 crate::dialog::lead(ui, &r.title);
                 crate::dialog::note(ui, tr!("These items were not transferred, the rest of the transfer finished:"));
-                let red = if ui.visuals().dark_mode { Color32::from_rgb(0xff, 0x7a, 0x7a) } else { Color32::from_rgb(190, 20, 20) };
+                let red = crate::look::tones(ui).red;
                 egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
                     for f in &r.failures {
                         ui.horizontal_wrapped(|ui| {

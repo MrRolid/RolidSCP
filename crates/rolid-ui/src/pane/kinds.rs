@@ -164,8 +164,12 @@ impl FileKind {
 impl FileKind {
     /// The default color in the colors of `look` (ADR 0028).
     pub fn default_color_of(self, look: crate::look::KindLook) -> Option<Color32> {
-        // Stub until ADR 0028 is implemented (tests first).
-        self.default_color(look == crate::look::KindLook::Dark)
+        use crate::look::KindLook;
+        match look {
+            KindLook::Light => self.default_color(false),
+            KindLook::Dark => self.default_color(true),
+            KindLook::Far => crate::look::far_kind_color(self),
+        }
     }
 }
 
@@ -196,8 +200,8 @@ impl KindColors {
         if !self.on {
             return None;
         }
-        let dark = look == crate::look::KindLook::Dark;
-        if !dark {
+        // Own colors are chosen for the light list: dark and FAR keep theirs.
+        if look == crate::look::KindLook::Light {
             if let Some(c) = self.custom.get(k.key()).and_then(|s| parse_hex(s)) {
                 return Some(c);
             }
@@ -210,43 +214,8 @@ impl KindColors {
 mod tests {
     use super::*;
 
-    /// WCAG contrast ratio of two colors.
-    fn contrast(a: Color32, b: Color32) -> f32 {
-        let lum = |c: Color32| {
-            let ch = |v: u8| {
-                let v = v as f32 / 255.0;
-                if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
-            };
-            0.2126 * ch(c.r()) + 0.7152 * ch(c.g()) + 0.0722 * ch(c.b())
-        };
-        let (x, y) = (lum(a), lum(b));
-        (x.max(y) + 0.05) / (x.min(y) + 0.05)
-    }
-
-    #[test]
-    fn name_colors_are_readable_on_every_tab_color() {
-        use crate::pane::views::{CURSOR_DARK, CURSOR_LIGHT, MARKED_DARK, MARKED_LIGHT};
-        for dark in [false, true] {
-            // The list background as the app paints it: text background tinted by the tab.
-            let base = if dark { Color32::from_gray(10) } else { Color32::WHITE };
-            let mut backgrounds: Vec<(String, Color32)> = rolid_core::color::PASTEL_PRESETS
-                .iter()
-                .map(|(n, c)| (n.to_string(), crate::app::blend(base, Color32::from_rgb(c.0, c.1, c.2), crate::app::LIST_TINT)))
-                .collect();
-            backgrounds.push(("cursor".into(), if dark { CURSOR_DARK } else { CURSOR_LIGHT }));
-            let mut colors: Vec<(String, Color32)> =
-                FileKind::COLORED.iter().filter_map(|&k| Some((k.label(), k.default_color(dark)?))).collect();
-            colors.push(("marked".into(), if dark { MARKED_DARK } else { MARKED_LIGHT }));
-            colors.push(("text".into(), if dark { crate::look::TEXT_DARK } else { crate::look::TEXT_LIGHT }));
-            colors.push(("hints".into(), if dark { crate::look::WEAK_DARK } else { crate::look::WEAK_LIGHT }));
-            for (bn, bg) in &backgrounds {
-                for (cn, c) in &colors {
-                    let r = contrast(*c, *bg);
-                    assert!(r >= 4.5, "{cn} on {bn} (dark: {dark}): {r:.2} : 1");
-                }
-            }
-        }
-    }
+    // The colors of names on every tab color and on the cursor, in every
+    // scheme: look::tests::every_pair_of_every_scheme_has_enough_contrast.
 
     fn file(name: &str, mode: Option<u32>) -> Entry {
         Entry { name: name.into(), kind: EntryKind::File, link_to_dir: false, size: 1, modified: None, mode }
@@ -296,8 +265,7 @@ mod tests {
     /// FAR has colors of its own and does not use own colors from the
     /// settings (ADR 0028).
     #[test]
-    #[ignore = "ADR 0028: tests first, not implemented yet"]
-    fn far_has_its_own_name_colors() {
+        fn far_has_its_own_name_colors() {
         use crate::look::KindLook;
         let rgb = |v: u32| Some(Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8));
         for (k, c) in [

@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use eframe::egui::{self, Color32, RichText};
+use eframe::egui::{self, RichText};
 use rolid_config::{secrets, RemoteTarget};
 use rolid_ssh::link::drive_reconnect;
 use rolid_ssh::{Attempt, ConnectParams, KbdPrompter, KbdRequest, Link, LinkState, NeedUser, SshConnection, SshError};
@@ -103,8 +103,6 @@ impl KbdPrompter for NoPrompt {
     }
 }
 
-const AMBER: Color32 = Color32::from_rgb(150, 90, 0);
-const RED: Color32 = Color32::from_rgb(190, 20, 20);
 
 impl App {
     pub(super) fn link(&self, key: &str) -> Option<Arc<Link>> {
@@ -454,12 +452,13 @@ impl App {
             return None;
         }
         let mut act: Option<Action> = None;
+        let t = crate::look::tones(ui);
         let color = match st {
-            LinkState::Reconnecting { .. } => AMBER,
-            _ => RED,
+            LinkState::Reconnecting { .. } => t.orange,
+            _ => t.red,
         };
         egui::Frame::new()
-            .fill(Color32::from_rgb(255, 243, 205))
+            .fill(t.note)
             .stroke(egui::Stroke::new(1.0, color))
             .corner_radius(3.0)
             .inner_margin(egui::Margin::symmetric(6, 3))

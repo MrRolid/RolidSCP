@@ -132,7 +132,7 @@ impl Pane {
             r.error = None;
         }
         if let Some(e) = &r.error {
-            resp.show_tooltip_text(egui::RichText::new(format!("⚠ {e}")).color(egui::Color32::from_rgb(200, 30, 30)));
+            resp.show_tooltip_text(egui::RichText::new(format!("⚠ {e}")).color(crate::look::dialog_tones(&resp.ctx).red));
         }
         if resp.has_focus() {
             return;

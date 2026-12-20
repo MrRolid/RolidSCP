@@ -425,7 +425,7 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
 ## Ustawienia
 
 - **Ustawienia → Ustawienia…** (**Ctrl+,**) otwiera ustawienia we własnym oknie. Po lewej jest drzewo
-  sekcji: Wygląd (język i daty, czcionka, panele, kolory wg typu pliku, miniatury), Pliki (kopiowanie
+  sekcji: Wygląd (język i daty, czcionka, panele, schemat kolorów, kolory wg typu pliku, miniatury), Pliki (kopiowanie
   i przenoszenie, archiwa, przeciąganie i upuszczanie), Narzędzia (podgląd, edytor zewnętrzny) oraz Serwery i bezpieczeństwo
   (połączenia z serwerami, zapisane hasła).
 - Pole na górze (**Ctrl+F**) znajduje ustawienie we wszystkich sekcjach naraz, po angielsku lub w
@@ -438,6 +438,23 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
 - Język domyślnie jest zgodny z systemem (`LC_ALL`, `LC_MESSAGES`, `LANG`). Można go wybrać
   w Ustawieniach i zmienia się od razu. Własne tłumaczenie `~/.config/rolidscp/lang/<language>.po`
   jest używane zamiast wbudowanego.
+
+## Schematy kolorów <!-- schemes -->
+
+- **Widok → Schemat kolorów** lub **Ustawienia → Schemat kolorów** wybiera wygląd okna: **Według
+  systemu**, **Jasny**, **Ciemny** lub **FAR**. Wybór działa od razu i jest zapamiętywany.
+- **Według systemu** podąża za preferencją środowiska pulpitu (jasny lub ciemny, przez portal pulpitu) i
+  zmienia się razem z nią w trakcie działania programu. Bez preferencji lub bez portalu schemat jest
+  jasny. Nowa instalacja zaczyna od Według systemu; ustawienia sprzed 0.9.4 pozostają przy Jasnym.
+- **FAR** ma granatowe panele (#000080) z błękitnymi nazwami, żółte zaznaczone pliki i błękitny kursor
+  (zaznaczony plik pod kursorem ma ciemnomorski kursor z żółtą nazwą), szare okna dialogowe, błękitne menu
+  i czarny pasek na dole. Foldery są białe, programy zielone, archiwa purpurowe, obrazy i multimedia
+  pomarańczowe. Kolory kart barwią tylko karty, a własne kolory według typu pliku nie są używane.
+- Serwer produkcyjny zachowuje czerwony pasek w każdym schemacie; w FAR czerwony jest też jego wiersz
+  ścieżki.
+- Kolory każdego schematu mają sprawdzony kontrast: tekst i podpowiedzi okien dialogowych co najmniej
+  7 : 1, nazwy i kolorowy tekst 4,5 : 1, ikony i linie 3 : 1. Czerwony pasek serwera produkcyjnego jest
+  w Jasnym i Ciemnym taki jak dotąd i na ciemnej liście wyróżnia się słabiej.
 
 ## Pliki i log
 

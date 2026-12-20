@@ -392,7 +392,7 @@ označená), tlačítka a dialogy své názvy.
 ## Nastavení
 
 - **Nastavení → Nastavení…** (**Ctrl+,**) otevře nastavení ve vlastním okně. Vlevo je strom oddílů:
-  Vzhled (jazyk a datum, písmo, panely, barvy podle typu souboru, miniatury), Soubory (kopírování a
+  Vzhled (jazyk a datum, písmo, panely, barevné schéma, barvy podle typu souboru, miniatury), Soubory (kopírování a
   přesun, archivy, přetahování), Nástroje (prohlížeč, externí editor) a Servery a zabezpečení (připojení k
   serverům, uložená hesla).
 - Pole nahoře (**Ctrl+F**) najde nastavení ve všech oddílech najednou, anglicky i v jazyce okna, s
@@ -404,6 +404,22 @@ označená), tlačítka a dialogy své názvy.
 - Jazyk se standardně řídí systémem (`LC_ALL`, `LC_MESSAGES`, `LANG`). V Nastavení ho lze vybrat
   a přepne se hned. Vlastní překlad `~/.config/rolidscp/lang/<jazyk>.po` se použije místo
   vestavěného.
+
+## Barevná schémata <!-- schemes -->
+
+- **Zobrazit → Barevné schéma** nebo **Nastavení → Barevné schéma** volí vzhled okna: **Podle systému**,
+  **Světlé**, **Tmavé** nebo **FAR**. Volba platí hned a zůstane uložená.
+- **Podle systému** se řídí tím, čemu dává přednost pracovní prostředí (světlé nebo tmavé, přes portál
+  pracovního prostředí), a mění se s ním i za běhu programu. Bez této volby nebo bez portálu je schéma
+  světlé. Nová instalace začíná volbou Podle systému; nastavení z doby před 0.9.4 zůstává Světlé.
+- **FAR** má tmavě modré panely (#000080) s azurovými jmény, žlutě označené soubory a azurový kurzor
+  (označený soubor pod kurzorem má tmavě tyrkysový kurzor se žlutým jménem), šedé dialogy, azurové
+  nabídky a černý pruh dole. Složky jsou bílé, programy zelené, archivy purpurové, obrázky a média
+  oranžové. Barvy karet barví jen karty a vlastní barvy podle typu souboru se nepoužívají.
+- Produkční server má červený pruh v každém schématu; ve FAR je červený i jeho řádek s cestou.
+- Barvy každého schématu mají ověřený kontrast: text a nápovědy dialogů aspoň 7 : 1, jména a barevný
+  text 4,5 : 1, ikony a čáry 3 : 1. Červený pruh produkčního serveru je ve Světlém i Tmavém stejný jako
+  dřív a na tmavém seznamu vystupuje méně.
 
 ## Soubory a log
 

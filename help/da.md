@@ -415,7 +415,7 @@ det er markeret), knapperne og dialogerne deres navne.
 ## Indstillinger
 
 - **Indstillinger → Indstillinger…** (**Ctrl+,**) åbner indstillingerne i et separat vindue. Til
-  venstre er et træ med afsnit: Udseende (sprog og datoer, skrifttype, paneler, farver efter filtype,
+  venstre er et træ med afsnit: Udseende (sprog og datoer, skrifttype, paneler, farveskema, farver efter filtype,
   miniaturer), Filer (kopiering og flytning, arkiver, træk og slip), Værktøjer (fremviser, ekstern editor) og
   Servere og sikkerhed (serverforbindelser, gemte adgangskoder).
 - Feltet øverst (**Ctrl+F**) finder en indstilling i alle afsnit på én gang, på engelsk eller på
@@ -428,6 +428,22 @@ det er markeret), knapperne og dialogerne deres navne.
 - Sproget følger som standard systemet (`LC_ALL`, `LC_MESSAGES`, `LANG`). Det kan vælges i
   Indstillinger og skifter med det samme. Din egen oversættelse `~/.config/rolidscp/lang/<language>.po`
   bruges i stedet for den indbyggede.
+
+## Farveskemaer <!-- schemes -->
+
+- **Vis → Farveskema** eller **Indstillinger → Farveskema** vælger, hvordan vinduet ser ud: **Efter
+  systemet**, **Lyst**, **Mørkt** eller **FAR**. Valget gælder straks og huskes.
+- **Efter systemet** følger skrivebordets præference (lyst eller mørkt, gennem skrivebordsportalen) og
+  skifter med den, mens programmet kører. Uden præference eller uden portalen er skemaet lyst. En ny
+  installation starter med Efter systemet; indstillinger fra før 0.9.4 forbliver Lyst.
+- **FAR** har marineblå paneler (#000080) med cyan navne, gule markerede filer og en cyan markør (en
+  markeret fil under markøren får en mørk blågrøn markør med gult navn), grå dialoger, cyan menuer og
+  en sort linje nederst. Mapper er hvide, programmer grønne, arkiver magenta, billeder og medier orange.
+  Fanernes farver farver kun fanerne, og dine egne farver efter filtype bruges ikke.
+- En produktionsserver beholder sin røde stribe i alle skemaer; i FAR er dens stilinje også rød.
+- Farverne i hvert skema er kontrolleret for kontrast: tekst og tips i dialoger mindst 7 : 1, navne og
+  farvet tekst 4,5 : 1, ikoner og linjer 3 : 1. En produktionsservers røde stribe er den samme i Lyst og
+  Mørkt som før og træder mindre frem på den mørke liste.
 
 ## Filer og log
 

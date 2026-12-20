@@ -282,16 +282,6 @@ fn paint_icon(p: &egui::Painter, c: Pos2, b: Btn, dark: bool, enabled: bool) {
     }
 }
 
-/// The folder (yellow) or archive (brown) glyph of the drop-down.
-fn glyph_color(archive: bool, dark: bool) -> Color32 {
-    match (archive, dark) {
-        (false, false) => Color32::from_rgb(0xb8, 0x86, 0x00),
-        (false, true) => Color32::from_rgb(0xf0, 0xc0, 0x40),
-        (true, false) => Color32::from_rgb(0x8a, 0x55, 0x22),
-        (true, true) => Color32::from_rgb(0xd8, 0xa0, 0x60),
-    }
-}
-
 fn node_glyph(i: NodeIcon) -> &'static str {
     match i {
         NodeIcon::Root | NodeIcon::Folder => icons::FOLDER_SIMPLE,
@@ -356,7 +346,8 @@ impl Pane {
             Some(st) if self.fs.parent(&self.path).is_none() => (icons::ARCHIVE, st.fs.name.clone()),
             _ => (icons::FOLDER_SIMPLE, folder_name(&self.path)),
         };
-        let gcolor = if searching { weak } else { glyph_color(glyph == icons::ARCHIVE, vis.dark_mode) };
+        let t = crate::look::tones(ui);
+        let gcolor = if searching { weak } else if glyph == icons::ARCHIVE { t.archive_glyph } else { t.folder_glyph };
         p.text(combo.left_center() + Vec2::new(13.0, 0.0), Align2::CENTER_CENTER, glyph, icons::font(17.0), gcolor);
         let caret = combo.right_center() - Vec2::new(11.0, 0.0);
         p.text(caret, Align2::CENTER_CENTER, icons::CARET_DOWN, icons::font(12.0), color);
@@ -530,7 +521,7 @@ impl Pane {
         let here = self.location();
         let favorite = favorites.iter().any(|(_, l)| l.same_place(&here));
         let mut picked = None;
-        egui::Popup::menu(resp).show(|ui| {
+        egui::Popup::menu(resp).style(crate::look::menu_style(&resp.ctx)).show(|ui| {
             ui.set_min_width(260.0);
             ui.weak(tr!("Favorite folders"));
             if favorites.is_empty() {

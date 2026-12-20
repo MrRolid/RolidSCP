@@ -35,7 +35,13 @@ pub(crate) struct Finding {
 impl std::fmt::Display for Finding {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let hex = |c: Color32| format!("#{:02X}{:02X}{:02X}", c.r(), c.g(), c.b());
-        write!(f, "{:5.2} : 1 (need {}) {} on {} \"{}\"", self.ratio, self.need, hex(self.fg), hex(self.bg), self.text)
+        // Icons of the icon font have no picture in a report: their code instead.
+        let text: String = self
+            .text
+            .chars()
+            .map(|c| if ('\u{E000}'..='\u{F8FF}').contains(&c) { format!("<U+{:04X}>", c as u32) } else { c.to_string() })
+            .collect();
+        write!(f, "{:5.2} : 1 (need {}) {} on {} \"{}\"", self.ratio, self.need, hex(self.fg), hex(self.bg), text)
     }
 }
 
@@ -283,7 +289,6 @@ fn report(choice: ColorScheme) -> (usize, String) {
 }
 
 #[test]
-#[ignore = "ADR 0028: tests first, not implemented yet"]
 fn every_scheme_draws_readable_text() {
     let mut all = String::new();
     let mut n = 0;
@@ -299,7 +304,6 @@ fn every_scheme_draws_readable_text() {
 }
 
 #[test]
-#[ignore = "ADR 0028: tests first, not implemented yet"]
 fn the_scheme_of_the_settings_is_the_scheme_drawn() {
     for (choice, want) in [(ColorScheme::Light, Scheme::Light), (ColorScheme::Dark, Scheme::Dark), (ColorScheme::Far, Scheme::Far)] {
         let e = env(choice);
@@ -322,7 +326,6 @@ fn the_scheme_of_the_settings_is_the_scheme_drawn() {
 }
 
 #[test]
-#[ignore = "ADR 0028: tests first, not implemented yet"]
 fn far_does_not_tint_the_list_by_the_tab_color() {
     let e = env(ColorScheme::Far);
     for c in rolid_core::color::PASTEL_PRESETS {
@@ -386,7 +389,6 @@ impl Env {
 /// View → Color scheme lists the four schemes; choosing one draws it at once
 /// and remembers it. The open menus are readable in every scheme.
 #[test]
-#[ignore = "ADR 0028: tests first, not implemented yet"]
 fn the_view_menu_chooses_the_scheme() {
     let mut e = env(ColorScheme::Light);
     let mut menus = String::new();

@@ -455,7 +455,7 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
 ## Einstellungen
 
 - **Einstellungen → Einstellungen…** (**Ctrl+,**) öffnet die Einstellungen in einem eigenen Fenster.
-  Links steht ein Baum der Abschnitte: Darstellung (Sprache und Datum, Schrift, Panels, Farben nach
+  Links steht ein Baum der Abschnitte: Darstellung (Sprache und Datum, Schrift, Panels, Farbschema, Farben nach
   Dateityp, Miniaturen), Dateien (Kopieren und Verschieben, Archive, Ziehen und Ablegen), Werkzeuge (Betrachter, externer
   Editor) und Server und Sicherheit (Serververbindungen, gespeicherte Passwörter).
 - Das Feld oben (**Ctrl+F**) findet eine Einstellung in allen Abschnitten zugleich, auf Englisch oder
@@ -468,6 +468,23 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
 - Die Sprache richtet sich standardmäßig nach dem System (`LC_ALL`, `LC_MESSAGES`, `LANG`). Sie lässt
   sich in den Einstellungen wählen und wechselt sofort. Eine eigene Übersetzung
   `~/.config/rolidscp/lang/<Sprache>.po` wird anstelle der integrierten verwendet.
+
+## Farbschemata <!-- schemes -->
+
+- **Ansicht → Farbschema** oder **Einstellungen → Farbschema** wählt das Aussehen des Fensters: **Wie das
+  System**, **Hell**, **Dunkel** oder **FAR**. Die Wahl gilt sofort und bleibt gespeichert.
+- **Wie das System** folgt der Vorliebe der Arbeitsumgebung (hell oder dunkel, über das Desktop-Portal)
+  und wechselt mit ihr, während das Programm läuft. Ohne Vorliebe oder ohne Portal ist das Schema hell.
+  Eine neue Installation beginnt mit Wie das System; Einstellungen von vor 0.9.4 bleiben Hell.
+- **FAR** hat marineblaue Bereiche (#000080) mit cyanfarbenen Namen, gelb markierte Dateien und einen
+  cyanfarbenen Cursor (eine markierte Datei unter dem Cursor bekommt einen dunkel petrolfarbenen Cursor
+  mit gelbem Namen), graue Dialoge, cyanfarbene Menüs und eine schwarze Leiste unten. Ordner sind weiß,
+  Programme grün, Archive magenta, Bilder und Medien orange. Die Farben der Tabs färben nur die Tabs,
+  und eigene Farben nach Dateityp werden nicht verwendet.
+- Ein Produktionsserver behält seinen roten Streifen in jedem Schema; in FAR ist auch seine Pfadzeile rot.
+- Die Farben jedes Schemas sind auf Kontrast geprüft: Text und Hinweise der Dialoge mindestens 7 : 1,
+  Namen und farbiger Text 4,5 : 1, Symbole und Linien 3 : 1. Der rote Streifen eines Produktionsservers
+  ist in Hell und Dunkel wie bisher und hebt sich auf der dunklen Liste weniger ab.
 
 ## Dateien und Protokoll
 

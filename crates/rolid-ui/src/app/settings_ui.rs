@@ -28,6 +28,7 @@ pub enum Sec {
     Language,
     Font,
     Panels,
+    Scheme,
     Colors,
     Thumbs,
     Copying,
@@ -41,10 +42,11 @@ pub enum Sec {
 }
 
 impl Sec {
-    pub const ALL: [Sec; 13] = [
+    pub const ALL: [Sec; 14] = [
         Sec::Language,
         Sec::Font,
         Sec::Panels,
+        Sec::Scheme,
         Sec::Colors,
         Sec::Thumbs,
         Sec::Copying,
@@ -63,6 +65,7 @@ impl Sec {
             Sec::Language => n!("Language and dates"),
             Sec::Font => nc!("settings", "Font"),
             Sec::Panels => nc!("settings", "Panels"),
+            Sec::Scheme => n!("Color scheme"),
             Sec::Colors => n!("Colors by file type"),
             Sec::Thumbs => nc!("settings", "Thumbnails"),
             Sec::Copying => n!("Copying and moving"),
@@ -90,7 +93,7 @@ impl Sec {
 
 /// The branches of the tree.
 const GROUPS: &[(&str, &[Sec])] = &[
-    (n!("Appearance"), &[Sec::Language, Sec::Font, Sec::Panels, Sec::Colors, Sec::Thumbs]),
+    (n!("Appearance"), &[Sec::Language, Sec::Font, Sec::Panels, Sec::Scheme, Sec::Colors, Sec::Thumbs]),
     (n!("Files"), &[Sec::Copying, Sec::Archives, Sec::Dragging]),
     (n!("Tools"), &[Sec::Viewer, Sec::Editor]),
     (n!("Servers and security"), &[Sec::Servers, Sec::Proxy, Sec::Passwords]),
@@ -113,6 +116,7 @@ pub enum RowId {
     Seconds,
     MaskDirs,
     Refresh,
+    Scheme,
     TypeColors,
     ThumbSize,
     ThumbRemote,
@@ -149,6 +153,7 @@ const ROWS: &[(Sec, RowId, &str, &str)] = &[
     (Sec::Panels, RowId::Seconds, n!("Modified time with seconds"), ""),
     (Sec::Panels, RowId::MaskDirs, n!("Selecting by mask includes folders too (also Invert selection)"), ""),
     (Sec::Panels, RowId::Refresh, n!("Automatic refresh:"), n!("Server folders while the window is active; local folders follow changes at once.")),
+    (Sec::Scheme, RowId::Scheme, n!("Color scheme:"), n!("Light, dark, FAR or by the desktop")),
     (Sec::Colors, RowId::TypeColors, n!("Name colors by file type"), ""),
     (Sec::Thumbs, RowId::ThumbSize, n!("Thumbnail size:"), ""),
     (Sec::Thumbs, RowId::ThumbRemote, n!("Image previews on servers too"), ""),
@@ -187,6 +192,7 @@ pub struct SettingsForm {
     pub remote: bool,
     pub production: bool,
     pub remote_max_kib: String,
+    pub color_scheme: rolid_config::ColorScheme,
     pub type_colors: bool,
     /// Color of each category (light theme), as edited.
     pub colors: Vec<(FileKind, Color32)>,
@@ -230,6 +236,7 @@ impl SettingsForm {
             remote: s.thumbs_on_servers(),
             production: s.thumbs_production,
             remote_max_kib: (s.thumbs_remote_max() / 1024).to_string(),
+            color_scheme: s.color_scheme(),
             type_colors: !s.type_colors_off,
             colors: FileKind::COLORED
                 .iter()
@@ -302,6 +309,9 @@ impl SettingsForm {
             if s.thumbs_remote_max() / 1024 != m {
                 s.thumbs_remote_max_kib = (m != 2048).then_some(m);
             }
+        }
+        if s.color_scheme() != self.color_scheme {
+            s.color_scheme = Some(self.color_scheme);
         }
         s.type_colors_off = !self.type_colors;
         let custom: std::collections::BTreeMap<String, String> = self
@@ -671,7 +681,7 @@ fn window_body(ui: &mut egui::Ui, w: &mut SettingsWin, env: &Env) -> Option<Pres
             } else if dirty {
                 dialog::note(ui, tr!("Changes are not saved yet."));
             } else if w.note.is_some_and(|t| t.elapsed().as_secs() < 4) {
-                ui.colored_label(crate::look::GREEN, tr!("Saved."));
+                ui.colored_label(crate::look::tones(ui).green, tr!("Saved."));
                 ctx.request_repaint_after(std::time::Duration::from_millis(500));
             }
         });
@@ -891,19 +901,41 @@ fn draw_row(ui: &mut egui::Ui, r: RowId, w: &mut SettingsWin, env: &Env) {
                 dialog::note(ui, tr!("Server folders while the window is active; local folders follow changes at once."));
             });
         }
+        RowId::Scheme => {
+            ui.label(label);
+            ui.vertical(|ui| {
+                ui.horizontal_wrapped(|ui| {
+                    for c in rolid_config::ColorScheme::ALL {
+                        ui.radio_value(&mut f.color_scheme, c, tc_str("scheme", c.label()));
+                    }
+                });
+                dialog::note(
+                    ui,
+                    tr!("By the system = light or dark as the desktop prefers, also when it changes. FAR = navy panels with cyan names. Also in View → Color scheme."),
+                );
+            });
+        }
         RowId::TypeColors => {
             ui.label("");
             ui.vertical(|ui| {
                 ui.horizontal(|ui| {
                     ui.checkbox(&mut f.type_colors, label);
-                    dialog::help(ui, tr!("The colors apply to the light theme; the dark theme uses lighter shades."));
+                    dialog::help(
+                        ui,
+                        tr!("The colors apply to the light scheme; the dark scheme uses lighter shades and FAR colors of its own."),
+                    );
                 });
                 ui.add_enabled_ui(f.type_colors, |ui| {
                     egui::Grid::new("settings-type-colors").num_columns(2).spacing([16.0, 4.0]).show(ui, |ui| {
                         for (i, (k, c)) in f.colors.iter_mut().enumerate() {
                             ui.horizontal(|ui| {
                                 ui.color_edit_button_srgba(c);
-                                ui.label(icons::icon(k.glyph(), *c, 16.0));
+                                // On the light list the colors are for (also when the window is dark).
+                                egui::Frame::new()
+                                    .fill(egui::Visuals::light().extreme_bg_color)
+                                    .corner_radius(3.0)
+                                    .inner_margin(egui::Margin::symmetric(3, 1))
+                                    .show(ui, |ui| ui.label(icons::icon(k.glyph(), *c, 16.0)));
                                 ui.label(k.label());
                             });
                             if i % 2 == 1 {
@@ -1264,6 +1296,28 @@ mod tests {
         let (mut a, mut b) = (start("a"), start("b"));
         assert!(a.wait().unwrap().success() && b.wait().unwrap().success());
         assert!(start("check").wait().unwrap().success(), "something one of the copies changed was lost");
+    }
+
+    /// The color scheme in the window (ADR 0028): a choice is saved, an
+    /// untouched window leaves old settings without the choice (they stay
+    /// light and keep no new key).
+    #[test]
+    fn the_window_saves_the_color_scheme_only_when_chosen() {
+        use rolid_config::ColorScheme;
+        let old = Settings::default();
+        let mut s = old.clone();
+        SettingsForm::from_settings(&old).apply(&mut s);
+        assert_eq!(s.color_scheme, None, "an untouched window writes no scheme");
+        for c in ColorScheme::ALL {
+            let mut f = SettingsForm::from_settings(&old);
+            f.color_scheme = c;
+            let mut s = old.clone();
+            f.apply(&mut s);
+            assert_eq!(s.color_scheme(), c);
+            assert_eq!(SettingsForm::from_settings(&s).color_scheme, c, "the window shows what was saved");
+        }
+        assert!(ROWS.iter().any(|(sec, r, _, _)| *sec == Sec::Scheme && *r == RowId::Scheme));
+        assert!(GROUPS[0].1.contains(&Sec::Scheme), "under Appearance");
     }
 
     fn customized() -> Settings {

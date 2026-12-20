@@ -1435,15 +1435,18 @@ impl Pane {
         let font = crate::fonts::prop(12.0);
         let cy = hrect.center().y;
         let mut x = right;
+        let list = &crate::look::palette(ui.ctx()).list;
+        // FAR: a badge can have the color of the path row; a line in its text color shows it.
+        let outline = list.badge_outline.then_some(fg);
         // The badge: a pill with the heartbeat icon (and the reason when not OK).
         if let Some(b) = &self.health {
             let w = crate::app::disk_badge_width(p, b, &font);
             let badge = Rect::from_min_max(egui::pos2(x - w, hrect.top() + 4.0), egui::pos2(x, hrect.bottom() - 4.0));
-            crate::app::disk_paint_badge(p, badge, b, &font);
+            crate::app::disk_paint_badge(p, badge, b, &font, list, outline);
             x = badge.left() - 8.0;
         }
         // Under a threshold the text is a filled badge (ADR 0027): it lies on the tab color.
-        let badge = space.and_then(|sp| crate::app::disk_space_badge_colors(sp.level()));
+        let badge = space.and_then(|sp| crate::app::disk_space_badge_colors(sp.level(), list));
         let pad = if badge.is_some() { 6.0 } else { 0.0 };
         let bar_w = if space.is_some() { 40.0 + 6.0 } else { 0.0 };
         let budget = (x - bar_w - min_left - 2.0 * pad).max(0.0);
@@ -1460,6 +1463,9 @@ impl Pane {
                     let galley = p.layout_no_wrap(text, font, ink);
                     let r = Rect::from_min_max(egui::pos2(x - galley.size().x - 2.0 * pad, hrect.top() + 4.0), egui::pos2(x, hrect.bottom() - 4.0));
                     p.rect_filled(r, r.height() / 2.0, fill);
+                    if let Some(o) = outline {
+                        p.rect_stroke(r, r.height() / 2.0, egui::Stroke::new(1.0, o), egui::StrokeKind::Inside);
+                    }
                     p.galley(egui::pos2(r.left() + pad, cy - galley.size().y / 2.0), galley, ink);
                     x = r.left() - 6.0;
                 }
@@ -1473,7 +1479,7 @@ impl Pane {
             let used = sp.percent_used() as f32 / 100.0;
             let bar = Rect::from_min_size(egui::pos2(x - 40.0, cy - 2.0), Vec2::new(40.0, 4.0));
             p.rect_filled(bar, 2.0, fg.gamma_multiply(0.3));
-            let fill = crate::app::disk_space_color(&sp).unwrap_or(fg);
+            let fill = crate::app::disk_space_color(&sp, list).unwrap_or(fg);
             p.rect_filled(Rect::from_min_size(bar.min, Vec2::new(40.0 * used.clamp(0.0, 1.0), 4.0)), 2.0, fill);
             x = bar.left();
         }
@@ -1528,7 +1534,11 @@ impl Pane {
         // badge and (without the bar) the path buttons ---
         let header_h = 26.0;
         let dark = ui.visuals().dark_mode;
-        let (hbg, hfg) = header_colors(accent, active, dark);
+        let list = &crate::look::palette(ui.ctx()).list;
+        let production = self.remote.as_ref().is_some_and(|r| r.production);
+        // A scheme's own path rows (FAR); a production server's own row first.
+        let own = if production { list.production_path } else { None }.or(if active { list.path_active } else { list.path_inactive });
+        let (hbg, hfg) = own.unwrap_or_else(|| header_colors(accent, active, dark));
         let (hrect, hresp) =
             ui.allocate_exact_size(Vec2::new(full.width(), header_h), Sense::click());
         let painter = ui.painter_at(hrect);
@@ -1539,7 +1549,7 @@ impl Pane {
                 hrect.left_bottom() - Vec2::new(0.0, 4.0),
                 hrect.right_bottom(),
             );
-            painter.rect_filled(stripe, 0.0, Color32::from_rgb(210, 30, 30));
+            painter.rect_filled(stripe, 0.0, list.stripe);
         }
         // Path buttons on the right (only without the bar): / .. ~ *
         let bw = 30.0;
@@ -1748,7 +1758,7 @@ impl Pane {
                 Align2::LEFT_TOP,
                 format!("⚠ {err}"),
                 crate::fonts::prop(13.5),
-                Color32::from_rgb(200, 30, 30),
+                crate::look::tones(ui).red,
             );
         }
         // The empty space of the list: under the rows, which are added later
@@ -1838,21 +1848,9 @@ pub fn ext_of(name: &str) -> &str {
     }
 }
 
-/// Background and text of the path header: the active panel gets a strong,
-/// saturated version of the tab color with white text, the inactive one a
-/// muted one with dark text.
+/// Background and text of the path header (see [`crate::look::path_row`]).
 pub fn header_colors(accent: Color32, active: bool, dark: bool) -> (Color32, Color32) {
-    use egui::ecolor::HsvaGamma;
-    let t = HsvaGamma::from(accent);
-    let hsv = |s: f32, v: f32| -> Color32 { HsvaGamma { h: t.h, s, v, a: 1.0 }.into() };
-    if active {
-        let s = if t.s < 0.05 { 0.0 } else { (t.s * 3.0).clamp(0.6, 0.9) };
-        (hsv(s, 0.42), Color32::WHITE)
-    } else if dark {
-        (hsv((t.s * 0.6).min(0.35), 0.25), Color32::from_gray(205))
-    } else {
-        (hsv((t.s * 0.5).min(0.18), 0.92), Color32::from_gray(60))
-    }
+    crate::look::path_row(accent, active, dark)
 }
 
 /// The label of a file system for the user: the local one says "Computer"

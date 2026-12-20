@@ -55,6 +55,7 @@ impl App {
         let nav_bar = !self.settings.hide_nav_bar;
         let (ext_column, seconds) = (self.settings.ext_column, self.settings.seconds);
         let brackets = !self.settings.dir_brackets_off;
+        let scheme = self.settings.color_scheme();
         let (can_back, can_fwd) = self
             .pane(self.active_ref())
             .map(|p| (p.history.can_back() && p.search.is_none(), p.history.can_forward() && p.search.is_none()))
@@ -64,7 +65,8 @@ impl App {
         // move the focus inside the open menu (see `menu_keyboard`).
         self.menu_keyboard(ui.ctx());
         let mut tops: Vec<egui::Id> = Vec::new();
-        egui::MenuBar::new().ui(ui, |ui| {
+        let config = egui::containers::menu::MenuConfig::new().style(crate::look::menu_style(ui.ctx()));
+        egui::MenuBar::new().config(config).ui(ui, |ui| {
             tops.push(ui.menu_button(trc!("menu", "File"), |ui| {
                 if keyed(ui, tr!("New tab…"), "Ctrl+T") {
                     set(Box::new(|a| a.open_new_tab_menu(a.active_side)));
@@ -318,6 +320,14 @@ impl App {
                     set(Box::new(|a| a.goto(a.active_ref(), "~".into())));
                 }
                 ui.separator();
+                ui.menu_button(tr!("Color scheme"), |ui| {
+                    for c in rolid_config::ColorScheme::ALL {
+                        if ui.add(egui::Button::selectable(scheme == c, tc_str("scheme", c.label()))).clicked() {
+                            set(Box::new(move |a| a.set_color_scheme(c)));
+                            ui.close();
+                        }
+                    }
+                });
                 let mut tb = toolbar;
                 if ui.checkbox(&mut tb, tr!("Toolbar")).clicked() {
                     set(Box::new(|a| a.toggle_toolbar()));

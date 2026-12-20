@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use eframe::egui::{self, Color32, Key, Modifiers, Stroke, Vec2};
+use eframe::egui::{self, Key, Modifiers, Stroke, Vec2};
 use rolid_config::{Location, Places, Profiles};
 use rolid_core::color::Rgb;
 use rolid_core::filter;
@@ -809,7 +809,7 @@ fn color_menu(ui: &mut egui::Ui, tab: &mut Tab) {
         for (i, (name, c)) in PASTEL_PRESETS.iter().enumerate() {
             let sw = egui::Button::new("")
                 .fill(rgb32(*c))
-                .stroke(if *c == tab.color { Stroke::new(2.0, Color32::BLACK) } else { Stroke::new(1.0, Color32::GRAY) })
+                .stroke(if *c == tab.color { Stroke::new(2.0, crate::look::tones(ui).text) } else { Stroke::new(1.0, crate::look::tones(ui).outline) })
                 .min_size(Vec2::new(24.0, 24.0));
             let r = ui.add(sw).on_hover_text(rolid_i18n::t_str(name));
             // The keyboard's place among the swatches (they have their own frame).

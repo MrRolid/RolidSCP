@@ -314,10 +314,26 @@ impl Viewer {
             }
         }
         self.keys(&ctx, acts);
-        egui::Panel::top(egui::Id::unique(("viewer-menu", self.id))).show(ui, |ui| self.menu(ui, acts));
+        // The surfaces of the scheme, as in the main window (FAR: a cyan menu,
+        // the text navy as in a panel, a black bar at the bottom).
+        use crate::look::{region, region_fill, region_visuals, scheme, Region};
+        let style = ctx.global_style();
+        let bar = |r: Region| {
+            let f = egui::Frame::side_top_panel(&style);
+            region_fill(&ctx, r).map_or(f, |fill| f.fill(fill))
+        };
+        egui::Panel::top(egui::Id::unique(("viewer-menu", self.id))).frame(bar(Region::Menu)).show(ui, |ui| {
+            region(ui, Region::Menu);
+            self.menu(ui, acts)
+        });
         egui::Panel::top(egui::Id::unique(("viewer-head", self.id))).frame(egui::Frame::NONE).show(ui, |ui| self.head(ui));
-        egui::Panel::bottom(egui::Id::unique(("viewer-status", self.id))).show(ui, |ui| self.status(ui));
-        egui::CentralPanel::default().frame(egui::Frame::NONE.fill(ui.visuals().extreme_bg_color)).show(ui, |ui| {
+        egui::Panel::bottom(egui::Id::unique(("viewer-status", self.id))).frame(bar(Region::Status)).show(ui, |ui| {
+            region(ui, Region::Status);
+            self.status(ui)
+        });
+        let text_bg = region_visuals(scheme(&ctx), Region::Panels).map_or(ui.visuals().extreme_bg_color, |v| v.extreme_bg_color);
+        egui::CentralPanel::default().frame(egui::Frame::NONE.fill(text_bg)).show(ui, |ui| {
+            region(ui, Region::Panels);
             match &mut self.image {
                 Some(img) if self.image_mode => img.ui(ui),
                 _ => self.text.ui(ui),
@@ -480,7 +496,8 @@ impl Viewer {
     fn menu(&mut self, ui: &mut egui::Ui, acts: &mut Vec<Act>) {
         let keyed = |ui: &mut egui::Ui, label: String, key: &str| ui.add(egui::Button::new(label).shortcut_text(key)).clicked();
         let check = |ui: &mut egui::Ui, on: bool, label: String, key: &str| ui.add(egui::Button::selectable(on, label).shortcut_text(key)).clicked();
-        egui::MenuBar::new().ui(ui, |ui| {
+        let config = egui::containers::menu::MenuConfig::new().style(crate::look::menu_style(ui.ctx()));
+        egui::MenuBar::new().config(config).ui(ui, |ui| {
             ui.menu_button(trc!("menu", "File"), |ui| {
                 if keyed(ui, tr!("Edit"), "F4") {
                     if let Some(a) = self.edit_act() {
@@ -624,8 +641,8 @@ impl Viewer {
 
     /// The bar under the menu: what is shown, and the notices.
     fn head(&mut self, ui: &mut egui::Ui) {
-        let dark = ui.visuals().dark_mode;
-        let (fill, fg) = crate::dialog::bar_colors(dark, false);
+        let t = crate::look::tones(ui);
+        let (fill, fg) = crate::dialog::bar_colors(t, false);
         egui::Frame::NONE.fill(fill).inner_margin(egui::Margin::symmetric(10, 5)).show(ui, |ui| {
             ui.set_min_width(ui.available_width());
             ui.horizontal(|ui| {
@@ -635,8 +652,7 @@ impl Viewer {
             });
         });
         // Notices.
-        let warn_bg = if dark { Color32::from_rgb(0x4a, 0x3a, 0x10) } else { Color32::from_rgb(0xff, 0xf1, 0xc6) };
-        let err_bg = if dark { Color32::from_rgb(0x5a, 0x22, 0x22) } else { Color32::from_rgb(0xf6, 0xd0, 0xd0) };
+        let (warn_bg, err_bg) = (t.note, t.error_bg);
         let strip = |ui: &mut egui::Ui, bg: Color32, body: &mut dyn FnMut(&mut egui::Ui)| {
             egui::Frame::NONE.fill(bg).inner_margin(egui::Margin::symmetric(10, 4)).show(ui, |ui| {
                 ui.set_min_width(ui.available_width());
@@ -648,7 +664,7 @@ impl Viewer {
             Health::Lost(e) => {
                 let state = self.link.as_ref().map(|l| rolid_i18n::t(&l.state().text())).unwrap_or_else(|| rolid_i18n::t(&e));
                 strip(ui, warn_bg, &mut |ui| {
-                    ui.label(icons::icon(icons::PLUG, ui.visuals().warn_fg_color, 15.0));
+                    ui.label(icons::icon(icons::PLUG, t.orange, 15.0));
                     ui.label(tr!("{state}. The view continues when the connection is back.", state = state.as_str()));
                 });
             }
@@ -656,7 +672,7 @@ impl Viewer {
                 let msg = rolid_i18n::t(&e);
                 let mut again = false;
                 strip(ui, err_bg, &mut |ui| {
-                    ui.label(icons::icon(icons::WARNING, ui.visuals().error_fg_color, 15.0));
+                    ui.label(icons::icon(icons::WARNING, t.red, 15.0));
                     ui.label(tr!("The file cannot be read: {error}", error = msg.as_str()));
                     again = ui.button(tr!("Try again")).clicked();
                 });
@@ -670,7 +686,7 @@ impl Viewer {
             let mut follow = false;
             let what = if self.remote { tr!("The file has changed on the server ({size}).", size = rolid_i18n::size(c.size)) } else { tr!("The file has changed on the disk ({size}).", size = rolid_i18n::size(c.size)) };
             strip(ui, warn_bg, &mut |ui| {
-                ui.label(icons::icon(icons::REFRESH, ui.visuals().warn_fg_color, 15.0));
+                ui.label(icons::icon(icons::REFRESH, t.orange, 15.0));
                 ui.label(what.as_str());
                 reload = ui.button(tr!("Reload")).clicked();
                 if c.size > self.text.doc.size() {
@@ -688,7 +704,7 @@ impl Viewer {
             if let Some(e) = self.image.as_ref().and_then(|i| i.error()).filter(|e| !e.is_empty()) {
                 let mut hex = false;
                 strip(ui, err_bg, &mut |ui| {
-                    ui.label(icons::icon(icons::WARNING, ui.visuals().error_fg_color, 15.0));
+                    ui.label(icons::icon(icons::WARNING, t.red, 15.0));
                     ui.label(tr!("The image cannot be shown: {error}", error = e.as_str()));
                     hex = ui.button(tr!("Show as hex")).clicked();
                 });

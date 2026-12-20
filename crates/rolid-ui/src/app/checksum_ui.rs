@@ -209,7 +209,8 @@ impl App {
                         parts.push(trn!("{n} error", "{n} errors", bad));
                     }
                     let text = parts.join(" · ");
-                    ui.add(egui::ProgressBar::new(frac.min(1.0)).text(text));
+                    let w = ui.available_width();
+                    crate::look::progress(ui, frac.min(1.0), text, w, None);
                     let row_h = 18.0;
                     egui::ScrollArea::vertical().max_height(320.0).auto_shrink([false, true]).show_rows(ui, row_h, st.rows.len(), |ui, range| {
                         for x in &st.rows[range] {
@@ -226,7 +227,7 @@ impl App {
                                         ui.add(egui::Label::new(egui::RichText::new(s).monospace().size(crate::fonts::fs(11.5))).truncate());
                                     }
                                     Some(Err(e)) => {
-                                        ui.colored_label(super::WARN_ORANGE, e);
+                                        ui.colored_label(crate::look::tones(ui).orange, e);
                                     }
                                 }
                             });

@@ -47,6 +47,14 @@ const SYMBOLS: &str = "rolid-symbols";
 static SCALE: AtomicU32 = AtomicU32::new(0x3f80_0000); // 1.0
 /// Screen pixels per point the font sizes were rounded for.
 static PPP: AtomicU32 = AtomicU32::new(0x3f80_0000); // 1.0
+/// The font contrast set last (an index into `FontContrast::ALL`), for a
+/// surface whose lightness differs from the window's (look::region).
+static CONTRAST: AtomicU32 = AtomicU32::new(u32::MAX);
+
+/// The font contrast of the settings (the default before they are applied).
+pub fn contrast() -> FontContrast {
+    FontContrast::ALL.get(CONTRAST.load(Ordering::Relaxed) as usize).copied().unwrap_or_default()
+}
 
 fn load(a: &AtomicU32) -> f32 {
     f32::from_bits(a.load(Ordering::Relaxed))
@@ -238,6 +246,7 @@ fn set_styles(ctx: &egui::Context, contrast: Option<FontContrast>) {
         .into();
         if let Some(c) = contrast {
             s.visuals.text_options.color_transfer_function = transfer(c, s.visuals.dark_mode);
+            CONTRAST.store(FontContrast::ALL.iter().position(|x| *x == c).unwrap_or(0) as u32, Ordering::Relaxed);
         }
     });
 }

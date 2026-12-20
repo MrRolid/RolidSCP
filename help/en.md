@@ -407,7 +407,7 @@ and whether it is selected), the buttons and dialogs their names.
 ## Settings
 
 - **Settings → Settings…** (**Ctrl+,**) opens the settings in a window of their own. On the left is a
-  tree of sections: Appearance (language and dates, font, panels, colors by file type, thumbnails),
+  tree of sections: Appearance (language and dates, font, panels, color scheme, colors by file type, thumbnails),
   Files (copying and moving, archives, drag and drop), Tools (viewer, external editor) and Servers and security
   (server connections, saved passwords).
 - Type into the field at the top (**Ctrl+F**) to find a setting in all the sections at once, in
@@ -420,6 +420,22 @@ and whether it is selected), the buttons and dialogs their names.
 - The language follows the system by default (`LC_ALL`, `LC_MESSAGES`, `LANG`). It can be chosen in
   Settings and changes at once. Your own translation `~/.config/rolidscp/lang/<language>.po` is used
   instead of the built-in one.
+
+## Color schemes <!-- schemes -->
+
+- **View → Color scheme** or **Settings → Color scheme** chooses how the window looks: **By the system**,
+  **Light**, **Dark** or **FAR**. The choice applies at once and is remembered.
+- **By the system** follows the preference of the desktop (light or dark, through the desktop portal)
+  and changes with it while the program runs. Without a preference or without the portal the scheme is
+  light. A new installation starts with By the system; settings from before 0.9.4 stay Light.
+- **FAR** has navy panels (#000080) with cyan names, yellow marked files and a cyan cursor (a marked
+  file under the cursor gets a dark teal cursor with a yellow name), grey dialogs, cyan menus and a black
+  bar at the bottom. Folders are white, programs green, archives magenta, pictures and media orange.
+  The colors of the tabs color only the tabs, and your own colors by file type are not used.
+- A production server keeps its red stripe in every scheme; in FAR its path row is red too.
+- The colors of every scheme are checked for contrast: text and hints of dialogs at least 7 : 1, names
+  and colored text 4.5 : 1, icons and lines 3 : 1. The red stripe of a production server is the same
+  in Light and Dark as before and stands out less on the dark list.
 
 ## Files and log
 

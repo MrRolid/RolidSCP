@@ -454,7 +454,7 @@ impl TextView {
         if self.hex {
             self.hex_ui(ui, area, &resp, &font, row_h, char_w, rows_wanted);
         } else {
-            self.text_ui(ui, area, &resp, &font, row_h, char_w, rows_wanted, enc, dark);
+            self.text_ui(ui, area, &resp, &font, row_h, char_w, rows_wanted, enc);
         }
         self.mouse(ui, &resp, area, row_h);
         self.scroll_bar(ui, bar, size);
@@ -584,7 +584,7 @@ impl TextView {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn text_ui(&mut self, ui: &mut egui::Ui, area: Rect, resp: &egui::Response, font: &FontId, row_h: f32, char_w: f32, rows_wanted: usize, enc: Enc, dark: bool) {
+    fn text_ui(&mut self, ui: &mut egui::Ui, area: Rect, resp: &egui::Response, font: &FontId, row_h: f32, char_w: f32, rows_wanted: usize, enc: Enc) {
         let _ = resp;
         self.settle(enc, rows_wanted);
         let size = self.doc.size();
@@ -645,8 +645,7 @@ impl TextView {
         let visuals = ui.visuals().clone();
         let fg = visuals.text_color();
         let sel_bg = visuals.selection.bg_fill;
-        let mark_bg = if dark { Color32::from_rgb(0x6b, 0x55, 0x00) } else { Color32::from_rgb(0xff, 0xe8, 0x7a) };
-        let cur_bg = if dark { Color32::from_rgb(0xb0, 0x60, 0x00) } else { Color32::from_rgb(0xff, 0xa5, 0x3a) };
+        let (mark_bg, cur_bg) = (crate::look::tones(ui).find, crate::look::tones(ui).find_current);
         let sel = self.sel.map(|s| s.range());
         let mut y = area.top();
         let mut line_no = first_line;
@@ -777,8 +776,7 @@ impl TextView {
         let weak = visuals.weak_text_color();
         let sel = self.sel.map(|s| s.range());
         let sel_bg = visuals.selection.bg_fill;
-        let mark_bg = if visuals.dark_mode { Color32::from_rgb(0x6b, 0x55, 0x00) } else { Color32::from_rgb(0xff, 0xe8, 0x7a) };
-        let cur_bg = if visuals.dark_mode { Color32::from_rgb(0xb0, 0x60, 0x00) } else { Color32::from_rgb(0xff, 0xa5, 0x3a) };
+        let (mark_bg, cur_bg) = (crate::look::tones(ui).find, crate::look::tones(ui).find_current);
         let hex_x = area.left() + (digits + 2) as f32 * char_w;
         let chars_x = hex_x + (hex::WIDTH * 3 + 2) as f32 * char_w;
         self.shown.clear();

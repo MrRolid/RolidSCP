@@ -20,7 +20,7 @@ use secrecy::SecretString;
 use zeroize::Zeroizing;
 
 use super::archive_ui::{new_temp, ArchiveDialog, TempDir};
-use super::{find_pane, App, CopySpec, Dialog, PaneRef, WARN_ORANGE};
+use super::{find_pane, App, CopySpec, Dialog, PaneRef};
 use crate::dialog;
 use crate::look::Role;
 use crate::pane::{human_size, Target};
@@ -544,7 +544,7 @@ impl App {
                 ] {
                     let sel = f.conflict == Some(c);
                     let t = if sel && c == Conflict::Overwrite {
-                        egui::RichText::new(tr!("{option}  ⚠ existing files will be overwritten", option = &l)).color(WARN_ORANGE).strong()
+                        egui::RichText::new(tr!("{option}  ⚠ existing files will be overwritten", option = &l)).color(crate::look::tones(ui).orange).strong()
                     } else {
                         egui::RichText::new(l)
                     };
@@ -869,7 +869,7 @@ impl App {
                                     dialog::warn(ui, format!("✖ {}", tr!("“{archive}”: damaged item {item} – {error}", archive = name, item = item_name(p), error = e)), true);
                                 }
                             } else if bad.is_empty() {
-                                ui.colored_label(crate::look::GREEN, format!("✔ {}", tr!("“{archive}”: the archive is OK.", archive = name)));
+                                ui.colored_label(crate::look::tones(ui).green, format!("✔ {}", tr!("“{archive}”: the archive is OK.", archive = name)));
                             } else {
                                 dialog::warn(
                                     ui,

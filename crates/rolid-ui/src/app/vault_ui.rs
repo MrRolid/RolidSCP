@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use eframe::egui::{self, Color32, Key, Modifiers, RichText};
+use eframe::egui::{self, Key, Modifiers};
 use rolid_config::strength::{self, Strength};
 use rolid_config::vault::{self, KdfParams, MigrationReport, Vault, VaultError};
 use rolid_config::PasswordStore;
@@ -24,9 +24,6 @@ const KDF_TARGET: Duration = Duration::from_millis(500);
 /// only when the app closes.
 pub const LOCK_CHOICES: [Option<u32>; 6] = [Some(30), Some(60), Some(300), Some(900), Some(3600), None];
 
-const RED: Color32 = Color32::from_rgb(190, 20, 20);
-const GREEN: Color32 = Color32::from_rgb(20, 120, 40);
-const ORANGE: Color32 = Color32::from_rgb(170, 90, 0);
 
 pub fn lock_label(secs: Option<u32>) -> String {
     match secs {
@@ -170,21 +167,17 @@ fn strength_ui(ui: &mut egui::Ui, pw: &str, s: &Strength) {
         ));
         return;
     }
+    let t = crate::look::tones(ui);
     let color = match (s.ok(), s.score) {
-        (true, 4) => GREEN,
-        (true, _) => Color32::from_rgb(70, 140, 40),
-        (false, 0 | 1) => RED,
-        (false, _) => ORANGE,
+        (true, _) => t.green,
+        (false, 0 | 1) => t.red,
+        (false, _) => t.orange,
     };
     let frac = if s.ok() { (s.score as f32 + 1.0) / 5.0 } else { (s.score.min(2) as f32 + 1.0) / 5.0 };
-    ui.add(
-        egui::ProgressBar::new(frac)
-            .desired_width(300.0)
-            .fill(color)
-            .text(RichText::new(tr!("Strength: {label}", label = rolid_i18n::tc_str("password", s.label()))).color(Color32::WHITE)),
-    );
+    // The text in a color that reads over the fill and over the rest.
+    crate::look::progress(ui, frac, tr!("Strength: {label}", label = rolid_i18n::tc_str("password", s.label())), 300.0, Some(color));
     for r in &s.reasons {
-        ui.colored_label(RED, format!("• {}", rolid_i18n::t(r)));
+        ui.colored_label(t.red, format!("• {}", rolid_i18n::t(r)));
     }
 }
 

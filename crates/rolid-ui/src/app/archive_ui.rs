@@ -21,7 +21,7 @@ use rolid_local::LocalFs;
 use secrecy::SecretString;
 use zeroize::Zeroizing;
 
-use super::{find_pane, App, CopySpec, Dialog, Job, Msg, PaneRef, WARN_ORANGE};
+use super::{find_pane, App, CopySpec, Dialog, Job, Msg, PaneRef};
 use crate::dialog;
 use crate::look::Role;
 use crate::pane::Target;
@@ -343,7 +343,7 @@ impl App {
                                 }
                                 let sel = f.conflict == Some(Conflict::Overwrite);
                                 let t = if sel {
-                                    egui::RichText::new(tr!("Overwrite  ⚠ the existing archive will be replaced")).color(WARN_ORANGE).strong()
+                                    egui::RichText::new(tr!("Overwrite  ⚠ the existing archive will be replaced")).color(crate::look::tones(ui).orange).strong()
                                 } else {
                                     egui::RichText::new(tr!("Overwrite"))
                                 };

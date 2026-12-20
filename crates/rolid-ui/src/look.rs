@@ -9,18 +9,17 @@ use eframe::egui::{self, Color32, Response, RichText, Stroke, Theme, Ui, Vec2};
 use crate::icons;
 
 /// Text and hints in light mode.
-pub const TEXT_LIGHT: Color32 = Color32::BLACK;
-pub const WEAK_LIGHT: Color32 = Color32::from_rgb(0x4a, 0x4a, 0x4a);
+const TEXT_LIGHT: Color32 = Color32::BLACK;
+const WEAK_LIGHT: Color32 = Color32::from_rgb(0x4a, 0x4a, 0x4a);
 /// The same contrast in dark mode.
-pub const TEXT_DARK: Color32 = Color32::WHITE;
-pub const WEAK_DARK: Color32 = Color32::from_rgb(0xb8, 0xb8, 0xb8);
+const TEXT_DARK: Color32 = Color32::WHITE;
+const WEAK_DARK: Color32 = Color32::from_rgb(0xb8, 0xb8, 0xb8);
 /// Border of windows, dialogs, popups and menus.
 pub const BORDER_WIDTH: f32 = 1.5;
 
 // ------------------------------------------------------------ color schemes
 
 /// The scheme being drawn (ADR 0028); "by the system" is already resolved.
-#[allow(dead_code)] // ADR 0028, tests first
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Hash)]
 pub enum Scheme {
     #[default]
@@ -34,15 +33,15 @@ impl Scheme {
     /// desktop says (`None` = it says nothing, which means light).
     pub fn resolve(choice: rolid_config::ColorScheme, system_dark: Option<bool>) -> Scheme {
         use rolid_config::ColorScheme as C;
-        let _ = system_dark;
         match choice {
-            // Stub until ADR 0028 is implemented (tests first).
-            C::System | C::Light | C::Dark | C::Far => Scheme::Light,
+            C::System if system_dark == Some(true) => Scheme::Dark,
+            C::System | C::Light => Scheme::Light,
+            C::Dark => Scheme::Dark,
+            C::Far => Scheme::Far,
         }
     }
 }
 
-#[allow(dead_code)] // ADR 0028, tests first
 /// Colors that depend on how light the surface under them is: every scheme
 /// has a set for light surfaces and one for dark ones ([`tones`] picks by
 /// `dark_mode` of the `Ui`, which a dark region of a light scheme sets).
@@ -76,7 +75,6 @@ pub struct Tones {
     pub archive_glyph: Color32,
 }
 
-#[allow(dead_code)] // ADR 0028, tests first
 /// How the default colors of file types are chosen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum KindLook {
@@ -85,7 +83,6 @@ pub enum KindLook {
     Far,
 }
 
-#[allow(dead_code)] // ADR 0028, tests first
 /// The file list and the path row above it.
 #[derive(Debug)]
 pub struct ListColors {
@@ -118,11 +115,9 @@ pub struct ListColors {
     pub badge_outline: bool,
 }
 
-#[allow(dead_code)] // ADR 0028, tests first
 /// A bar with its own surface (fill, text).
 pub type Surface = (Color32, Color32);
 
-#[allow(dead_code)] // ADR 0028, tests first
 /// Every color of one scheme.
 #[derive(Debug)]
 pub struct Palette {
@@ -140,7 +135,6 @@ pub struct Palette {
     pub menu: Option<(Surface, Surface)>,
 }
 
-#[allow(dead_code)] // ADR 0028, tests first
 const LIGHT_TONES: Tones = Tones {
     text: TEXT_LIGHT,
     weak: WEAK_LIGHT,
@@ -157,11 +151,11 @@ const LIGHT_TONES: Tones = Tones {
     find: Color32::from_rgb(0xff, 0xe8, 0x7a),
     find_current: Color32::from_rgb(0xff, 0xa5, 0x3a),
     checker: (Color32::from_gray(235), Color32::from_gray(250)),
-    folder_glyph: Color32::from_rgb(0xb8, 0x86, 0x00),
+    // Darker than up to 0.9.3 (#b88600 was 2.6 : 1 on the drop-down).
+    folder_glyph: Color32::from_rgb(0x9a, 0x70, 0x00),
     archive_glyph: Color32::from_rgb(0x8a, 0x55, 0x22),
 };
 
-#[allow(dead_code)] // ADR 0028, tests first
 const DARK_TONES: Tones = Tones {
     text: TEXT_DARK,
     weak: WEAK_DARK,
@@ -182,7 +176,6 @@ const DARK_TONES: Tones = Tones {
     archive_glyph: Color32::from_rgb(0xd8, 0xa0, 0x60),
 };
 
-#[allow(dead_code)] // ADR 0028, tests first
 /// The light scheme: the look of 0.9.3.
 pub static LIGHT: Palette = Palette {
     scheme: Scheme::Light,
@@ -211,12 +204,149 @@ pub static LIGHT: Palette = Palette {
     menu: None,
 };
 
-#[allow(dead_code)] // ADR 0028, tests first
+/// The dark scheme: the dark branches the code had, now reachable.
+pub static DARK: Palette = Palette {
+    scheme: Scheme::Dark,
+    dark: true,
+    on_light: LIGHT_TONES,
+    on_dark: DARK_TONES,
+    list: ListColors {
+        bg: None,
+        cursor: Color32::from_rgb(20, 60, 90),
+        cursor_text: None,
+        cursor_marked: None,
+        marked: Color32::from_rgb(255, 140, 140),
+        kinds: KindLook::Dark,
+        own_kind_colors: false,
+        path_active: None,
+        path_inactive: None,
+        frame: None,
+        stripe: Color32::from_rgb(210, 30, 30),
+        production_path: None,
+        space_low: (Color32::from_rgb(0xf5, 0x9e, 0x0b), Color32::from_rgb(0x2b, 0x1a, 0x00)),
+        space_crit: (Color32::from_rgb(0xc6, 0x28, 0x28), Color32::WHITE),
+        badge_outline: false,
+    },
+    status: None,
+    pill: None,
+    menu: None,
+};
+
+/// FAR (ADR 0028, the colors the owner approved).
+mod far {
+    use eframe::egui::Color32;
+    pub const NAVY: Color32 = Color32::from_rgb(0x00, 0x00, 0x80);
+    /// Buttons and frames in the navy panels.
+    pub const NAVY_BUTTON: Color32 = Color32::from_rgb(0x00, 0x00, 0xA8);
+    pub const NAVY_HOVER: Color32 = Color32::from_rgb(0x00, 0x00, 0xD0);
+    pub const CYAN: Color32 = Color32::from_rgb(0x00, 0xAA, 0xAA);
+    pub const CYAN_HOVER: Color32 = Color32::from_rgb(0x55, 0xFF, 0xFF);
+    pub const CYAN_PRESSED: Color32 = Color32::from_rgb(0x00, 0x8B, 0x8B);
+    pub const NAME: Color32 = Color32::from_rgb(0x55, 0xFF, 0xFF);
+    pub const COLUMNS: Color32 = Color32::from_rgb(0x2A, 0xC8, 0xC8);
+    pub const YELLOW: Color32 = Color32::from_rgb(0xFF, 0xFF, 0x55);
+    pub const GREY: Color32 = Color32::from_rgb(0xC0, 0xC0, 0xC0);
+    pub const HINT: Color32 = Color32::from_rgb(0x30, 0x30, 0x30);
+    pub const BLACK: Color32 = Color32::BLACK;
+    pub const WHITE: Color32 = Color32::WHITE;
+    pub const RED: Color32 = Color32::from_rgb(0xAA, 0x00, 0x00);
+    pub const LIGHT_RED: Color32 = Color32::from_rgb(0xFF, 0x55, 0x55);
+    pub const AMBER: Color32 = Color32::from_rgb(0xFF, 0xAA, 0x00);
+    pub const LIGHT_GREEN: Color32 = Color32::from_rgb(0x55, 0xFF, 0x55);
+    pub const MAGENTA: Color32 = Color32::from_rgb(0xFF, 0x55, 0xFF);
+    pub const PEACH: Color32 = Color32::from_rgb(0xFF, 0xB8, 0x6C);
+}
+
+/// FAR: the grey dialogs.
+const FAR_DIALOG_TONES: Tones = Tones {
+    text: far::BLACK,
+    weak: far::HINT,
+    // Dark enough for 4.5 : 1 on the grey and 3 : 1 on a cyan button.
+    green: Color32::from_rgb(0x00, 0x4D, 0x1A),
+    blue: far::NAVY,
+    red: Color32::from_rgb(0x8B, 0x00, 0x00),
+    orange: Color32::from_rgb(0x6E, 0x33, 0x00),
+    bar: (far::CYAN, far::BLACK),
+    danger_bar: (far::RED, far::WHITE),
+    hover: far::CYAN_HOVER,
+    outline: far::BLACK,
+    note: Color32::from_rgb(0xFF, 0xFF, 0xAA),
+    error_bg: Color32::from_rgb(0xFF, 0xC8, 0xC8),
+    find: far::YELLOW,
+    find_current: far::AMBER,
+    checker: (Color32::from_rgb(0xB0, 0xB0, 0xB0), Color32::from_rgb(0xC8, 0xC8, 0xC8)),
+    folder_glyph: Color32::from_rgb(0x6E, 0x50, 0x00),
+    archive_glyph: Color32::from_rgb(0x6E, 0x33, 0x00),
+};
+
+/// FAR: the navy panels and the black bar at the bottom.
+const FAR_PANEL_TONES: Tones = Tones {
+    text: far::NAME,
+    weak: far::COLUMNS,
+    green: far::LIGHT_GREEN,
+    blue: far::YELLOW,
+    red: far::LIGHT_RED,
+    orange: far::AMBER,
+    bar: (far::CYAN, far::BLACK),
+    danger_bar: (far::RED, far::WHITE),
+    hover: far::NAVY_HOVER,
+    outline: far::CYAN,
+    note: Color32::from_rgb(0x00, 0x00, 0x50),
+    error_bg: Color32::from_rgb(0x50, 0x00, 0x00),
+    find: Color32::from_rgb(0x00, 0x6D, 0x77),
+    find_current: Color32::from_rgb(0x8A, 0x4B, 0x00),
+    checker: (Color32::from_rgb(0x00, 0x00, 0x60), Color32::from_rgb(0x00, 0x00, 0x90)),
+    folder_glyph: far::YELLOW,
+    archive_glyph: far::PEACH,
+};
+
+pub static FAR: Palette = Palette {
+    scheme: Scheme::Far,
+    dark: false,
+    on_light: FAR_DIALOG_TONES,
+    on_dark: FAR_PANEL_TONES,
+    list: ListColors {
+        bg: Some(far::NAVY),
+        cursor: far::CYAN,
+        cursor_text: Some(far::BLACK),
+        cursor_marked: Some((Color32::from_rgb(0x00, 0x6D, 0x77), far::YELLOW)),
+        marked: far::YELLOW,
+        kinds: KindLook::Far,
+        own_kind_colors: false,
+        path_active: Some((far::CYAN, far::BLACK)),
+        path_inactive: Some((far::NAVY, far::NAME)),
+        frame: Some(far::CYAN),
+        stripe: far::LIGHT_RED,
+        production_path: Some((far::RED, far::WHITE)),
+        space_low: (far::AMBER, far::BLACK),
+        space_crit: (far::RED, far::WHITE),
+        badge_outline: true,
+    },
+    status: Some((far::BLACK, far::NAME)),
+    pill: Some((far::CYAN, far::BLACK)),
+    menu: Some(((far::CYAN, far::BLACK), (far::BLACK, far::WHITE))),
+};
+
+/// The names of FAR: folders white, programs green, archives magenta,
+/// images and media peach, the rest in the color of names.
+pub fn far_kind_color(k: crate::pane::kinds::FileKind) -> Option<Color32> {
+    use crate::pane::kinds::FileKind as K;
+    match k {
+        K::Folder => Some(far::WHITE),
+        K::Executable => Some(far::LIGHT_GREEN),
+        K::Archive => Some(far::MAGENTA),
+        K::Image | K::Audio | K::Video => Some(far::PEACH),
+        K::Symlink | K::Code | K::Text | K::Document | K::Other => None,
+    }
+}
+
 /// The palette of a scheme.
 pub fn palette_of(s: Scheme) -> &'static Palette {
-    // Stub until ADR 0028 is implemented (tests first).
-    let _ = s;
-    &LIGHT
+    match s {
+        Scheme::Light => &LIGHT,
+        Scheme::Dark => &DARK,
+        Scheme::Far => &FAR,
+    }
 }
 
 fn scheme_id() -> egui::Id {
@@ -228,13 +358,40 @@ pub fn scheme(ctx: &egui::Context) -> Scheme {
     ctx.data(|d| d.get_temp(scheme_id())).unwrap_or_default()
 }
 
-#[allow(dead_code)] // ADR 0028, tests first
 /// The palette being drawn.
 pub fn palette(ctx: &egui::Context) -> &'static Palette {
     palette_of(scheme(ctx))
 }
 
-#[allow(dead_code)] // ADR 0028, tests first
+/// The tones of the dialogs and windows (where there is no `Ui` yet).
+pub fn dialog_tones(ctx: &egui::Context) -> &'static Tones {
+    let p = palette(ctx);
+    if p.dark {
+        &p.on_dark
+    } else {
+        &p.on_light
+    }
+}
+
+/// A pill of its own (the disk health badge without a warning): a white fill
+/// with the light tones on it, in every scheme.
+pub const PILL: Color32 = Color32::from_rgba_premultiplied(230, 230, 230, 230);
+/// Its icon when the health is not known (3 : 1 on the pill, as an icon).
+pub const PILL_UNKNOWN: Color32 = Color32::from_gray(120);
+/// Its icon when the disk is fine.
+pub const PILL_OK: Color32 = GREEN;
+
+/// Badges of dragging and dropping, the same in every scheme (white text
+/// on them at least 4.5 : 1): a drop that goes, one that is refused, the
+/// number of items at the pointer; the folder row a drop goes into.
+pub const DROP_OK: Color32 = Color32::from_rgb(30, 130, 60);
+/// Up to 0.9.3 gray 120 (4.4 : 1 with white).
+pub const DROP_REFUSED: Color32 = Color32::from_gray(105);
+pub const DRAG_COUNT: Color32 = Color32::from_rgb(40, 90, 170);
+pub const BADGE_TEXT: Color32 = Color32::WHITE;
+pub const DROP_ROW_FILL: Color32 = Color32::from_rgba_premultiplied(30, 110, 45, 120);
+pub const DROP_ROW_EDGE: Color32 = Color32::from_rgb(20, 150, 50);
+
 /// The tones for the surface `ui` draws on.
 pub fn tones(ui: &Ui) -> &'static Tones {
     let p = palette(ui.ctx());
@@ -245,13 +402,28 @@ pub fn tones(ui: &Ui) -> &'static Tones {
     }
 }
 
-/// Draw `s` from now on: the visuals of egui and the palette.
+/// Draw `s` from now on: the visuals of egui and the palette. Only the
+/// colors change: the text options (hinting, the contrast of the font) stay.
 pub fn set_scheme(ctx: &egui::Context, s: Scheme) {
-    // Stub until ADR 0028 is implemented (tests first).
+    let before = ctx.data(|d| d.get_temp::<Scheme>(scheme_id()));
+    if before != Some(s) {
+        tracing::info!("color scheme: {:?}", palette_of(s).scheme);
+    }
     ctx.data_mut(|d| d.insert_temp(scheme_id(), s));
+    let theme = if palette_of(s).dark { Theme::Dark } else { Theme::Light };
+    // The light slot holds the light or the FAR dialogs, the dark one the dark scheme.
+    if before != Some(s) {
+        ctx.style_mut_of(theme, |st| {
+            let options = st.visuals.text_options;
+            st.visuals = visuals_of(s);
+            st.visuals.text_options = options;
+        });
+    }
+    if ctx.theme() != theme {
+        ctx.set_theme(theme);
+    }
 }
 
-#[allow(dead_code)] // ADR 0028, tests first
 /// A part of the main window that has a surface of its own in some schemes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Region {
@@ -263,37 +435,237 @@ pub enum Region {
     Menu,
 }
 
-#[allow(dead_code)] // ADR 0028, tests first
 /// The visuals of the windows and dialogs of a scheme.
 pub fn visuals_of(s: Scheme) -> egui::Visuals {
-    // Stub until ADR 0028 is implemented (tests first).
-    let _ = s;
+    match s {
+        Scheme::Light => {
+            let mut v = egui::Visuals::light();
+            tune(&mut v, false);
+            v
+        }
+        Scheme::Dark => {
+            let mut v = egui::Visuals::dark();
+            tune(&mut v, true);
+            v
+        }
+        Scheme::Far => far_dialogs(),
+    }
+}
+
+/// Text color of every state of the widgets.
+fn ink(v: &mut egui::Visuals, text: Color32, weak: Color32) {
+    for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
+        w.fg_stroke.color = text;
+    }
+    v.weak_text_color = Some(weak);
+    v.override_text_color = None;
+}
+
+/// One state of the widgets: fill (both kinds) and text.
+fn state(w: &mut egui::style::WidgetVisuals, fill: Color32, text: Color32) {
+    w.bg_fill = fill;
+    w.weak_bg_fill = fill;
+    w.fg_stroke.color = text;
+}
+
+/// FAR: grey dialogs and windows, cyan fields and buttons.
+fn far_dialogs() -> egui::Visuals {
+    let t = &FAR_DIALOG_TONES;
     let mut v = egui::Visuals::light();
     tune(&mut v, false);
+    v.window_fill = far::GREY;
+    v.panel_fill = far::GREY;
+    v.faint_bg_color = Color32::from_rgb(0xB4, 0xB4, 0xB4);
+    v.extreme_bg_color = far::CYAN;
+    v.text_edit_bg_color = Some(far::CYAN);
+    v.code_bg_color = Color32::from_rgb(0xA8, 0xA8, 0xA8);
+    v.window_stroke = Stroke::new(BORDER_WIDTH, far::BLACK);
+    v.hyperlink_color = far::NAVY;
+    v.selection.bg_fill = far::NAVY;
+    v.selection.stroke = Stroke::new(1.0, far::WHITE);
+    v.warn_fg_color = t.orange;
+    v.error_fg_color = t.red;
+    ink(&mut v, t.text, t.weak);
+    let w = &mut v.widgets;
+    w.noninteractive.bg_fill = far::GREY;
+    w.noninteractive.weak_bg_fill = far::GREY;
+    w.noninteractive.bg_stroke.color = Color32::from_rgb(0x70, 0x70, 0x70);
+    state(&mut w.inactive, far::CYAN, far::BLACK);
+    state(&mut w.hovered, far::CYAN_HOVER, far::BLACK);
+    w.hovered.bg_stroke.color = far::BLACK;
+    state(&mut w.active, far::CYAN_PRESSED, far::BLACK);
+    w.active.bg_stroke.color = far::BLACK;
+    state(&mut w.open, far::CYAN, far::BLACK);
+    v.text_cursor.stroke.color = far::BLACK;
+    same_geometry(&mut v.widgets);
     v
 }
 
-#[allow(dead_code)] // ADR 0028, tests first
-/// The visuals of a region of a scheme; `None` = as the window.
-pub fn region_visuals(s: Scheme, r: Region) -> Option<egui::Visuals> {
-    // Stub until ADR 0028 is implemented (tests first).
-    let _ = (s, r);
-    None
+/// FAR: a dark surface (the panels navy, the bar at the bottom black).
+fn far_dark(fill: Color32) -> egui::Visuals {
+    let t = &FAR_PANEL_TONES;
+    let mut v = egui::Visuals::dark();
+    tune(&mut v, true);
+    v.window_fill = fill;
+    v.panel_fill = fill;
+    v.faint_bg_color = fill;
+    v.extreme_bg_color = far::NAVY;
+    v.text_edit_bg_color = Some(far::NAVY);
+    v.code_bg_color = far::NAVY_BUTTON;
+    v.window_stroke = Stroke::new(BORDER_WIDTH, far::CYAN);
+    v.hyperlink_color = far::YELLOW;
+    v.selection.bg_fill = far::CYAN;
+    v.selection.stroke = Stroke::new(1.0, far::BLACK);
+    v.warn_fg_color = t.orange;
+    v.error_fg_color = t.red;
+    ink(&mut v, t.text, t.weak);
+    let w = &mut v.widgets;
+    w.noninteractive.bg_fill = fill;
+    w.noninteractive.weak_bg_fill = fill;
+    w.noninteractive.bg_stroke.color = far::CYAN;
+    state(&mut w.inactive, far::NAVY_BUTTON, far::NAME);
+    w.inactive.bg_stroke.color = far::CYAN;
+    state(&mut w.hovered, far::NAVY_HOVER, far::WHITE);
+    w.hovered.bg_stroke.color = far::CYAN;
+    state(&mut w.active, far::CYAN, far::BLACK);
+    state(&mut w.open, far::CYAN, far::BLACK);
+    v.text_cursor.stroke.color = far::NAME;
+    same_geometry(&mut v.widgets);
+    v
 }
 
-#[allow(dead_code)] // ADR 0028, tests first
-/// Give `ui` the visuals of `r` (nothing in schemes without a surface for it).
+/// FAR: the cyan menu bar and menus, the chosen item black.
+fn far_menu() -> egui::Visuals {
+    let mut v = far_dialogs();
+    v.window_fill = far::CYAN;
+    v.panel_fill = far::CYAN;
+    v.weak_text_color = Some(far::BLACK);
+    v.selection.bg_fill = far::BLACK;
+    v.selection.stroke = Stroke::new(1.0, far::WHITE);
+    let w = &mut v.widgets;
+    w.noninteractive.bg_fill = far::CYAN;
+    w.noninteractive.weak_bg_fill = far::CYAN;
+    w.noninteractive.bg_stroke.color = Color32::from_rgb(0x00, 0x55, 0x55);
+    // Check boxes in a menu: a grey box with a black mark.
+    state(&mut w.inactive, far::GREY, far::BLACK);
+    state(&mut w.hovered, far::BLACK, far::WHITE);
+    state(&mut w.active, far::BLACK, far::WHITE);
+    state(&mut w.open, far::BLACK, far::WHITE);
+    v
+}
+
+/// The visuals of a region of a scheme; `None` = as the window.
+pub fn region_visuals(s: Scheme, r: Region) -> Option<egui::Visuals> {
+    // Only FAR has surfaces of its own.
+    let p = palette_of(s);
+    match r {
+        Region::Panels => p.list.bg.map(far_dark),
+        Region::Status => p.status.map(|(fill, _)| far_dark(fill)),
+        Region::Menu => p.menu.map(|_| far_menu()),
+    }
+}
+
+/// Give `ui` the visuals of `r` (nothing in schemes without a surface for
+/// it). The text options (hinting, the contrast of the font for a light or
+/// a dark surface) follow the surface.
 pub fn region(ui: &mut Ui, r: Region) {
-    if let Some(v) = region_visuals(scheme(ui.ctx()), r) {
+    if let Some(mut v) = region_visuals(scheme(ui.ctx()), r) {
+        let mut options = ui.visuals().text_options;
+        if v.dark_mode != ui.visuals().dark_mode {
+            options.color_transfer_function = crate::fonts::transfer(crate::fonts::contrast(), v.dark_mode);
+        }
+        v.text_options = options;
         *ui.visuals_mut() = v;
     }
 }
 
-#[allow(dead_code)] // ADR 0028, tests first
-/// The text of a progress bar over its fill and over its track.
+/// The fill of a region (for the frame of its panel); `None` = as the window.
+pub fn region_fill(ctx: &egui::Context, r: Region) -> Option<Color32> {
+    region_visuals(scheme(ctx), r).map(|v| v.panel_fill)
+}
+
+/// The style of menus and context menus: the menu surface of the scheme
+/// (FAR: cyan) with egui's menu look.
+pub fn menu_style(ctx: &egui::Context) -> egui::style::StyleModifier {
+    let v = region_visuals(scheme(ctx), Region::Menu);
+    let options = ctx.global_style().visuals.text_options;
+    egui::style::StyleModifier::from(move |s: &mut egui::Style| {
+        if let Some(v) = &v {
+            s.visuals = v.clone();
+            s.visuals.text_options = options;
+        }
+        egui::containers::menu::menu_style(s);
+    })
+}
+
+/// `color` when it can be seen on `bg` (3 : 1, as for icons), else `fallback`.
+pub fn seen_on(color: Color32, bg: Color32, fallback: Color32) -> Color32 {
+    if contrast(color, bg) >= 3.0 {
+        color
+    } else {
+        fallback
+    }
+}
+
+/// The text of a progress bar over its fill and over its track: the text
+/// color of the surface where that reads, else black or white.
 pub fn progress_text(v: &egui::Visuals) -> (Color32, Color32) {
-    // Stub until ADR 0028 is implemented (tests first).
-    (v.selection.stroke.color, v.selection.stroke.color)
+    let best = |bg: Color32| {
+        [v.text_color(), v.selection.stroke.color, Color32::BLACK, Color32::WHITE]
+            .into_iter()
+            .find(|c| contrast(*c, bg) >= 4.5)
+            .unwrap_or(Color32::BLACK)
+    };
+    (best(v.selection.bg_fill), best(v.extreme_bg_color))
+}
+
+/// A progress bar whose text can be read over the fill and over the track
+/// (each part in its own color). `fill` = a color of its own for the fill.
+pub fn progress(ui: &mut Ui, frac: f32, text: impl Into<String>, width: f32, fill: Option<Color32>) -> Response {
+    let h = ui.spacing().interact_size.y;
+    let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, h), egui::Sense::hover());
+    if !ui.is_rect_visible(rect) {
+        return resp;
+    }
+    let mut v = ui.visuals().clone();
+    if let Some(f) = fill {
+        v.selection.bg_fill = f;
+    }
+    let (on_fill, on_track) = progress_text(&v);
+    let p = ui.painter();
+    let r = rect.height() / 2.0;
+    p.rect_filled(rect, r, v.extreme_bg_color);
+    let split = rect.left() + rect.width() * frac.clamp(0.0, 1.0);
+    let done = egui::Rect::from_min_max(rect.min, egui::pos2(split, rect.bottom()));
+    if done.width() > 0.0 {
+        p.rect_filled(done, r, v.selection.bg_fill);
+    }
+    let text = text.into();
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let galley = p.layout_no_wrap(text.clone(), font.clone(), on_track);
+    let pos = egui::pos2(rect.left() + 8.0, rect.center().y - galley.size().y / 2.0);
+    let right = egui::Rect::from_min_max(egui::pos2(split, rect.top()), rect.max).intersect(rect);
+    p.with_clip_rect(right.intersect(p.clip_rect())).galley(pos, galley, on_track);
+    let galley = p.layout_no_wrap(text, font, on_fill);
+    p.with_clip_rect(done.intersect(p.clip_rect())).galley(pos, galley, on_fill);
+    resp
+}
+
+/// The path row made from the tab color (light and dark): the active panel
+/// gets a strong, saturated version of the tab color with white text, the
+/// inactive one a muted one with dark (light in dark mode) text.
+pub fn path_row(accent: Color32, active: bool, dark: bool) -> (Color32, Color32) {
+    use egui::ecolor::HsvaGamma;
+    let t = HsvaGamma::from(accent);
+    let hsv = |s: f32, v: f32| -> Color32 { HsvaGamma { h: t.h, s, v, a: 1.0 }.into() };
+    if active {
+        let s = if t.s < 0.05 { 0.0 } else { (t.s * 3.0).clamp(0.6, 0.9) };
+        (hsv(s, 0.42), Color32::WHITE)
+    } else if dark {
+        (hsv((t.s * 0.6).min(0.35), 0.25), Color32::from_gray(205))
+    } else {
+        (hsv((t.s * 0.5).min(0.18), 0.92), Color32::from_gray(60))
+    }
 }
 
 /// Install the look for both themes.
@@ -310,6 +682,10 @@ fn tune(v: &mut egui::Visuals, dark: bool) {
     v.widgets.hovered.fg_stroke.color = text;
     v.widgets.active.fg_stroke.color = text;
     v.weak_text_color = Some(weak);
+    // egui's light link blue is 2.8 : 1 on the window.
+    if !dark {
+        v.hyperlink_color = BLUE;
+    }
     same_geometry(&mut v.widgets);
     // Sharp text: glyphs hinted to the pixel grid, no sub-pixel positions
     // (egui renders each glyph at four offsets otherwise, which blurs it).
@@ -369,21 +745,21 @@ pub enum Role {
     Unpack,
 }
 
-pub const GREEN: Color32 = Color32::from_rgb(0x1b, 0x7a, 0x33);
-pub const BLUE: Color32 = Color32::from_rgb(0x1f, 0x5f, 0xbf);
-pub const RED: Color32 = Color32::from_rgb(0xc6, 0x28, 0x28);
-pub const ORANGE: Color32 = Color32::from_rgb(0xc2, 0x58, 0x00);
+const GREEN: Color32 = Color32::from_rgb(0x1b, 0x7a, 0x33);
+const BLUE: Color32 = Color32::from_rgb(0x1f, 0x5f, 0xbf);
+const RED: Color32 = Color32::from_rgb(0xc6, 0x28, 0x28);
+/// Darker than up to 0.9.3 (#c25800 was 4.2 : 1 on the window).
+const ORANGE: Color32 = Color32::from_rgb(0xa8, 0x4c, 0x00);
 const GREEN_D: Color32 = Color32::from_rgb(0x6c, 0xd6, 0x86);
 const BLUE_D: Color32 = Color32::from_rgb(0x84, 0xb4, 0xff);
-const RED_D: Color32 = Color32::from_rgb(0xff, 0x7a, 0x7a);
+/// Lighter than up to 0.9.3 (#ff7a7a was 4.3 : 1 on a notice and on lists of some tab colors).
+const RED_D: Color32 = Color32::from_rgb(0xff, 0x8a, 0x8a);
 const ORANGE_D: Color32 = Color32::from_rgb(0xff, 0xa8, 0x4d);
 
 impl Role {
-    /// Icon and color.
-    pub fn icon(self, dark: bool) -> (&'static str, Color32) {
-        let (green, blue, red, orange) =
-            if dark { (GREEN_D, BLUE_D, RED_D, ORANGE_D) } else { (GREEN, BLUE, RED, ORANGE) };
-        let plain = if dark { TEXT_DARK } else { TEXT_LIGHT };
+    /// Icon and color, in the tones of the surface (see [`tones`]).
+    pub fn icon(self, t: &Tones) -> (&'static str, Color32) {
+        let (green, blue, red, orange, plain) = (t.green, t.blue, t.red, t.orange, t.text);
         match self {
             Role::Copy => (icons::COPY, green),
             Role::Upload => (icons::UPLOAD, green),
@@ -438,18 +814,17 @@ impl DlgButton {
     }
 
     pub fn ui(self, ui: &mut Ui) -> Response {
-        let dark = ui.visuals().dark_mode;
-        let (glyph, color) = self.role.icon(dark);
-        let text_color = if dark { TEXT_DARK } else { TEXT_LIGHT };
+        let t = tones(ui);
+        let (glyph, color) = self.role.icon(t);
         let mut text = self.text.size(crate::fonts::fs(14.5));
         if self.role == Role::Overwrite {
-            text = text.color(color);
+            // The warning color as text only where it reads on the button.
+            let fill = ui.visuals().widgets.inactive.weak_bg_fill;
+            if contrast(color, fill) >= 4.5 {
+                text = text.color(color);
+            }
         }
-        let stroke = if self.default {
-            Stroke::new(2.5, text_color)
-        } else {
-            Stroke::new(1.0, if dark { WEAK_DARK } else { Color32::from_gray(150) })
-        };
+        let stroke = if self.default { Stroke::new(2.5, t.text) } else { Stroke::new(1.0, t.outline) };
         let b = egui::Button::new((icons::icon(glyph, color, 18.0), text))
             .min_size(Vec2::new(0.0, BUTTON_HEIGHT))
             .stroke(stroke);
@@ -461,7 +836,6 @@ impl DlgButton {
     }
 }
 
-#[allow(dead_code)] // ADR 0028, tests first
 /// WCAG contrast ratio of two colors.
 pub fn contrast(a: Color32, b: Color32) -> f32 {
     fn lum(c: Color32) -> f32 {
@@ -557,7 +931,6 @@ mod tests {
 
     /// The colors the owner approved for FAR (ADR 0028).
     #[test]
-    #[ignore = "ADR 0028: tests first, not implemented yet"]
     fn far_has_the_approved_colors() {
         let p = palette_of(Scheme::Far);
         let rgb = |v: u32| Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8);
@@ -613,7 +986,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "ADR 0028: tests first, not implemented yet"]
     fn the_choice_and_the_system_give_the_scheme() {
         use rolid_config::ColorScheme as C;
         assert_eq!(Scheme::resolve(C::Light, Some(true)), Scheme::Light);
@@ -633,7 +1005,6 @@ mod tests {
     /// dialogs at least 7 : 1, colored text and names at least 4.5 : 1,
     /// icons and lines at least 3 : 1.
     #[test]
-    #[ignore = "ADR 0028: tests first, not implemented yet"]
     fn every_pair_of_every_scheme_has_enough_contrast() {
         let mut bad = Vec::new();
         let mut check = |s: Scheme, what: &str, fg: Color32, bg: Color32, need: f32| {
@@ -707,7 +1078,12 @@ mod tests {
                 for (kn, c) in &kinds {
                     check(s, &format!("{kn} on {bn}"), *c, *bg, 4.5);
                 }
-                check(s, &format!("production stripe on {bn}"), l.stripe, *bg, 3.0);
+                // The stripe of a production server in the dark scheme stays the red of
+                // 0.9.3 (ADR 0028 keeps it): 2.0–2.2 : 1 on the dark lists, below the
+                // 3 : 1 of lines. A listed exception (internal/mereni/0.9.4/schemes),
+                // held at 2 : 1 so that a change cannot make it worse unseen.
+                let need = if s == Scheme::Dark { 2.0 } else { 3.0 };
+                check(s, &format!("production stripe on {bn}"), l.stripe, *bg, need);
                 check(s, &format!("error text on {bn}"), lt.red, *bg, 4.5);
             }
             match l.cursor_text {
@@ -754,9 +1130,9 @@ mod tests {
         for c in [GREEN, BLUE, RED, ORANGE] {
             assert!(contrast(c, Color32::from_gray(230)) >= 3.0, "{c:?}");
         }
-        assert_eq!(Role::Delete.icon(false), (icons::TRASH, RED));
-        assert_eq!(Role::Overwrite.icon(false).0, icons::WARNING);
-        assert_eq!(Role::Cancel.icon(false), (icons::X, RED));
+        assert_eq!(Role::Delete.icon(&LIGHT_TONES), (icons::TRASH, RED));
+        assert_eq!(Role::Overwrite.icon(&LIGHT_TONES).0, icons::WARNING);
+        assert_eq!(Role::Cancel.icon(&LIGHT_TONES), (icons::X, RED));
     }
 }
 
@@ -776,6 +1152,7 @@ mod no_colors_in_place {
         ("pane/navbar.rs", "Color32::from_rgb(r, g, b)", "drawn icons with their own outline"),
         ("pane/navbar.rs", "Color32::from_rgb(line.0, line.1, line.2)", "drawn icons with their own outline"),
         ("pane/navbar.rs", "Color32::from_gray(l)", "a drawn icon when disabled"),
+        ("pane/navbar.rs", "let slash = if enabled", "the slash of the drawn root folder icon"),
         ("pane/kinds.rs", "Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)", "a color the user typed"),
         ("pane/kinds.rs", "Some(Color32::from_rgb(r, g, b))", "the default colors of file types, by scheme"),
         ("app.rs", "Color32::from_rgb(c.0, c.1, c.2)", "a tab color the user chose"),
@@ -786,16 +1163,22 @@ mod no_colors_in_place {
         ("pane/thumbs.rs", "ColorImage::from_rgba_unmultiplied", "image data"),
     ];
 
-    /// Code of a file without its tests (`#[cfg(test)] mod …` to the end).
+    /// Code of a file without its tests (`#[cfg(test)] mod … {` to the end;
+    /// `#[cfg(test)] mod name;` only names a file of tests).
     fn code(text: &str) -> &str {
-        match text.find("#[cfg(test)]\nmod ") {
-            Some(i) => &text[..i],
-            None => text,
+        let mut from = 0;
+        while let Some(i) = text[from..].find("#[cfg(test)]\nmod ") {
+            let at = from + i;
+            let line_end = text[at + 18..].find('\n').map_or(text.len(), |e| at + 18 + e);
+            if text[at..line_end].trim_end().ends_with('{') {
+                return &text[..at];
+            }
+            from = line_end;
         }
+        text
     }
 
     #[test]
-    #[ignore = "ADR 0028: tests first, not implemented yet"]
     fn every_color_comes_from_the_palette() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let mut files = Vec::new();

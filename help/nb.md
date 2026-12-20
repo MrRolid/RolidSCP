@@ -415,7 +415,7 @@ om det er merket), knappene og dialogene sine navn.
 ## Innstillinger
 
 - **Innstillinger → Innstillinger …** (**Ctrl+,**) åpner innstillingene i et eget vindu. Til venstre
-  er et tre med deler: Utseende (språk og datoer, skrift, paneler, farger etter filtype,
+  er et tre med deler: Utseende (språk og datoer, skrift, paneler, fargeskjema, farger etter filtype,
   miniatyrbilder), Filer (kopiering og flytting, arkiver, dra og slipp), Verktøy (fremviser, eksternt
   redigeringsprogram) og Servere og sikkerhet (servertilkoblinger, lagrede passord).
 - Feltet øverst (**Ctrl+F**) finner en innstilling i alle delene på én gang, på engelsk eller på
@@ -428,6 +428,22 @@ om det er merket), knappene og dialogene sine navn.
 - Språket følger systemet som standard (`LC_ALL`, `LC_MESSAGES`, `LANG`). Det kan velges i
   Innstillinger og endres med en gang. Din egen oversettelse `~/.config/rolidscp/lang/<language>.po` brukes
   i stedet for den innebygde.
+
+## Fargeskjemaer <!-- schemes -->
+
+- **Vis → Fargeskjema** eller **Innstillinger → Fargeskjema** velger hvordan vinduet ser ut: **Etter
+  systemet**, **Lyst**, **Mørkt** eller **FAR**. Valget gjelder med en gang og huskes.
+- **Etter systemet** følger skrivebordets preferanse (lyst eller mørkt, gjennom skrivebordsportalen) og
+  skifter med den mens programmet kjører. Uten preferanse eller uten portalen er skjemaet lyst. En ny
+  installasjon starter med Etter systemet; innstillinger fra før 0.9.4 forblir Lyst.
+- **FAR** har marineblå paneler (#000080) med cyan navn, gule merkede filer og en cyan markør (en merket
+  fil under markøren får en mørk blågrønn markør med gult navn), grå dialoger, cyan menyer og en svart
+  linje nederst. Mapper er hvite, programmer grønne, arkiver magenta, bilder og medier oransje. Fanenes
+  farger farger bare fanene, og egne farger etter filtype brukes ikke.
+- En produksjonsserver beholder den røde stripen i alle skjemaer; i FAR er også stilinjen rød.
+- Fargene i hvert skjema er kontrollert for kontrast: tekst og tips i dialoger minst 7 : 1, navn og
+  farget tekst 4,5 : 1, ikoner og linjer 3 : 1. Den røde stripen til en produksjonsserver er den samme
+  i Lyst og Mørkt som før og skiller seg mindre ut på den mørke listen.
 
 ## Filer og logg
 

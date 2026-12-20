@@ -464,7 +464,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 ## Paramètres
 
 - **Paramètres → Paramètres…** (**Ctrl+,**) ouvre les paramètres dans une fenêtre à part. À gauche, un
-  arbre de sections : Apparence (langue et dates, police, panneaux, couleurs par type de fichier,
+  arbre de sections : Apparence (langue et dates, police, panneaux, jeu de couleurs, couleurs par type de fichier,
   miniatures), Fichiers (copie et déplacement, archives, glisser-déposer), Outils (visionneuse, éditeur externe) et
   Serveurs et sécurité (connexions aux serveurs, mots de passe enregistrés).
 - Le champ du haut (**Ctrl+F**) trouve un paramètre dans toutes les sections à la fois, en anglais ou
@@ -478,6 +478,24 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - Par défaut, la langue suit celle du système (`LC_ALL`, `LC_MESSAGES`, `LANG`). Elle peut être
   choisie dans les Paramètres et change immédiatement. Votre propre traduction
   `~/.config/rolidscp/lang/<langue>.po` est utilisée à la place de celle intégrée.
+
+## Jeux de couleurs <!-- schemes -->
+
+- **Affichage → Jeu de couleurs** ou **Paramètres → Jeu de couleurs** choisit l'apparence de la fenêtre :
+  **Selon le système**, **Clair**, **Sombre** ou **FAR**. Le choix s'applique tout de suite et est retenu.
+- **Selon le système** suit la préférence du bureau (clair ou sombre, par le portail du bureau) et change
+  avec elle pendant que le programme tourne. Sans préférence ou sans portail, le jeu est clair. Une
+  nouvelle installation commence avec Selon le système ; les paramètres d'avant 0.9.4 restent en Clair.
+- **FAR** a des panneaux bleu marine (#000080) avec des noms cyan, des fichiers marqués en jaune et un
+  curseur cyan (un fichier marqué sous le curseur a un curseur bleu canard foncé avec le nom en jaune),
+  des dialogues gris, des menus cyan et une barre noire en bas. Les dossiers sont blancs, les programmes
+  verts, les archives magenta, les images et les médias orange. Les couleurs des onglets ne colorent que
+  les onglets, et vos propres couleurs par type de fichier ne sont pas utilisées.
+- Un serveur de production garde sa bande rouge dans chaque jeu ; dans FAR, sa ligne de chemin est rouge
+  aussi.
+- Les couleurs de chaque jeu ont un contraste vérifié : texte et aides des dialogues au moins 7 : 1,
+  noms et texte en couleur 4,5 : 1, icônes et lignes 3 : 1. La bande rouge d'un serveur de production
+  est la même qu'avant en Clair et Sombre et ressort moins sur la liste sombre.
 
 ## Fichiers et journal
 

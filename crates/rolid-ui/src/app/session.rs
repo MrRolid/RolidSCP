@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::time::SystemTime;
 
 use async_trait::async_trait;
-use eframe::egui::{self, Color32, Stroke, Vec2};
+use eframe::egui::{self, Stroke, Vec2};
 use rolid_config::{secrets, Location, PanelTab, Profile, Profiles, RemoteTarget, SideState, Workspace};
 use rolid_core::color::{Rgb, PASTEL_PRESETS};
 use rolid_core::vfs::{Reader, Writer};
@@ -1372,7 +1372,7 @@ impl App {
                                     egui::Button::new(egui::RichText::new(label).color(text_on(c)))
                                         .fill(c)
                                         .stroke(if sel {
-                                            Stroke::new(2.0, Color32::BLACK)
+                                            Stroke::new(2.0, crate::look::tones(ui).text)
                                         } else {
                                             Stroke::NONE
                                         })
@@ -1432,7 +1432,7 @@ impl App {
                     if let Some(id) = f.selected.clone() {
                         ui.add_space(4.0);
                         if f.confirm_delete {
-                            if crate::look::btn(Role::Delete, egui::RichText::new(tr!("Really delete?")).color(crate::look::RED).strong()).ui(ui).clicked() {
+                            if crate::look::btn(Role::Delete, egui::RichText::new(tr!("Really delete?")).color(crate::look::tones(ui).red).strong()).ui(ui).clicked() {
                                 act = Some(Box::new(move |a: &mut App| a.delete_profile(id)));
                             }
                         } else if crate::look::btn(Role::Delete, tr!("Delete")).ui(ui).clicked() {
@@ -1542,9 +1542,9 @@ impl App {
                                             .fill(rgb32(c))
                                             .min_size(Vec2::splat(20.0))
                                             .stroke(if *color == Some(c) {
-                                                Stroke::new(2.0, Color32::BLACK)
+                                                Stroke::new(2.0, crate::look::tones(ui).text)
                                             } else {
-                                                Stroke::new(1.0, Color32::GRAY)
+                                                Stroke::new(1.0, crate::look::tones(ui).outline)
                                             });
                                         if ui.add(b).on_hover_text(rolid_i18n::t_str(name)).clicked() {
                                             *color = Some(c);
@@ -1554,9 +1554,9 @@ impl App {
                                     let none = egui::Button::new("–")
                                         .min_size(Vec2::splat(20.0))
                                         .stroke(if f.color.is_none() {
-                                            Stroke::new(2.0, Color32::BLACK)
+                                            Stroke::new(2.0, crate::look::tones(ui).text)
                                         } else {
-                                            Stroke::new(1.0, Color32::GRAY)
+                                            Stroke::new(1.0, crate::look::tones(ui).outline)
                                         });
                                     if ui
                                         .add(none)
@@ -1678,7 +1678,7 @@ impl App {
                 dialog::warn(ui, e.as_str(), true);
             }
             if let Some(i) = &f.info {
-                ui.colored_label(Color32::from_rgb(20, 120, 40), i.as_str());
+                ui.colored_label(crate::look::tones(ui).green, i.as_str());
             }
             if f.busy {
                 ui.horizontal(|ui| {

@@ -41,6 +41,7 @@ pub struct ViewCtx<'a> {
     pub widths: rolid_config::ColumnWidths,
 }
 
+#[derive(Clone)]
 pub struct ItemColors {
     pub text: Color32,
     pub weak: Color32,
@@ -55,21 +56,25 @@ pub struct ItemColors {
     pub widths: rolid_config::ColumnWidths,
     /// Column separators.
     pub line: Color32,
+    /// Names on the cursor row of the scheme (FAR: black), and the cursor
+    /// on a marked item (fill, name).
+    cursor_text: Option<Color32>,
+    cursor_marked: Option<(Color32, Color32)>,
 }
-
-/// Cursor row of the active panel and marked names: every name color keeps
-/// a contrast of at least 4.5 : 1 on them and on any tab color (see the test).
-pub const CURSOR_LIGHT: Color32 = Color32::from_rgb(184, 224, 255);
-pub const CURSOR_DARK: Color32 = Color32::from_rgb(20, 60, 90);
-pub const MARKED_LIGHT: Color32 = Color32::from_rgb(180, 0, 0);
-pub const MARKED_DARK: Color32 = Color32::from_rgb(255, 140, 140);
 
 impl ItemColors {
     pub fn new(ui: &egui::Ui, active: bool, view: &ViewCtx) -> Self {
-        let dark = ui.visuals().dark_mode;
+        // The cursor row, marked names and the colors of file types keep a
+        // contrast of at least 4.5 : 1 on every list background of the
+        // scheme (look::tests::every_pair_of_every_scheme_has_enough_contrast).
+        let list = &crate::look::palette(ui.ctx()).list;
         let mut kind = [None; 11];
         for k in FileKind::COLORED {
-            kind[k as usize] = view.kinds.color(k, if dark { crate::look::KindLook::Dark } else { crate::look::KindLook::Light });
+            kind[k as usize] = if list.own_kind_colors {
+                view.kinds.color(k, list.kinds)
+            } else {
+                view.kinds.on.then(|| k.default_color_of(list.kinds)).flatten()
+            };
         }
         ItemColors {
             kind,
@@ -80,19 +85,43 @@ impl ItemColors {
             line: separator_color(ui),
             text: ui.visuals().text_color(),
             weak: ui.visuals().weak_text_color(),
-            marked: if dark { MARKED_DARK } else { MARKED_LIGHT },
-            sel_fill: match (active, dark) {
-                (true, false) => CURSOR_LIGHT,
-                (true, true) => CURSOR_DARK,
-                _ => ui.visuals().widgets.inactive.bg_fill,
-            },
+            marked: list.marked,
+            sel_fill: if active { list.cursor } else { ui.visuals().widgets.inactive.bg_fill },
             active,
+            cursor_text: list.cursor_text,
+            cursor_marked: list.cursor_marked,
         }
     }
 
     /// Color of an entry's name and icon.
     pub fn of(&self, k: FileKind) -> Color32 {
         self.kind[k as usize].unwrap_or(self.text)
+    }
+
+    /// The colors of the cursor row of the active panel (`marked` = on a
+    /// marked item): the names of the scheme there (FAR: all black, a
+    /// marked one yellow on a darker cursor).
+    pub fn on_cursor(&self, marked: bool) -> ItemColors {
+        let mut c = self.clone();
+        if !self.active {
+            return c;
+        }
+        if let Some(t) = self.cursor_text {
+            c.text = t;
+            c.weak = t;
+            c.kind = [None; 11];
+            c.line = t;
+        }
+        if let (true, Some((fill, name))) = (marked, self.cursor_marked) {
+            // The whole row in the color of a marked name on its own cursor.
+            c.sel_fill = fill;
+            c.marked = name;
+            c.text = name;
+            c.weak = name;
+            c.line = name;
+            c.kind = [None; 11];
+        }
+        c
     }
 }
 
@@ -127,6 +156,11 @@ pub fn shown_name(e: &Entry, strip_ext: bool, brackets: bool) -> std::borrow::Co
 }
 
 impl Pane {
+    /// The row is a marked item.
+    fn row_marked(&self, row: Row) -> bool {
+        matches!(row, Row::Entry(i) if self.marked.has(i))
+    }
+
     /// Cursor frame or fill.
     fn paint_cursor(&self, p: &egui::Painter, rect: Rect, c: &ItemColors) {
         if c.active {
@@ -442,6 +476,13 @@ impl Pane {
         let out = sa.show_rows(&mut list_ui, row_h(), total, |ui, range| {
             for idx in range {
                 let row = self.view[idx];
+                let on_cursor;
+                let c = if idx == self.cursor {
+                    on_cursor = c.on_cursor(self.row_marked(row));
+                    &on_cursor
+                } else {
+                    c
+                };
                 let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), row_h()), Sense::click_and_drag());
                 self.a11y_row(&resp, idx, row);
                 let p = ui.painter_at(rect);
@@ -593,6 +634,13 @@ impl Pane {
             let x = list_rect.left() + (col - self.brief_first) as f32 * col_w;
             let rect = Rect::from_min_size(egui::pos2(x, list_rect.top() + r as f32 * row_h()), Vec2::new(col_w, row_h()));
             let row = self.view[idx];
+            let on_cursor;
+            let c = if idx == self.cursor {
+                on_cursor = c.on_cursor(self.row_marked(row));
+                &on_cursor
+            } else {
+                c
+            };
             let resp = ui.interact(rect, ui.scope_id().with(("brief", idx)), Sense::click_and_drag());
             self.a11y_row(&resp, idx, row);
             if idx == self.cursor {
@@ -680,6 +728,13 @@ impl Pane {
                     }
                     let rect = Rect::from_min_size(row_rect.min + Vec2::new(gc as f32 * tile.x, 0.0), tile);
                     let row = self.view[idx];
+                    let on_cursor;
+                    let c = if idx == self.cursor {
+                        on_cursor = c.on_cursor(self.row_marked(row));
+                        &on_cursor
+                    } else {
+                        c
+                    };
                     let resp = ui.interact(rect, ui.scope_id().with(("thumb", idx)), Sense::click_and_drag());
                     self.a11y_row(&resp, idx, row);
                     let p = ui.painter_at(rect.intersect(ui.clip_rect()));

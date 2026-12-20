@@ -27,9 +27,6 @@ use crate::dialog;
 use crate::look::Role;
 use crate::pane::{Opener, Target};
 
-const RED: Color32 = Color32::from_rgb(190, 20, 20);
-const GREEN: Color32 = Color32::from_rgb(20, 120, 40);
-const ORANGE: Color32 = Color32::from_rgb(170, 90, 0);
 
 fn lost_text() -> String {
     tr!("The connection to the server was interrupted – it will be uploaded after the reconnection")
@@ -57,18 +54,19 @@ pub enum EditState {
 }
 
 impl EditState {
-    fn text(&self) -> (String, Color32) {
+    fn text(&self, t: &crate::look::Tones) -> (String, Color32) {
+        let (red, green, orange) = (t.red, t.green, t.orange);
         match self {
-            EditState::Downloading => (tr!("downloading…"), ORANGE),
-            EditState::Watching => (tr!("being edited"), Color32::GRAY),
-            EditState::Checking => (tr!("checking the server…"), ORANGE),
-            EditState::Uploading => (tr!("uploading…"), ORANGE),
-            EditState::Uploaded { time, aside: None } => (tr!("Uploaded at {time}", time = time.as_str()), GREEN),
+            EditState::Downloading => (tr!("downloading…"), orange),
+            EditState::Watching => (tr!("being edited"), t.weak),
+            EditState::Checking => (tr!("checking the server…"), orange),
+            EditState::Uploading => (tr!("uploading…"), orange),
+            EditState::Uploaded { time, aside: None } => (tr!("Uploaded at {time}", time = time.as_str()), green),
             EditState::Uploaded { time, aside: Some(n) } => {
-                (tr!("Saved alongside as “{name}” at {time}", name = n.as_str(), time = time.as_str()), GREEN)
+                (tr!("Saved alongside as “{name}” at {time}", name = n.as_str(), time = time.as_str()), green)
             }
-            EditState::NotUploaded(m) => (tr!("not uploaded: {reason}", reason = m.as_str()), RED),
-            EditState::Failed(m) => (m.clone(), RED),
+            EditState::NotUploaded(m) => (tr!("not uploaded: {reason}", reason = m.as_str()), red),
+            EditState::Failed(m) => (m.clone(), red),
         }
     }
 
@@ -1309,10 +1307,11 @@ impl App {
         if ss.is_empty() {
             return false;
         }
+        let tones = crate::look::tones(ui);
         let (text, color) = if ss.iter().any(|s| s.state == EditState::Uploading) {
-            (tr!("⏫ Uploading…"), ORANGE)
+            (tr!("⏫ Uploading…"), tones.orange)
         } else if ss.iter().any(|s| s.state.needs_attention()) {
-            (trn!("⚠ Edits: {n} file – not uploaded", "⚠ Edits: {n} files – not uploaded", ss.len()), RED)
+            (trn!("⚠ Edits: {n} file – not uploaded", "⚠ Edits: {n} files – not uploaded", ss.len()), tones.red)
         } else {
             let last = ss.iter().rev().find_map(|s| match &s.state {
                 EditState::Uploaded { time, aside: None } => Some(time.clone()),
@@ -1356,7 +1355,7 @@ impl App {
                             ui.set_width(540.0);
                             ui.horizontal(|ui| {
                                 ui.label(RichText::new(&s.name).strong());
-                                let (t, c) = s.state.text();
+                                let (t, c) = s.state.text(crate::look::tones(ui));
                                 ui.add(egui::Label::new(RichText::new(t).color(c)).truncate());
                             });
                             ui.add(egui::Label::new(RichText::new(&s.location).weak().size(crate::fonts::fs(11.5))).truncate())

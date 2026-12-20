@@ -7,21 +7,91 @@
 
 /// What a value of `color-scheme` means: `Some(true)` = dark, `Some(false)`
 /// = light, `None` = no preference (the scheme is then light).
-#[allow(dead_code)] // ADR 0028, tests first
 pub fn meaning(value: u32) -> Option<bool> {
-    // Stub until ADR 0028 is implemented (tests first).
-    let _ = value;
-    None
+    match value {
+        1 => Some(true),
+        2 => Some(false),
+        _ => None,
+    }
+}
+
+const NAMESPACE: &str = "org.freedesktop.appearance";
+const KEY: &str = "color-scheme";
+
+/// A number in a variant, also in a variant in a variant (the old `Read`
+/// wraps the value once more than `ReadOne`).
+fn number(v: &zbus::zvariant::Value<'_>) -> Option<u32> {
+    use zbus::zvariant::Value;
+    match v {
+        Value::U32(n) => Some(*n),
+        Value::I32(n) => u32::try_from(*n).ok(),
+        Value::U8(n) => Some(u32::from(*n)),
+        Value::Value(inner) => number(inner),
+        _ => None,
+    }
+}
+
+/// The value now, through `ReadOne` (portal version 2) or `Read`.
+fn read(proxy: &zbus::blocking::Proxy<'_>) -> Option<u32> {
+    let one: zbus::Result<zbus::zvariant::OwnedValue> = proxy.call("ReadOne", &(NAMESPACE, KEY));
+    let v = match one {
+        Ok(v) => v,
+        Err(_) => proxy.call::<_, _, zbus::zvariant::OwnedValue>("Read", &(NAMESPACE, KEY)).ok()?,
+    };
+    number(&v)
 }
 
 /// Start following the preference on the session bus (`address` = another
 /// bus, for the tests). `report` gets the first answer (`None` when there is
 /// no bus, no portal or no preference) and then every change.
-#[allow(dead_code)] // ADR 0028, tests first
 pub fn follow(address: Option<String>, report: impl Fn(Option<bool>) + Send + 'static) {
-    // Stub until ADR 0028 is implemented (tests first).
-    let _ = address;
-    std::thread::spawn(move || report(None));
+    let spawned = std::thread::Builder::new().name("system-scheme".into()).spawn(move || {
+        let conn = match &address {
+            Some(a) => zbus::blocking::connection::Builder::address(a.as_str()).and_then(|b| b.build()),
+            None => zbus::blocking::Connection::session(),
+        };
+        let conn = match conn {
+            Ok(c) => c,
+            Err(e) => {
+                tracing::info!("color scheme of the system: no session bus ({e}), light");
+                report(None);
+                return;
+            }
+        };
+        let proxy = match zbus::blocking::Proxy::new(
+            &conn,
+            "org.freedesktop.portal.Desktop",
+            "/org/freedesktop/portal/desktop",
+            "org.freedesktop.portal.Settings",
+        ) {
+            Ok(p) => p,
+            Err(e) => {
+                tracing::info!("color scheme of the system: no portal ({e}), light");
+                report(None);
+                return;
+            }
+        };
+        // Subscribe before reading, so that no change falls in between.
+        let signals = proxy.receive_signal("SettingChanged");
+        let first = read(&proxy);
+        tracing::info!("color scheme of the system: {first:?}");
+        report(first.and_then(meaning));
+        let Ok(signals) = signals else { return };
+        for m in signals {
+            let body = m.body();
+            let Ok((namespace, key, value)) = body.deserialize::<(String, String, zbus::zvariant::Value<'_>)>() else {
+                continue;
+            };
+            if namespace == NAMESPACE && key == KEY {
+                let v = number(&value);
+                tracing::info!("color scheme of the system changed: {v:?}");
+                report(v.and_then(meaning));
+            }
+        }
+    });
+    if let Err(e) = spawned {
+        tracing::warn!("color scheme of the system: no thread ({e})");
+    }
 }
 
 #[cfg(test)]
@@ -31,8 +101,7 @@ mod tests {
     use std::time::Duration;
 
     #[test]
-    #[ignore = "ADR 0028: tests first, not implemented yet"]
-    fn the_values_of_the_portal() {
+        fn the_values_of_the_portal() {
         assert_eq!(meaning(1), Some(true));
         assert_eq!(meaning(2), Some(false));
         assert_eq!(meaning(0), None);
@@ -107,8 +176,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "ADR 0028: tests first, not implemented yet"]
-    fn the_preference_is_read_and_followed_through_the_portal() {
+        fn the_preference_is_read_and_followed_through_the_portal() {
         let bus = private_bus();
         let value = std::sync::Arc::new(std::sync::Mutex::new(1u32));
         let conn = zbus::blocking::connection::Builder::address(bus.address.as_str())
@@ -151,8 +219,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "ADR 0028: tests first, not implemented yet"]
-    fn without_a_portal_or_a_bus_the_answer_is_no_preference_and_comes_at_once() {
+        fn without_a_portal_or_a_bus_the_answer_is_no_preference_and_comes_at_once() {
         // A bus without a portal.
         let bus = private_bus();
         let (tx, rx) = mpsc::channel();

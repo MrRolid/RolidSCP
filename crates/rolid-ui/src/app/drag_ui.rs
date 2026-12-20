@@ -8,7 +8,7 @@
 
 use std::time::{Duration, Instant};
 
-use eframe::egui::{self, Color32, Key, Modifiers, Pos2, Rect, Stroke, StrokeKind, Vec2};
+use eframe::egui::{self, Key, Modifiers, Pos2, Rect, Stroke, StrokeKind, Vec2};
 
 use super::drop_ui::{hit, paint_target, PaneZone, Refusal, Spot};
 use super::{App, PaneRef, TabId};
@@ -218,12 +218,12 @@ impl App {
                 match t {
                     DropAt::Tab(_) => {
                         if let Some((_, r)) = self.drop.tabs.iter().find(|(a, _)| *a == at) {
-                            let color = if refused { Color32::from_gray(120) } else { Color32::from_rgb(30, 130, 60) };
+                            let color = if refused { crate::look::DROP_REFUSED } else { crate::look::DROP_OK };
                             painter.rect_stroke(r.expand(2.0), 4.0, Stroke::new(3.0, color), StrokeKind::Outside);
-                            let galley = painter.layout_no_wrap(text, crate::fonts::prop(15.0), Color32::WHITE);
+                            let galley = painter.layout_no_wrap(text, crate::fonts::prop(15.0), crate::look::BADGE_TEXT);
                             let bg = Rect::from_min_size(r.left_bottom() + Vec2::new(0.0, 6.0), galley.size() + Vec2::new(16.0, 8.0));
                             painter.rect_filled(bg, 5.0, color);
-                            painter.galley(bg.min + Vec2::new(8.0, 4.0), galley, Color32::WHITE);
+                            painter.galley(bg.min + Vec2::new(8.0, 4.0), galley, crate::look::BADGE_TEXT);
                         }
                     }
                     DropAt::Pane(_, spot) => {
@@ -241,10 +241,10 @@ impl App {
         // "N items" at the cursor.
         if let Some(p) = pos {
             let label = trn!("{n} item", "{n} items", n);
-            let galley = painter.layout_no_wrap(label, crate::fonts::prop(14.0), Color32::WHITE);
+            let galley = painter.layout_no_wrap(label, crate::fonts::prop(14.0), crate::look::BADGE_TEXT);
             let bg = Rect::from_min_size(p + Vec2::new(16.0, 14.0), galley.size() + Vec2::new(14.0, 8.0));
-            painter.rect_filled(bg, 5.0, Color32::from_rgb(40, 90, 170));
-            painter.galley(bg.min + Vec2::new(7.0, 4.0), galley, Color32::WHITE);
+            painter.rect_filled(bg, 5.0, crate::look::DRAG_COUNT);
+            painter.galley(bg.min + Vec2::new(7.0, 4.0), galley, crate::look::BADGE_TEXT);
         }
         ctx.set_cursor_icon(if refused || target.is_none() { egui::CursorIcon::NoDrop } else { egui::CursorIcon::Grabbing });
         ctx.request_repaint();

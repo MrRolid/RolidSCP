@@ -46,13 +46,12 @@ pub const BUTTON_MIN_WIDTH: f32 = 96.0;
 /// Size of the icons in buttons.
 pub const BUTTON_ICON: f32 = 15.0;
 
-/// Title bar colors: (fill, text).
-pub fn bar_colors(dark: bool, danger: bool) -> (Color32, Color32) {
-    match (dark, danger) {
-        (false, false) => (Color32::from_rgb(0xd6, 0xe2, 0xf3), look::TEXT_LIGHT),
-        (true, false) => (Color32::from_rgb(0x2a, 0x3c, 0x58), look::TEXT_DARK),
-        (false, true) => (Color32::from_rgb(0xf6, 0xd0, 0xd0), look::TEXT_LIGHT),
-        (true, true) => (Color32::from_rgb(0x5a, 0x22, 0x22), look::TEXT_DARK),
+/// Title bar colors: (fill, text), in the tones of the surface.
+pub fn bar_colors(t: &look::Tones, danger: bool) -> (Color32, Color32) {
+    if danger {
+        t.danger_bar
+    } else {
+        t.bar
     }
 }
 
@@ -132,8 +131,8 @@ impl Window {
         let radius = frame.corner_radius;
         let popup_open = egui::Popup::is_any_open(ctx);
         let modal = egui::Modal::new(id).area(area).frame(frame).show(ctx, |ui| {
-            let dark = ui.visuals().dark_mode;
-            let (fill, text) = bar_colors(dark, danger);
+            let t = look::tones(ui);
+            let (fill, text) = bar_colors(t, danger);
             ui.spacing_mut().item_spacing = Vec2::new(SPACING, 0.0);
             // The bar, as wide as the content was in the last frame.
             let (bar, drag) = ui.allocate_exact_size(Vec2::new(last_w, BAR_HEIGHT), Sense::click_and_drag());
@@ -146,7 +145,9 @@ impl Window {
             painter.hline(bar.x_range(), bar.bottom(), Stroke::new(1.0, ui.visuals().window_stroke.color));
             let mut left = bar.left() + 10.0;
             if let Some(r) = icon {
-                let (glyph, color) = r.icon(dark);
+                // The action color where it shows on the bar, else the bar's text.
+                let (glyph, color) = r.icon(t);
+                let color = look::seen_on(color, fill, text);
                 painter.text(
                     egui::pos2(left, bar.center().y),
                     egui::Align2::LEFT_CENTER,
@@ -165,7 +166,7 @@ impl Window {
             let close = Rect::from_center_size(egui::pos2(bar.right() - 18.0, bar.center().y), Vec2::splat(24.0));
             let cr = ui.interact(close, id.with("close"), Sense::click()).on_hover_text(tr!("Close (Esc)"));
             if cr.hovered() {
-                painter.rect_filled(close, 4.0, if dark { Color32::from_gray(80) } else { Color32::from_gray(200) });
+                painter.rect_filled(close, 4.0, t.hover);
             }
             painter.text(close.center(), egui::Align2::CENTER_CENTER, icons::X, icons::font(15.0), text);
             let need = tw + (left - bar.left()) + 44.0;
@@ -220,7 +221,8 @@ pub fn context_popup(resp: &egui::Response, kb: Option<egui::Pos2>) -> egui::Pop
         ctx.data_mut(|d| d.insert_temp(at, pos));
         egui::Popup::open_id(ctx, id);
     }
-    let p = egui::Popup::context_menu(resp);
+    // In the menu colors of the scheme (FAR: cyan), as the menu bar.
+    let p = egui::Popup::context_menu(resp).style(crate::look::menu_style(ctx));
     if egui::Popup::is_id_open(ctx, id) && egui::Popup::position_of_id(ctx, id).is_none() {
         if let Some(pos) = ctx.data(|d| d.get_temp::<egui::Pos2>(at)) {
             return p.at_position(pos);
@@ -262,13 +264,8 @@ pub fn note(ui: &mut Ui, text: impl Into<String>) {
 
 /// A warning line (orange, or red for `danger`).
 pub fn warn(ui: &mut Ui, text: impl Into<String>, danger: bool) {
-    let dark = ui.visuals().dark_mode;
-    let color = match (danger, dark) {
-        (true, false) => look::RED,
-        (true, true) => Color32::from_rgb(0xff, 0x7a, 0x7a),
-        (false, false) => look::ORANGE,
-        (false, true) => Color32::from_rgb(0xff, 0xa8, 0x4d),
-    };
+    let t = look::tones(ui);
+    let color = if danger { t.red } else { t.orange };
     ui.add(egui::Label::new(RichText::new(text.into()).color(color).strong()).wrap());
 }
 
@@ -285,8 +282,7 @@ pub fn help(ui: &mut Ui, text: impl Into<String>) -> egui::Response {
 
 /// A framed group with its heading in the frame, as wide as the dialog.
 pub fn group<R>(ui: &mut Ui, heading: &str, body: impl FnOnce(&mut Ui) -> R) -> R {
-    let dark = ui.visuals().dark_mode;
-    let stroke = Stroke::new(1.0, if dark { Color32::from_gray(110) } else { Color32::from_gray(160) });
+    let stroke = Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color);
     let w = width().max(ui.min_rect().width());
     ui.add_space(6.0);
     let r = egui::Frame::NONE
@@ -394,8 +390,8 @@ pub fn buttons<const N: usize>(ui: &mut Ui, list: [Btn; N]) -> [bool; N] {
     let total = w * N as f32 + gap * (N.saturating_sub(1)) as f32;
     let full = width().max(ui.min_rect().width());
     ui.add_space(4.0);
-    let dark = ui.visuals().dark_mode;
-    let text_color = if dark { look::TEXT_DARK } else { look::TEXT_LIGHT };
+    let t = look::tones(ui);
+    let fill = ui.visuals().widgets.inactive.weak_bg_fill;
     let mut focused = false;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = gap;
@@ -404,13 +400,13 @@ pub fn buttons<const N: usize>(ui: &mut Ui, list: [Btn; N]) -> [bool; N] {
             for (i, b) in list.iter().enumerate() {
                 let text = RichText::new(&b.text).size(crate::fonts::fs(14.5));
                 let stroke = if b.default && b.enabled {
-                    Stroke::new(2.5, text_color)
+                    Stroke::new(2.5, t.text)
                 } else {
-                    Stroke::new(1.0, if dark { look::WEAK_DARK } else { Color32::from_gray(150) })
+                    Stroke::new(1.0, t.outline)
                 };
                 let wb = if b.has_icon() {
-                    let (glyph, color) = b.role.icon(dark);
-                    let text = if b.role == Role::Overwrite { text.color(color) } else { text };
+                    let (glyph, color) = b.role.icon(t);
+                    let text = if b.role == Role::Overwrite && look::contrast(color, fill) >= 4.5 { text.color(color) } else { text };
                     egui::Button::new((icons::icon(glyph, color, BUTTON_ICON), text))
                 } else {
                     egui::Button::new(text)
@@ -454,7 +450,7 @@ pub fn history_field(ui: &mut Ui, id: impl std::hash::Hash + std::fmt::Debug, te
             let b = ui
                 .add_enabled(!history.is_empty(), egui::Button::new("⏷").min_size(Vec2::new(26.0, r.rect.height())))
                 .on_hover_text(tr!("Recent targets"));
-            egui::Popup::menu(&b).id(id).width(width).show(|ui| {
+            egui::Popup::menu(&b).id(id).width(width).style(crate::look::menu_style(&b.ctx)).show(|ui| {
                 for h in history {
                     if ui.add(egui::Button::new(h.as_str()).truncate().min_size(Vec2::new(width - 16.0, 0.0))).on_hover_text(h.as_str()).clicked() {
                         *text = h.clone();
@@ -525,7 +521,12 @@ mod tests {
 
     #[test]
     fn danger_bar_is_red_and_readable() {
-        let (fill, text) = bar_colors(false, true);
-        assert!(fill.r() > fill.g() && text == look::TEXT_LIGHT);
+        for s in [look::Scheme::Light, look::Scheme::Dark, look::Scheme::Far] {
+            let p = look::palette_of(s);
+            for t in [&p.on_light, &p.on_dark] {
+                let (fill, text) = bar_colors(t, true);
+                assert!(fill.r() > fill.g() && look::contrast(text, fill) >= 7.0, "{s:?}");
+            }
+        }
     }
 }

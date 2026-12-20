@@ -394,7 +394,7 @@ impl ImageView {
         let painter = ui.painter_at(full);
         // A checkerboard behind transparent pictures.
         let shown = Rect::from_center_size(center, Vec2::new(dw, dh)).intersect(full);
-        checker(&painter, shown, ui.visuals().dark_mode);
+        checker(&painter, shown, crate::look::tones(ui).checker);
         let angle = self.turns as f32 * std::f32::consts::FRAC_PI_2;
         let img = egui::Image::new((tex.id(), Vec2::new(w * scale, h * scale))).rotate(angle, Vec2::splat(0.5));
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(full));
@@ -403,8 +403,7 @@ impl ImageView {
     }
 }
 
-fn checker(painter: &egui::Painter, r: Rect, dark: bool) {
-    let (a, b) = if dark { (Color32::from_gray(40), Color32::from_gray(52)) } else { (Color32::from_gray(235), Color32::from_gray(250)) };
+fn checker(painter: &egui::Painter, r: Rect, (a, b): (Color32, Color32)) {
     painter.rect_filled(r, 0.0, a);
     let s = 12.0;
     let mut y = r.top();

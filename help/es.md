@@ -446,7 +446,7 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
 ## Configuración
 
 - **Configuración → Configuración…** (**Ctrl+,**) abre la configuración en su propia ventana. A la
-  izquierda hay un árbol de secciones: Apariencia (idioma y fechas, fuente, paneles, colores por tipo
+  izquierda hay un árbol de secciones: Apariencia (idioma y fechas, fuente, paneles, esquema de colores, colores por tipo
   de archivo, miniaturas), Archivos (copiar y mover, archivos comprimidos, arrastrar y soltar), Herramientas (visor,
   editor externo) y Servidores y seguridad (conexiones a servidores, contraseñas guardadas).
 - El campo de arriba (**Ctrl+F**) busca un ajuste en todas las secciones a la vez, en inglés o en el
@@ -459,6 +459,25 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
 - De forma predeterminada el idioma sigue al sistema (`LC_ALL`, `LC_MESSAGES`, `LANG`). Se puede
   elegir en Configuración y cambia al instante. Su propia traducción
   `~/.config/rolidscp/lang/<language>.po` se usa en lugar de la integrada.
+
+## Esquemas de colores <!-- schemes -->
+
+- **Ver → Esquema de colores** o **Configuración → Esquema de colores** elige el aspecto de la ventana:
+  **Según el sistema**, **Claro**, **Oscuro** o **FAR**. La elección se aplica al instante y se recuerda.
+- **Según el sistema** sigue la preferencia del escritorio (claro u oscuro, a través del portal del
+  escritorio) y cambia con ella mientras el programa está abierto. Sin preferencia o sin portal el
+  esquema es claro. Una instalación nueva empieza con Según el sistema; la configuración anterior a 0.9.4
+  se queda en Claro.
+- **FAR** tiene paneles azul marino (#000080) con nombres en cian, archivos marcados en amarillo y un
+  cursor cian (un archivo marcado bajo el cursor tiene un cursor verde azulado oscuro con el nombre en
+  amarillo), diálogos grises, menús cian y una barra negra abajo. Las carpetas son blancas, los programas
+  verdes, los archivos comprimidos magenta, las imágenes y los medios naranjas. Los colores de las
+  pestañas colorean solo las pestañas, y no se usan los colores propios por tipo de archivo.
+- Un servidor de producción mantiene su franja roja en todos los esquemas; en FAR también su fila de ruta
+  es roja.
+- Los colores de cada esquema tienen el contraste comprobado: texto y ayudas de los diálogos al menos
+  7 : 1, nombres y texto de color 4,5 : 1, iconos y líneas 3 : 1. La franja roja de un servidor de
+  producción es la misma de antes en Claro y Oscuro y destaca menos sobre la lista oscura.
 
 ## Archivos y registro
 

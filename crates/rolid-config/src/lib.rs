@@ -935,8 +935,7 @@ impl ColorScheme {
 impl Settings {
     /// The color scheme; settings without the choice keep the light one.
     pub fn color_scheme(&self) -> ColorScheme {
-        // Stub until ADR 0028 is implemented (tests first).
-        ColorScheme::Light
+        self.color_scheme.unwrap_or(ColorScheme::Light)
     }
 }
 
@@ -944,6 +943,9 @@ impl Settings {
 /// installation), the settings start with the scheme of the system and say
 /// so explicitly, so that the first save keeps it (ADR 0028).
 pub fn load_settings(path: &Path) -> Loaded<Settings> {
+    if !path.exists() {
+        return Ok(Settings { color_scheme: Some(ColorScheme::System), ..Default::default() });
+    }
     load(path)
 }
 
@@ -2549,8 +2551,7 @@ mod scheme_tests {
     /// keeps it after its first save; settings of an older version without
     /// the choice stay light; every choice survives a save.
     #[test]
-    #[ignore = "ADR 0028: tests first, not implemented yet"]
-    fn a_new_installation_follows_the_system_and_old_settings_stay_light() {
+        fn a_new_installation_follows_the_system_and_old_settings_stay_light() {
         use super::*;
         let d = tempfile::tempdir().unwrap();
         let p = d.path().join("settings.toml");

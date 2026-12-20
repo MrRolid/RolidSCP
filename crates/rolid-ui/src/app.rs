@@ -424,6 +424,8 @@ pub struct App {
     /// What the desktop prefers (ADR 0028): `Some(true)` = dark, `None` = it
     /// says nothing (yet); used by the scheme "by the system".
     system_dark: Option<bool>,
+    /// What the portal thread reports about it (see `system_scheme::follow`).
+    system_rx: Option<std::sync::mpsc::Receiver<Option<bool>>>,
     /// A short confirmation in the status line (not an error); hides itself.
     notice: Option<(String, Instant)>,
     /// The note that dragging out does not work on Wayland: shown now, and
@@ -547,8 +549,7 @@ pub(crate) const LIST_TINT: f32 = 0.22;
 /// The background of a file list: the text background `base` tinted by the
 /// tab color, or the list color of the scheme (FAR, ADR 0028).
 pub(crate) fn list_background(ctx: &egui::Context, base: Color32, tab: Color32) -> Color32 {
-    let _ = ctx;
-    blend(base, tab, LIST_TINT)
+    crate::look::palette(ctx).list.bg.unwrap_or_else(|| blend(base, tab, LIST_TINT))
 }
 
 pub(crate) fn blend(a: Color32, b: Color32, t: f32) -> Color32 {
@@ -568,6 +569,15 @@ impl App {
         let mut app = Self::blank(&cc.egui_ctx, rt);
         app.load_settings();
         app.apply_scheme(&cc.egui_ctx);
+        // What the desktop prefers, for the scheme "by the system" (ADR 0028).
+        let (tx, rx) = std::sync::mpsc::channel();
+        let repaint = cc.egui_ctx.clone();
+        crate::system_scheme::follow(None, move |dark| {
+            if tx.send(dark).is_ok() {
+                repaint.request_repaint();
+            }
+        });
+        app.system_rx = Some(rx);
         app.load_search_history();
         app.edits_startup();
         std::thread::spawn(archive_ui::clean_old_temps);
@@ -624,6 +634,7 @@ impl App {
             links: link_ui::LinksState::default(),
             last_error: None,
             system_dark: None,
+            system_rx: None,
             notice: None,
             wayland_note: false,
             wayland_note_shown: false,
@@ -699,7 +710,7 @@ impl App {
     }
 
     fn load_settings(&mut self) {
-        let damaged = match rolid_config::load_file::<rolid_config::Settings>(SETTINGS_FILE) {
+        let damaged = match rolid_config::load_settings(&rolid_config::config_dir().join(SETTINGS_FILE)) {
             Ok(s) => {
                 self.settings = s;
                 None
@@ -807,6 +818,10 @@ impl App {
         }
         if crate::fonts::Spec::from_settings(before) != crate::fonts::Spec::from_settings(&self.settings) {
             self.apply_font();
+        }
+        if before.color_scheme != self.settings.color_scheme {
+            let ctx = self.ctx.clone();
+            self.apply_scheme(&ctx);
         }
     }
 
@@ -2471,6 +2486,8 @@ impl App {
 
     /// Both panels, each with its own tab row and framed in its active tab's color.
     fn panels(&mut self, ui: &mut egui::Ui) {
+        crate::look::region(ui, crate::look::Region::Panels);
+        let frame_line = crate::look::palette(ui.ctx()).list.frame;
         let full = ui.available_rect_before_wrap();
         let gap = 6.0;
         let w = (full.width() - gap) / 2.0;
@@ -2488,8 +2505,14 @@ impl App {
             let color = rgb32(tab.color);
             let list_bg = list_background(ui.ctx(), base, color);
             let active = self.active_side == side;
-            ui.painter().rect_filled(rect, 4.0, color);
-            if active {
+            if let Some(line) = frame_line {
+                // FAR: a navy panel in lines of its own; the tab color is only on the tab.
+                ui.painter().rect_filled(rect, 4.0, list_bg);
+                ui.painter().rect_stroke(rect, 4.0, Stroke::new(if active { 2.0 } else { 1.0 }, line), StrokeKind::Inside);
+            } else {
+                ui.painter().rect_filled(rect, 4.0, color);
+            }
+            if active && frame_line.is_none() {
                 ui.painter().rect_stroke(
                     rect,
                     4.0,
@@ -2715,7 +2738,7 @@ impl App {
                 } else {
                     frac
                 };
-                ui.add(egui::ProgressBar::new(frac).desired_width(480.0).text(text));
+                crate::look::progress(ui, frac, text, 480.0, None);
                 // The button first: a long title or path must not push it (and
                 // the version button below) out of the window.
                 if ui.small_button(tr!("Cancel")).clicked() {
@@ -2729,8 +2752,8 @@ impl App {
         let mut failed_act: Option<(u64, bool)> = None; // (id, retry)
         for f in &self.failed_jobs {
             ui.horizontal(|ui| {
-                ui.colored_label(Color32::from_rgb(190, 20, 20), tr!("⚠ Transfer {name} failed:", name = f.title.as_str()));
-                ui.add(egui::Label::new(egui::RichText::new(&f.error).color(Color32::from_rgb(190, 20, 20))).truncate());
+                ui.colored_label(crate::look::tones(ui).red, tr!("⚠ Transfer {name} failed:", name = f.title.as_str()));
+                ui.add(egui::Label::new(egui::RichText::new(&f.error).color(crate::look::tones(ui).red)).truncate());
                 if ui.small_button(tr!("Try again")).on_hover_text(tr!("Continues where the transfer stopped")).clicked() {
                     failed_act = Some((f.id, true));
                 }
@@ -2757,7 +2780,7 @@ impl App {
             let (mut more, mut clear) = (false, false);
             ui.horizontal(|ui| {
                 ui.colored_label(
-                    Color32::from_rgb(190, 20, 20),
+                    crate::look::tones(ui).red,
                     tr!("⚠ Dragging files to other programs does not work on Wayland yet."),
                 );
                 more = ui.small_button(tr!("What to do…")).clicked();
@@ -2773,7 +2796,7 @@ impl App {
         if let Some(e) = &self.last_error {
             let mut clear = false;
             ui.horizontal(|ui| {
-                ui.colored_label(Color32::from_rgb(190, 20, 20), format!("⚠ {e}"));
+                ui.colored_label(crate::look::tones(ui).red, format!("⚠ {e}"));
                 clear = ui.small_button("✖").clicked();
             });
             if clear {
@@ -2841,7 +2864,7 @@ impl App {
                     let mut job = egui::text::LayoutJob::default();
                     job.append(k, 0.0, egui::TextFormat {
                         font_id: font.clone(),
-                        color: ui.visuals().strong_text_color(),
+                        color: crate::look::tones(ui).text,
                         ..Default::default()
                     });
                     if mode.text(i) {
@@ -2862,9 +2885,15 @@ impl App {
                 }
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
-                let v = egui::Button::new(egui::RichText::new(&version).font(font.clone()))
-                    .stroke(stroke)
-                    .min_size(Vec2::new(0.0, height));
+                let pill = crate::look::palette(ui.ctx()).pill;
+                let mut text = egui::RichText::new(&version).font(font.clone());
+                if let Some((_, fg)) = pill {
+                    text = text.color(fg);
+                }
+                let mut v = egui::Button::new(text).stroke(stroke).min_size(Vec2::new(0.0, height));
+                if let Some((fill, _)) = pill {
+                    v = v.fill(fill);
+                }
                 if ui.add(v).on_hover_text(tr!("About and supporting the project")).clicked() {
                     act = Some(Box::new(|a: &mut App| a.dialog = Dialog::About));
                 }
@@ -3287,7 +3316,7 @@ fn conflict_choice(ui: &mut egui::Ui, conflict: &mut Option<Conflict>, clock: Op
     ] {
         let selected = *conflict == Some(c);
         let text = if selected && c == Conflict::Overwrite {
-            egui::RichText::new(tr!("{choice}  ⚠ existing files will be overwritten", choice = label.as_str())).color(WARN_ORANGE).strong()
+            egui::RichText::new(tr!("{choice}  ⚠ existing files will be overwritten", choice = label.as_str())).color(crate::look::tones(ui).orange).strong()
         } else {
             egui::RichText::new(label)
         };
@@ -3296,15 +3325,13 @@ fn conflict_choice(ui: &mut egui::Ui, conflict: &mut Option<Conflict>, clock: Op
         }
     }
     if conflict.is_none() {
-        ui.colored_label(WARN_ORANGE, tr!("Choose what to do with existing files: nothing is preselected."));
+        ui.colored_label(crate::look::tones(ui).orange, tr!("Choose what to do with existing files: nothing is preselected."));
     }
     if let (Some(Conflict::Newer), Some(note)) = (*conflict, clock) {
         dialog::warn(ui, note, false);
     }
 }
 
-/// Warning color (overwrite) – readable on light and dark backgrounds.
-const WARN_ORANGE: Color32 = Color32::from_rgb(200, 90, 0);
 
 /// Folders with at least this many items get a line in the log when listed
 /// (load tests: scripts/bench/gui-frames.sh).
@@ -3412,6 +3439,19 @@ fn remove_entry<'a>(
 }
 
 impl App {
+    /// Take what the desktop now prefers (the portal thread).
+    fn system_scheme_frame(&mut self, ctx: &egui::Context) {
+        let Some(rx) = &self.system_rx else { return };
+        let mut changed = None;
+        while let Ok(v) = rx.try_recv() {
+            changed = Some(v);
+        }
+        if let Some(v) = changed {
+            self.system_dark = v;
+            self.apply_scheme(ctx);
+        }
+    }
+
     /// Draw the scheme of the settings (ADR 0028), resolved with what the
     /// desktop prefers.
     pub(crate) fn apply_scheme(&mut self, ctx: &egui::Context) {
@@ -3419,19 +3459,46 @@ impl App {
         crate::look::set_scheme(ctx, s);
     }
 
+    /// View → Color scheme (and the settings window): draw it at once and remember it.
+    pub(crate) fn set_color_scheme(&mut self, c: rolid_config::ColorScheme) {
+        self.settings.color_scheme = Some(c);
+        self.save_settings();
+        let ctx = self.ctx.clone();
+        self.apply_scheme(&ctx);
+    }
+
     /// Everything the window shows: the bars, the panels, the dialogs and the
     /// other windows (also drawn by the tests of every color scheme).
     pub(crate) fn draw_window(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        egui::Panel::top("menu").show(ui, |ui| self.menu_bar(ui));
+        use crate::look::{region, region_fill, Region};
+        // The surfaces of the scheme (FAR: a cyan menu bar, navy panels, a black bar at the bottom).
+        let style = ctx.global_style();
+        let side_frame = |r: Region| {
+            let f = egui::Frame::side_top_panel(&style);
+            match region_fill(&ctx, r) {
+                Some(fill) => f.fill(fill),
+                None => f,
+            }
+        };
+        egui::Panel::top("menu").frame(side_frame(Region::Menu)).show(ui, |ui| {
+            region(ui, Region::Menu);
+            self.menu_bar(ui)
+        });
         if !self.settings.hide_toolbar {
             egui::Panel::top("toolbar").show(ui, |ui| self.toolbar(ui));
         }
-        egui::Panel::bottom("status").show(ui, |ui| {
+        egui::Panel::bottom("status").frame(side_frame(Region::Status)).show(ui, |ui| {
+            region(ui, Region::Status);
             ui.add_space(2.0);
             self.status_bar(ui);
         });
-        egui::CentralPanel::default().show(ui, |ui| self.panels(ui));
+        let central = egui::Frame::central_panel(&style);
+        let central = match region_fill(&ctx, Region::Panels) {
+            Some(fill) => central.fill(fill),
+            None => central,
+        };
+        egui::CentralPanel::default().frame(central).show(ui, |ui| self.panels(ui));
         self.drop_hover_ui(&ctx);
         self.inner_drag_ui(&ctx);
         crate::dialog::block_keys(self.folder_pick.is_some() || !self.edits.prompts.is_empty());
@@ -3467,6 +3534,7 @@ impl eframe::App for App {
             );
         }
         crate::fonts::follow_screen_scale(&ctx);
+        self.system_scheme_frame(&ctx);
         self.handle_msgs();
         self.links_frame(&ctx);
         self.drain_searches(&ctx);

@@ -232,11 +232,11 @@ impl App {
     // ----------------------------------------------------------- toolbar
 
     pub(super) fn toolbar(&mut self, ui: &mut egui::Ui) {
-        let dark = ui.visuals().dark_mode;
-        let green = Role::Ok.icon(dark).1;
-        let blue = Role::Connect.icon(dark).1;
-        let red = Role::Delete.icon(dark).1;
-        let orange = Role::Overwrite.icon(dark).1;
+        let t = crate::look::tones(ui);
+        let green = Role::Ok.icon(t).1;
+        let blue = Role::Connect.icon(t).1;
+        let red = Role::Delete.icon(t).1;
+        let orange = Role::Overwrite.icon(t).1;
         let plain = ui.visuals().text_color();
         let style = self.active_style();
         let (can_back, can_fwd) = self
@@ -248,6 +248,9 @@ impl App {
             ui.spacing_mut().item_spacing.x = 2.0;
             let b = |ui: &mut egui::Ui, glyph: &str, color: Color32, tip: &str, key: &str, on: bool, sel: bool| -> bool {
                 let tip = if key.is_empty() { tip.to_string() } else { format!("{tip} ({key})") };
+                // On the fill of a chosen button (navy in FAR) in its own text color when the icon would vanish.
+                let sel_v = &ui.visuals().selection;
+                let color = if sel { crate::look::seen_on(color, sel_v.bg_fill, sel_v.stroke.color) } else { color };
                 let color = if on { color } else { color.gamma_multiply(0.35) };
                 let btn = egui::Button::new(icons::icon(glyph, color, 19.0))
                     .min_size(Vec2::splat(30.0))
@@ -301,10 +304,10 @@ impl App {
                 act = Some(Box::new(|a: &mut Self| a.open_search_dialog()));
             }
             sep(ui);
-            if b(ui, icons::PACKAGE, Role::Pack.icon(dark).1, &tr!("Pack"), "Alt+F5", true, false) {
+            if b(ui, icons::PACKAGE, Role::Pack.icon(t).1, &tr!("Pack"), "Alt+F5", true, false) {
                 act = Some(Box::new(|a: &mut Self| a.ask_pack()));
             }
-            if b(ui, icons::UNPACK, Role::Unpack.icon(dark).1, &tr!("Extract"), "Alt+F9", true, false) {
+            if b(ui, icons::UNPACK, Role::Unpack.icon(t).1, &tr!("Extract"), "Alt+F9", true, false) {
                 act = Some(Box::new(|a: &mut Self| a.ask_archive(super::unpack_ui::Purpose::Extract)));
             }
             if b(ui, icons::FOLDER_SIZE, plain, &tr!("Calculate the size of all folders"), "Alt+Shift+Enter", true, false) {

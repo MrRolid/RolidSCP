@@ -204,7 +204,6 @@ mod tests {
 
     /// Every language explains the color schemes (ADR 0028).
     #[test]
-    #[ignore = "ADR 0028: tests first, not implemented yet"]
     fn every_language_explains_the_color_schemes() {
         for (code, _) in rolid_i18n::LANGUAGES {
             let (_, md) = PAGES.iter().find(|(l, _)| *l == code).unwrap();
