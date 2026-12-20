@@ -62,7 +62,7 @@ use rolid_local::LocalFs;
 
 use crate::dialog;
 use crate::look::Role;
-use crate::pane::{human_size, text_on, Pane, PaneEvent, Row, Target};
+use crate::pane::{human_size, Pane, PaneEvent, Row, Target};
 use session::{ConnectForm, ConnectMeta, ConnectResult};
 pub use session::default_user;
 use view_ui::columns_key;
@@ -542,6 +542,9 @@ const MAX_PARALLEL_TRANSFERS: usize = 3;
 fn rgb32(c: Rgb) -> Color32 {
     Color32::from_rgb(c.0, c.1, c.2)
 }
+
+/// The height of the tab color stripe on a tab in FAR.
+pub(crate) const TAB_STRIPE: f32 = 4.0;
 
 /// How much of the tab color tints the file list (the rest is the text background).
 pub(crate) const LIST_TINT: f32 = 0.22;
@@ -2393,13 +2396,14 @@ impl App {
             .filter(|t| self.pane_disconnected(PaneRef { tab: t.id, side }))
             .map(|t| t.id)
             .collect();
+        let scheme = crate::look::scheme(ui.ctx());
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = Vec2::new(3.0, 3.0);
             let active_idx = self.sides[side].active;
             for (idx, tab) in self.sides[side].tabs.iter_mut().enumerate() {
                 let is_active = idx == active_idx;
-                let bg = rgb32(tab.color);
-                let fg = text_on(bg);
+                let look = crate::look::tab_look(scheme, rgb32(tab.color), is_active);
+                let fg = look.text;
 
                 if let Some((id, buf, focus)) = &mut self.renaming {
                     if *id == tab.id {
@@ -2434,15 +2438,18 @@ impl App {
                 let text = if disconnected { text.italics() } else { text };
                 let text = if is_active { text.strong() } else { text };
                 let btn = egui::Button::new(text)
-                    .fill(bg)
-                    .stroke(if is_active {
-                        Stroke::new(2.0, fg)
-                    } else {
-                        Stroke::new(1.0, fg.gamma_multiply(0.35))
-                    })
+                    .fill(look.fill)
+                    .stroke(look.stroke)
                     .corner_radius(egui::CornerRadius { nw: 6, ne: 6, sw: 0, se: 0 })
                     .min_size(Vec2::new(60.0, 26.0));
                 let resp = ui.add(btn);
+                if let Some((stripe, edge)) = look.stripe {
+                    // FAR: the tab color only as a stripe along the top, a line under it.
+                    let r = resp.rect.shrink2(Vec2::new(look.stroke.width + 2.0, look.stroke.width));
+                    let band = egui::Rect::from_min_size(r.min, Vec2::new(r.width(), TAB_STRIPE));
+                    ui.painter().rect_filled(band, egui::CornerRadius { nw: 4, ne: 4, sw: 0, se: 0 }, stripe);
+                    ui.painter().hline(band.x_range(), band.bottom() + 0.5, Stroke::new(1.0, edge));
+                }
                 self.drop.tabs.push((PaneRef { tab: tab.id, side }, resp.rect));
                 if resp.clicked() {
                     activate = Some(idx);
@@ -2487,7 +2494,7 @@ impl App {
     /// Both panels, each with its own tab row and framed in its active tab's color.
     fn panels(&mut self, ui: &mut egui::Ui) {
         crate::look::region(ui, crate::look::Region::Panels);
-        let frame_line = crate::look::palette(ui.ctx()).list.frame;
+        let scheme = crate::look::scheme(ui.ctx());
         let full = ui.available_rect_before_wrap();
         let gap = 6.0;
         let w = (full.width() - gap) / 2.0;
@@ -2505,20 +2512,11 @@ impl App {
             let color = rgb32(tab.color);
             let list_bg = list_background(ui.ctx(), base, color);
             let active = self.active_side == side;
-            if let Some(line) = frame_line {
-                // FAR: a navy panel in lines of its own; the tab color is only on the tab.
-                ui.painter().rect_filled(rect, 4.0, list_bg);
-                ui.painter().rect_stroke(rect, 4.0, Stroke::new(if active { 2.0 } else { 1.0 }, line), StrokeKind::Inside);
-            } else {
-                ui.painter().rect_filled(rect, 4.0, color);
-            }
-            if active && frame_line.is_none() {
-                ui.painter().rect_stroke(
-                    rect,
-                    4.0,
-                    Stroke::new(2.0, text_on(color).gamma_multiply(0.7)),
-                    StrokeKind::Inside,
-                );
+            // The strip of tabs and the frame around the panel (FAR: navy in lines of
+            // its own, the tab color only on the tab).
+            ui.painter().rect_filled(rect, 4.0, crate::look::tab_strip(scheme, color));
+            if let Some(line) = crate::look::panel_outline(scheme, color, active) {
+                ui.painter().rect_stroke(rect, 4.0, line, StrokeKind::Inside);
             }
             let mut child = ui.new_child(
                 egui::UiBuilder::new()

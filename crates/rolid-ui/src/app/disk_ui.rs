@@ -31,14 +31,14 @@ pub struct DiskDialog {
     props: bool,
 }
 
-/// Colors of the badge pill: (fill, icon and text).
-pub fn badge_colors(level: Option<Level>, l: &look::ListColors) -> (Color32, Color32) {
+/// Colors of the badge pill on a row with the fill `row`: (fill, icon and text).
+pub fn badge_colors(level: Option<Level>, l: &look::ListColors, row: Color32) -> (Color32, Color32) {
     match level {
         None => (look::PILL, look::PILL_UNKNOWN),
         Some(Level::Ok) => (look::PILL, look::PILL_OK),
-        // The colors of low and critical free space of the scheme (≥ 4.5 : 1).
-        Some(Level::Warn) => l.space_low,
-        Some(Level::Crit) => l.space_crit,
+        // The colors of low and critical free space of the scheme, seen on the row.
+        Some(Level::Warn) => look::badge_on(&l.space_low, row),
+        Some(Level::Crit) => look::badge_on(&l.space_crit, row),
     }
 }
 
@@ -51,15 +51,11 @@ pub fn badge_width(p: &egui::Painter, b: &Badge, font: &egui::FontId) -> f32 {
     }
 }
 
-/// Paint the badge pill into `rect` (as wide as `badge_width`).
-/// `outline` = a line around it in this color (FAR, where the path row can
-/// have the color of the badge).
-pub fn paint_badge(p: &egui::Painter, rect: egui::Rect, b: &Badge, font: &egui::FontId, l: &look::ListColors, outline: Option<Color32>) {
-    let (fill, fg) = badge_colors(b.level, l);
+/// Paint the badge pill into `rect` (as wide as `badge_width`) on a row
+/// with the fill `row`.
+pub fn paint_badge(p: &egui::Painter, rect: egui::Rect, b: &Badge, font: &egui::FontId, l: &look::ListColors, row: Color32) {
+    let (fill, fg) = badge_colors(b.level, l, row);
     p.rect_filled(rect, rect.height() / 2.0, fill);
-    if let Some(o) = outline {
-        p.rect_stroke(rect, rect.height() / 2.0, egui::Stroke::new(1.0, o), egui::StrokeKind::Inside);
-    }
     let ir = p.text(egui::pos2(rect.left() + 6.0, rect.center().y), egui::Align2::LEFT_CENTER, crate::icons::HEARTBEAT, crate::icons::font(14.0), fg);
     if let (Some(t), true) = (&b.short, b.level.is_some_and(|l| l > Level::Ok)) {
         p.text(egui::pos2(ir.right() + 4.0, rect.center().y), egui::Align2::LEFT_CENTER, t, font.clone(), fg);
@@ -67,13 +63,14 @@ pub fn paint_badge(p: &egui::Painter, rect: egui::Rect, b: &Badge, font: &egui::
 }
 
 /// Colors of the free-space badge (fill, text) for a level of the available
-/// space; `None` = no badge (ADR 0027). The text of the path row lies on the
-/// tab color, so a low level is a filled badge, not a colored text.
-pub fn space_badge_colors(level: SpaceLevel, l: &look::ListColors) -> Option<(Color32, Color32)> {
+/// space on a row with the fill `row`; `None` = no badge (ADR 0027). The text
+/// of the path row lies on the tab color, so a low level is a filled badge,
+/// not a colored text, and the badge is turned where it could not be seen.
+pub fn space_badge_colors(level: SpaceLevel, l: &look::ListColors, row: Color32) -> Option<(Color32, Color32)> {
     match level {
         SpaceLevel::Ok => None,
-        SpaceLevel::Low => Some(l.space_low),
-        SpaceLevel::Critical => Some(l.space_crit),
+        SpaceLevel::Low => Some(look::badge_on(&l.space_low, row)),
+        SpaceLevel::Critical => Some(look::badge_on(&l.space_crit, row)),
     }
 }
 
@@ -105,9 +102,10 @@ pub fn space_tip(s: &Space) -> String {
     t
 }
 
-/// The color of the free-space bar: the badge color under a threshold.
-pub fn space_color(s: &Space, l: &look::ListColors) -> Option<Color32> {
-    space_badge_colors(s.level(), l).map(|(fill, _)| fill)
+/// The color of the free-space bar on a row with the fill `row`: the badge
+/// color under a threshold.
+pub fn space_color(s: &Space, l: &look::ListColors, row: Color32) -> Option<Color32> {
+    space_badge_colors(s.level(), l, row).map(|(fill, _)| fill)
 }
 
 /// Color of a state (text, badge dot).
@@ -421,7 +419,8 @@ fn space_section(ui: &mut egui::Ui, folder: &str, space: Option<rolid_core::vfs:
             ui.label(tr!("Free space:"));
             let text = tr!("{free} of {total}", free = crate::pane::human_size(s.avail), total = crate::pane::human_size(s.total));
             let l = &look::palette(ui.ctx()).list;
-            match space_badge_colors(s.level(), l) {
+            let window = ui.visuals().window_fill;
+            match space_badge_colors(s.level(), l, window) {
                 Some((fill, fg)) => ui.label(RichText::new(text).background_color(fill).color(fg).strong()),
                 None => ui.label(text),
             }
@@ -433,7 +432,7 @@ fn space_section(ui: &mut egui::Ui, folder: &str, space: Option<rolid_core::vfs:
                 ui.end_row();
             }
             ui.label(tr!("Used:"));
-            look::progress(ui, percent as f32 / 100.0, format!("{percent} %"), 240.0, space_color(&s, l));
+            look::progress(ui, percent as f32 / 100.0, format!("{percent} %"), 240.0, space_color(&s, l, window));
             ui.end_row();
         } else {
             ui.label(tr!("Free space:"));
@@ -451,7 +450,7 @@ fn space_section(ui: &mut egui::Ui, folder: &str, space: Option<rolid_core::vfs:
             let h = 20.0;
             let w = badge_width(ui.painter(), b, &font);
             let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, h), egui::Sense::hover());
-            paint_badge(ui.painter(), rect, b, &font, &look::palette(ui.ctx()).list, None);
+            paint_badge(ui.painter(), rect, b, &font, &look::palette(ui.ctx()).list, ui.visuals().window_fill);
             resp.on_hover_text(b.tip.clone());
             ui.end_row();
         }
@@ -691,9 +690,10 @@ mod tests {
     fn low_and_critical_space_are_badges_that_can_be_read() {
         use rolid_core::space::SpaceLevel;
         let l = &crate::look::LIGHT.list;
-        assert_eq!(space_badge_colors(SpaceLevel::Ok, l), None);
-        let low = space_badge_colors(SpaceLevel::Low, l).expect("a badge under the warning threshold");
-        let crit = space_badge_colors(SpaceLevel::Critical, l).expect("a badge under the critical threshold");
+        let row = crate::look::LIGHT.on_light.note;
+        assert_eq!(space_badge_colors(SpaceLevel::Ok, l, row), None);
+        let low = space_badge_colors(SpaceLevel::Low, l, row).expect("a badge under the warning threshold");
+        let crit = space_badge_colors(SpaceLevel::Critical, l, row).expect("a badge under the critical threshold");
         for (what, (fill, text)) in [("low", low), ("critical", crit)] {
             let c = crate::look::contrast(fill, text);
             assert!(c >= 4.5, "{what}: text on the badge {c:.2} : 1");
@@ -720,10 +720,11 @@ mod tests {
     fn free_space_bar_color() {
         let s = |avail: u64| Space { avail, free: avail, total: 100 };
         let l = &crate::look::LIGHT.list;
-        assert_eq!(space_color(&s(50), l), None);
-        assert_eq!(space_color(&s(10), l), None);
-        assert!(space_color(&s(9), l).is_some_and(|c| c != space_color(&s(4), l).unwrap()));
-        assert!(space_color(&s(4), l).is_some());
-        assert_eq!(space_color(&Space { avail: 0, free: 0, total: 0 }, l), None);
+        let w = crate::look::LIGHT.on_light.note;
+        assert_eq!(space_color(&s(50), l, w), None);
+        assert_eq!(space_color(&s(10), l, w), None);
+        assert!(space_color(&s(9), l, w).is_some_and(|c| c != space_color(&s(4), l, w).unwrap()));
+        assert!(space_color(&s(4), l, w).is_some());
+        assert_eq!(space_color(&Space { avail: 0, free: 0, total: 0 }, l, w), None);
     }
 }

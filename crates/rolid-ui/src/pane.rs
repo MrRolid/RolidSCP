@@ -1427,7 +1427,7 @@ impl Pane {
     /// health badge in the path row, right-aligned at `right`; the text
     /// shortens so that it does not reach left of `min_left`. Returns the
     /// area (clickable when the disk is known).
-    fn paint_space_info(&self, ui: &mut egui::Ui, p: &egui::Painter, hrect: Rect, right: f32, min_left: f32, fg: Color32) -> Option<(Rect, egui::Response)> {
+    fn paint_space_info(&self, ui: &mut egui::Ui, p: &egui::Painter, hrect: Rect, right: f32, min_left: f32, (row, fg): (Color32, Color32)) -> Option<(Rect, egui::Response)> {
         let space = self.space.filter(|s| s.total > 0);
         if space.is_none() && self.fstype.is_none() && self.health.is_none() {
             return None;
@@ -1436,17 +1436,15 @@ impl Pane {
         let cy = hrect.center().y;
         let mut x = right;
         let list = &crate::look::palette(ui.ctx()).list;
-        // FAR: a badge can have the color of the path row; a line in its text color shows it.
-        let outline = list.badge_outline.then_some(fg);
         // The badge: a pill with the heartbeat icon (and the reason when not OK).
         if let Some(b) = &self.health {
             let w = crate::app::disk_badge_width(p, b, &font);
             let badge = Rect::from_min_max(egui::pos2(x - w, hrect.top() + 4.0), egui::pos2(x, hrect.bottom() - 4.0));
-            crate::app::disk_paint_badge(p, badge, b, &font, list, outline);
+            crate::app::disk_paint_badge(p, badge, b, &font, list, row);
             x = badge.left() - 8.0;
         }
-        // Under a threshold the text is a filled badge (ADR 0027): it lies on the tab color.
-        let badge = space.and_then(|sp| crate::app::disk_space_badge_colors(sp.level(), list));
+        // Under a threshold the text is a filled badge (ADR 0027) that can be seen on the row.
+        let badge = space.and_then(|sp| crate::app::disk_space_badge_colors(sp.level(), list, row));
         let pad = if badge.is_some() { 6.0 } else { 0.0 };
         let bar_w = if space.is_some() { 40.0 + 6.0 } else { 0.0 };
         let budget = (x - bar_w - min_left - 2.0 * pad).max(0.0);
@@ -1463,9 +1461,6 @@ impl Pane {
                     let galley = p.layout_no_wrap(text, font, ink);
                     let r = Rect::from_min_max(egui::pos2(x - galley.size().x - 2.0 * pad, hrect.top() + 4.0), egui::pos2(x, hrect.bottom() - 4.0));
                     p.rect_filled(r, r.height() / 2.0, fill);
-                    if let Some(o) = outline {
-                        p.rect_stroke(r, r.height() / 2.0, egui::Stroke::new(1.0, o), egui::StrokeKind::Inside);
-                    }
                     p.galley(egui::pos2(r.left() + pad, cy - galley.size().y / 2.0), galley, ink);
                     x = r.left() - 6.0;
                 }
@@ -1479,7 +1474,7 @@ impl Pane {
             let used = sp.percent_used() as f32 / 100.0;
             let bar = Rect::from_min_size(egui::pos2(x - 40.0, cy - 2.0), Vec2::new(40.0, 4.0));
             p.rect_filled(bar, 2.0, fg.gamma_multiply(0.3));
-            let fill = crate::app::disk_space_color(&sp, list).unwrap_or(fg);
+            let fill = crate::app::disk_space_color(&sp, list, row).unwrap_or(fg);
             p.rect_filled(Rect::from_min_size(bar.min, Vec2::new(40.0 * used.clamp(0.0, 1.0), 4.0)), 2.0, fill);
             x = bar.left();
         }
@@ -1579,7 +1574,7 @@ impl Pane {
         // Free space, file system and disk badge, right-aligned before the buttons.
         let info_right = buttons.left() - 4.0;
         let info = if self.path_edit.is_none() {
-            self.paint_space_info(ui, &painter, hrect, info_right, hrect.left() + 8.0 + label_w + 10.0 + 120.0, hfg)
+            self.paint_space_info(ui, &painter, hrect, info_right, hrect.left() + 8.0 + label_w + 10.0 + 120.0, (hbg, hfg))
         } else {
             None
         };

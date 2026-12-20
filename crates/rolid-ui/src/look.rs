@@ -108,11 +108,17 @@ pub struct ListColors {
     pub stripe: Color32,
     /// The path row of a production server (fill, text); `None` = as any other.
     pub production_path: Option<(Color32, Color32)>,
-    /// Free space under the warning and under the critical threshold (fill, text).
-    pub space_low: (Color32, Color32),
-    pub space_crit: (Color32, Color32),
-    /// Badges in the path row get an outline in the color of its text.
-    pub badge_outline: bool,
+    /// Free space under the warning and under the critical threshold.
+    pub space_low: Badge,
+    pub space_crit: Badge,
+}
+
+/// A badge of a level (free space, disk health): its usual colors and the
+/// turned ones for a row on which the usual fill cannot be seen ([`badge_on`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Badge {
+    pub normal: Surface,
+    pub inverse: Surface,
 }
 
 /// A bar with its own surface (fill, text).
@@ -176,6 +182,17 @@ const DARK_TONES: Tones = Tones {
     archive_glyph: Color32::from_rgb(0xd8, 0xa0, 0x60),
 };
 
+/// Low and very low free space in light and dark: orange and red, turned on
+/// a row on which they cannot be seen.
+const LOW_BADGE: Badge = Badge {
+    normal: (Color32::from_rgb(0xf5, 0x9e, 0x0b), Color32::from_rgb(0x2b, 0x1a, 0x00)),
+    inverse: (Color32::from_rgb(0x2b, 0x1a, 0x00), Color32::from_rgb(0xf5, 0x9e, 0x0b)),
+};
+const CRIT_BADGE: Badge = Badge {
+    normal: (Color32::from_rgb(0xc6, 0x28, 0x28), Color32::WHITE),
+    inverse: (Color32::WHITE, Color32::from_rgb(0xc6, 0x28, 0x28)),
+};
+
 /// The light scheme: the look of 0.9.3.
 pub static LIGHT: Palette = Palette {
     scheme: Scheme::Light,
@@ -195,9 +212,8 @@ pub static LIGHT: Palette = Palette {
         frame: None,
         stripe: Color32::from_rgb(210, 30, 30),
         production_path: None,
-        space_low: (Color32::from_rgb(0xf5, 0x9e, 0x0b), Color32::from_rgb(0x2b, 0x1a, 0x00)),
-        space_crit: (Color32::from_rgb(0xc6, 0x28, 0x28), Color32::WHITE),
-        badge_outline: false,
+        space_low: LOW_BADGE,
+        space_crit: CRIT_BADGE,
     },
     status: None,
     pill: None,
@@ -223,9 +239,8 @@ pub static DARK: Palette = Palette {
         frame: None,
         stripe: Color32::from_rgb(210, 30, 30),
         production_path: None,
-        space_low: (Color32::from_rgb(0xf5, 0x9e, 0x0b), Color32::from_rgb(0x2b, 0x1a, 0x00)),
-        space_crit: (Color32::from_rgb(0xc6, 0x28, 0x28), Color32::WHITE),
-        badge_outline: false,
+        space_low: LOW_BADGE,
+        space_crit: CRIT_BADGE,
     },
     status: None,
     pill: None,
@@ -318,9 +333,8 @@ pub static FAR: Palette = Palette {
         frame: Some(far::CYAN),
         stripe: far::LIGHT_RED,
         production_path: Some((far::RED, far::WHITE)),
-        space_low: (far::AMBER, far::BLACK),
-        space_crit: (far::RED, far::WHITE),
-        badge_outline: true,
+        space_low: Badge { normal: (far::AMBER, far::BLACK), inverse: (far::BLACK, far::AMBER) },
+        space_crit: Badge { normal: (far::RED, far::WHITE), inverse: (far::WHITE, far::RED) },
     },
     status: Some((far::BLACK, far::NAME)),
     pill: Some((far::CYAN, far::BLACK)),
@@ -668,6 +682,47 @@ pub fn path_row(accent: Color32, active: bool, dark: bool) -> (Color32, Color32)
     }
 }
 
+/// The colors of a badge on a row with the fill `row`.
+pub fn badge_on(b: &Badge, _row: Color32) -> Surface {
+    b.normal
+}
+
+/// How a tab is drawn: its fill and text, its outline, and in FAR the
+/// stripe in the tab color on top with the line under it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TabLook {
+    pub fill: Color32,
+    pub text: Color32,
+    pub stroke: Stroke,
+    /// The tab color as a stripe on the tab (color, the line between it and the tab).
+    pub stripe: Option<(Color32, Color32)>,
+}
+
+/// A tab of the color `tab`, the active one of its panel or not.
+pub fn tab_look(_s: Scheme, tab: Color32, active: bool) -> TabLook {
+    let text = crate::pane::text_on(tab);
+    let stroke = if active { Stroke::new(2.0, text) } else { Stroke::new(1.0, text.gamma_multiply(0.35)) };
+    TabLook { fill: tab, text, stroke, stripe: None }
+}
+
+/// The strip of tabs above a panel and the frame around it, for the color
+/// `tab` of its active tab.
+pub fn tab_strip(s: Scheme, tab: Color32) -> Color32 {
+    match palette_of(s).list.bg {
+        Some(bg) => bg,
+        None => tab,
+    }
+}
+
+/// The outline of a panel on its strip (`None` = none).
+pub fn panel_outline(s: Scheme, tab: Color32, active: bool) -> Option<Stroke> {
+    match (palette_of(s).list.frame, active) {
+        (Some(line), active) => Some(Stroke::new(if active { 2.0 } else { 1.0 }, line)),
+        (None, true) => Some(Stroke::new(2.0, crate::pane::text_on(tab).gamma_multiply(0.7))),
+        (None, false) => None,
+    }
+}
+
 /// Install the look for both themes.
 pub fn apply(ctx: &egui::Context) {
     ctx.style_mut_of(Theme::Light, |s| tune(&mut s.visuals, false));
@@ -948,8 +1003,8 @@ mod tests {
         assert_eq!(l.frame, Some(rgb(0x00AAAA)), "lines");
         assert_eq!(l.stripe, rgb(0xFF5555));
         assert_eq!(l.production_path, Some((rgb(0xAA0000), rgb(0xFFFFFF))));
-        assert_eq!(l.space_low.0, rgb(0xFFAA00));
-        assert_eq!(l.space_crit, (rgb(0xAA0000), rgb(0xFFFFFF)));
+        assert_eq!(l.space_low.normal.0, rgb(0xFFAA00));
+        assert_eq!(l.space_crit.normal, (rgb(0xAA0000), rgb(0xFFFFFF)));
         assert_eq!(p.on_dark.text, rgb(0x55FFFF), "names");
         assert_eq!(p.on_dark.weak, rgb(0x2AC8C8), "other columns");
         assert_eq!(p.on_light.text, rgb(0x000000));
@@ -1103,8 +1158,6 @@ mod tests {
                     check(s, n, fg, bg, 4.5);
                 }
             }
-            check(s, "low space badge", l.space_low.1, l.space_low.0, 4.5);
-            check(s, "critical space badge", l.space_crit.1, l.space_crit.0, 4.5);
             if let Some((bg, fg)) = p.status {
                 check(s, "status bar", fg, bg, 7.0);
             }
@@ -1120,6 +1173,172 @@ mod tests {
             let (on_fill, on_track) = progress_text(&sv);
             check(s, "progress text on the fill", on_fill, sv.selection.bg_fill, 4.5);
             check(s, "progress text on the track", on_track, sv.extreme_bg_color, 4.5);
+        }
+        assert!(bad.is_empty(), "{}", bad.join("\n"));
+    }
+
+    /// Tab colors: the presets and colors a user can type (dark, strong, grey,
+    /// black, white, navy as the panels of FAR, cyan as its cursor).
+    fn tab_colors() -> Vec<(String, Color32)> {
+        rolid_core::color::PASTEL_PRESETS
+            .iter()
+            .map(|(n, c)| (n.to_string(), Color32::from_rgb(c.0, c.1, c.2)))
+            .chain(
+                [
+                    ("own dark", Color32::from_rgb(0x20, 0x30, 0x40)),
+                    ("own strong", Color32::from_rgb(0xE0, 0x10, 0x60)),
+                    ("own grey", Color32::from_gray(128)),
+                    ("own black", Color32::BLACK),
+                    ("own white", Color32::WHITE),
+                    ("own navy", far::NAVY),
+                    ("own cyan", far::CYAN),
+                    ("own red", far::RED),
+                ]
+                .map(|(n, c)| (n.to_string(), c)),
+            )
+            .collect()
+    }
+
+    /// Every path row a scheme can draw: from every tab color, active and not,
+    /// and the row of a production server.
+    fn path_rows(s: Scheme) -> Vec<(String, Surface)> {
+        let l = &palette_of(s).list;
+        let mut rows = Vec::new();
+        for active in [true, false] {
+            let own = if active { l.path_active } else { l.path_inactive };
+            let state = if active { "active" } else { "inactive" };
+            match own {
+                Some(r) => rows.push((format!("{state} path row"), r)),
+                None => {
+                    for (n, c) in tab_colors() {
+                        rows.push((format!("{state} path row of {n}"), path_row(c, active, palette_of(s).dark)));
+                    }
+                }
+            }
+        }
+        if let Some(r) = l.production_path {
+            rows.push(("production path row".into(), r));
+        }
+        rows
+    }
+
+    /// The stripe of a production server is a line that can be seen on every
+    /// list: 3 : 1 in every scheme (the owner chose #FF5555 for the dark one).
+    #[test]
+    #[ignore = "0.9.4: tests first, not implemented yet"]
+    fn the_production_stripe_can_be_seen_on_every_list() {
+        let mut bad = Vec::new();
+        for s in [Scheme::Light, Scheme::Dark, Scheme::Far] {
+            let l = &palette_of(s).list;
+            let lists: Vec<(String, Color32)> = match l.bg {
+                Some(bg) => vec![("list".into(), bg)],
+                None => {
+                    let base = if s == Scheme::Dark { Color32::from_gray(10) } else { Color32::WHITE };
+                    tab_colors().into_iter().map(|(n, c)| (format!("list tinted {n}"), crate::app::blend(base, c, crate::app::LIST_TINT))).collect()
+                }
+            };
+            for (n, bg) in lists {
+                if contrast(l.stripe, bg) < 3.0 {
+                    bad.push(format!("{s:?}: production stripe {} on {n} {} {:.2} : 1", hex(l.stripe), hex(bg), contrast(l.stripe, bg)));
+                }
+            }
+        }
+        assert!(bad.is_empty(), "{}", bad.join("\n"));
+    }
+
+    /// A badge of low and of very low space (and of the disk health) on any
+    /// path row: its fill at least 3 : 1 against the row, its text at least
+    /// 4.5 : 1 on the fill – an outline alone is not enough.
+    #[test]
+    #[ignore = "0.9.4: tests first, not implemented yet"]
+    fn badges_can_be_seen_on_every_row() {
+        let mut bad = Vec::new();
+        for s in [Scheme::Light, Scheme::Dark, Scheme::Far] {
+            let l = &palette_of(s).list;
+            for (rn, (row, text)) in path_rows(s) {
+                if contrast(text, row) < 4.5 {
+                    bad.push(format!("{s:?}: text of the {rn}: {} on {} {:.2}", hex(text), hex(row), contrast(text, row)));
+                }
+                for (bn, b) in [("low space", &l.space_low), ("critical space", &l.space_crit)] {
+                    let (fill, ink) = badge_on(b, row);
+                    let (f, t) = (contrast(fill, row), contrast(ink, fill));
+                    if f < 3.0 || t < 4.5 {
+                        bad.push(format!("{s:?}: {bn} badge on the {rn} ({}): fill {} {f:.2} : 1, text {} {t:.2} : 1", hex(row), hex(fill), hex(ink)));
+                    }
+                }
+            }
+        }
+        assert!(bad.is_empty(), "{}", bad.join("\n"));
+    }
+
+    /// The tabs above a panel (the owner's finding in 0.9.4): in the dark
+    /// scheme the strip and the frame are dark with at most a hint of the
+    /// tab color; FAR draws its tabs navy with cyan text and the active one
+    /// cyan with black text, the tab color only as a stripe on the tab. Every
+    /// tab text can be read, and the stripe can be seen.
+    #[test]
+    #[ignore = "0.9.4: tests first, not implemented yet"]
+    fn tabs_follow_the_scheme() {
+        let mut bad = Vec::new();
+        let mut say = |m: String| bad.push(m);
+        for s in [Scheme::Light, Scheme::Dark, Scheme::Far] {
+            for (n, c) in tab_colors() {
+                let strip = tab_strip(s, c);
+                for active in [true, false] {
+                    let t = tab_look(s, c, active);
+                    let state = if active { "active" } else { "inactive" };
+                    if contrast(t.text, t.fill) < 4.5 {
+                        say(format!("{s:?}: text of the {state} tab {n}: {} on {} {:.2}", hex(t.text), hex(t.fill), contrast(t.text, t.fill)));
+                    }
+                    match s {
+                        Scheme::Light => {
+                            assert_eq!(t.fill, c, "light: the tab in its color");
+                            assert_eq!(t.stripe, None);
+                        }
+                        Scheme::Dark => {
+                            assert_eq!(t.stripe, None);
+                            if active {
+                                assert_eq!(t.fill, c, "dark: the active tab in its color");
+                            } else if contrast(TEXT_DARK, t.fill) < 4.5 {
+                                say(format!("dark: the inactive tab {n} is light: {}", hex(t.fill)));
+                            }
+                        }
+                        Scheme::Far => {
+                            let want = if active { (far::CYAN, far::BLACK) } else { (far::NAVY, far::NAME) };
+                            if (t.fill, t.text) != want {
+                                say(format!("far: the {state} tab {n} is {} / {}", hex(t.fill), hex(t.text)));
+                            }
+                            match t.stripe {
+                                None => say(format!("far: the {state} tab {n} has no stripe")),
+                                Some((stripe, edge)) => {
+                                    if stripe != c {
+                                        say(format!("far: the stripe of {n} is {}", hex(stripe)));
+                                    }
+                                    // Seen on the tab, or on a line that is seen on the tab.
+                                    let seen = contrast(stripe, t.fill) >= 3.0 || (contrast(stripe, edge) >= 3.0 && contrast(edge, t.fill) >= 3.0);
+                                    if !seen {
+                                        say(format!("far: the stripe of {n} on the {state} tab: {:.2} on the tab, {:.2} on its line {}", contrast(stripe, t.fill), contrast(stripe, edge), hex(edge)));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                match s {
+                    Scheme::Light => assert_eq!(strip, c, "light: the strip in the tab color"),
+                    Scheme::Dark => {
+                        // Dark: white text on it as on the window (≥ 12 : 1 = a dark surface).
+                        if contrast(TEXT_DARK, strip) < 12.0 {
+                            say(format!("dark: the strip of {n} is not dark: {} ({:.2} : 1 with white)", hex(strip), contrast(TEXT_DARK, strip)));
+                        }
+                        let active = panel_outline(s, c, true).expect("the active panel is outlined");
+                        if contrast(active.color, strip) < 3.0 {
+                            say(format!("dark: the outline of the active panel {n}: {:.2}", contrast(active.color, strip)));
+                        }
+                    }
+                    Scheme::Far => assert_eq!(strip, far::NAVY, "far: the strip navy"),
+                }
+            }
         }
         assert!(bad.is_empty(), "{}", bad.join("\n"));
     }

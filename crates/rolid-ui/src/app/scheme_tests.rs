@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 
 use eframe::egui::{self, epaint, Color32, Pos2, Rect, Shape};
 use rolid_config::ColorScheme;
+use rolid_core::color::Rgb;
 use rolid_core::copy::Conflict;
 use rolid_core::vfs::Space;
 use rolid_core::{Entry, EntryKind};
@@ -64,6 +65,19 @@ fn flatten(out: &mut Vec<(Rect, Shape)>, clip: Rect, s: &Shape) {
     }
 }
 
+/// The color at `at` after the filled rectangles of `flat` were painted over `window`.
+fn fill_under(flat: &[(Rect, Shape)], at: Pos2, window: Color32) -> Color32 {
+    let mut bg = window;
+    for (clip, under) in flat {
+        if let Shape::Rect(r) = under {
+            if r.fill.a() > 0 && r.rect.contains(at) && clip.contains(at) {
+                bg = over(bg, r.fill);
+            }
+        }
+    }
+    bg
+}
+
 /// Check every painted glyph against the fills painted under it before.
 pub(crate) fn audit(shapes: &[epaint::ClippedShape], window: Color32) -> Vec<Finding> {
     let mut flat = Vec::new();
@@ -95,14 +109,7 @@ pub(crate) fn audit(shapes: &[epaint::ClippedShape], window: Color32) -> Vec<Fin
                     // Disabled or faded on purpose (WCAG does not count disabled controls).
                     continue;
                 }
-                let mut bg = window;
-                for (c2, under) in &flat[..i] {
-                    if let Shape::Rect(r) = under {
-                        if r.fill.a() > 0 && r.rect.contains(at) && c2.contains(at) {
-                            bg = over(bg, r.fill);
-                        }
-                    }
-                }
+                let bg = fill_under(&flat[..i], at, window);
                 let ratio = contrast(fg, bg);
                 let need = if is_icon(g.chr) { 3.0 } else { 4.5 };
                 if ratio < need && !found.iter().any(|f| f.fg == fg && f.bg == bg && f.text == line) {
@@ -137,6 +144,15 @@ fn files() -> Vec<Entry> {
     v
 }
 
+/// The active tab of each panel: Apricot (the cream the owner saw glow in
+/// the dark scheme) and Lemon (the production server).
+const MAIN_TABS: [(&str, Rgb); 2] = [("Home", Rgb(0xFF, 0xEB, 0xB3)), ("Production", Rgb(0xFF, 0xF7, 0xB8))];
+/// Inactive tabs of other colors on both sides: presets and own colors.
+const OTHER_TABS: [[(&str, Rgb); 2]; 2] = [
+    [("Sky", Rgb(0xC9, 0xE2, 0xFF)), ("Strong", Rgb(0xE0, 0x10, 0x60))],
+    [("Lavender", Rgb(0xDC, 0xD3, 0xFF)), ("Deep", Rgb(0x20, 0x30, 0x40))],
+];
+
 struct Env {
     app: App,
     ctx: egui::Context,
@@ -168,6 +184,12 @@ fn env(choice: ColorScheme) -> Env {
                 _ => std::fs::write(&p, vec![1u8; 2000]).unwrap(),
             }
         }
+        // Inactive tabs of other colors first (a pastel and an own color each side).
+        for (name, color) in &OTHER_TABS[side] {
+            let mut o = Pane::new(Arc::new(LocalFs), path.clone());
+            o.set_listing(path.clone(), files(), None);
+            app.push_tab(side, o, Some(*color), Some(name.to_string()));
+        }
         let mut p = Pane::new(Arc::new(LocalFs), path.clone());
         p.set_listing(path, files(), Some("beach.jpg"));
         p.mark_name("beach.jpg");
@@ -195,7 +217,7 @@ fn env(choice: ColorScheme) -> Env {
                 production: true,
             });
         }
-        refs.push(app.push_tab(side, p, None, None));
+        refs.push(app.push_tab(side, p, Some(MAIN_TABS[side].1), Some(MAIN_TABS[side].0.to_string())));
     }
     app.active_side = 0;
     app.last_error = Some("Could not read /home/alex/locked: permission denied".into());
@@ -393,6 +415,68 @@ impl Env {
             out = self.run(Vec::new());
         }
         out
+    }
+}
+
+/// The tab strips (the owner's finding in 0.9.4, not seen on the shots of
+/// 0.9.4 with one tab a side): several tabs of different colors on both
+/// sides, active and not. Dark: the strip and the frame around the panel are
+/// dark; FAR: every tab is navy or cyan with the tab color as a stripe.
+#[test]
+#[ignore = "0.9.4: tests first, not implemented yet"]
+fn the_tab_strips_follow_the_scheme() {
+    for choice in [ColorScheme::Light, ColorScheme::Dark, ColorScheme::Far] {
+        let mut e = env(choice);
+        e.frame();
+        let shapes = e.run(Vec::new());
+        let mut flat = Vec::new();
+        for c in &shapes {
+            flatten(&mut flat, c.clip_rect, &c.shape);
+        }
+        let window = e.ctx.global_style().visuals.panel_fill;
+        let found = texts(&shapes);
+        let tabs: Vec<(&str, Rgb, bool)> = (0..2)
+            .flat_map(|side| OTHER_TABS[side].iter().map(|(n, c)| (*n, *c, false)).chain([(MAIN_TABS[side].0, MAIN_TABS[side].1, true)]))
+            .collect();
+        for (name, color, active) in tabs {
+            let color = Color32::from_rgb(color.0, color.1, color.2);
+            let r = found
+                .iter()
+                .find(|(t, _)| t.trim_end().ends_with(name))
+                .unwrap_or_else(|| panic!("{choice:?}: no tab {name}: {:?}", found.iter().map(|t| &t.0).collect::<Vec<_>>()))
+                .1;
+            let under = fill_under(&flat, r.center(), window);
+            match choice {
+                ColorScheme::Dark => {
+                    if active {
+                        assert_eq!(under, color, "dark: the active tab {name} in its color");
+                    }
+                }
+                ColorScheme::Far => {
+                    let want = if active { Color32::from_rgb(0x00, 0xAA, 0xAA) } else { Color32::from_rgb(0x00, 0x00, 0x80) };
+                    assert_eq!(under, want, "far: the tab {name}");
+                    let stripe = flat.iter().any(|(_, s)| {
+                        matches!(s, Shape::Rect(x) if x.fill == color && x.rect.height() <= 6.0 && x.rect.bottom() <= r.top() + 1.0
+                            && x.rect.left() < r.center().x && x.rect.right() > r.center().x)
+                    });
+                    assert!(stripe, "far: the tab {name} has a stripe of its color");
+                }
+                _ => assert_eq!(under, color, "light: the tab {name} in its color"),
+            }
+        }
+        // The strip right of the new tab button of each side (the frame around
+        // the panel is the same surface).
+        let pluses: Vec<Rect> = found.iter().filter(|(t, _)| t.trim() == "＋").map(|(_, r)| *r).collect();
+        assert_eq!(pluses.len(), 2, "{choice:?}: a new tab button a side");
+        for (side, p) in pluses.iter().enumerate() {
+            let strip = fill_under(&flat, egui::pos2(p.right() + 40.0, p.center().y), window);
+            let main = Color32::from_rgb(MAIN_TABS[side].1 .0, MAIN_TABS[side].1 .1, MAIN_TABS[side].1 .2);
+            match choice {
+                ColorScheme::Dark => assert!(contrast(Color32::WHITE, strip) >= 12.0, "dark: the strip of side {side} is light: {strip:?}"),
+                ColorScheme::Far => assert_eq!(strip, Color32::from_rgb(0x00, 0x00, 0x80), "far: the strip of side {side}"),
+                _ => assert_eq!(strip, main, "light: the strip of side {side} in the tab color"),
+            }
+        }
     }
 }
 
