@@ -31,6 +31,7 @@ GUARDED = [
     "scripts/bench/overnight.sh",
     "scripts/bench/proxy-tm.sh",
     "scripts/bench/space.sh",
+    "scripts/bench/space-live.sh",
     "scripts/compat/distros.sh",
     "scripts/compat/gui-scenario.sh",
     "scripts/compat/servers.sh",
