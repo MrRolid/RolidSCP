@@ -184,7 +184,7 @@ impl DlgButton {
 
 /// WCAG contrast ratio of two colors.
 #[cfg(test)]
-fn contrast(a: Color32, b: Color32) -> f32 {
+pub(crate) fn contrast(a: Color32, b: Color32) -> f32 {
     fn lum(c: Color32) -> f32 {
         let ch = |v: u8| {
             let s = v as f32 / 255.0;

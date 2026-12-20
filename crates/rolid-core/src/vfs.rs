@@ -135,13 +135,7 @@ impl Entry {
 pub type Reader = Box<dyn AsyncRead + Send + Unpin>;
 pub type Writer = Box<dyn AsyncWrite + Send + Unpin>;
 
-/// Disk space of a filesystem, in bytes.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Space {
-    /// Free for an ordinary user.
-    pub avail: u64,
-    pub total: u64,
-}
+pub use crate::space::Space;
 
 /// A filesystem the panels can browse. Paths are backend-native strings;
 /// use `join`/`parent` from the backend to manipulate them.

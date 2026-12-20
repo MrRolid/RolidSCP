@@ -219,10 +219,7 @@ impl Vfs for LocalFs {
         let p = to_os(path);
         blocking(move || {
             let s = rustix::fs::statvfs(&p).map_err(std::io::Error::from)?;
-            Ok(Some(rolid_core::vfs::Space {
-                avail: s.f_bavail.saturating_mul(s.f_frsize),
-                total: s.f_blocks.saturating_mul(s.f_frsize),
-            }))
+            Ok(Some(rolid_core::vfs::Space::from_statvfs(s.f_blocks, s.f_bfree, s.f_bavail, s.f_frsize)))
         })
         .await
     }
@@ -286,6 +283,27 @@ mod tests {
     async fn free_space_of_the_temp_disk() {
         let sp = LocalFs.space(&std::env::temp_dir().to_string_lossy()).await.unwrap().unwrap();
         assert!(sp.total > 0 && sp.avail <= sp.total, "{sp:?}");
+    }
+
+    /// The same numbers as `df` and `stat -f` (ADR 0027).
+    #[cfg(unix)]
+    #[tokio::test]
+    #[ignore = "tests first: ADR 0027"]
+    async fn free_space_is_df_available_with_the_reserve() {
+        // The source tree is on a real disk (a temp folder is often tmpfs, without a reserve).
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let sp = LocalFs.space(&dir.to_string_lossy()).await.unwrap().unwrap();
+        let out = std::process::Command::new("stat").args(["-f", "-c", "%b %f %a %S"]).arg(&dir).output().unwrap();
+        let v: Vec<u64> = String::from_utf8_lossy(&out.stdout).split_whitespace().map(|n| n.parse().unwrap()).collect();
+        let (blocks, free, avail, bsize) = (v[0], v[1], v[2], v[3]);
+        // Other programs write meanwhile: the numbers may move a little.
+        let close = |a: u64, b: u64| a.abs_diff(b) <= 256 << 20;
+        assert!(close(sp.avail, avail * bsize), "available {} / stat {}", sp.avail, avail * bsize);
+        assert!(close(sp.free, free * bsize), "free {} / stat {}", sp.free, free * bsize);
+        assert_eq!(sp.total, blocks * bsize);
+        let df = std::process::Command::new("df").args(["-B1", "--output=avail"]).arg(&dir).output().unwrap();
+        let df: u64 = String::from_utf8_lossy(&df.stdout).lines().nth(1).unwrap().trim().parse().unwrap();
+        assert!(close(sp.avail, df), "available {} / df {df}", sp.avail);
     }
 
     use super::*;

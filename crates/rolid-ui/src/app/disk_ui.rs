@@ -59,6 +59,22 @@ pub fn paint_badge(p: &egui::Painter, rect: egui::Rect, b: &Badge, font: &egui::
     }
 }
 
+/// Colors of the free-space badge (fill, text) for a level of the available
+/// space; `None` = no badge (ADR 0027).
+#[allow(dead_code)] // tests first (ADR 0027): used by the implementation
+pub fn space_badge_colors(level: rolid_core::space::SpaceLevel) -> Option<(Color32, Color32)> {
+    let _ = level;
+    None
+}
+
+/// The tooltip of the free space: available, size, used as in `df`, and the
+/// space reserved for the system when there is some.
+#[allow(dead_code)] // tests first (ADR 0027): used by the implementation
+pub fn space_tip(s: &rolid_core::vfs::Space) -> String {
+    let _ = s;
+    String::new()
+}
+
 /// The color of the free-space bar: orange under 10 % free, red under 5 %.
 pub fn space_color(avail: u64, total: u64) -> Option<Color32> {
     if total == 0 {
@@ -646,6 +662,36 @@ mod tests {
         assert_eq!(pending.level, None);
         assert!(pending.tip.contains("sda"));
         assert_eq!(badge_of(&None, &HashMap::new()), None, "disks not known yet: no badge");
+    }
+
+    #[test]
+    #[ignore = "tests first: ADR 0027"]
+    fn low_and_critical_space_are_badges_that_can_be_read() {
+        use rolid_core::space::SpaceLevel;
+        assert_eq!(space_badge_colors(SpaceLevel::Ok), None);
+        let low = space_badge_colors(SpaceLevel::Low).expect("a badge under the warning threshold");
+        let crit = space_badge_colors(SpaceLevel::Critical).expect("a badge under the critical threshold");
+        for (what, (fill, text)) in [("low", low), ("critical", crit)] {
+            let c = crate::look::contrast(fill, text);
+            assert!(c >= 4.5, "{what}: text on the badge {c:.2} : 1");
+        }
+        assert_ne!(low.0, crit.0, "the two levels differ");
+    }
+
+    #[test]
+    #[ignore = "tests first: ADR 0027"]
+    fn the_tooltip_gives_the_reserve_only_when_there_is_one() {
+        use rolid_core::vfs::Space;
+        // The owner's disk after space was freed.
+        let s = Space::from_statvfs(479_374_962, 40_724_412, 16_355_056, 4096);
+        assert_eq!(crate::pane::human_size(s.avail), "62.4 GB", "units of 1024 (ADR 0027), df -h says 63G");
+        let t = space_tip(&s);
+        assert!(t.contains("62.4 GB"), "{t}");
+        assert!(t.contains("97 %"), "used as df counts it: {t}");
+        assert!(t.contains("Reserved for the system") && t.contains(&crate::pane::human_size(s.reserved())), "{t}");
+        let none = Space { avail: 5 << 30, free: 5 << 30, total: 10 << 30 };
+        let t = space_tip(&none);
+        assert!(t.contains("5.0 GB") && !t.contains("Reserved"), "{t}");
     }
 
     #[test]

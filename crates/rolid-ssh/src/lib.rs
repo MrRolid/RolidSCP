@@ -1519,10 +1519,7 @@ impl Vfs for SftpFs {
     async fn space(&self, path: &str) -> VfsResult<Option<rolid_core::vfs::Space>> {
         // statvfs@openssh.com; None when the server does not offer it.
         let st = self.sftp.fs_info(path).await.map_err(link::classify_sftp)?;
-        Ok(st.map(|s| rolid_core::vfs::Space {
-            avail: s.blocks_avail.saturating_mul(s.fragment_size),
-            total: s.blocks.saturating_mul(s.fragment_size),
-        }))
+        Ok(st.map(|s| rolid_core::vfs::Space::from_statvfs(s.blocks, s.blocks_free, s.blocks_avail, s.fragment_size)))
     }
     async fn open_read_at(&self, path: &str, offset: u64) -> VfsResult<Reader> {
         let mut f = self.sftp.open(path).await.map_err(link::classify_sftp)?;

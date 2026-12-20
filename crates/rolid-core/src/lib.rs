@@ -11,6 +11,7 @@ pub mod perms;
 pub mod rate;
 pub mod rename;
 pub mod replace;
+pub mod space;
 pub mod vfs;
 
 pub use vfs::{Entry, EntryKind, Vfs, VfsError, VfsResult};

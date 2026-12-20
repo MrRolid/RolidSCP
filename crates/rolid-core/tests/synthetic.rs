@@ -323,7 +323,7 @@ impl Vfs for Synth {
         Ok(())
     }
     async fn space(&self, _: &str) -> VfsResult<Option<rolid_core::vfs::Space>> {
-        Ok(self.inner.avail.lock().unwrap().map(|avail| rolid_core::vfs::Space { avail, total: 100 * GIB }))
+        Ok(self.inner.avail.lock().unwrap().map(|avail| rolid_core::vfs::Space { avail, free: avail, total: 100 * GIB }))
     }
 }
 
