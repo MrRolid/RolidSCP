@@ -103,7 +103,7 @@ impl App {
     }
 
     /// The panels on screen (the active tab of each side).
-    fn shown_panes(&self) -> [PaneRef; 2] {
+    pub(super) fn shown_panes(&self) -> [PaneRef; 2] {
         [0, 1].map(|side| PaneRef { tab: self.sides[side].current().id, side })
     }
 

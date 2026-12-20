@@ -13,13 +13,11 @@
 //! * Only the space is read here: the disks, the file system type and SMART
 //!   are read after a folder is listed (`App::request_disk_info`).
 
-#![allow(dead_code)] // tests first (ADR 0027): used by the implementation
-
 use std::time::{Duration, Instant};
 
 use eframe::egui;
 
-use super::App;
+use super::{App, PaneRef};
 
 pub const LOCAL_FOCUSED: Duration = Duration::from_secs(3);
 pub const LOCAL_UNFOCUSED: Duration = Duration::from_secs(10);
@@ -51,14 +49,32 @@ pub struct Poll {
 
 /// The time between two queries.
 pub fn interval(reach: Reach, focused: bool) -> Duration {
-    let _ = (reach, focused);
-    FAR
+    match (reach, focused) {
+        (Reach::Local, true) => LOCAL_FOCUSED,
+        (Reach::Local, false) => LOCAL_UNFOCUSED,
+        (Reach::Network | Reach::Server, _) => FAR,
+    }
+}
+
+/// How long until the space of a panel should be read (zero = now; `None` =
+/// not while a query is under way).
+pub fn wait(poll: &Poll, reach: Reach, focused: bool, now: Instant) -> Option<Duration> {
+    if poll.in_flight {
+        return None;
+    }
+    let Some(asked) = poll.asked else { return Some(Duration::ZERO) };
+    let every = match (poll.after_op, reach) {
+        (true, Reach::Local) => Duration::ZERO,
+        (true, _) => AFTER_OP_FAR,
+        (false, _) => interval(reach, focused),
+    };
+    Some(every.saturating_sub(now.saturating_duration_since(asked)))
 }
 
 /// Should the space of a panel be read now?
+#[cfg(test)]
 pub fn due(poll: &Poll, reach: Reach, focused: bool, now: Instant) -> bool {
-    let _ = (poll, reach, focused, now);
-    false
+    wait(poll, reach, focused, now) == Some(Duration::ZERO)
 }
 
 impl App {
@@ -74,13 +90,73 @@ impl App {
 
     /// [`Self::space_frame`] at a given time; returns when the next query is due.
     pub(super) fn space_frame_at(&mut self, now: Instant, focused: bool, minimized: bool) -> Option<Duration> {
-        let _ = (now, focused, minimized);
-        None
+        // Forget the tabs that were closed (a query under way ends by itself).
+        let tabs: std::collections::HashSet<u64> = self.all_panes().map(|(r, _)| r.tab).collect();
+        self.space_poll.retain(|t, _| tabs.contains(t));
+        if minimized {
+            return None;
+        }
+        let mut next: Option<Duration> = None;
+        for at in self.shown_panes() {
+            let Some(reach) = self.reach(at) else { continue };
+            let poll = self.space_poll.get(&at.tab).copied().unwrap_or_default();
+            // No answer for too long: the number on the screen is not known any more.
+            if poll.in_flight && poll.asked.is_some_and(|t| now.saturating_duration_since(t) >= UNANSWERED) {
+                if let Some(p) = self.pane_mut(at) {
+                    p.space = None;
+                }
+            }
+            match wait(&poll, reach, focused, now) {
+                Some(w) if w.is_zero() => {
+                    let path = self.pane(at).map(|p| p.path.clone()).unwrap_or_default();
+                    self.request_space_at(at, path, now);
+                    let every = interval(reach, focused);
+                    next = Some(next.map_or(every, |n| n.min(every)));
+                }
+                Some(w) => next = Some(next.map_or(w, |n| n.min(w))),
+                None => {
+                    // Wake up to show the space as unknown when no answer comes.
+                    let left = poll.asked.map(|t| UNANSWERED.saturating_sub(now.saturating_duration_since(t))).filter(|d| !d.is_zero());
+                    if let Some(l) = left {
+                        next = Some(next.map_or(l, |n| n.min(l)));
+                    }
+                }
+            }
+        }
+        next
+    }
+
+    /// How far the disk of a panel on screen is; `None` = its space is not
+    /// read now (a search, a panel being listed, a lost connection).
+    fn reach(&self, at: PaneRef) -> Option<Reach> {
+        let p = self.pane(at)?;
+        if p.offline || p.loading || p.search.is_some() {
+            return None;
+        }
+        let (fs, _, remote) = self.disk_of(at, &p.path)?;
+        if let Some(r) = &remote {
+            // Never connect again for the space, and no error.
+            if self.link(&r.target.key()).is_some_and(|l| !l.state().is_up()) {
+                return None;
+            }
+        }
+        Some(if fs.is_remote() || remote.is_some() {
+            Reach::Server
+        } else if !super::refresh::watchable(p.fstype.as_deref()) {
+            Reach::Network
+        } else {
+            Reach::Local
+        })
     }
 
     /// One of the program's own operations ended: read the space of the
     /// panels on screen at once (a server at most once in [`AFTER_OP_FAR`]).
-    pub(super) fn space_after_op(&mut self) {}
+    pub(super) fn space_after_op(&mut self) {
+        for at in self.shown_panes() {
+            self.space_poll.entry(at.tab).or_default().after_op = true;
+        }
+        self.ctx.request_repaint();
+    }
 }
 
 #[cfg(test)]
@@ -92,7 +168,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first: ADR 0027"]
     fn intervals_by_how_far_the_disk_is() {
         assert_eq!(interval(Reach::Local, true), Duration::from_secs(3));
         assert_eq!(interval(Reach::Local, false), Duration::from_secs(10));
@@ -102,7 +177,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first: ADR 0027"]
     fn a_query_is_due_after_its_interval_and_never_while_one_is_under_way() {
         let now = Instant::now() + Duration::from_secs(100);
         assert!(due(&Poll::default(), Reach::Local, true, now), "never read: at once");
@@ -119,7 +193,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "tests first: ADR 0027"]
     fn after_an_own_operation_at_once_and_a_server_at_most_once_in_5_s() {
         let now = Instant::now() + Duration::from_secs(100);
         let op = |secs_ago| Poll { after_op: true, ..at(now, secs_ago) };

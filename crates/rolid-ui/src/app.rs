@@ -192,6 +192,11 @@ enum Msg {
         at: PaneRef,
         path: String,
         space: Option<rolid_core::vfs::Space>,
+    },
+    /// The disk of a panel, read after a listing (never with the space, ADR 0027).
+    DiskInfo {
+        at: PaneRef,
+        path: String,
         /// File system type (`ext4`, `nfs4`…), when it could be found out.
         fstype: Option<String>,
         /// The physical disks behind it, or why their health is not read.
@@ -437,7 +442,6 @@ pub struct App {
     /// Listings that keep up by themselves.
     auto: refresh::AutoRefresh,
     /// Reading the free space of the panels on screen (ADR 0027), by tab id.
-    #[allow(dead_code)] // tests first (ADR 0027)
     space_poll: HashMap<u64, space_poll::Poll>,
     /// How many times the disks of a panel were read (file system, disks, SMART).
     disk_info_asked: u64,
@@ -956,26 +960,47 @@ impl App {
         });
     }
 
-    /// Free space and file system type of the disk shown in `at` (in the
-    /// background, after each listing). Inside an archive: the disk the archive is on.
-    fn request_space(&mut self, at: PaneRef, path: String) {
-        let Some(p) = self.pane(at) else { return };
+    /// The disk shown in `at`: inside an archive the disk the archive is on.
+    fn disk_of(&self, at: PaneRef, path: &str) -> Option<(Arc<dyn Vfs>, String, Option<crate::pane::RemoteInfo>)> {
+        let p = self.pane(at)?;
         let mut outer = p.archive.as_deref();
         while let Some(b) = outer.and_then(|a| a.back_archive.as_deref()) {
             outer = Some(b);
         }
-        let (fs, disk_path, remote) = match outer {
+        Some(match outer {
             Some(a) => (a.back_fs.clone(), a.back_path.clone(), a.back_remote.clone()),
-            None => (p.fs.clone(), path.clone(), p.remote.clone()),
-        };
-        let link = remote.as_ref().and_then(|r| self.link(&r.target.key()));
+            None => (p.fs.clone(), path.to_string(), p.remote.clone()),
+        })
+    }
+
+    /// Free space of the disk shown in `at`, in the background (ADR 0027): at
+    /// most one query per panel; the next one only after this one has ended.
+    fn request_space(&mut self, at: PaneRef, path: String) {
+        self.request_space_at(at, path, Instant::now());
+    }
+
+    pub(super) fn request_space_at(&mut self, at: PaneRef, path: String, now: Instant) {
+        let Some((fs, disk_path, _)) = self.disk_of(at, &path) else { return };
+        let poll = self.space_poll.entry(at.tab).or_default();
+        if poll.in_flight {
+            return;
+        }
+        *poll = space_poll::Poll { asked: Some(now), in_flight: true, after_op: false };
+        self.spawn(async move {
+            // No time limit here: the answer, however late, ends the query.
+            let space = fs.space(&disk_path).await.ok().flatten();
+            Msg::Space { at, path, space }
+        });
+    }
+
+    /// The file system type, the physical disks and their health (SMART) of
+    /// the disk shown in `at`, after each listing; never with the space.
+    fn request_disk_info(&mut self, at: PaneRef, path: String) {
+        let Some((fs, disk_path, remote)) = self.disk_of(at, &path) else { return };
         let local = remote.is_none() && !fs.is_remote();
+        let link = remote.as_ref().and_then(|r| self.link(&r.target.key()));
         self.disk_info_asked += 1;
         self.spawn(async move {
-            let space = match tokio::time::timeout(Duration::from_secs(10), fs.space(&disk_path)).await {
-                Ok(Ok(s)) => s,
-                _ => None,
-            };
             use rolid_disk::physical::NoSmart;
             let (fstype, disks) = if local {
                 let dp = disk_path.clone();
@@ -990,7 +1015,7 @@ impl App {
             } else {
                 (None, Err(NoSmart::Server))
             };
-            Msg::Space { at, path, space, fstype, disks }
+            Msg::DiskInfo { at, path, fstype, disks }
         });
     }
 
@@ -1085,7 +1110,8 @@ impl App {
                                 asked.elapsed().as_millis()
                             );
                         }
-                        self.request_space(at, path);
+                        self.request_space(at, path.clone());
+                        self.request_disk_info(at, path);
                         self.remember_place(at);
                     }
                     Err(e) => {
@@ -1126,11 +1152,27 @@ impl App {
             Msg::DropReady(r) => self.on_drop_ready(*r),
             Msg::DiskHealth(h) => self.on_disk_health(*h),
             Msg::DiskTemps(t, at) => self.on_disk_temps(t, at),
-            Msg::Space { at, path, space, fstype, disks } => {
-                let mut read = None;
+            Msg::Space { at, path, space } => {
+                if let Some(poll) = self.space_poll.get_mut(&at.tab) {
+                    poll.in_flight = false;
+                }
+                let mut moved_on = None;
                 if let Some(p) = self.pane_mut(at) {
                     if p.path == path {
                         p.space = space;
+                    } else if !p.loading {
+                        // The panel went elsewhere while the query was under way.
+                        moved_on = Some(p.path.clone());
+                    }
+                }
+                if let Some(now) = moved_on {
+                    self.request_space(at, now);
+                }
+            }
+            Msg::DiskInfo { at, path, fstype, disks } => {
+                let mut read = None;
+                if let Some(p) = self.pane_mut(at) {
+                    if p.path == path {
                         p.fstype = fstype;
                         read = disks.as_ref().ok().cloned();
                         p.disks = Some(disks);
@@ -1155,6 +1197,8 @@ impl App {
             } => {
                 let title = self.jobs.iter().find(|j| j.id == id).map(|j| j.title.clone()).unwrap_or_default();
                 self.jobs.retain(|j| j.id != id);
+                // The job wrote or deleted: the free space on screen at once (ADR 0027).
+                self.space_after_op();
                 let kind = self.job_kinds.remove(&id);
                 let canceled = result.as_ref().is_err_and(|e| e.is_canceled());
                 if !failures.is_empty() && (retry.is_none() || canceled) {

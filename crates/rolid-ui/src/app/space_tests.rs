@@ -114,7 +114,12 @@ pub(super) fn env(remote: bool) -> Env {
     let other = Pane::new(Arc::new(LocalFs), dir.path().to_string_lossy().into_owned());
     app.push_tab(1, other, None, None);
     app.active_side = 0;
-    Env { app, disk, at, _dir: dir, _rt: rt }
+    let mut e = Env { app, disk, at, _dir: dir, _rt: rt };
+    // The listing of the new tab (and its query of the space) first.
+    assert!(e.wait(|a| a.pane(self_at(a)).is_some_and(|p| p.space.is_some() && !p.loading)), "the first listing");
+    // And the other panel's (it reads its disks too).
+    assert!(e.wait(|a| a.all_panes().all(|(_, p)| !p.loading)), "the other listing");
+    e
 }
 
 impl Env {
@@ -141,7 +146,6 @@ fn self_at(a: &App) -> PaneRef {
 }
 
 #[test]
-#[ignore = "tests first: ADR 0027"]
 fn a_change_elsewhere_on_the_disk_shows_within_3_s() {
     let mut e = env(false);
     let t0 = Instant::now();
@@ -158,7 +162,6 @@ fn a_change_elsewhere_on_the_disk_shows_within_3_s() {
 }
 
 #[test]
-#[ignore = "tests first: ADR 0027"]
 fn nothing_is_read_while_the_window_is_minimized() {
     let mut e = env(false);
     let before = e.disk.queries.load(Ordering::SeqCst);
@@ -170,11 +173,11 @@ fn nothing_is_read_while_the_window_is_minimized() {
 }
 
 #[test]
-#[ignore = "tests first: ADR 0027"]
 fn a_dead_disk_does_not_stop_the_window_and_gets_one_query() {
     let mut e = env(false);
     e.app.pane_mut(e.at).unwrap().space = Some(Space { avail: 1 << 30, free: 1 << 30, total: 2 << 30 });
     e.disk.hang.store(true, Ordering::SeqCst);
+    let before = e.disk.queries.load(Ordering::SeqCst);
     let t0 = Instant::now();
     let started = Instant::now();
     for s in 0..40 {
@@ -183,32 +186,28 @@ fn a_dead_disk_does_not_stop_the_window_and_gets_one_query() {
     }
     assert!(started.elapsed() < Duration::from_secs(2), "the frames waited for the disk: {:?}", started.elapsed());
     std::thread::sleep(Duration::from_millis(200));
-    assert_eq!(e.disk.queries.load(Ordering::SeqCst), 1, "one query under way, no more");
+    assert_eq!(e.disk.queries.load(Ordering::SeqCst), before + 1, "one query under way, no more");
     assert_eq!(e.shown_avail(), None, "after 10 s without an answer the space is unknown");
 }
 
 #[test]
-#[ignore = "tests first: ADR 0027"]
 fn reading_the_space_never_reads_the_disks_or_smart() {
     let mut e = env(false);
-    // The listing of the new tab first.
-    let listed = |a: &App| a.pane(self_at(a)).is_some_and(|p| p.space.is_some() && !p.loading);
-    assert!(e.wait(listed), "the first listing");
-    std::thread::sleep(Duration::from_millis(100));
-    e.app.handle_msgs();
+    let answered = |a: &App| a.space_poll.get(&self_at(a).tab).is_some_and(|p| !p.in_flight);
     // A listing reads the space and, once, the disks.
     let before_listing = e.app.disk_info_asked;
     e.app.refresh(e.at);
-    assert!(e.wait(|a| a.pane(self_at(a)).is_some_and(|p| p.space.is_some() && !p.loading)), "listed");
-    assert_eq!(e.app.disk_info_asked, before_listing + 1, "a listing reads the disks");
+    assert!(e.wait(|a| a.disk_info_asked > before_listing && answered(a)), "listed");
+    std::thread::sleep(Duration::from_millis(100));
+    e.app.handle_msgs();
+    assert_eq!(e.app.disk_info_asked, before_listing + 1, "a listing reads the disks once");
     let t0 = Instant::now() + Duration::from_secs(60);
     let disk_info = e.app.disk_info_asked;
     let before = e.disk.queries.load(Ordering::SeqCst);
     for s in 0..10u64 {
         e.app.space_frame_at(t0 + Duration::from_secs(3 * s + 3), true, false);
         let n = before + s + 1;
-        assert!(e.wait(|_| true) && wait_count(&e.disk, n), "query {n}");
-        e.app.handle_msgs();
+        assert!(wait_count(&e.disk, n) && e.wait(answered), "query {n}");
     }
     assert!(e.disk.queries.load(Ordering::SeqCst) >= before + 10);
     assert_eq!(e.app.disk_info_asked, disk_info, "the disks, the file system and SMART are not read again");
@@ -226,14 +225,15 @@ fn wait_count(d: &TestDisk, n: u64) -> bool {
 }
 
 #[test]
-#[ignore = "tests first: ADR 0027"]
 fn after_an_own_operation_a_local_disk_is_read_at_once_a_server_not_twice_in_5_s() {
     for remote in [false, true] {
         let mut e = env(remote);
-        let t0 = Instant::now();
+        let start = e.disk.queries.load(Ordering::SeqCst);
+        let t0 = Instant::now() + Duration::from_secs(60);
         e.app.space_frame_at(t0, true, false);
-        assert!(wait_count(&e.disk, 1));
-        e.wait(|a| a.pane(self_at(a)).is_some_and(|p| p.space.is_some()));
+        assert!(wait_count(&e.disk, start + 1));
+        let answered = |a: &App| a.space_poll.get(&self_at(a).tab).is_some_and(|p| !p.in_flight);
+        assert!(e.wait(answered));
         let n = e.disk.queries.load(Ordering::SeqCst);
         e.app.space_after_op();
         e.app.space_frame_at(t0 + Duration::from_secs(1), true, false);
