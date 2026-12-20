@@ -67,7 +67,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - L’espace libre est l’espace dont vous disposez, le même nombre que celui de `df` (« Avail »).
   Survolez-le pour voir la taille du disque, le pourcentage utilisé tel que `df` le calcule et, s’il
   y en a, l’espace réservé au système, que seul l’administrateur peut utiliser. Sous 10 % du disque
-  ou 25 GB (le plus petit des deux), le texte est un badge orange ; sous 5 % ou 10 GB, et toujours à
+  ou 25 Go (le plus petit des deux), le texte est un badge orange ; sous 5 % ou 10 Go, et toujours à
   0, un badge rouge. Le nombre se met à jour tout seul : sur les disques de cet ordinateur toutes
   les 3 s (toutes les 10 s quand la fenêtre n’a pas le focus), sur les serveurs et les disques
   réseau toutes les 30 s, et aussitôt qu’un transfert ou une autre opération du programme se
