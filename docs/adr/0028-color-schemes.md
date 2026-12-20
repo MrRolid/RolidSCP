@@ -28,8 +28,23 @@ were written in place.
   warning `#AA5500`/`#FFFFFF`.
 - In FAR the tab color does not tint the list (only the tab shows it), and own colors of file
   types are not used.
-- Production server: in FAR a stripe `#FF5555` and a red path row `#AA0000`/`#FFFFFF`; in light and
-  dark the stripe of today.
+- Production server: in FAR a stripe `#FF5555` and a red path row `#AA0000`/`#FFFFFF`; in light the
+  stripe of today, in dark `#FF5555` (the red of light was 2.0–2.2 : 1 on the dark lists; owner, after
+  the first build of 0.9.4).
+- Tabs (owner, after the first build): in dark the strip of tabs and the frame of a panel are the dark
+  window with 10 % of the tab color, the active tab keeps its color, the others get 35 % of it on the
+  dark window, and the active panel is outlined in its tab color. In FAR the tabs are navy `#000080`
+  with cyan `#55FFFF` text (a cyan line around), the active one `#00AAAA` with black text, and the tab
+  color is a 4 px stripe along the top with a line in the tab text color under it; an own tab color
+  that is seen neither on the tab nor on that line (3 : 1) is brought towards white or black. Tab text
+  is at least 4.5 : 1 in every scheme (black or white where the soft black is not).
+- Badges in the path row (free space, disk health; owner, after the first build): the fill at least
+  3 : 1 against the row it lies on and the text 4.5 : 1, in every scheme; an outline is not enough.
+  Each level has its colors and turned ones, the first whose fill is seen on the row is drawn. Low:
+  amber `#FFCC33`/`#2B1A00`, turned `#2B1A00`/`#FFCC33` (light and dark; `#F59E0B` of 0.9.3 was 2.5 : 1
+  on strong path rows); FAR `#FFAA00`/`#000000`, turned `#000000`/`#FFAA00`. Very low: `#C62828`/white,
+  turned white/`#C62828` (light and dark); FAR white/`#AA0000`, turned `#800000`/white (the approved
+  `#AA0000` fill is under 3 : 1 on the navy, the cyan and the red row).
 
 ## Why
 
@@ -38,6 +53,8 @@ were written in place.
 - Yellow on the classic cyan cursor has a contrast of 2.69 : 1, under the 4.5 : 1 of names on the
   cursor; the darker `#006D77` keeps yellow at 5.7 : 1.
 - `#D21E1E` on dark blue is 3.0 : 1; a production server must not be missed.
+- A pastel strip shone in the dark window (owner, live); a tab color on a FAR tab is a stripe, so the
+  tabs belong to the scheme and the color still tells the tabs apart.
 
 ## Consequences
 

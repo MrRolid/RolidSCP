@@ -67,8 +67,9 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - L’espace libre est l’espace dont vous disposez, le même nombre que celui de `df` (« Avail »).
   Survolez-le pour voir la taille du disque, le pourcentage utilisé tel que `df` le calcule et, s’il
   y en a, l’espace réservé au système, que seul l’administrateur peut utiliser. Sous 10 % du disque
-  ou 25 Go (le plus petit des deux), le texte est un badge orange ; sous 5 % ou 10 Go, et toujours à
-  0, un badge rouge. Le nombre se met à jour tout seul : sur les disques de cet ordinateur toutes
+  ou 25 Go (le plus petit des deux), le texte est un badge ambre ; sous 5 % ou 10 Go, et toujours à
+  0, un badge rouge. Là où cette couleur ne ressortirait pas sur la ligne du chemin, le badge est
+  inversé : sombre avec un texte ambre, ou blanc avec un texte rouge. Le nombre se met à jour tout seul : sur les disques de cet ordinateur toutes
   les 3 s (toutes les 10 s quand la fenêtre n’a pas le focus), sur les serveurs et les disques
   réseau toutes les 30 s, et aussitôt qu’un transfert ou une autre opération du programme se
   termine.
@@ -489,13 +490,18 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - **FAR** a des panneaux bleu marine (#000080) avec des noms cyan, des fichiers marqués en jaune et un
   curseur cyan (un fichier marqué sous le curseur a un curseur bleu canard foncé avec le nom en jaune),
   des dialogues gris, des menus cyan et une barre noire en bas. Les dossiers sont blancs, les programmes
-  verts, les archives magenta, les images et les médias orange. Les couleurs des onglets ne colorent que
-  les onglets, et vos propres couleurs par type de fichier ne sont pas utilisées.
+  verts, les archives magenta, les images et les médias orange. Les onglets sont bleu marine avec un
+  texte cyan, l'actif cyan avec un texte noir, et la couleur d'un onglet n'apparaît que comme une fine
+  bande en haut de l'onglet ; vos propres couleurs par type de fichier ne sont pas utilisées.
+- Dans **Sombre**, la bande des onglets au-dessus d'un panneau est sombre avec une touche de la couleur
+  de l'onglet ; l'onglet actif garde sa couleur, les autres sont plus sombres, et le panneau actif est
+  entouré de la couleur de son onglet.
 - Un serveur de production garde sa bande rouge dans chaque jeu ; dans FAR, sa ligne de chemin est rouge
   aussi.
 - Les couleurs de chaque jeu ont un contraste vérifié : texte et aides des dialogues au moins 7 : 1,
-  noms et texte en couleur 4,5 : 1, icônes et lignes 3 : 1. La bande rouge d'un serveur de production
-  est la même qu'avant en Clair et Sombre et ressort moins sur la liste sombre.
+  noms et texte en couleur 4,5 : 1, icônes et lignes 3 : 1, badges 3 : 1 par rapport à la ligne où ils
+  se trouvent. La bande rouge d'un serveur de production est plus claire en Sombre (#FF5555) pour
+  ressortir sur la liste sombre.
 
 ## Fichiers et journal
 

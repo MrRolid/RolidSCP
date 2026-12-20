@@ -423,7 +423,6 @@ impl Env {
 /// sides, active and not. Dark: the strip and the frame around the panel are
 /// dark; FAR: every tab is navy or cyan with the tab color as a stripe.
 #[test]
-#[ignore = "0.9.4: tests first, not implemented yet"]
 fn the_tab_strips_follow_the_scheme() {
     for choice in [ColorScheme::Light, ColorScheme::Dark, ColorScheme::Far] {
         let mut e = env(choice);

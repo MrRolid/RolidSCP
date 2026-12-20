@@ -55,7 +55,9 @@ označená), tlačítka a dialogy své názvy.
 - Volné místo je místo, které máte k dispozici, stejné číslo, jaké ukazuje `df` („Avail“). Po najetí
   myší ukáže velikost disku, obsazení v procentech spočítané jako v `df` a, pokud nějaké je, místo
   rezervované pro systém, které může použít jen správce systému. Pod 10 % disku nebo 25 GB (podle
-  toho, co je méně) je text na oranžovém odznaku, pod 5 % nebo 10 GB a vždy při 0 na červeném. Údaj
+  toho, co je méně) je text na žlutooranžovém odznaku, pod 5 % nebo 10 GB a vždy při 0 na červeném. Kde by
+  tato barva na řádku s cestou nevynikla, je odznak obrácený: tmavý se žlutooranžovým textem nebo bílý
+  s červeným textem. Údaj
   se obnovuje sám: u disků tohoto počítače každé 3 s (každých 10 s, když okno nemá fokus), u serverů
   a síťových disků každých 30 s a hned, jakmile skončí přenos nebo jiná operace programu.
 - Pravé tlačítko na prázdném místě seznamu (nebo na `..`) nabídne **Nový soubor…**, **Nová složka**,
@@ -415,11 +417,14 @@ označená), tlačítka a dialogy své názvy.
 - **FAR** má tmavě modré panely (#000080) s azurovými jmény, žlutě označené soubory a azurový kurzor
   (označený soubor pod kurzorem má tmavě tyrkysový kurzor se žlutým jménem), šedé dialogy, azurové
   nabídky a černý pruh dole. Složky jsou bílé, programy zelené, archivy purpurové, obrázky a média
-  oranžové. Barvy karet barví jen karty a vlastní barvy podle typu souboru se nepoužívají.
+  oranžové. Karty jsou tmavě modré s azurovým textem, aktivní azurová s černým textem, a barva karty
+  je vidět jen jako úzký proužek nahoře na kartě; vlastní barvy podle typu souboru se nepoužívají.
+- Ve **Tmavém** je pruh s kartami nad panelem tmavý s jemným nádechem barvy karty; aktivní karta má
+  svou barvu, ostatní jsou tmavší a aktivní panel je orámovaný barvou své karty.
 - Produkční server má červený pruh v každém schématu; ve FAR je červený i jeho řádek s cestou.
 - Barvy každého schématu mají ověřený kontrast: text a nápovědy dialogů aspoň 7 : 1, jména a barevný
-  text 4,5 : 1, ikony a čáry 3 : 1. Červený pruh produkčního serveru je ve Světlém i Tmavém stejný jako
-  dřív a na tmavém seznamu vystupuje méně.
+  text 4,5 : 1, ikony a čáry 3 : 1, odznaky 3 : 1 proti řádku, na kterém leží. Červený pruh produkčního
+  serveru je ve Tmavém světlejší (#FF5555), aby na tmavém seznamu vynikl.
 
 ## Soubory a log
 

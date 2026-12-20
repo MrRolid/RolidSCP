@@ -58,8 +58,9 @@ det er markeret), knapperne og dialogerne deres navne.
 - Den ledige plads er den plads, du har til rådighed, samme tal som `df` viser (»Avail«). Hold musen
   over den for at se diskens størrelse, den brugte procentdel som `df` regner den og, hvis der er
   noget, pladsen reserveret til systemet, som kun administratoren kan bruge. Under 10 % af disken
-  eller 25 GB (det mindste af de to) er teksten et orange mærke, under 5 % eller 10 GB, og altid ved
-  0, et rødt. Tallet holder sig selv opdateret: på denne computers diske hvert 3. s (hvert 10. s,
+  eller 25 GB (det mindste af de to) er teksten et ravfarvet mærke, under 5 % eller 10 GB, og altid ved
+  0, et rødt. Hvor den farve ikke ville skille sig ud fra stirækken, vendes mærket: mørkt med ravfarvet
+  tekst eller hvidt med rød tekst. Tallet holder sig selv opdateret: på denne computers diske hvert 3. s (hvert 10. s,
   når vinduet ikke har fokus), på servere og netværksdiske hvert 30. s og straks, når en overførsel
   eller en anden handling i programmet slutter.
 - Et højreklik på den tomme plads i listen (eller på `..`) giver **Ny fil…**, **Ny mappe**,
@@ -439,11 +440,14 @@ det er markeret), knapperne og dialogerne deres navne.
 - **FAR** har marineblå paneler (#000080) med cyan navne, gule markerede filer og en cyan markør (en
   markeret fil under markøren får en mørk blågrøn markør med gult navn), grå dialoger, cyan menuer og
   en sort linje nederst. Mapper er hvide, programmer grønne, arkiver magenta, billeder og medier orange.
-  Fanernes farver farver kun fanerne, og dine egne farver efter filtype bruges ikke.
+  Fanerne er marineblå med cyan tekst, den aktive cyan med sort tekst, og en fanes farve ses kun som
+  en smal stribe øverst på fanen; dine egne farver efter filtype bruges ikke.
+- I **Mørkt** er fanelinjen over et panel mørk med et strejf af fanens farve; den aktive fane beholder
+  sin farve, de andre er mørkere, og det aktive panel har en ramme i fanens farve.
 - En produktionsserver beholder sin røde stribe i alle skemaer; i FAR er dens stilinje også rød.
 - Farverne i hvert skema er kontrolleret for kontrast: tekst og tips i dialoger mindst 7 : 1, navne og
-  farvet tekst 4,5 : 1, ikoner og linjer 3 : 1. En produktionsservers røde stribe er den samme i Lyst og
-  Mørkt som før og træder mindre frem på den mørke liste.
+  farvet tekst 4,5 : 1, ikoner og linjer 3 : 1, mærker 3 : 1 mod den række, de ligger på. En
+  produktionsservers røde stribe er lysere i Mørkt (#FF5555), så den træder frem på den mørke liste.
 
 ## Filer og log
 

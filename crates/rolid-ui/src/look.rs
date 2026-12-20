@@ -182,16 +182,25 @@ const DARK_TONES: Tones = Tones {
     archive_glyph: Color32::from_rgb(0xd8, 0xa0, 0x60),
 };
 
-/// Low and very low free space in light and dark: orange and red, turned on
-/// a row on which they cannot be seen.
+/// Low and very low free space in light and dark: amber and red, turned
+/// (dark brown with amber text, white with red text) on a row on which they
+/// cannot be seen. Amber is light enough for 3 : 1 on the strong path rows
+/// made from any tab color (#F59E0B up to 0.9.4 was 2.5 : 1 on some).
 const LOW_BADGE: Badge = Badge {
-    normal: (Color32::from_rgb(0xf5, 0x9e, 0x0b), Color32::from_rgb(0x2b, 0x1a, 0x00)),
-    inverse: (Color32::from_rgb(0x2b, 0x1a, 0x00), Color32::from_rgb(0xf5, 0x9e, 0x0b)),
+    normal: (Color32::from_rgb(0xff, 0xcc, 0x33), Color32::from_rgb(0x2b, 0x1a, 0x00)),
+    inverse: (Color32::from_rgb(0x2b, 0x1a, 0x00), Color32::from_rgb(0xff, 0xcc, 0x33)),
 };
 const CRIT_BADGE: Badge = Badge {
     normal: (Color32::from_rgb(0xc6, 0x28, 0x28), Color32::WHITE),
     inverse: (Color32::WHITE, Color32::from_rgb(0xc6, 0x28, 0x28)),
 };
+
+/// The surface of the dark window under the tab strips (egui's dark panel).
+const DARK_PANEL: Color32 = Color32::from_gray(27);
+/// How much of the tab color the strip of the dark scheme gets: a hint.
+const DARK_STRIP_HINT: f32 = 0.10;
+/// How much of the tab color an inactive tab of the dark scheme gets.
+const DARK_TAB_TINT: f32 = 0.35;
 
 /// The light scheme: the look of 0.9.3.
 pub static LIGHT: Palette = Palette {
@@ -237,7 +246,8 @@ pub static DARK: Palette = Palette {
         path_active: None,
         path_inactive: None,
         frame: None,
-        stripe: Color32::from_rgb(210, 30, 30),
+        // The red of the light scheme was 2.0–2.2 : 1 on the dark lists (owner, 0.9.4: #FF5555).
+        stripe: Color32::from_rgb(0xFF, 0x55, 0x55),
         production_path: None,
         space_low: LOW_BADGE,
         space_crit: CRIT_BADGE,
@@ -265,6 +275,7 @@ mod far {
     pub const BLACK: Color32 = Color32::BLACK;
     pub const WHITE: Color32 = Color32::WHITE;
     pub const RED: Color32 = Color32::from_rgb(0xAA, 0x00, 0x00);
+    pub const DARK_RED: Color32 = Color32::from_rgb(0x80, 0x00, 0x00);
     pub const LIGHT_RED: Color32 = Color32::from_rgb(0xFF, 0x55, 0x55);
     pub const AMBER: Color32 = Color32::from_rgb(0xFF, 0xAA, 0x00);
     pub const LIGHT_GREEN: Color32 = Color32::from_rgb(0x55, 0xFF, 0x55);
@@ -333,8 +344,11 @@ pub static FAR: Palette = Palette {
         frame: Some(far::CYAN),
         stripe: far::LIGHT_RED,
         production_path: Some((far::RED, far::WHITE)),
+        // Amber on the navy and the red row, black with amber text on the cyan one.
         space_low: Badge { normal: (far::AMBER, far::BLACK), inverse: (far::BLACK, far::AMBER) },
-        space_crit: Badge { normal: (far::RED, far::WHITE), inverse: (far::WHITE, far::RED) },
+        // White with red text on the navy and the red row, dark red on the cyan one
+        // (#AA0000 of the palette is under 3 : 1 on all three).
+        space_crit: Badge { normal: (far::WHITE, far::RED), inverse: (far::DARK_RED, far::WHITE) },
     },
     status: Some((far::BLACK, far::NAME)),
     pill: Some((far::CYAN, far::BLACK)),
@@ -682,9 +696,31 @@ pub fn path_row(accent: Color32, active: bool, dark: bool) -> (Color32, Color32)
     }
 }
 
-/// The colors of a badge on a row with the fill `row`.
-pub fn badge_on(b: &Badge, _row: Color32) -> Surface {
-    b.normal
+/// The colors of a badge on a row with the fill `row`: the usual ones when
+/// their fill is seen on the row (3 : 1), else the turned ones, else black or
+/// white with the text that reads best on it.
+pub fn badge_on(b: &Badge, row: Color32) -> Surface {
+    for c in [b.normal, b.inverse] {
+        if contrast(c.0, row) >= 3.0 {
+            return c;
+        }
+    }
+    let fill = if contrast(Color32::BLACK, row) >= contrast(Color32::WHITE, row) { Color32::BLACK } else { Color32::WHITE };
+    let text = [b.normal.0, b.inverse.0, b.normal.1, b.inverse.1].into_iter().find(|c| contrast(*c, fill) >= 4.5);
+    (fill, text.unwrap_or_else(|| text_for(fill)))
+}
+
+/// Black or white text, whichever reads better on `bg`; the soft black of the
+/// tabs where it reads (≥ 4.5 : 1).
+fn text_for(bg: Color32) -> Color32 {
+    let soft = crate::pane::text_on(bg);
+    if contrast(soft, bg) >= 4.5 {
+        soft
+    } else if contrast(Color32::BLACK, bg) >= contrast(Color32::WHITE, bg) {
+        Color32::BLACK
+    } else {
+        Color32::WHITE
+    }
 }
 
 /// How a tab is drawn: its fill and text, its outline, and in FAR the
@@ -698,19 +734,51 @@ pub struct TabLook {
     pub stripe: Option<(Color32, Color32)>,
 }
 
-/// A tab of the color `tab`, the active one of its panel or not.
-pub fn tab_look(_s: Scheme, tab: Color32, active: bool) -> TabLook {
-    let text = crate::pane::text_on(tab);
-    let stroke = if active { Stroke::new(2.0, text) } else { Stroke::new(1.0, text.gamma_multiply(0.35)) };
-    TabLook { fill: tab, text, stroke, stripe: None }
+/// A tab of the color `tab`, the active one of its panel or not. Light: the
+/// tab in its color. Dark: the active tab in its color, the others dark with
+/// some of it. FAR: navy with cyan text, the active one cyan with black text,
+/// the tab color as a stripe on top with a line in the text color under it.
+pub fn tab_look(s: Scheme, tab: Color32, active: bool) -> TabLook {
+    let colored = |fill: Color32| {
+        let text = text_for(fill);
+        let stroke = if active { Stroke::new(2.0, text) } else { Stroke::new(1.0, text.gamma_multiply(0.35)) };
+        TabLook { fill, text, stroke, stripe: None }
+    };
+    match s {
+        Scheme::Light => colored(tab),
+        Scheme::Dark if active => colored(tab),
+        Scheme::Dark => colored(crate::app::blend(DARK_PANEL, tab, DARK_TAB_TINT)),
+        Scheme::Far => {
+            let (fill, text, stroke) =
+                if active { (far::CYAN, far::BLACK, Stroke::new(1.0, far::BLACK)) } else { (far::NAVY, far::NAME, Stroke::new(1.0, far::CYAN)) };
+            TabLook { fill, text, stroke, stripe: Some((far_stripe(tab, fill, text), text)) }
+        }
+    }
+}
+
+/// The tab color as a stripe on a FAR tab of the fill `fill` with a line of
+/// `edge` under it: as it is when it is seen on the tab or on the line
+/// (3 : 1), else brought towards white or black until it is seen on the line
+/// (a dark red on the cyan tab: neither is 3 : 1).
+fn far_stripe(tab: Color32, fill: Color32, edge: Color32) -> Color32 {
+    if contrast(tab, fill) >= 3.0 || contrast(tab, edge) >= 3.0 {
+        return tab;
+    }
+    let away = if contrast(Color32::WHITE, edge) >= contrast(Color32::BLACK, edge) { Color32::WHITE } else { Color32::BLACK };
+    (1..=10)
+        .map(|i| crate::app::blend(tab, away, i as f32 / 10.0))
+        .find(|c| contrast(*c, edge) >= 3.0)
+        .unwrap_or(away)
 }
 
 /// The strip of tabs above a panel and the frame around it, for the color
-/// `tab` of its active tab.
+/// `tab` of its active tab: the tab color in light, dark with a hint of it
+/// in dark (a pastel there shone in the dark window), navy in FAR.
 pub fn tab_strip(s: Scheme, tab: Color32) -> Color32 {
-    match palette_of(s).list.bg {
-        Some(bg) => bg,
-        None => tab,
+    match s {
+        Scheme::Light => tab,
+        Scheme::Dark => crate::app::blend(DARK_PANEL, tab, DARK_STRIP_HINT),
+        Scheme::Far => far::NAVY,
     }
 }
 
@@ -718,6 +786,8 @@ pub fn tab_strip(s: Scheme, tab: Color32) -> Color32 {
 pub fn panel_outline(s: Scheme, tab: Color32, active: bool) -> Option<Stroke> {
     match (palette_of(s).list.frame, active) {
         (Some(line), active) => Some(Stroke::new(if active { 2.0 } else { 1.0 }, line)),
+        // Dark: the line in the tab color, which shows it on the dark strip.
+        (None, true) if s == Scheme::Dark => Some(Stroke::new(2.0, seen_on(tab, tab_strip(s, tab), WEAK_DARK))),
         (None, true) => Some(Stroke::new(2.0, crate::pane::text_on(tab).gamma_multiply(0.7))),
         (None, false) => None,
     }
@@ -1003,8 +1073,10 @@ mod tests {
         assert_eq!(l.frame, Some(rgb(0x00AAAA)), "lines");
         assert_eq!(l.stripe, rgb(0xFF5555));
         assert_eq!(l.production_path, Some((rgb(0xAA0000), rgb(0xFFFFFF))));
-        assert_eq!(l.space_low.normal.0, rgb(0xFFAA00));
-        assert_eq!(l.space_crit.normal, (rgb(0xAA0000), rgb(0xFFFFFF)));
+        assert_eq!(l.space_low.normal, (rgb(0xFFAA00), rgb(0x000000)));
+        // Very low space: #AA0000 of the approved palette is under 3 : 1 on the navy,
+        // the cyan and the red row; white with red text, dark red on cyan (owner, 0.9.4).
+        assert_eq!(l.space_crit, Badge { normal: (rgb(0xFFFFFF), rgb(0xAA0000)), inverse: (rgb(0x800000), rgb(0xFFFFFF)) });
         assert_eq!(p.on_dark.text, rgb(0x55FFFF), "names");
         assert_eq!(p.on_dark.weak, rgb(0x2AC8C8), "other columns");
         assert_eq!(p.on_light.text, rgb(0x000000));
@@ -1133,12 +1205,7 @@ mod tests {
                 for (kn, c) in &kinds {
                     check(s, &format!("{kn} on {bn}"), *c, *bg, 4.5);
                 }
-                // The stripe of a production server in the dark scheme stays the red of
-                // 0.9.3 (ADR 0028 keeps it): 2.0–2.2 : 1 on the dark lists, below the
-                // 3 : 1 of lines. A listed exception (internal/mereni/0.9.4/schemes),
-                // held at 2 : 1 so that a change cannot make it worse unseen.
-                let need = if s == Scheme::Dark { 2.0 } else { 3.0 };
-                check(s, &format!("production stripe on {bn}"), l.stripe, *bg, need);
+                check(s, &format!("production stripe on {bn}"), l.stripe, *bg, 3.0);
                 check(s, &format!("error text on {bn}"), lt.red, *bg, 4.5);
             }
             match l.cursor_text {
@@ -1225,7 +1292,6 @@ mod tests {
     /// The stripe of a production server is a line that can be seen on every
     /// list: 3 : 1 in every scheme (the owner chose #FF5555 for the dark one).
     #[test]
-    #[ignore = "0.9.4: tests first, not implemented yet"]
     fn the_production_stripe_can_be_seen_on_every_list() {
         let mut bad = Vec::new();
         for s in [Scheme::Light, Scheme::Dark, Scheme::Far] {
@@ -1250,7 +1316,6 @@ mod tests {
     /// path row: its fill at least 3 : 1 against the row, its text at least
     /// 4.5 : 1 on the fill – an outline alone is not enough.
     #[test]
-    #[ignore = "0.9.4: tests first, not implemented yet"]
     fn badges_can_be_seen_on_every_row() {
         let mut bad = Vec::new();
         for s in [Scheme::Light, Scheme::Dark, Scheme::Far] {
@@ -1277,7 +1342,6 @@ mod tests {
     /// cyan with black text, the tab color only as a stripe on the tab. Every
     /// tab text can be read, and the stripe can be seen.
     #[test]
-    #[ignore = "0.9.4: tests first, not implemented yet"]
     fn tabs_follow_the_scheme() {
         let mut bad = Vec::new();
         let mut say = |m: String| bad.push(m);
@@ -1311,7 +1375,9 @@ mod tests {
                             match t.stripe {
                                 None => say(format!("far: the {state} tab {n} has no stripe")),
                                 Some((stripe, edge)) => {
-                                    if stripe != c {
+                                    // The presets as they are; an own color can be brought
+                                    // towards white or black until it is seen.
+                                    if stripe != c && !n.starts_with("own") {
                                         say(format!("far: the stripe of {n} is {}", hex(stripe)));
                                     }
                                     // Seen on the tab, or on a line that is seen on the tab.
@@ -1341,6 +1407,11 @@ mod tests {
             }
         }
         assert!(bad.is_empty(), "{}", bad.join("\n"));
+    }
+
+    #[test]
+    fn the_dark_strip_lies_on_the_dark_window() {
+        assert_eq!(visuals_of(Scheme::Dark).panel_fill, DARK_PANEL);
     }
 
     #[test]

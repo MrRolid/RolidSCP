@@ -59,8 +59,9 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
 - Wolne miejsce to miejsce dostępne dla Ciebie, ta sama liczba, którą pokazuje `df` („Avail”). Po
   najechaniu myszą pokazuje rozmiar dysku, zajętość w procentach liczoną jak w `df` oraz, jeśli
   jest, miejsce zarezerwowane dla systemu, którego może użyć tylko administrator. Poniżej 10 % dysku
-  lub 25 GB (mniejsza z tych wartości) tekst jest na pomarańczowej plakietce, poniżej 5 % lub 10 GB,
-  i zawsze przy 0, na czerwonej. Liczba odświeża się sama: dla dysków tego komputera co 3 s (co 10
+  lub 25 GB (mniejsza z tych wartości) tekst jest na bursztynowej plakietce, poniżej 5 % lub 10 GB,
+  i zawsze przy 0, na czerwonej. Tam, gdzie ten kolor nie wyróżniałby się na wierszu ze ścieżką,
+  plakietka jest odwrócona: ciemna z bursztynowym tekstem albo biała z czerwonym tekstem. Liczba odświeża się sama: dla dysków tego komputera co 3 s (co 10
   s, gdy okno nie ma fokusu), dla serwerów i dysków sieciowych co 30 s, a od razu po zakończeniu
   transferu lub innej operacji programu.
 - Prawy przycisk na pustym miejscu listy (lub na `..`) oferuje **Nowy plik…**, **Nowy folder**,
@@ -449,12 +450,16 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
 - **FAR** ma granatowe panele (#000080) z błękitnymi nazwami, żółte zaznaczone pliki i błękitny kursor
   (zaznaczony plik pod kursorem ma ciemnomorski kursor z żółtą nazwą), szare okna dialogowe, błękitne menu
   i czarny pasek na dole. Foldery są białe, programy zielone, archiwa purpurowe, obrazy i multimedia
-  pomarańczowe. Kolory kart barwią tylko karty, a własne kolory według typu pliku nie są używane.
+  pomarańczowe. Karty są granatowe z błękitnym tekstem, aktywna błękitna z czarnym tekstem, a kolor
+  karty widać tylko jako wąski pasek u góry karty; własne kolory według typu pliku nie są używane.
+- W **Ciemnym** pasek kart nad panelem jest ciemny z lekkim odcieniem koloru karty; aktywna karta
+  zachowuje swój kolor, pozostałe są ciemniejsze, a aktywny panel ma obramowanie w kolorze swojej karty.
 - Serwer produkcyjny zachowuje czerwony pasek w każdym schemacie; w FAR czerwony jest też jego wiersz
   ścieżki.
 - Kolory każdego schematu mają sprawdzony kontrast: tekst i podpowiedzi okien dialogowych co najmniej
-  7 : 1, nazwy i kolorowy tekst 4,5 : 1, ikony i linie 3 : 1. Czerwony pasek serwera produkcyjnego jest
-  w Jasnym i Ciemnym taki jak dotąd i na ciemnej liście wyróżnia się słabiej.
+  7 : 1, nazwy i kolorowy tekst 4,5 : 1, ikony i linie 3 : 1, plakietki 3 : 1 względem wiersza, na
+  którym leżą. Czerwony pasek serwera produkcyjnego jest w Ciemnym jaśniejszy (#FF5555), aby wyróżniał
+  się na ciemnej liście.
 
 ## Pliki i log
 

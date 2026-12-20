@@ -57,8 +57,9 @@ om det er merket), knappene og dialogene sine navn.
 - Den ledige plassen er plassen du har tilgjengelig, samme tall som `df` viser («Avail»). Hold musen
   over den for å se diskens størrelse, brukt andel i prosent slik `df` regner den og, hvis det
   finnes, plassen reservert for systemet, som bare administratoren kan bruke. Under 10 % av disken
-  eller 25 GB (det minste av de to) er teksten et oransje merke, under 5 % eller 10 GB, og alltid
-  ved 0, et rødt. Tallet holder seg oppdatert selv: på diskene i denne datamaskinen hvert 3. s
+  eller 25 GB (det minste av de to) er teksten et ravgult merke, under 5 % eller 10 GB, og alltid
+  ved 0, et rødt. Der den fargen ikke ville skille seg ut fra stilinjen, snus merket: mørkt med ravgul
+  tekst eller hvitt med rød tekst. Tallet holder seg oppdatert selv: på diskene i denne datamaskinen hvert 3. s
   (hvert 10. s når vinduet ikke har fokus), på servere og nettverksdisker hvert 30. s, og straks når
   en overføring eller en annen handling i programmet er ferdig.
 - Et høyreklikk på den tomme plassen i listen (eller på `..`) gir **Ny fil…**, **Ny mappe**,
@@ -438,12 +439,15 @@ om det er merket), knappene og dialogene sine navn.
   installasjon starter med Etter systemet; innstillinger fra før 0.9.4 forblir Lyst.
 - **FAR** har marineblå paneler (#000080) med cyan navn, gule merkede filer og en cyan markør (en merket
   fil under markøren får en mørk blågrønn markør med gult navn), grå dialoger, cyan menyer og en svart
-  linje nederst. Mapper er hvite, programmer grønne, arkiver magenta, bilder og medier oransje. Fanenes
-  farger farger bare fanene, og egne farger etter filtype brukes ikke.
+  linje nederst. Mapper er hvite, programmer grønne, arkiver magenta, bilder og medier oransje. Fanene
+  er marineblå med cyan tekst, den aktive cyan med svart tekst, og fargen til en fane vises bare som en
+  smal stripe øverst på fanen; egne farger etter filtype brukes ikke.
+- I **Mørkt** er fanelinjen over et panel mørk med et snev av fanefargen; den aktive fanen beholder
+  fargen sin, de andre er mørkere, og det aktive panelet har en ramme i fanefargen.
 - En produksjonsserver beholder den røde stripen i alle skjemaer; i FAR er også stilinjen rød.
 - Fargene i hvert skjema er kontrollert for kontrast: tekst og tips i dialoger minst 7 : 1, navn og
-  farget tekst 4,5 : 1, ikoner og linjer 3 : 1. Den røde stripen til en produksjonsserver er den samme
-  i Lyst og Mørkt som før og skiller seg mindre ut på den mørke listen.
+  farget tekst 4,5 : 1, ikoner og linjer 3 : 1, merker 3 : 1 mot linjen de ligger på. Den røde stripen
+  til en produksjonsserver er lysere i Mørkt (#FF5555), så den skiller seg ut på den mørke listen.
 
 ## Filer og logg
 

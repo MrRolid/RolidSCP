@@ -57,8 +57,9 @@ and whether it is selected), the buttons and dialogs their names.
 - The free space is the space available to you, the same number as `df` shows (“Avail”). Hover over
   it to see the size of the disk, the used percentage as `df` counts it and, when there is some, the
   space reserved for the system, which only the administrator can use. Under 10 % of the disk or 25
-  GB (whichever is smaller) the text is an orange badge, under 5 % or 10 GB, and always at 0, a red
-  one. The number keeps up by itself: on the disks of this computer every 3 s (every 10 s when the
+  GB (whichever is smaller) the text is an amber badge, under 5 % or 10 GB, and always at 0, a red
+  one. Where that color would not stand out from the path row, the badge is turned: dark with amber
+  text, or white with red text. The number keeps up by itself: on the disks of this computer every 3 s (every 10 s when the
   window does not have the focus), on servers and network disks every 30 s, and at once when a
   transfer or another operation of the program ends.
 - A right click on the empty space of the list (or on `..`) offers **New file…**, **New folder**,
@@ -431,11 +432,14 @@ and whether it is selected), the buttons and dialogs their names.
 - **FAR** has navy panels (#000080) with cyan names, yellow marked files and a cyan cursor (a marked
   file under the cursor gets a dark teal cursor with a yellow name), grey dialogs, cyan menus and a black
   bar at the bottom. Folders are white, programs green, archives magenta, pictures and media orange.
-  The colors of the tabs color only the tabs, and your own colors by file type are not used.
+  The tabs are navy with cyan text, the active one cyan with black text, and the color of a tab shows
+  only as a thin stripe along its top; your own colors by file type are not used.
+- In **Dark** the strip of tabs above a panel is dark with a hint of the tab color; the active tab keeps
+  its color, the others are darker, and the active panel is outlined in its tab color.
 - A production server keeps its red stripe in every scheme; in FAR its path row is red too.
 - The colors of every scheme are checked for contrast: text and hints of dialogs at least 7 : 1, names
-  and colored text 4.5 : 1, icons and lines 3 : 1. The red stripe of a production server is the same
-  in Light and Dark as before and stands out less on the dark list.
+  and colored text 4.5 : 1, icons and lines 3 : 1, badges 3 : 1 against the row they lie on. The red
+  stripe of a production server is lighter in Dark (#FF5555) so that it stands out on the dark list.
 
 ## Files and log
 

@@ -63,8 +63,9 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
 - El espacio libre es el espacio del que usted dispone, el mismo número que muestra `df` («Avail»).
   Al pasar el ratón muestra el tamaño del disco, el porcentaje usado tal como lo calcula `df` y, si
   lo hay, el espacio reservado para el sistema, que solo el administrador puede usar. Por debajo del
-  10 % del disco o de 25 GB (lo que sea menor) el texto es una insignia naranja; por debajo del 5 %
-  o de 10 GB, y siempre en 0, una roja. El número se actualiza solo: en los discos de este ordenador
+  10 % del disco o de 25 GB (lo que sea menor) el texto es una insignia ámbar; por debajo del 5 %
+  o de 10 GB, y siempre en 0, una roja. Donde ese color no destacaría sobre la fila de la ruta, la
+  insignia se invierte: oscura con texto ámbar o blanca con texto rojo. El número se actualiza solo: en los discos de este ordenador
   cada 3 s (cada 10 s cuando la ventana no tiene el foco), en servidores y discos de red cada 30 s,
   y en cuanto termina una transferencia u otra operación del programa.
 - Un clic derecho en el espacio vacío de la lista (o en `..`) ofrece **Archivo nuevo…**, **Nueva
@@ -471,13 +472,17 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
 - **FAR** tiene paneles azul marino (#000080) con nombres en cian, archivos marcados en amarillo y un
   cursor cian (un archivo marcado bajo el cursor tiene un cursor verde azulado oscuro con el nombre en
   amarillo), diálogos grises, menús cian y una barra negra abajo. Las carpetas son blancas, los programas
-  verdes, los archivos comprimidos magenta, las imágenes y los medios naranjas. Los colores de las
-  pestañas colorean solo las pestañas, y no se usan los colores propios por tipo de archivo.
+  verdes, los archivos comprimidos magenta, las imágenes y los medios naranjas. Las pestañas son azul
+  marino con texto cian, la activa cian con texto negro, y el color de una pestaña se ve solo como una
+  franja estrecha en su parte superior; no se usan los colores propios por tipo de archivo.
+- En **Oscuro** la tira de pestañas sobre un panel es oscura con un toque del color de la pestaña; la
+  pestaña activa conserva su color, las demás son más oscuras y el panel activo tiene un borde de ese color.
 - Un servidor de producción mantiene su franja roja en todos los esquemas; en FAR también su fila de ruta
   es roja.
 - Los colores de cada esquema tienen el contraste comprobado: texto y ayudas de los diálogos al menos
-  7 : 1, nombres y texto de color 4,5 : 1, iconos y líneas 3 : 1. La franja roja de un servidor de
-  producción es la misma de antes en Claro y Oscuro y destaca menos sobre la lista oscura.
+  7 : 1, nombres y texto de color 4,5 : 1, iconos y líneas 3 : 1, insignias 3 : 1 frente a la fila en
+  la que están. La franja roja de un servidor de producción es más clara en Oscuro (#FF5555) para que
+  destaque sobre la lista oscura.
 
 ## Archivos y registro
 

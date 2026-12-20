@@ -63,7 +63,9 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   („Avail“). Mit der Maus darüber sehen Sie die Größe des Datenträgers, die Belegung in Prozent wie
   bei `df` und, wenn es welchen gibt, den für das System reservierten Platz, den nur der
   Administrator nutzen kann. Unter 10 % des Datenträgers oder 25 GB (je nachdem, was kleiner ist)
-  steht der Text auf einem orangen Abzeichen, unter 5 % oder 10 GB und immer bei 0 auf einem roten.
+  steht der Text auf einem bernsteinfarbenen Abzeichen, unter 5 % oder 10 GB und immer bei 0 auf einem
+  roten. Wo sich diese Farbe nicht von der Pfadzeile abheben würde, ist das Abzeichen umgekehrt: dunkel
+  mit bernsteinfarbenem Text oder weiß mit rotem Text.
   Die Zahl bleibt von selbst aktuell: bei Platten dieses Computers alle 3 s (alle 10 s, wenn das
   Fenster nicht den Fokus hat), bei Servern und Netzlaufwerken alle 30 s und sofort, wenn eine
   Übertragung oder eine andere Aktion des Programms endet.
@@ -479,12 +481,16 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
 - **FAR** hat marineblaue Bereiche (#000080) mit cyanfarbenen Namen, gelb markierte Dateien und einen
   cyanfarbenen Cursor (eine markierte Datei unter dem Cursor bekommt einen dunkel petrolfarbenen Cursor
   mit gelbem Namen), graue Dialoge, cyanfarbene Menüs und eine schwarze Leiste unten. Ordner sind weiß,
-  Programme grün, Archive magenta, Bilder und Medien orange. Die Farben der Tabs färben nur die Tabs,
-  und eigene Farben nach Dateityp werden nicht verwendet.
+  Programme grün, Archive magenta, Bilder und Medien orange. Die Tabs sind marineblau mit cyanfarbenem
+  Text, der aktive cyan mit schwarzem Text, und die Farbe eines Tabs zeigt sich nur als schmaler Streifen
+  oben am Tab; eigene Farben nach Dateityp werden nicht verwendet.
+- In **Dunkel** ist die Tableiste über einem Bereich dunkel mit einem Hauch der Tabfarbe; der aktive Tab
+  behält seine Farbe, die anderen sind dunkler, und der aktive Bereich ist in seiner Tabfarbe umrandet.
 - Ein Produktionsserver behält seinen roten Streifen in jedem Schema; in FAR ist auch seine Pfadzeile rot.
 - Die Farben jedes Schemas sind auf Kontrast geprüft: Text und Hinweise der Dialoge mindestens 7 : 1,
-  Namen und farbiger Text 4,5 : 1, Symbole und Linien 3 : 1. Der rote Streifen eines Produktionsservers
-  ist in Hell und Dunkel wie bisher und hebt sich auf der dunklen Liste weniger ab.
+  Namen und farbiger Text 4,5 : 1, Symbole und Linien 3 : 1, Abzeichen 3 : 1 gegen die Zeile, auf der
+  sie liegen. Der rote Streifen eines Produktionsservers ist in Dunkel heller (#FF5555), damit er sich
+  auf der dunklen Liste abhebt.
 
 ## Dateien und Protokoll
 
