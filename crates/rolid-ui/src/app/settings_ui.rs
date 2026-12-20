@@ -117,6 +117,7 @@ pub enum RowId {
     MaskDirs,
     Refresh,
     Scheme,
+    Holiday,
     TypeColors,
     ThumbSize,
     ThumbRemote,
@@ -154,6 +155,7 @@ const ROWS: &[(Sec, RowId, &str, &str)] = &[
     (Sec::Panels, RowId::MaskDirs, n!("Selecting by mask includes folders too (also Invert selection)"), ""),
     (Sec::Panels, RowId::Refresh, n!("Automatic refresh:"), n!("Server folders while the window is active; local folders follow changes at once.")),
     (Sec::Scheme, RowId::Scheme, n!("Color scheme:"), n!("Light, dark, FAR or by the desktop")),
+    (Sec::Scheme, RowId::Holiday, n!("Holiday look"), n!("A star of Bethlehem on the icon of the program from 20 December to 6 January")),
     (Sec::Colors, RowId::TypeColors, n!("Name colors by file type"), ""),
     (Sec::Thumbs, RowId::ThumbSize, n!("Thumbnail size:"), ""),
     (Sec::Thumbs, RowId::ThumbRemote, n!("Image previews on servers too"), ""),
@@ -193,6 +195,8 @@ pub struct SettingsForm {
     pub production: bool,
     pub remote_max_kib: String,
     pub color_scheme: rolid_config::ColorScheme,
+    /// The holiday look (ADR 0029).
+    pub holiday: bool,
     pub type_colors: bool,
     /// Color of each category (light theme), as edited.
     pub colors: Vec<(FileKind, Color32)>,
@@ -237,6 +241,7 @@ impl SettingsForm {
             production: s.thumbs_production,
             remote_max_kib: (s.thumbs_remote_max() / 1024).to_string(),
             color_scheme: s.color_scheme(),
+            holiday: !s.holiday_look_off,
             type_colors: !s.type_colors_off,
             colors: FileKind::COLORED
                 .iter()
@@ -313,6 +318,7 @@ impl SettingsForm {
         if s.color_scheme() != self.color_scheme {
             s.color_scheme = Some(self.color_scheme);
         }
+        s.holiday_look_off = !self.holiday;
         s.type_colors_off = !self.type_colors;
         let custom: std::collections::BTreeMap<String, String> = self
             .colors
@@ -589,6 +595,16 @@ impl App {
         }
     }
 
+    /// The settings window: its title, size and the icon of the program.
+    pub(super) fn settings_viewport(&mut self) -> egui::ViewportBuilder {
+        egui::ViewportBuilder::default()
+            .with_title(format!("{} – RolidSCP", tr!("Settings"))) // i18n-ok: separator and product name
+            .with_inner_size([900.0, 640.0])
+            .with_min_inner_size([620.0, 420.0])
+            .with_app_id("rolidscp")
+            .with_icon(self.window_icon())
+    }
+
     /// Draw the settings window (its own window, or inside the main one
     /// where the system cannot open more windows).
     pub(super) fn settings_window_ui(&mut self, ctx: &egui::Context) {
@@ -596,11 +612,7 @@ impl App {
         let env = Env { font_desc: self.font_desc.clone(), thumb_mem: self.thumbs.memory(), lang_dir: Self::lang_dir().display().to_string() };
         let mut press: Option<Press> = None;
         let id = egui::ViewportId::from_hash_of("settings-window");
-        let builder = egui::ViewportBuilder::default()
-            .with_title(format!("{} – RolidSCP", tr!("Settings"))) // i18n-ok: separator and product name
-            .with_inner_size([900.0, 640.0])
-            .with_min_inner_size([620.0, 420.0])
-            .with_app_id("rolidscp");
+        let builder = self.settings_viewport();
         ctx.show_viewport_immediate(id, builder, |ui, class| {
             let ctx = ui.ctx().clone();
             if ctx.input(|i| i.viewport().close_requested()) {
@@ -912,6 +924,16 @@ fn draw_row(ui: &mut egui::Ui, r: RowId, w: &mut SettingsWin, env: &Env) {
                 dialog::note(
                     ui,
                     tr!("By the system = light or dark as the desktop prefers, also when it changes. FAR = navy panels with cyan names. Also in View → Color scheme."),
+                );
+            });
+        }
+        RowId::Holiday => {
+            ui.label("");
+            ui.vertical(|ui| {
+                ui.checkbox(&mut f.holiday, label);
+                dialog::note(
+                    ui,
+                    tr!("From 20 December to 6 January the icon of the program has a golden star of Bethlehem: on the window, on the button at the bottom and in About. Also in View → Holiday look."),
                 );
             });
         }
@@ -1302,6 +1324,20 @@ mod tests {
     /// untouched window leaves old settings without the choice (they stay
     /// light and keep no new key).
     #[test]
+    fn the_window_saves_the_holiday_look() {
+        let old = Settings::default();
+        assert!(SettingsForm::from_settings(&old).holiday, "on by default");
+        let mut s = old.clone();
+        SettingsForm::from_settings(&old).apply(&mut s);
+        assert!(!s.holiday_look_off);
+        let mut f = SettingsForm::from_settings(&old);
+        f.holiday = false;
+        f.apply(&mut s);
+        assert!(s.holiday_look_off);
+        assert!(!SettingsForm::from_settings(&s).holiday, "the window shows what was saved");
+    }
+
+    #[test]
     fn the_window_saves_the_color_scheme_only_when_chosen() {
         use rolid_config::ColorScheme;
         let old = Settings::default();
@@ -1317,6 +1353,7 @@ mod tests {
             assert_eq!(SettingsForm::from_settings(&s).color_scheme, c, "the window shows what was saved");
         }
         assert!(ROWS.iter().any(|(sec, r, _, _)| *sec == Sec::Scheme && *r == RowId::Scheme));
+        assert!(ROWS.iter().any(|(sec, r, _, _)| *sec == Sec::Scheme && *r == RowId::Holiday), "the holiday look next to the scheme");
         assert!(GROUPS[0].1.contains(&Sec::Scheme), "under Appearance");
     }
 

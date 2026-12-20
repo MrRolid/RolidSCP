@@ -179,77 +179,77 @@ msgctxt "thumbnail"
 msgid "large"
 msgstr "velké"
 
-#: crates/rolid-config/src/lib.rs:876
+#: crates/rolid-config/src/lib.rs:880
 msgctxt "hinting"
 msgid "Strong"
 msgstr "Silný"
 
-#: crates/rolid-config/src/lib.rs:877
+#: crates/rolid-config/src/lib.rs:881
 msgctxt "hinting"
 msgid "Medium"
 msgstr "Střední"
 
-#: crates/rolid-config/src/lib.rs:878
+#: crates/rolid-config/src/lib.rs:882
 msgctxt "hinting"
 msgid "Off"
 msgstr "Vypnutý"
 
-#: crates/rolid-config/src/lib.rs:903
+#: crates/rolid-config/src/lib.rs:907
 msgctxt "contrast"
 msgid "Normal"
 msgstr "Běžný"
 
-#: crates/rolid-config/src/lib.rs:904
+#: crates/rolid-config/src/lib.rs:908
 msgctxt "contrast"
 msgid "Higher"
 msgstr "Vyšší"
 
-#: crates/rolid-config/src/lib.rs:905
+#: crates/rolid-config/src/lib.rs:909
 msgctxt "contrast"
 msgid "Highest"
 msgstr "Nejvyšší"
 
-#: crates/rolid-config/src/lib.rs:927
+#: crates/rolid-config/src/lib.rs:931
 msgctxt "scheme"
 msgid "By the system"
 msgstr "Podle systému"
 
-#: crates/rolid-config/src/lib.rs:928
+#: crates/rolid-config/src/lib.rs:932
 msgctxt "scheme"
 msgid "Light"
 msgstr "Světlé"
 
-#: crates/rolid-config/src/lib.rs:929
+#: crates/rolid-config/src/lib.rs:933
 msgctxt "scheme"
 msgid "Dark"
 msgstr "Tmavé"
 
-#: crates/rolid-config/src/lib.rs:930
+#: crates/rolid-config/src/lib.rs:934
 msgctxt "scheme"
 msgid "FAR"
 msgstr "FAR"
 
-#: crates/rolid-config/src/lib.rs:975
+#: crates/rolid-config/src/lib.rs:979
 #: crates/rolid-ui/src/app/unpack_ui.rs:541
-#: crates/rolid-ui/src/app.rs:3312
+#: crates/rolid-ui/src/app.rs:3339
 msgid "Skip existing"
 msgstr "Přeskočit existující"
 
-#: crates/rolid-config/src/lib.rs:976
-#: crates/rolid-ui/src/app/settings_ui.rs:176
+#: crates/rolid-config/src/lib.rs:980
+#: crates/rolid-ui/src/app/settings_ui.rs:178
 msgid "Overwrite only older"
 msgstr "Přepsat jen starší"
 
-#: crates/rolid-config/src/lib.rs:977
+#: crates/rolid-config/src/lib.rs:981
 #: crates/rolid-ui/src/app/archive_ui.rs:348
 #: crates/rolid-ui/src/app/checksum_ui.rs:290
 #: crates/rolid-ui/src/app/rename_ui.rs:224
 #: crates/rolid-ui/src/app/unpack_ui.rs:543
-#: crates/rolid-ui/src/app.rs:3314
+#: crates/rolid-ui/src/app.rs:3341
 msgid "Overwrite"
 msgstr "Přepsat"
 
-#: crates/rolid-config/src/lib.rs:978
+#: crates/rolid-config/src/lib.rs:982
 msgid "No preset (choose manually)"
 msgstr "Bez předvolby (vybrat ručně)"
 
@@ -487,8 +487,8 @@ msgid "Pearl"
 msgstr "Perlová"
 
 #: crates/rolid-core/src/copy.rs:176
-#: crates/rolid-ui/src/app.rs:3267
-#: crates/rolid-ui/src/pane.rs:2011
+#: crates/rolid-ui/src/app.rs:3294
+#: crates/rolid-ui/src/pane.rs:2006
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "{n} soubor"
@@ -756,8 +756,8 @@ msgid "kB"
 msgstr "kB"
 
 #: crates/rolid-i18n/src/lib.rs:335
-#: crates/rolid-ui/src/app/settings_ui.rs:1010
-#: crates/rolid-ui/src/app/settings_ui.rs:1022
+#: crates/rolid-ui/src/app/settings_ui.rs:1026
+#: crates/rolid-ui/src/app/settings_ui.rs:1038
 msgctxt "unit"
 msgid "MB"
 msgstr "MB"
@@ -778,7 +778,7 @@ msgid "PB"
 msgstr "PB"
 
 #: crates/rolid-local/src/lib.rs:147
-#: crates/rolid-ui/src/pane.rs:1861
+#: crates/rolid-ui/src/pane.rs:1856
 msgid "Computer"
 msgstr "Počítač"
 
@@ -1410,7 +1410,7 @@ msgstr "„{text}“"
 #: crates/rolid-ui/src/app/archive_ui.rs:640
 #: crates/rolid-ui/src/app/ctx_ui.rs:215
 #: crates/rolid-ui/src/app/drag_ui.rs:243
-#: crates/rolid-ui/src/app.rs:1866
+#: crates/rolid-ui/src/app.rs:1886
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} položka"
@@ -1469,7 +1469,7 @@ msgstr[1] "{done} z {n} souborů"
 msgstr[2] "{done} z {n} souborů"
 
 #: crates/rolid-ui/src/app/checksum_ui.rs:194
-#: crates/rolid-ui/src/app.rs:2715
+#: crates/rolid-ui/src/app.rs:2730
 msgid "{done} of {total}"
 msgstr "{done} z {total}"
 
@@ -1500,7 +1500,7 @@ msgstr[1] "… a další {n} vynechané"
 msgstr[2] "… a dalších {n} vynechaných"
 
 #: crates/rolid-ui/src/app/checksum_ui.rs:243
-#: crates/rolid-ui/src/app/menu.rs:167
+#: crates/rolid-ui/src/app/menu.rs:168
 #: crates/rolid-ui/src/pane/views.rs:379
 msgid "Copy to clipboard"
 msgstr "Kopírovat do schránky"
@@ -1513,7 +1513,7 @@ msgstr "Uložit do souboru"
 #: crates/rolid-ui/src/app/checksum_ui.rs:249
 #: crates/rolid-ui/src/app/newfile_ui.rs:87
 #: crates/rolid-ui/src/app/session.rs:1452
-#: crates/rolid-ui/src/app.rs:3108
+#: crates/rolid-ui/src/app.rs:3134
 msgid "Name:"
 msgstr "Název:"
 
@@ -1674,9 +1674,9 @@ msgstr[2] "Přeskočí se {n} položek (budou v souhrnu na konci):"
 #: crates/rolid-ui/src/app/newfile_ui.rs:109
 #: crates/rolid-ui/src/app/rename_ui.rs:365
 #: crates/rolid-ui/src/app/terminal_ui.rs:323
-#: crates/rolid-ui/src/app.rs:3058
-#: crates/rolid-ui/src/app.rs:3117
-#: crates/rolid-ui/src/app.rs:3182
+#: crates/rolid-ui/src/app.rs:3084
+#: crates/rolid-ui/src/app.rs:3143
+#: crates/rolid-ui/src/app.rs:3208
 msgid "⚠ PRODUCTION SERVER: Enter is disabled, confirm with the button."
 msgstr "⚠ PRODUKČNÍ SERVER – Enter je vypnutý, potvrďte tlačítkem."
 
@@ -1729,7 +1729,7 @@ msgid "Always open .{ext} files this way (“Open”, Enter)"
 msgstr "Soubory .{ext} otvírat vždy takto („Otevřít“, Enter)"
 
 #: crates/rolid-ui/src/app/ctx_ui.rs:499
-#: crates/rolid-ui/src/app/menu.rs:98
+#: crates/rolid-ui/src/app/menu.rs:99
 #: crates/rolid-ui/src/app/places.rs:614
 #: crates/rolid-ui/src/pane/views.rs:343
 msgctxt "verb"
@@ -1835,440 +1835,440 @@ msgstr "Práva souborů: tři číslice 0–7 (např. 644)."
 msgid "Folder permissions: three digits 0–7 (e.g. 755)."
 msgstr "Práva složek: tři číslice 0–7 (např. 755)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:84
+#: crates/rolid-ui/src/app/disk_ui.rs:81
 msgid "Available: {avail} of {total}, {percent} % used"
 msgstr "Dostupné: {avail} z {total}, obsazeno {percent} %"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:92
+#: crates/rolid-ui/src/app/disk_ui.rs:89
 msgid "Reserved for the system: {reserved} (only the administrator can use it)"
 msgstr "Rezervováno pro systém: {reserved} (může ho použít jen správce systému)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:98
+#: crates/rolid-ui/src/app/disk_ui.rs:95
 msgid "Low space: less than 10 % of the disk or 25 GB available."
 msgstr "Málo místa: dostupné je méně než 10 % disku nebo 25 GB."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:102
+#: crates/rolid-ui/src/app/disk_ui.rs:99
 msgid "Very low space: less than 5 % of the disk or 10 GB available."
 msgstr "Velmi málo místa: dostupné je méně než 5 % disku nebo 10 GB."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:125
+#: crates/rolid-ui/src/app/disk_ui.rs:123
 msgid "Disk OK"
 msgstr "Disk v pořádku"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:126
+#: crates/rolid-ui/src/app/disk_ui.rs:124
 msgid "Disk: warning"
 msgstr "Disk: varování"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:127
+#: crates/rolid-ui/src/app/disk_ui.rs:125
 msgid "Disk: critical"
 msgstr "Disk: kritický stav"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:147
-#: crates/rolid-ui/src/app/disk_ui.rs:542
+#: crates/rolid-ui/src/app/disk_ui.rs:145
+#: crates/rolid-ui/src/app/disk_ui.rs:541
 msgid "Temperature"
 msgstr "Teplota"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:150
+#: crates/rolid-ui/src/app/disk_ui.rs:148
 msgid "Wear {used} %"
 msgstr "Opotřebení {used} %"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:151
-#: crates/rolid-ui/src/app/disk_ui.rs:526
+#: crates/rolid-ui/src/app/disk_ui.rs:149
+#: crates/rolid-ui/src/app/disk_ui.rs:525
 msgid "Wear"
 msgstr "Opotřebení"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:153
+#: crates/rolid-ui/src/app/disk_ui.rs:151
 msgid "Bad sectors"
 msgstr "Vadné sektory"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:154
-#: crates/rolid-ui/src/app/disk_ui.rs:572
+#: crates/rolid-ui/src/app/disk_ui.rs:152
+#: crates/rolid-ui/src/app/disk_ui.rs:571
 msgid "Data errors"
 msgstr "Chyby dat"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:155
+#: crates/rolid-ui/src/app/disk_ui.rs:153
 msgid "Disk failing"
 msgstr "Disk selhává"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:156
+#: crates/rolid-ui/src/app/disk_ui.rs:154
 msgid "Self-test failed"
 msgstr "Autotest selhal"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:157
-#: crates/rolid-ui/src/app/disk_ui.rs:576
+#: crates/rolid-ui/src/app/disk_ui.rs:155
+#: crates/rolid-ui/src/app/disk_ui.rs:575
 msgid "Critical warning"
 msgstr "Kritické varování"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:158
+#: crates/rolid-ui/src/app/disk_ui.rs:156
 msgid "Low spare space"
 msgstr "Málo rezervy"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:159
+#: crates/rolid-ui/src/app/disk_ui.rs:157
 msgid "Transfer errors"
 msgstr "Chyby přenosu"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:160
+#: crates/rolid-ui/src/app/disk_ui.rs:158
 msgid "Problem"
 msgstr "Problém"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:167
-#: crates/rolid-ui/src/app/disk_ui.rs:168
-#: crates/rolid-ui/src/app/disk_ui.rs:203
+#: crates/rolid-ui/src/app/disk_ui.rs:165
+#: crates/rolid-ui/src/app/disk_ui.rs:166
+#: crates/rolid-ui/src/app/disk_ui.rs:201
 msgid "Disk health unknown"
 msgstr "Stav disku neznámý"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:177
-#: crates/rolid-ui/src/app/disk_ui.rs:377
+#: crates/rolid-ui/src/app/disk_ui.rs:175
+#: crates/rolid-ui/src/app/disk_ui.rs:375
 msgid "Reading the state of disk {name}…"
 msgstr "Načítám stav disku {name}…"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:188
+#: crates/rolid-ui/src/app/disk_ui.rs:186
 msgid "critical"
 msgstr "kritické"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:188
+#: crates/rolid-ui/src/app/disk_ui.rs:186
 msgid "warning"
 msgstr "varování"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:212
+#: crates/rolid-ui/src/app/disk_ui.rs:210
 msgid "The disk is healthy. Nothing needs to be done."
 msgstr "Disk je v pořádku. Není potřeba nic dělat."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:214
+#: crates/rolid-ui/src/app/disk_ui.rs:212
 msgid "The disk is wearing out. Back up regularly and plan to replace it."
 msgstr "Disk se opotřebovává. Pravidelně zálohujte a naplánujte jeho výměnu."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:216
+#: crates/rolid-ui/src/app/disk_ui.rs:214
 msgid "The disk has some bad sectors. Back up important data and watch whether their number grows."
 msgstr "Disk má několik vadných sektorů. Zálohujte důležitá data a sledujte, zda jejich počet roste."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:218
+#: crates/rolid-ui/src/app/disk_ui.rs:216
 msgid "The disk is running hot. Check the cooling and the airflow around it."
 msgstr "Disk je příliš teplý. Zkontrolujte chlazení a proudění vzduchu kolem něj."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:219
+#: crates/rolid-ui/src/app/disk_ui.rs:217
 msgid "The disk has reported data errors. Back up important data."
 msgstr "Disk hlásí chyby dat. Zálohujte důležitá data."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:220
+#: crates/rolid-ui/src/app/disk_ui.rs:218
 msgid "The disk reports a problem. Back up important data."
 msgstr "Disk hlásí problém. Zálohujte důležitá data."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:224
+#: crates/rolid-ui/src/app/disk_ui.rs:222
 msgid "The number of bad sectors is growing. Back up your data now and replace the disk."
 msgstr "Počet vadných sektorů roste. Hned zálohujte data a disk vyměňte."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:226
+#: crates/rolid-ui/src/app/disk_ui.rs:224
 msgid "The disk is overheating. Stop heavy work on it and check the cooling now; heat can damage it and the data."
 msgstr "Disk se přehřívá. Přerušte náročnou práci s ním a hned zkontrolujte chlazení; horko může poškodit disk i data."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:228
+#: crates/rolid-ui/src/app/disk_ui.rs:226
 msgid "The disk is almost worn out. Back up your data now and replace the disk."
 msgstr "Disk je téměř opotřebovaný. Hned zálohujte data a disk vyměňte."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:230
+#: crates/rolid-ui/src/app/disk_ui.rs:228
 msgid "The disk may fail soon. Back up your data now and replace the disk."
 msgstr "Disk může brzy selhat. Hned zálohujte data a disk vyměňte."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:238
+#: crates/rolid-ui/src/app/disk_ui.rs:236
 msgid "The health of the server's disks is not read: only the disks of this computer are checked."
 msgstr "Stav disků serveru se nezjišťuje: kontrolují se jen disky tohoto počítače."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:240
+#: crates/rolid-ui/src/app/disk_ui.rs:238
 msgid "This folder is on a network or remote file system, so the health of its disk cannot be read from here."
 msgstr "Tato složka je na síťovém nebo vzdáleném souborovém systému, stav jejího disku se odtud zjistit nedá."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:243
+#: crates/rolid-ui/src/app/disk_ui.rs:241
 msgid "This is a virtual disk (a virtual machine, a disk image or a RAM disk). It has no SMART data."
 msgstr "Toto je virtuální disk (virtuální počítač, obraz disku nebo RAM disk). Nemá data SMART."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:245
+#: crates/rolid-ui/src/app/disk_ui.rs:243
 msgid "This folder is not on a physical disk (for example a file system in memory)."
 msgstr "Tato složka není na fyzickém disku (například souborový systém v paměti)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:246
+#: crates/rolid-ui/src/app/disk_ui.rs:244
 msgid "The disk did not give any SMART data. USB adapters and card readers often do not pass it on, and smartctl may need administrator rights."
 msgstr "Disk neposkytl žádná data SMART. Adaptéry USB a čtečky karet je často nepředávají a smartctl může potřebovat práva správce."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:350
+#: crates/rolid-ui/src/app/disk_ui.rs:348
 msgid "Disk properties"
 msgstr "Vlastnosti disku"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:350
+#: crates/rolid-ui/src/app/disk_ui.rs:348
 msgid "Disk health (SMART)"
 msgstr "Stav disku (SMART)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:396
+#: crates/rolid-ui/src/app/disk_ui.rs:394
 #: crates/rolid-ui/src/app/viewer/mod.rs:507
 #: crates/rolid-ui/src/app/viewer/mod.rs:691
 msgid "Reload"
 msgstr "Načíst znovu"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:396
+#: crates/rolid-ui/src/app/disk_ui.rs:394
 msgid "Read the disk again now (otherwise once a day)."
 msgstr "Načíst disk znovu hned (jinak jednou denně)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:416
+#: crates/rolid-ui/src/app/disk_ui.rs:414
 msgid "Folder:"
 msgstr "Složka:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:421
-#: crates/rolid-ui/src/app/disk_ui.rs:439
+#: crates/rolid-ui/src/app/disk_ui.rs:419
+#: crates/rolid-ui/src/app/disk_ui.rs:438
 msgid "Free space:"
 msgstr "Volné místo:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:422
+#: crates/rolid-ui/src/app/disk_ui.rs:420
 #: crates/rolid-ui/src/pane/navbar.rs:120
 msgid "{free} of {total}"
 msgstr "{free} z {total}"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:431
+#: crates/rolid-ui/src/app/disk_ui.rs:430
 #: crates/rolid-ui/src/app/space_check.rs:152
 msgid "Reserved for the system:"
 msgstr "Rezervováno pro systém:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:435
+#: crates/rolid-ui/src/app/disk_ui.rs:434
 msgid "Used:"
 msgstr "Obsazeno:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:440
+#: crates/rolid-ui/src/app/disk_ui.rs:439
 msgid "unknown"
 msgstr "neznámé"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:444
+#: crates/rolid-ui/src/app/disk_ui.rs:443
 msgid "File system:"
 msgstr "Souborový systém:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:449
+#: crates/rolid-ui/src/app/disk_ui.rs:448
 msgid "Disk health:"
 msgstr "Stav disku:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:466
+#: crates/rolid-ui/src/app/disk_ui.rs:465
 msgid "{hours} h (about {years} years)"
 msgstr "{hours} h (asi {years} let)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:468
+#: crates/rolid-ui/src/app/disk_ui.rs:467
 msgid "{hours} h"
 msgstr "{hours} h"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:474
+#: crates/rolid-ui/src/app/disk_ui.rs:473
 msgid "Hard disk (HDD)"
 msgstr "Pevný disk (HDD)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:475
+#: crates/rolid-ui/src/app/disk_ui.rs:474
 msgid "SSD (SATA)"
 msgstr "SSD (SATA)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:476
+#: crates/rolid-ui/src/app/disk_ui.rs:475
 msgid "SSD (NVMe)"
 msgstr "SSD (NVMe)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:512
+#: crates/rolid-ui/src/app/disk_ui.rs:511
 msgid "Model"
 msgstr "Model"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:512
+#: crates/rolid-ui/src/app/disk_ui.rs:511
 msgid "The name of the disk as the manufacturer gives it."
 msgstr "Název disku, jak ho uvádí výrobce."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:514
+#: crates/rolid-ui/src/app/disk_ui.rs:513
 msgid "Serial number"
 msgstr "Sériové číslo"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:514
+#: crates/rolid-ui/src/app/disk_ui.rs:513
 msgid "Identifies this particular disk (for example for a warranty claim)."
 msgstr "Určuje právě tento disk (např. pro reklamaci)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:516
+#: crates/rolid-ui/src/app/disk_ui.rs:515
 msgid "Type"
 msgstr "Typ"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:516
+#: crates/rolid-ui/src/app/disk_ui.rs:515
 msgid "A hard disk has spinning platters; an SSD stores data in flash memory and wears out by writing."
 msgstr "Pevný disk má rotující plotny; SSD ukládá data do paměti flash a zápisem se opotřebovává."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:519
+#: crates/rolid-ui/src/app/disk_ui.rs:518
 msgid "{used} % used, {left} % of life left"
 msgstr "{used} % spotřebováno, zbývá {left} % životnosti"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:522
+#: crates/rolid-ui/src/app/disk_ui.rs:521
 msgid " · at the current use about {years} years left"
 msgstr " · při současném používání zbývá asi {years} let"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:529
+#: crates/rolid-ui/src/app/disk_ui.rs:528
 msgid "How much of the rated write endurance is used up. From {warn} % plan a replacement, from {crit} % replace it."
 msgstr "Kolik z jmenovité životnosti zápisu je spotřebováno. Od {warn} % plánujte výměnu, od {crit} % disk vyměňte."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:543
+#: crates/rolid-ui/src/app/disk_ui.rs:542
 msgid "{t} °C (checked {time})"
 msgstr "{t} °C (zjištěno {time})"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:545
+#: crates/rolid-ui/src/app/disk_ui.rs:544
 msgid "The disk's temperature, checked every 5 minutes. From {warn} °C it ages faster, from {crit} °C it is dangerously hot; check the cooling."
 msgstr "Teplota disku, kontroluje se každých 5 minut. Od {warn} °C disk rychleji stárne, od {crit} °C je nebezpečně horký; zkontrolujte chlazení."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:554
+#: crates/rolid-ui/src/app/disk_ui.rs:553
 msgid "Power-on time"
 msgstr "Doba provozu"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:554
+#: crates/rolid-ui/src/app/disk_ui.rs:553
 msgid "How long the disk has been running in total."
 msgstr "Jak dlouho disk celkem běžel."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:557
+#: crates/rolid-ui/src/app/disk_ui.rs:556
 msgid "Power cycles"
 msgstr "Počet zapnutí"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:557
+#: crates/rolid-ui/src/app/disk_ui.rs:556
 msgid "How many times the disk was switched on."
 msgstr "Kolikrát byl disk zapnut."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:560
+#: crates/rolid-ui/src/app/disk_ui.rs:559
 msgid "Unexpected shutdowns"
 msgstr "Neočekávaná vypnutí"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:560
+#: crates/rolid-ui/src/app/disk_ui.rs:559
 msgid "Power lost without a proper shutdown (power cut, pulled cable). Many of them can damage data."
 msgstr "Ztráta napájení bez řádného vypnutí (výpadek proudu, vytažený kabel). Mnoho takových může poškodit data."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:563
+#: crates/rolid-ui/src/app/disk_ui.rs:562
 msgid "Bad sectors (replaced)"
 msgstr "Vadné sektory (nahrazené)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:563
+#: crates/rolid-ui/src/app/disk_ui.rs:562
 msgid "Damaged places the disk has replaced with spare ones. A few are not a disaster; a growing number is a warning sign."
 msgstr "Poškozená místa, která disk nahradil rezervními. Pár jich není katastrofa; rostoucí počet je varovný signál."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:566
+#: crates/rolid-ui/src/app/disk_ui.rs:565
 msgid "Unstable sectors (waiting)"
 msgstr "Nestabilní sektory (čekající)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:566
+#: crates/rolid-ui/src/app/disk_ui.rs:565
 msgid "Places that could not be read reliably; the disk will try them again. Data in them may be lost."
 msgstr "Místa, která nešla spolehlivě přečíst; disk to u nich zkusí znovu. Data v nich se mohou ztratit."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:569
+#: crates/rolid-ui/src/app/disk_ui.rs:568
 msgid "Unreadable sectors"
 msgstr "Nečitelné sektory"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:569
+#: crates/rolid-ui/src/app/disk_ui.rs:568
 msgid "Places the disk could not read even with error correction."
 msgstr "Místa, která disk nepřečetl ani s opravou chyb."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:572
+#: crates/rolid-ui/src/app/disk_ui.rs:571
 msgid "Errors the NVMe disk could not correct when reading or writing."
 msgstr "Chyby, které disk NVMe nedokázal opravit při čtení nebo zápisu."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:575
+#: crates/rolid-ui/src/app/disk_ui.rs:574
 msgid "none"
 msgstr "žádné"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:575
+#: crates/rolid-ui/src/app/disk_ui.rs:574
 msgid "yes (code {code})"
 msgstr "ano (kód {code})"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:576
+#: crates/rolid-ui/src/app/disk_ui.rs:575
 msgid "The NVMe disk itself reports a serious problem (spare space, temperature, reliability or read-only mode)."
 msgstr "Disk NVMe sám hlásí vážný problém (rezerva, teplota, spolehlivost nebo režim jen pro čtení)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:580
+#: crates/rolid-ui/src/app/disk_ui.rs:579
 msgid "{spare} % (limit {limit} %)"
 msgstr "{spare} % (limit {limit} %)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:581
+#: crates/rolid-ui/src/app/disk_ui.rs:580
 msgid "{spare} %"
 msgstr "{spare} %"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:583
+#: crates/rolid-ui/src/app/disk_ui.rs:582
 msgid "Spare space"
 msgstr "Rezerva"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:583
+#: crates/rolid-ui/src/app/disk_ui.rs:582
 msgid "Reserve memory for replacing worn-out cells. Under the limit the disk is at the end of its life."
 msgstr "Rezervní paměť pro náhradu opotřebených buněk. Pod limitem je disk na konci životnosti."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:588
+#: crates/rolid-ui/src/app/disk_ui.rs:587
 msgid "Transfer errors (CRC)"
 msgstr "Chyby přenosu (CRC)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:589
+#: crates/rolid-ui/src/app/disk_ui.rs:588
 msgid "{n} – usually a cable or a connector"
 msgstr "{n} – obvykle kabel nebo konektor"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:591
+#: crates/rolid-ui/src/app/disk_ui.rs:590
 msgid "Errors on the way between the disk and the computer, usually a cable or a connector, not the disk itself."
 msgstr "Chyby na cestě mezi diskem a počítačem – obvykle kabel nebo konektor, ne samotný disk."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:596
+#: crates/rolid-ui/src/app/disk_ui.rs:595
 msgid "Data written"
 msgstr "Zapsaná data"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:596
+#: crates/rolid-ui/src/app/disk_ui.rs:595
 msgid "How much data has been written to the disk in its whole life."
 msgstr "Kolik dat bylo na disk za celou dobu zapsáno."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:599
+#: crates/rolid-ui/src/app/disk_ui.rs:598
 msgid "failed"
 msgstr "neprošel"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:599
+#: crates/rolid-ui/src/app/disk_ui.rs:598
 msgid "passed"
 msgstr "prošel"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:600
+#: crates/rolid-ui/src/app/disk_ui.rs:599
 msgid "Last self-test"
 msgstr "Poslední autotest"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:600
+#: crates/rolid-ui/src/app/disk_ui.rs:599
 msgid "The result of the disk's own test, the last time one was run."
 msgstr "Výsledek vlastního testu disku, když byl naposledy spuštěn."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:603
+#: crates/rolid-ui/src/app/disk_ui.rs:602
 msgid "The disk's own verdict"
 msgstr "Vlastní hodnocení disku"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:603
+#: crates/rolid-ui/src/app/disk_ui.rs:602
 msgid "failing"
 msgstr "selhává"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:603
+#: crates/rolid-ui/src/app/disk_ui.rs:602
 msgid "The disk itself reports that it is about to fail."
 msgstr "Disk sám hlásí, že brzy selže."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:610
+#: crates/rolid-ui/src/app/disk_ui.rs:609
 msgctxt "smart"
 msgid "sample data"
 msgstr "vzorová data"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:612
+#: crates/rolid-ui/src/app/disk_ui.rs:611
 msgid "Read {time} from {source}."
 msgstr "Načteno {time}, zdroj: {source}."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:613
+#: crates/rolid-ui/src/app/disk_ui.rs:612
 msgid "Advanced: all attributes"
 msgstr "Pokročilé: všechny atributy"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:616
+#: crates/rolid-ui/src/app/disk_ui.rs:615
 msgid "ID"
 msgstr "ID"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:616
+#: crates/rolid-ui/src/app/disk_ui.rs:615
 msgid "Attribute"
 msgstr "Atribut"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:616
+#: crates/rolid-ui/src/app/disk_ui.rs:615
 msgid "Value"
 msgstr "Hodnota"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:616
+#: crates/rolid-ui/src/app/disk_ui.rs:615
 msgid "Worst"
 msgstr "Nejhorší"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:616
+#: crates/rolid-ui/src/app/disk_ui.rs:615
 msgid "Threshold"
 msgstr "Práh"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:616
+#: crates/rolid-ui/src/app/disk_ui.rs:615
 msgid "Raw value"
 msgstr "Surová hodnota"
 
@@ -2405,8 +2405,8 @@ msgid "Upload"
 msgstr "Nahrát"
 
 #: crates/rolid-ui/src/app/drop_ui.rs:570
-#: crates/rolid-ui/src/app.rs:3040
-#: crates/rolid-ui/src/app.rs:3089
+#: crates/rolid-ui/src/app.rs:3066
+#: crates/rolid-ui/src/app.rs:3115
 msgctxt "verb"
 msgid "Copy"
 msgstr "Kopírovat"
@@ -2436,7 +2436,7 @@ msgstr "Velký přenos (víc než {files} souborů nebo {size})."
 #: crates/rolid-ui/src/app/drop_ui.rs:593
 #: crates/rolid-ui/src/app/rename_ui.rs:380
 #: crates/rolid-ui/src/app/unpack_ui.rs:527
-#: crates/rolid-ui/src/app.rs:3060
+#: crates/rolid-ui/src/app.rs:3086
 msgid "Existing files"
 msgstr "Existující soubory"
 
@@ -2460,7 +2460,7 @@ msgid "Upload to production"
 msgstr "Nahrát na produkci"
 
 #: crates/rolid-ui/src/app/drop_ui.rs:614
-#: crates/rolid-ui/src/app.rs:3089
+#: crates/rolid-ui/src/app.rs:3115
 msgid "Copy to production"
 msgstr "Kopírovat na produkci"
 
@@ -2846,7 +2846,7 @@ msgid "Discard changes"
 msgstr "Zahodit změny"
 
 #: crates/rolid-ui/src/app/edit_ui.rs:1668
-#: crates/rolid-ui/src/app/menu.rs:307
+#: crates/rolid-ui/src/app/menu.rs:308
 #: crates/rolid-ui/src/app/places.rs:150
 #: crates/rolid-ui/src/app/places.rs:166
 #: crates/rolid-ui/src/app/vault_ui.rs:770
@@ -2895,7 +2895,7 @@ msgstr "O úroveň výš (Backspace)"
 #: crates/rolid-ui/src/app/folder_pick.rs:139
 #: crates/rolid-ui/src/app/viewer/text.rs:450
 #: crates/rolid-ui/src/app/viewer/text.rs:740
-#: crates/rolid-ui/src/pane.rs:1750
+#: crates/rolid-ui/src/pane.rs:1745
 msgid "Loading…"
 msgstr "Načítám…"
 
@@ -2941,7 +2941,7 @@ msgid "Connect now"
 msgstr "Připojit teď"
 
 #: crates/rolid-ui/src/app/link_ui.rs:479
-#: crates/rolid-ui/src/app/menu.rs:261
+#: crates/rolid-ui/src/app/menu.rs:262
 msgid "Unlock…"
 msgstr "Odemknout…"
 
@@ -2957,8 +2957,8 @@ msgstr "Zadat údaje…"
 #: crates/rolid-ui/src/app/session.rs:1424
 #: crates/rolid-ui/src/app/viewer/text/find.rs:241
 #: crates/rolid-ui/src/app/viewer/text.rs:479
-#: crates/rolid-ui/src/app.rs:2744
-#: crates/rolid-ui/src/dialog.rs:335
+#: crates/rolid-ui/src/app.rs:2759
+#: crates/rolid-ui/src/dialog.rs:336
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -2989,81 +2989,81 @@ msgstr "Hodiny serveru {server} jdou o {diff} napřed oproti tomuto počítači.
 msgid "The clock of server {server} is {diff} behind this computer. Times of files changed on it are off by as much, and \"Overwrite only older\" may decide wrongly."
 msgstr "Hodiny serveru {server} jdou o {diff} pozadu oproti tomuto počítači. Časy souborů na něm změněných jsou posunuté o tolik a volba „Přepsat jen starší“ může rozhodnout špatně."
 
-#: crates/rolid-ui/src/app/menu.rs:70
+#: crates/rolid-ui/src/app/menu.rs:71
 #: crates/rolid-ui/src/app/viewer/mod.rs:501
 msgctxt "menu"
 msgid "File"
 msgstr "Soubor"
 
-#: crates/rolid-ui/src/app/menu.rs:71
+#: crates/rolid-ui/src/app/menu.rs:72
 msgid "New tab…"
 msgstr "Nová záložka…"
 
-#: crates/rolid-ui/src/app/menu.rs:74
+#: crates/rolid-ui/src/app/menu.rs:75
 #: crates/rolid-ui/src/app/places.rs:775
 msgid "Duplicate tab"
 msgstr "Duplikovat záložku"
 
-#: crates/rolid-ui/src/app/menu.rs:77
+#: crates/rolid-ui/src/app/menu.rs:78
 msgid "Close tab"
 msgstr "Zavřít záložku"
 
-#: crates/rolid-ui/src/app/menu.rs:81
+#: crates/rolid-ui/src/app/menu.rs:82
 msgid "Add to / remove from favorites"
 msgstr "Přidat do oblíbených / odebrat"
 
-#: crates/rolid-ui/src/app/menu.rs:84
+#: crates/rolid-ui/src/app/menu.rs:85
 msgid "Favorite folders…"
 msgstr "Oblíbené složky…"
 
-#: crates/rolid-ui/src/app/menu.rs:88
+#: crates/rolid-ui/src/app/menu.rs:89
 msgid "Connect to server…"
 msgstr "Připojit k serveru…"
 
-#: crates/rolid-ui/src/app/menu.rs:91
+#: crates/rolid-ui/src/app/menu.rs:92
 msgid "Reconnect / refresh"
 msgstr "Znovu připojit / obnovit"
 
-#: crates/rolid-ui/src/app/menu.rs:94
+#: crates/rolid-ui/src/app/menu.rs:95
 msgid "Local disk in this panel"
 msgstr "Lokální disk v tomto panelu"
 
-#: crates/rolid-ui/src/app/menu.rs:101
+#: crates/rolid-ui/src/app/menu.rs:102
 msgid "Context menu of the item…"
 msgstr "Kontextové menu položky…"
 
-#: crates/rolid-ui/src/app/menu.rs:104
+#: crates/rolid-ui/src/app/menu.rs:105
 msgid "Open with…"
 msgstr "Otevřít s…"
 
-#: crates/rolid-ui/src/app/menu.rs:107
+#: crates/rolid-ui/src/app/menu.rs:108
 #: crates/rolid-ui/src/pane/views.rs:362
 msgctxt "verb"
 msgid "View"
 msgstr "Zobrazit"
 
-#: crates/rolid-ui/src/app/menu.rs:110
+#: crates/rolid-ui/src/app/menu.rs:111
 #: crates/rolid-ui/src/pane/views.rs:363
 msgid "Edit in external editor"
 msgstr "Upravit v externím editoru"
 
-#: crates/rolid-ui/src/app/menu.rs:114
+#: crates/rolid-ui/src/app/menu.rs:115
 #: crates/rolid-ui/src/pane/views.rs:364
 #: crates/rolid-ui/src/pane/views.rs:421
 msgid "New file…"
 msgstr "Nový soubor…"
 
-#: crates/rolid-ui/src/app/menu.rs:119
+#: crates/rolid-ui/src/app/menu.rs:120
 #: crates/rolid-ui/src/pane/views.rs:366
 msgid "Copy to other panel"
 msgstr "Kopírovat do druhého panelu"
 
-#: crates/rolid-ui/src/app/menu.rs:122
+#: crates/rolid-ui/src/app/menu.rs:123
 #: crates/rolid-ui/src/pane/views.rs:367
 msgid "Move to other panel"
 msgstr "Přesunout do druhého panelu"
 
-#: crates/rolid-ui/src/app/menu.rs:126
+#: crates/rolid-ui/src/app/menu.rs:127
 #: crates/rolid-ui/src/app/places.rs:189
 #: crates/rolid-ui/src/app/rename_ui.rs:185
 #: crates/rolid-ui/src/app/rename_ui.rs:193
@@ -3071,1021 +3071,1031 @@ msgstr "Přesunout do druhého panelu"
 msgid "Rename"
 msgstr "Přejmenovat"
 
-#: crates/rolid-ui/src/app/menu.rs:132
-#: crates/rolid-ui/src/app.rs:3106
+#: crates/rolid-ui/src/app/menu.rs:133
+#: crates/rolid-ui/src/app.rs:3132
 #: crates/rolid-ui/src/pane/views.rs:422
 msgid "New folder"
 msgstr "Nová složka"
 
-#: crates/rolid-ui/src/app/menu.rs:137
+#: crates/rolid-ui/src/app/menu.rs:138
 #: crates/rolid-ui/src/app/session.rs:1438
 #: crates/rolid-ui/src/pane/views.rs:369
 msgid "Delete"
 msgstr "Smazat"
 
-#: crates/rolid-ui/src/app/menu.rs:140
+#: crates/rolid-ui/src/app/menu.rs:141
 msgid "Delete permanently"
 msgstr "Smazat natrvalo"
 
-#: crates/rolid-ui/src/app/menu.rs:143
+#: crates/rolid-ui/src/app/menu.rs:144
 #: crates/rolid-ui/src/pane/views.rs:370
 msgid "Permissions…"
 msgstr "Práva…"
 
-#: crates/rolid-ui/src/app/menu.rs:147
+#: crates/rolid-ui/src/app/menu.rs:148
 #: crates/rolid-ui/src/pane/views.rs:372
 msgid "Pack…"
 msgstr "Zabalit…"
 
-#: crates/rolid-ui/src/app/menu.rs:150
+#: crates/rolid-ui/src/app/menu.rs:151
 #: crates/rolid-ui/src/pane/views.rs:373
 msgid "Extract…"
 msgstr "Rozbalit…"
 
-#: crates/rolid-ui/src/app/menu.rs:153
+#: crates/rolid-ui/src/app/menu.rs:154
 #: crates/rolid-ui/src/app/unpack_ui.rs:837
 #: crates/rolid-ui/src/app/unpack_ui.rs:860
 #: crates/rolid-ui/src/pane/views.rs:374
 msgid "Test archive"
 msgstr "Test archivu"
 
-#: crates/rolid-ui/src/app/menu.rs:157
+#: crates/rolid-ui/src/app/menu.rs:158
 #: crates/rolid-ui/src/pane/views.rs:377
 msgid "Calculate size of all folders"
 msgstr "Spočítat velikost všech složek"
 
-#: crates/rolid-ui/src/app/menu.rs:160
+#: crates/rolid-ui/src/app/menu.rs:161
 #: crates/rolid-ui/src/pane/views.rs:376
 msgid "Calculate size of selected folders"
 msgstr "Spočítat velikost vybraných složek"
 
-#: crates/rolid-ui/src/app/menu.rs:163
+#: crates/rolid-ui/src/app/menu.rs:164
 #: crates/rolid-ui/src/pane/views.rs:378
 msgid "Calculate checksums…"
 msgstr "Spočítat kontrolní součty…"
 
-#: crates/rolid-ui/src/app/menu.rs:170
+#: crates/rolid-ui/src/app/menu.rs:171
 #: crates/rolid-ui/src/pane/views.rs:380
 msgid "Copy name"
 msgstr "Kopírovat název"
 
-#: crates/rolid-ui/src/app/menu.rs:171
+#: crates/rolid-ui/src/app/menu.rs:172
 #: crates/rolid-ui/src/pane/views.rs:381
 msgid "Copy full path"
 msgstr "Kopírovat celou cestu"
 
-#: crates/rolid-ui/src/app/menu.rs:172
+#: crates/rolid-ui/src/app/menu.rs:173
 #: crates/rolid-ui/src/pane/views.rs:382
 msgid "Copy as sftp://…"
 msgstr "Kopírovat jako sftp://…"
 
-#: crates/rolid-ui/src/app/menu.rs:181
+#: crates/rolid-ui/src/app/menu.rs:182
 msgid "Quit"
 msgstr "Konec"
 
-#: crates/rolid-ui/src/app/menu.rs:186
+#: crates/rolid-ui/src/app/menu.rs:187
 msgctxt "menu"
 msgid "Settings"
 msgstr "Nastavení"
 
-#: crates/rolid-ui/src/app/menu.rs:187
-#: crates/rolid-ui/src/app/menu.rs:748
+#: crates/rolid-ui/src/app/menu.rs:188
+#: crates/rolid-ui/src/app/menu.rs:758
 msgid "Settings…"
 msgstr "Nastavení…"
 
-#: crates/rolid-ui/src/app/menu.rs:190
+#: crates/rolid-ui/src/app/menu.rs:191
 msgid "Server manager…"
 msgstr "Správce serverů…"
 
-#: crates/rolid-ui/src/app/menu.rs:193
+#: crates/rolid-ui/src/app/menu.rs:194
 msgid "Ways to this server…"
 msgstr "Cesty k tomuto serveru…"
 
-#: crates/rolid-ui/src/app/menu.rs:196
+#: crates/rolid-ui/src/app/menu.rs:197
 msgid "Hosts from ~/.ssh/config…"
 msgstr "Hosty z ~/.ssh/config…"
 
-#: crates/rolid-ui/src/app/menu.rs:199
+#: crates/rolid-ui/src/app/menu.rs:200
 msgid "Default proxy…"
 msgstr "Výchozí proxy…"
 
-#: crates/rolid-ui/src/app/menu.rs:202
+#: crates/rolid-ui/src/app/menu.rs:203
 #: crates/rolid-ui/src/app/places.rs:783
 msgid "Rename tab"
 msgstr "Přejmenovat záložku"
 
-#: crates/rolid-ui/src/app/menu.rs:202
+#: crates/rolid-ui/src/app/menu.rs:203
 msgid "double-click the tab"
 msgstr "dvojklik na záložku"
 
-#: crates/rolid-ui/src/app/menu.rs:205
+#: crates/rolid-ui/src/app/menu.rs:206
 msgid "Tab menu (color, close other tabs)…"
 msgstr "Menu záložky (barva, zavřít ostatní)…"
 
-#: crates/rolid-ui/src/app/menu.rs:209
+#: crates/rolid-ui/src/app/menu.rs:210
 msgid "Open settings folder"
 msgstr "Otevřít složku s nastavením"
 
-#: crates/rolid-ui/src/app/menu.rs:218
+#: crates/rolid-ui/src/app/menu.rs:219
 msgid "Clear search history"
 msgstr "Vymazat historii hledání"
 
-#: crates/rolid-ui/src/app/menu.rs:222
+#: crates/rolid-ui/src/app/menu.rs:223
 msgid "Transfer speed limit: {speed}"
 msgstr "Omezení rychlosti přenosů: {speed}"
 
-#: crates/rolid-ui/src/app/menu.rs:229
+#: crates/rolid-ui/src/app/menu.rs:230
 msgid "Default choice on conflict"
 msgstr "Výchozí volba při konfliktu"
 
-#: crates/rolid-ui/src/app/menu.rs:230
-#: crates/rolid-ui/src/app/settings_ui.rs:163
-#: crates/rolid-ui/src/app/settings_ui.rs:164
-#: crates/rolid-ui/src/app/settings_ui.rs:1000
+#: crates/rolid-ui/src/app/menu.rs:231
+#: crates/rolid-ui/src/app/settings_ui.rs:165
+#: crates/rolid-ui/src/app/settings_ui.rs:166
+#: crates/rolid-ui/src/app/settings_ui.rs:1016
 msgid "What is preselected (Enter) when the file already exists in the target."
 msgstr "Co je předvolené (Enter), když soubor v cíli už existuje."
 
-#: crates/rolid-ui/src/app/menu.rs:231
+#: crates/rolid-ui/src/app/menu.rs:232
 msgid "Dragging from a system window: {choice}"
 msgstr "U tažení z okna systému: {choice}"
 
-#: crates/rolid-ui/src/app/menu.rs:238
+#: crates/rolid-ui/src/app/menu.rs:239
 msgid "Copying with F5: {choice}"
 msgstr "U kopírování F5: {choice}"
 
-#: crates/rolid-ui/src/app/menu.rs:247
+#: crates/rolid-ui/src/app/menu.rs:248
 msgid "External editor (F4)…"
 msgstr "Externí editor (F4)…"
 
-#: crates/rolid-ui/src/app/menu.rs:250
-#: crates/rolid-ui/src/app/settings_ui.rs:178
+#: crates/rolid-ui/src/app/menu.rs:251
+#: crates/rolid-ui/src/app/settings_ui.rs:180
 msgid "Master password (saved passwords)"
 msgstr "Hlavní heslo (uložená hesla)"
 
-#: crates/rolid-ui/src/app/menu.rs:252
+#: crates/rolid-ui/src/app/menu.rs:253
 msgid "Status: master password not created yet"
 msgstr "Stav: hlavní heslo zatím nevytvořeno"
 
-#: crates/rolid-ui/src/app/menu.rs:253
+#: crates/rolid-ui/src/app/menu.rs:254
 msgid "Status: 🔒 locked"
 msgstr "Stav: 🔒 zamčeno"
 
-#: crates/rolid-ui/src/app/menu.rs:254
+#: crates/rolid-ui/src/app/menu.rs:255
 msgid "Status: 🔓 unlocked ({n} saved password)"
 msgid_plural "Status: 🔓 unlocked ({n} saved passwords)"
 msgstr[0] "Stav: 🔓 odemčeno ({n} uložené heslo)"
 msgstr[1] "Stav: 🔓 odemčeno ({n} uložená hesla)"
 msgstr[2] "Stav: 🔓 odemčeno ({n} uložených hesel)"
 
-#: crates/rolid-ui/src/app/menu.rs:258
+#: crates/rolid-ui/src/app/menu.rs:259
 msgid "Create master password…"
 msgstr "Vytvořit hlavní heslo…"
 
-#: crates/rolid-ui/src/app/menu.rs:265
+#: crates/rolid-ui/src/app/menu.rs:266
 msgid "Lock now"
 msgstr "Zamknout teď"
 
-#: crates/rolid-ui/src/app/menu.rs:270
+#: crates/rolid-ui/src/app/menu.rs:271
 msgid "Change master password…"
 msgstr "Změnit hlavní heslo…"
 
-#: crates/rolid-ui/src/app/menu.rs:273
+#: crates/rolid-ui/src/app/menu.rs:274
 msgid "Lock automatically: {when}"
 msgstr "Zamknout automaticky: {when}"
 
-#: crates/rolid-ui/src/app/menu.rs:280
+#: crates/rolid-ui/src/app/menu.rs:281
 msgid "Move passwords from the system keyring ({count})…"
 msgstr "Přesunout hesla ze systémové klíčenky ({count})…"
 
-#: crates/rolid-ui/src/app/menu.rs:285
+#: crates/rolid-ui/src/app/menu.rs:286
 msgid "Delete saved passwords and start over…"
 msgstr "Smazat uložená hesla a začít znovu…"
 
-#: crates/rolid-ui/src/app/menu.rs:293
+#: crates/rolid-ui/src/app/menu.rs:294
 #: crates/rolid-ui/src/app/viewer/mod.rs:518
 msgctxt "menu"
 msgid "View"
 msgstr "Zobrazit"
 
-#: crates/rolid-ui/src/app/menu.rs:294
+#: crates/rolid-ui/src/app/menu.rs:295
 #: crates/rolid-ui/src/app/view_ui.rs:269
 #: crates/rolid-ui/src/pane/views.rs:424
 msgid "Refresh"
 msgstr "Obnovit"
 
-#: crates/rolid-ui/src/app/menu.rs:310
+#: crates/rolid-ui/src/app/menu.rs:311
 #: crates/rolid-ui/src/app/view_ui.rs:285
 msgid "Forward"
 msgstr "Vpřed"
 
-#: crates/rolid-ui/src/app/menu.rs:313
+#: crates/rolid-ui/src/app/menu.rs:314
 msgid "Folders on the path and disks…"
 msgstr "Složky na cestě a disky…"
 
-#: crates/rolid-ui/src/app/menu.rs:316
+#: crates/rolid-ui/src/app/menu.rs:317
 msgid "Root folder"
 msgstr "Kořenová složka"
 
-#: crates/rolid-ui/src/app/menu.rs:319
+#: crates/rolid-ui/src/app/menu.rs:320
 #: crates/rolid-ui/src/app/places.rs:313
 #: crates/rolid-ui/src/pane.rs:1418
 msgid "Home folder"
 msgstr "Domovská složka"
 
-#: crates/rolid-ui/src/app/menu.rs:323
+#: crates/rolid-ui/src/app/menu.rs:324
 #: crates/rolid-ui/src/app/settings_ui.rs:68
 msgid "Color scheme"
 msgstr "Barevné schéma"
 
-#: crates/rolid-ui/src/app/menu.rs:332
+#: crates/rolid-ui/src/app/menu.rs:334
+#: crates/rolid-ui/src/app/settings_ui.rs:158
+msgid "Holiday look"
+msgstr "Sváteční vzhled"
+
+#: crates/rolid-ui/src/app/menu.rs:335
+#: crates/rolid-ui/src/app/settings_ui.rs:158
+msgid "A star of Bethlehem on the icon of the program from 20 December to 6 January"
+msgstr "Betlémská hvězda na ikoně programu od 20. prosince do 6. ledna"
+
+#: crates/rolid-ui/src/app/menu.rs:342
 msgid "Toolbar"
 msgstr "Nástrojová lišta"
 
-#: crates/rolid-ui/src/app/menu.rs:337
-#: crates/rolid-ui/src/app/settings_ui.rs:150
+#: crates/rolid-ui/src/app/menu.rs:347
+#: crates/rolid-ui/src/app/settings_ui.rs:151
 msgid "Bar above the panels (path tree, navigation)"
 msgstr "Lišta nad panely (strom cesty, navigace)"
 
-#: crates/rolid-ui/src/app/menu.rs:342
-#: crates/rolid-ui/src/app/settings_ui.rs:152
+#: crates/rolid-ui/src/app/menu.rs:352
+#: crates/rolid-ui/src/app/settings_ui.rs:153
 msgid "Extension column"
 msgstr "Sloupec Přípona"
 
-#: crates/rolid-ui/src/app/menu.rs:347
+#: crates/rolid-ui/src/app/menu.rs:357
 msgid "Folders in [square brackets]"
 msgstr "Složky v [hranatých závorkách]"
 
-#: crates/rolid-ui/src/app/menu.rs:352
-#: crates/rolid-ui/src/app/settings_ui.rs:153
+#: crates/rolid-ui/src/app/menu.rs:362
+#: crates/rolid-ui/src/app/settings_ui.rs:154
 msgid "Modified time with seconds"
 msgstr "Čas změny se sekundami"
 
-#: crates/rolid-ui/src/app/menu.rs:358
+#: crates/rolid-ui/src/app/menu.rs:368
 msgid "Reset column widths"
 msgstr "Výchozí šířky sloupců"
 
-#: crates/rolid-ui/src/app/menu.rs:359
-#: crates/rolid-ui/src/app/menu.rs:360
+#: crates/rolid-ui/src/app/menu.rs:369
+#: crates/rolid-ui/src/app/menu.rs:370
 msgid "Column widths are set by dragging the lines between the column titles; a double click fits the column to its content."
 msgstr "Šířku sloupců změníte tažením čar mezi nadpisy sloupců; dvojklik přizpůsobí sloupec obsahu."
 
-#: crates/rolid-ui/src/app/menu.rs:367
+#: crates/rolid-ui/src/app/menu.rs:377
 msgid "Automatic refresh"
 msgstr "Automatické obnovování"
 
-#: crates/rolid-ui/src/app/menu.rs:369
-#: crates/rolid-ui/src/app/settings_ui.rs:155
-#: crates/rolid-ui/src/app/settings_ui.rs:901
+#: crates/rolid-ui/src/app/menu.rs:379
+#: crates/rolid-ui/src/app/settings_ui.rs:156
+#: crates/rolid-ui/src/app/settings_ui.rs:907
 msgid "Server folders while the window is active; local folders follow changes at once."
 msgstr "Složky na serveru, dokud je okno aktivní; místní složky sledují změny okamžitě."
 
-#: crates/rolid-ui/src/app/menu.rs:372
-#: crates/rolid-ui/src/app/settings_ui.rs:894
+#: crates/rolid-ui/src/app/menu.rs:382
+#: crates/rolid-ui/src/app/settings_ui.rs:900
 msgctxt "refresh"
 msgid "Off"
 msgstr "Vypnuto"
 
-#: crates/rolid-ui/src/app/menu.rs:373
-#: crates/rolid-ui/src/app/settings_ui.rs:895
+#: crates/rolid-ui/src/app/menu.rs:383
+#: crates/rolid-ui/src/app/settings_ui.rs:901
 msgid "Every {n} s"
 msgstr "Každých {n} s"
 
-#: crates/rolid-ui/src/app/menu.rs:374
-#: crates/rolid-ui/src/app/settings_ui.rs:896
+#: crates/rolid-ui/src/app/menu.rs:384
+#: crates/rolid-ui/src/app/settings_ui.rs:902
 msgid "Every {n} min"
 msgstr "Každých {n} min"
 
-#: crates/rolid-ui/src/app/menu.rs:383
+#: crates/rolid-ui/src/app/menu.rs:393
 msgid "click the column header"
 msgstr "klik na sloupec"
 
-#: crates/rolid-ui/src/app/menu.rs:385
+#: crates/rolid-ui/src/app/menu.rs:395
 msgid "Sort by name"
 msgstr "Řadit podle názvu"
 
-#: crates/rolid-ui/src/app/menu.rs:386
+#: crates/rolid-ui/src/app/menu.rs:396
 msgid "Sort by size"
 msgstr "Řadit podle velikosti"
 
-#: crates/rolid-ui/src/app/menu.rs:387
+#: crates/rolid-ui/src/app/menu.rs:397
 msgid "Sort by modified date"
 msgstr "Řadit podle data změny"
 
-#: crates/rolid-ui/src/app/menu.rs:388
+#: crates/rolid-ui/src/app/menu.rs:398
 msgid "Sort by extension"
 msgstr "Řadit podle přípony"
 
-#: crates/rolid-ui/src/app/menu.rs:400
+#: crates/rolid-ui/src/app/menu.rs:410
 msgid "Switch left / right panel"
 msgstr "Přepnout levý / pravý panel"
 
-#: crates/rolid-ui/src/app/menu.rs:403
+#: crates/rolid-ui/src/app/menu.rs:413
 msgid "Next tab"
 msgstr "Další záložka"
 
-#: crates/rolid-ui/src/app/menu.rs:406
+#: crates/rolid-ui/src/app/menu.rs:416
 msgid "Previous tab"
 msgstr "Předchozí záložka"
 
-#: crates/rolid-ui/src/app/menu.rs:409
+#: crates/rolid-ui/src/app/menu.rs:419
 msgid "Tab and server switcher…"
 msgstr "Přepínač záložek a serverů…"
 
-#: crates/rolid-ui/src/app/menu.rs:414
+#: crates/rolid-ui/src/app/menu.rs:424
 msgctxt "menu"
 msgid "Tools"
 msgstr "Nástroje"
 
-#: crates/rolid-ui/src/app/menu.rs:415
+#: crates/rolid-ui/src/app/menu.rs:425
 msgid "Find files…"
 msgstr "Hledat soubory…"
 
-#: crates/rolid-ui/src/app/menu.rs:419
+#: crates/rolid-ui/src/app/menu.rs:429
 msgid "Search again"
 msgstr "Hledat znovu"
 
-#: crates/rolid-ui/src/app/menu.rs:425
+#: crates/rolid-ui/src/app/menu.rs:435
 msgid "Files being edited ({count})…"
 msgstr "Upravované soubory ({count})…"
 
-#: crates/rolid-ui/src/app/menu.rs:429
+#: crates/rolid-ui/src/app/menu.rs:439
 #: crates/rolid-ui/src/pane/views.rs:426
 msgid "Open terminal here"
 msgstr "Otevřít terminál zde"
 
-#: crates/rolid-ui/src/app/menu.rs:432
+#: crates/rolid-ui/src/app/menu.rs:442
 msgid "Go to path…"
 msgstr "Přejít na cestu…"
 
-#: crates/rolid-ui/src/app/menu.rs:440
+#: crates/rolid-ui/src/app/menu.rs:450
 msgid "Open folder in left panel"
 msgstr "Otevřít složku v levém panelu"
 
-#: crates/rolid-ui/src/app/menu.rs:443
+#: crates/rolid-ui/src/app/menu.rs:453
 msgid "Open folder in right panel"
 msgstr "Otevřít složku v pravém panelu"
 
-#: crates/rolid-ui/src/app/menu.rs:446
+#: crates/rolid-ui/src/app/menu.rs:456
 #: crates/rolid-ui/src/app/view_ui.rs:289
 msgid "Select group…"
 msgstr "Označit skupinu…"
 
-#: crates/rolid-ui/src/app/menu.rs:449
+#: crates/rolid-ui/src/app/menu.rs:459
 msgid "Deselect group…"
 msgstr "Odznačit skupinu…"
 
-#: crates/rolid-ui/src/app/menu.rs:452
+#: crates/rolid-ui/src/app/menu.rs:462
 #: crates/rolid-ui/src/app/view_ui.rs:295
 msgid "Invert selection"
 msgstr "Invertovat výběr"
 
-#: crates/rolid-ui/src/app/menu.rs:455
+#: crates/rolid-ui/src/app/menu.rs:465
 msgid "Select all / none"
 msgstr "Označit vše / zrušit"
 
-#: crates/rolid-ui/src/app/menu.rs:463
+#: crates/rolid-ui/src/app/menu.rs:473
 msgid "Select to the top"
 msgstr "Označit k začátku"
 
-#: crates/rolid-ui/src/app/menu.rs:471
+#: crates/rolid-ui/src/app/menu.rs:481
 msgid "Select to the bottom"
 msgstr "Označit ke konci"
 
-#: crates/rolid-ui/src/app/menu.rs:481
+#: crates/rolid-ui/src/app/menu.rs:491
 msgctxt "menu"
 msgid "Help"
 msgstr "Nápověda"
 
-#: crates/rolid-ui/src/app/menu.rs:482
-#: crates/rolid-ui/src/app/menu.rs:687
-#: crates/rolid-ui/src/app/menu.rs:689
+#: crates/rolid-ui/src/app/menu.rs:492
+#: crates/rolid-ui/src/app/menu.rs:697
+#: crates/rolid-ui/src/app/menu.rs:699
 msgid "Help"
 msgstr "Nápověda"
 
-#: crates/rolid-ui/src/app/menu.rs:485
-#: crates/rolid-ui/src/app/menu.rs:690
+#: crates/rolid-ui/src/app/menu.rs:495
+#: crates/rolid-ui/src/app/menu.rs:700
 msgid "Keyboard shortcuts"
 msgstr "Klávesové zkratky"
 
-#: crates/rolid-ui/src/app/menu.rs:488
+#: crates/rolid-ui/src/app/menu.rs:498
 msgid "Drag and drop on Wayland…"
 msgstr "Přetahování pod Waylandem…"
 
-#: crates/rolid-ui/src/app/menu.rs:491
+#: crates/rolid-ui/src/app/menu.rs:501
 msgid "Open log (login diagnostics)"
 msgstr "Otevřít log (diagnostika přihlášení)"
 
-#: crates/rolid-ui/src/app/menu.rs:499
+#: crates/rolid-ui/src/app/menu.rs:509
 msgid "About RolidSCP"
 msgstr "O aplikaci RolidSCP"
 
-#: crates/rolid-ui/src/app/menu.rs:574
+#: crates/rolid-ui/src/app/menu.rs:584
 msgid "Panels"
 msgstr "Panely"
 
-#: crates/rolid-ui/src/app/menu.rs:576
+#: crates/rolid-ui/src/app/menu.rs:586
 msgid "move the cursor"
 msgstr "pohyb"
 
-#: crates/rolid-ui/src/app/menu.rs:577
+#: crates/rolid-ui/src/app/menu.rs:587
 msgid "by column (brief view) / by tile (thumbnails)"
 msgstr "o sloupec (stručný výpis) / o dlaždici (miniatury)"
 
-#: crates/rolid-ui/src/app/menu.rs:578
+#: crates/rolid-ui/src/app/menu.rs:588
 msgid "brief / detailed view / thumbnails (separately for each tab)"
 msgstr "stručný / podrobný výpis / miniatury (pro každou záložku zvlášť)"
 
-#: crates/rolid-ui/src/app/menu.rs:579
+#: crates/rolid-ui/src/app/menu.rs:589
 msgid "back / forward in the tab's folder history"
 msgstr "zpět / vpřed v historii složek záložky"
 
-#: crates/rolid-ui/src/app/menu.rs:580
+#: crates/rolid-ui/src/app/menu.rs:590
 msgid "folders on the path and disks (the drop-down of the bar above the panel; arrows, Enter, Esc)"
 msgstr "složky na cestě a disky (rozbalovací pole lišty nad panelem; šipky, Enter, Esc)"
 
-#: crates/rolid-ui/src/app/menu.rs:581
+#: crates/rolid-ui/src/app/menu.rs:591
 msgid "root folder"
 msgstr "kořenová složka"
 
-#: crates/rolid-ui/src/app/menu.rs:582
+#: crates/rolid-ui/src/app/menu.rs:592
 msgid "home folder"
 msgstr "domovská složka"
 
-#: crates/rolid-ui/src/app/menu.rs:583
+#: crates/rolid-ui/src/app/menu.rs:593
 msgctxt "keys"
 msgid "Enter / double-click"
 msgstr "Enter / dvojklik"
 
-#: crates/rolid-ui/src/app/menu.rs:583
+#: crates/rolid-ui/src/app/menu.rs:593
 msgid "open: a folder, an archive as a folder, a file with the default (or remembered) application; a program or script asks first"
 msgstr "otevřít: složku, archiv jako složku, soubor výchozí (nebo zapamatovanou) aplikací; program nebo skript se zeptá"
 
-#: crates/rolid-ui/src/app/menu.rs:584
+#: crates/rolid-ui/src/app/menu.rs:594
 msgid "one level up"
 msgstr "o úroveň výš"
 
-#: crates/rolid-ui/src/app/menu.rs:585
+#: crates/rolid-ui/src/app/menu.rs:595
 msgid "switch left / right panel"
 msgstr "přepnout levý / pravý panel"
 
-#: crates/rolid-ui/src/app/menu.rs:586
+#: crates/rolid-ui/src/app/menu.rs:596
 msgctxt "keys"
 msgid "typing"
 msgstr "psaní znaků"
 
-#: crates/rolid-ui/src/app/menu.rs:586
+#: crates/rolid-ui/src/app/menu.rs:596
 msgid "quick filter (Esc clears it)"
 msgstr "rychlý filtr (Esc zruší)"
 
-#: crates/rolid-ui/src/app/menu.rs:587
+#: crates/rolid-ui/src/app/menu.rs:597
 msgctxt "keys"
 msgid "Insert / Space / Ctrl+click"
 msgstr "Insert / Mezerník / Ctrl+klik"
 
-#: crates/rolid-ui/src/app/menu.rs:587
+#: crates/rolid-ui/src/app/menu.rs:597
 msgid "select an item (Space only selects; folder size is Alt+Space)"
 msgstr "označit položku (mezerník jen označuje, velikost složky je Alt+Space)"
 
-#: crates/rolid-ui/src/app/menu.rs:588
+#: crates/rolid-ui/src/app/menu.rs:598
 msgid "select all / none"
 msgstr "označit vše / zrušit"
 
-#: crates/rolid-ui/src/app/menu.rs:590
+#: crates/rolid-ui/src/app/menu.rs:600
 msgctxt "keys"
 msgid "Shift+click / Shift+↑ ↓ PgUp PgDn Home End"
 msgstr "Shift+klik / Shift+↑ ↓ PgUp PgDn Home End"
 
-#: crates/rolid-ui/src/app/menu.rs:591
+#: crates/rolid-ui/src/app/menu.rs:601
 msgid "select a range from the last clicked or selected item; going back deselects only what the range selected"
 msgstr "označí rozsah od naposledy kliknuté nebo označené položky; návrat zpět odznačí jen to, co rozsah označil"
 
-#: crates/rolid-ui/src/app/menu.rs:593
+#: crates/rolid-ui/src/app/menu.rs:603
 msgid "select a group by mask (*.jpg;*.png)"
 msgstr "označit skupinu podle masky (*.jpg;*.png)"
 
-#: crates/rolid-ui/src/app/menu.rs:594
+#: crates/rolid-ui/src/app/menu.rs:604
 msgid "deselect a group (Num− and Num* cannot be told apart from the regular keys)"
 msgstr "odznačit skupinu (Num− a Num* nejdou odlišit od běžných kláves)"
 
-#: crates/rolid-ui/src/app/menu.rs:595
+#: crates/rolid-ui/src/app/menu.rs:605
 msgid "invert the file selection (folders too, depending on Settings)"
 msgstr "invertovat výběr souborů (i složek podle Nastavení)"
 
-#: crates/rolid-ui/src/app/menu.rs:596
+#: crates/rolid-ui/src/app/menu.rs:606
 msgctxt "keys"
 msgid "Ctrl+G / click the path"
 msgstr "Ctrl+G / klik na cestu"
 
-#: crates/rolid-ui/src/app/menu.rs:596
+#: crates/rolid-ui/src/app/menu.rs:606
 msgid "enter a path"
 msgstr "zadat cestu"
 
-#: crates/rolid-ui/src/app/menu.rs:597
+#: crates/rolid-ui/src/app/menu.rs:607
 msgctxt "keys"
 msgid "/  ..  ~  * at the right of the path bar"
 msgstr "/  ..  ~  * vpravo v řádku cesty"
 
-#: crates/rolid-ui/src/app/menu.rs:597
+#: crates/rolid-ui/src/app/menu.rs:607
 msgid "root, one level up, home, recent folders"
 msgstr "kořen, o úroveň výš, domů, nedávné složky"
 
-#: crates/rolid-ui/src/app/menu.rs:598
+#: crates/rolid-ui/src/app/menu.rs:608
 msgid "open folder in the left / right panel"
 msgstr "otevřít složku v levém / pravém panelu"
 
-#: crates/rolid-ui/src/app/menu.rs:599
+#: crates/rolid-ui/src/app/menu.rs:609
 msgid "refresh"
 msgstr "obnovit"
 
-#: crates/rolid-ui/src/app/menu.rs:600
+#: crates/rolid-ui/src/app/menu.rs:610
 msgctxt "keys"
 msgid "right-click a file"
 msgstr "pravý klik na soubor"
 
-#: crates/rolid-ui/src/app/menu.rs:600
+#: crates/rolid-ui/src/app/menu.rs:610
 msgid "context menu"
 msgstr "kontextové menu"
 
-#: crates/rolid-ui/src/app/menu.rs:601
+#: crates/rolid-ui/src/app/menu.rs:611
 msgid "context menu of the item under the cursor (↑ ↓ items, Enter picks, Esc closes)"
 msgstr "kontextové menu položky pod kurzorem (↑ ↓ položky, Enter vybere, Esc zavře)"
 
-#: crates/rolid-ui/src/app/menu.rs:602
+#: crates/rolid-ui/src/app/menu.rs:612
 msgid "the menu bar: ← → menus, ↑ ↓ items, → submenu, Enter picks, Esc closes"
 msgstr "lišta menu: ← → menu, ↑ ↓ položky, → podnabídka, Enter vybere, Esc zavře"
 
-#: crates/rolid-ui/src/app/menu.rs:603
+#: crates/rolid-ui/src/app/menu.rs:613
 msgid "settings (a window of their own; Ctrl+F finds a setting)"
 msgstr "nastavení (ve vlastním okně; Ctrl+F najde nastavení)"
 
-#: crates/rolid-ui/src/app/menu.rs:607
+#: crates/rolid-ui/src/app/menu.rs:617
 #: crates/rolid-ui/src/app/settings_ui.rs:97
 msgid "Files"
 msgstr "Soubory"
 
-#: crates/rolid-ui/src/app/menu.rs:609
+#: crates/rolid-ui/src/app/menu.rs:619
 msgid "view the file: text, hex or image; a server file is not downloaded whole"
 msgstr "zobrazit soubor: text, šestnáctkově nebo obrázek; soubor ze serveru se nestahuje celý"
 
-#: crates/rolid-ui/src/app/menu.rs:610
+#: crates/rolid-ui/src/app/menu.rs:620
 msgid "edit in an external editor (a server file is uploaded back after saving)"
 msgstr "upravit v externím editoru (ze serveru se po uložení nahraje zpět)"
 
-#: crates/rolid-ui/src/app/menu.rs:611
+#: crates/rolid-ui/src/app/menu.rs:621
 msgid "new file in the external editor (on a server it is created by the first save)"
 msgstr "nový soubor v externím editoru (na serveru vznikne až prvním uložením)"
 
-#: crates/rolid-ui/src/app/menu.rs:612
+#: crates/rolid-ui/src/app/menu.rs:622
 msgid "rename right in the list (Enter confirms, Esc or a click elsewhere cancels)"
 msgstr "přejmenovat přímo v seznamu (Enter potvrdí, Esc nebo klik jinam zruší)"
 
-#: crates/rolid-ui/src/app/menu.rs:613
+#: crates/rolid-ui/src/app/menu.rs:623
 msgid "copy to the other panel"
 msgstr "kopírovat do druhého panelu"
 
-#: crates/rolid-ui/src/app/menu.rs:614
+#: crates/rolid-ui/src/app/menu.rs:624
 msgid "move to the other panel (the target and the new name can be edited)"
 msgstr "přesunout do druhého panelu (cíl i nový název jde upravit)"
 
-#: crates/rolid-ui/src/app/menu.rs:615
+#: crates/rolid-ui/src/app/menu.rs:625
 msgid "pack the selection (zip, 7z, tar.gz, tar.zst)"
 msgstr "zabalit vybrané (zip, 7z, tar.gz, tar.zst)"
 
-#: crates/rolid-ui/src/app/menu.rs:616
+#: crates/rolid-ui/src/app/menu.rs:626
 msgid "extract the selected archives"
 msgstr "rozbalit vybrané archivy"
 
-#: crates/rolid-ui/src/app/menu.rs:617
+#: crates/rolid-ui/src/app/menu.rs:627
 msgid "test an archive (writes nothing)"
 msgstr "otestovat archiv (nic nezapisuje)"
 
-#: crates/rolid-ui/src/app/menu.rs:618
+#: crates/rolid-ui/src/app/menu.rs:628
 msgctxt "keys"
 msgid "Enter on an archive"
 msgstr "Enter na archivu"
 
-#: crates/rolid-ui/src/app/menu.rs:618
+#: crates/rolid-ui/src/app/menu.rs:628
 msgid "open the archive as a read-only folder (.. at its root = back); F5 copies out, an archive on a server is downloaded first"
 msgstr "otevřít archiv jako složku jen pro čtení (.. v kořeni = zpět); F5 kopíruje ven, ze serveru se archiv nejdřív stáhne"
 
-#: crates/rolid-ui/src/app/menu.rs:619
+#: crates/rolid-ui/src/app/menu.rs:629
 msgid "Open with… (choose an application or a custom command)"
 msgstr "Otevřít s… (vybrat aplikaci nebo vlastní příkaz)"
 
-#: crates/rolid-ui/src/app/menu.rs:620
+#: crates/rolid-ui/src/app/menu.rs:630
 msgid "calculate the size of all folders (valid until Ctrl+R or leaving the folder)"
 msgstr "spočítat velikost všech složek (platí do Ctrl+R nebo odchodu ze složky)"
 
-#: crates/rolid-ui/src/app/menu.rs:621
+#: crates/rolid-ui/src/app/menu.rs:631
 msgid "calculate the size of the folder under the cursor, or of all selected ones (Shift+Space when the desktop takes Alt+Space, e.g. Cinnamon)"
 msgstr "spočítat velikost složky pod kurzorem, nebo všech označených (Shift+Space, když Alt+Space zabere prostředí, např. Cinnamon)"
 
-#: crates/rolid-ui/src/app/menu.rs:622
+#: crates/rolid-ui/src/app/menu.rs:632
 msgctxt "keys"
 msgid "right-click → Open with"
 msgstr "pravý klik → Otevřít s"
 
-#: crates/rolid-ui/src/app/menu.rs:622
+#: crates/rolid-ui/src/app/menu.rs:632
 msgid "choose an application; Other application… = a custom command, remembered for the extension"
 msgstr "vybrat aplikaci; Jiná aplikace… = vlastní příkaz a zapamatování pro příponu"
 
-#: crates/rolid-ui/src/app/menu.rs:623
+#: crates/rolid-ui/src/app/menu.rs:633
 msgid "permissions (rwx, octal, also recursive)"
 msgstr "práva (rwx, osmičkově, i rekurzivně)"
 
-#: crates/rolid-ui/src/app/menu.rs:624
+#: crates/rolid-ui/src/app/menu.rs:634
 msgid "to clipboard: name / full path / sftp:// address (without password)"
 msgstr "do schránky: název / celá cesta / sftp:// adresa (bez hesla)"
 
-#: crates/rolid-ui/src/app/menu.rs:625
+#: crates/rolid-ui/src/app/menu.rs:635
 msgctxt "keys"
 msgid "drag from a file manager"
 msgstr "táhnout ze správce souborů"
 
-#: crates/rolid-ui/src/app/menu.rs:625
+#: crates/rolid-ui/src/app/menu.rs:635
 msgid "upload / copy into the panel (onto a folder row = into it)"
 msgstr "nahrát / zkopírovat do panelu (na řádek složky = do ní)"
 
-#: crates/rolid-ui/src/app/menu.rs:626
+#: crates/rolid-ui/src/app/menu.rs:636
 msgid "new folder"
 msgstr "nová složka"
 
-#: crates/rolid-ui/src/app/menu.rs:627
+#: crates/rolid-ui/src/app/menu.rs:637
 msgid "delete (local files to the trash)"
 msgstr "smazat (místní soubory do koše)"
 
-#: crates/rolid-ui/src/app/menu.rs:628
+#: crates/rolid-ui/src/app/menu.rs:638
 msgid "delete permanently"
 msgstr "smazat natrvalo"
 
-#: crates/rolid-ui/src/app/menu.rs:629
+#: crates/rolid-ui/src/app/menu.rs:639
 msgid "find files"
 msgstr "hledat soubory"
 
-#: crates/rolid-ui/src/app/menu.rs:633
+#: crates/rolid-ui/src/app/menu.rs:643
 msgid "Tabs and servers"
 msgstr "Záložky a servery"
 
-#: crates/rolid-ui/src/app/menu.rs:635
+#: crates/rolid-ui/src/app/menu.rs:645
 msgid "server manager"
 msgstr "správce serverů"
 
-#: crates/rolid-ui/src/app/menu.rs:636
+#: crates/rolid-ui/src/app/menu.rs:646
 msgid "local disk in the panel"
 msgstr "lokální disk v panelu"
 
-#: crates/rolid-ui/src/app/menu.rs:637
+#: crates/rolid-ui/src/app/menu.rs:647
 msgid "new tab: home folder, favorites, servers, recent places"
 msgstr "nová záložka: domovská složka, oblíbené, servery, nedávná místa"
 
-#: crates/rolid-ui/src/app/menu.rs:638
+#: crates/rolid-ui/src/app/menu.rs:648
 msgid "close the tab"
 msgstr "zavřít záložku"
 
-#: crates/rolid-ui/src/app/menu.rs:639
+#: crates/rolid-ui/src/app/menu.rs:649
 msgid "add the folder to the favorites or remove it"
 msgstr "přidat složku do oblíbených nebo ji odebrat"
 
-#: crates/rolid-ui/src/app/menu.rs:640
+#: crates/rolid-ui/src/app/menu.rs:650
 msgid "tabs of the active panel by last use"
 msgstr "záložky aktivního panelu podle posledního použití"
 
-#: crates/rolid-ui/src/app/menu.rs:641
+#: crates/rolid-ui/src/app/menu.rs:651
 msgid "previous / next tab"
 msgstr "předchozí / další záložka"
 
-#: crates/rolid-ui/src/app/menu.rs:642
+#: crates/rolid-ui/src/app/menu.rs:652
 msgid "jump to a tab in the active panel"
 msgstr "skok na záložku v aktivním panelu"
 
-#: crates/rolid-ui/src/app/menu.rs:643
+#: crates/rolid-ui/src/app/menu.rs:653
 msgid "find a tab (in both panels) or a server"
 msgstr "hledat záložku (v obou panelech) nebo server"
 
-#: crates/rolid-ui/src/app/menu.rs:644
+#: crates/rolid-ui/src/app/menu.rs:654
 msgid "terminal in the current folder (on a server: ssh into it, with the saved password)"
 msgstr "terminál v aktuální složce (na serveru: ssh do ní, s uloženým heslem)"
 
-#: crates/rolid-ui/src/app/menu.rs:645
+#: crates/rolid-ui/src/app/menu.rs:655
 msgctxt "keys"
 msgid "double-click a tab"
 msgstr "dvojklik na záložku"
 
-#: crates/rolid-ui/src/app/menu.rs:645
+#: crates/rolid-ui/src/app/menu.rs:655
 msgid "rename the tab"
 msgstr "přejmenovat záložku"
 
-#: crates/rolid-ui/src/app/menu.rs:646
+#: crates/rolid-ui/src/app/menu.rs:656
 msgctxt "keys"
 msgid "right-click a tab"
 msgstr "pravý klik na záložku"
 
-#: crates/rolid-ui/src/app/menu.rs:646
+#: crates/rolid-ui/src/app/menu.rs:656
 msgid "tab color, Rename tab"
 msgstr "barva záložky, Přejmenovat záložku"
 
-#: crates/rolid-ui/src/app/menu.rs:647
+#: crates/rolid-ui/src/app/menu.rs:657
 msgid "menu of the active tab: color, rename, close other tabs"
 msgstr "menu aktivní záložky: barva, přejmenování, zavření ostatních"
 
-#: crates/rolid-ui/src/app/menu.rs:651
+#: crates/rolid-ui/src/app/menu.rs:661
 #: crates/rolid-ui/src/app/settings_ui.rs:74
 msgid "Viewer (F3)"
 msgstr "Prohlížeč (F3)"
 
-#: crates/rolid-ui/src/app/menu.rs:653
+#: crates/rolid-ui/src/app/menu.rs:663
 msgid "close the viewer"
 msgstr "zavřít prohlížeč"
 
-#: crates/rolid-ui/src/app/menu.rs:654
+#: crates/rolid-ui/src/app/menu.rs:664
 msgid "text / hexadecimal / image"
 msgstr "text / šestnáctkově / obrázek"
 
-#: crates/rolid-ui/src/app/menu.rs:655
+#: crates/rolid-ui/src/app/menu.rs:665
 msgid "find in the file (text, case, whole words, regular expression)"
 msgstr "hledat v souboru (text, velikost písmen, celá slova, regulární výraz)"
 
-#: crates/rolid-ui/src/app/menu.rs:656
+#: crates/rolid-ui/src/app/menu.rs:666
 msgid "next / previous hit"
 msgstr "další / předchozí výskyt"
 
-#: crates/rolid-ui/src/app/menu.rs:657
+#: crates/rolid-ui/src/app/menu.rs:667
 msgid "go to a line, a percentage (50 %) or an offset (0x1F00)"
 msgstr "přejít na řádek, procento (50 %) nebo pozici (0x1F00)"
 
-#: crates/rolid-ui/src/app/menu.rs:658
+#: crates/rolid-ui/src/app/menu.rs:668
 msgid "beginning / end of the file"
 msgstr "začátek / konec souboru"
 
-#: crates/rolid-ui/src/app/menu.rs:659
+#: crates/rolid-ui/src/app/menu.rs:669
 msgid "wrap lines / line numbers / follow the end of the file"
 msgstr "zalamovat řádky / čísla řádků / sledovat konec souboru"
 
-#: crates/rolid-ui/src/app/menu.rs:660
+#: crates/rolid-ui/src/app/menu.rs:670
 msgid "copy the selection (Shift+arrows or the mouse select)"
 msgstr "zkopírovat výběr (vybírá se Shiftem a šipkami nebo myší)"
 
-#: crates/rolid-ui/src/app/menu.rs:661
+#: crates/rolid-ui/src/app/menu.rs:671
 msgid "larger / smaller text"
 msgstr "větší / menší písmo"
 
-#: crates/rolid-ui/src/app/menu.rs:662
+#: crates/rolid-ui/src/app/menu.rs:672
 msgid "reload the file"
 msgstr "načíst soubor znovu"
 
-#: crates/rolid-ui/src/app/menu.rs:663
+#: crates/rolid-ui/src/app/menu.rs:673
 msgid "edit the file (as F4 in the panel)"
 msgstr "upravit soubor (jako F4 v panelu)"
 
-#: crates/rolid-ui/src/app/menu.rs:664
+#: crates/rolid-ui/src/app/menu.rs:674
 msgid "image: previous / next image in the folder"
 msgstr "obrázek: předchozí / další obrázek ve složce"
 
-#: crates/rolid-ui/src/app/menu.rs:665
+#: crates/rolid-ui/src/app/menu.rs:675
 msgid "image: fit to window / 100 % / zoom in / zoom out (also the wheel; drag moves)"
 msgstr "obrázek: přizpůsobit oknu / 100 % / přiblížit / oddálit (i kolečkem; tažení posouvá)"
 
-#: crates/rolid-ui/src/app/menu.rs:666
+#: crates/rolid-ui/src/app/menu.rs:676
 msgid "image: rotate right / left (only the view)"
 msgstr "obrázek: otočit doprava / doleva (jen zobrazení)"
 
-#: crates/rolid-ui/src/app/menu.rs:670
+#: crates/rolid-ui/src/app/menu.rs:680
 msgid "In search results"
 msgstr "Ve výsledcích hledání"
 
-#: crates/rolid-ui/src/app/menu.rs:672
+#: crates/rolid-ui/src/app/menu.rs:682
 msgid "open the folder of the result"
 msgstr "otevřít složku s výsledkem"
 
-#: crates/rolid-ui/src/app/menu.rs:673
+#: crates/rolid-ui/src/app/menu.rs:683
 msgid "stop the search / back to the folder"
 msgstr "zastavit hledání / zpět do složky"
 
-#: crates/rolid-ui/src/app/menu.rs:674
+#: crates/rolid-ui/src/app/menu.rs:684
 msgid "search again"
 msgstr "hledat znovu"
 
-#: crates/rolid-ui/src/app/menu.rs:721
+#: crates/rolid-ui/src/app/menu.rs:731
 msgid "This window now runs on Wayland: dragging to and from other programs does not work."
 msgstr "Toto okno teď běží na Waylandu: přetahování do jiných programů a z nich nefunguje."
 
-#: crates/rolid-ui/src/app/menu.rs:722
+#: crates/rolid-ui/src/app/menu.rs:732
 msgid "This window now runs on X11 through XWayland (chosen in the settings): dragging works."
 msgstr "Toto okno teď běží na X11 přes XWayland (zvoleno v nastavení): přetahování funguje."
 
-#: crates/rolid-ui/src/app/menu.rs:723
+#: crates/rolid-ui/src/app/menu.rs:733
 msgid "This window now runs on X11: dragging works."
 msgstr "Toto okno teď běží na X11: přetahování funguje."
 
-#: crates/rolid-ui/src/app/menu.rs:737
+#: crates/rolid-ui/src/app/menu.rs:747
 msgid "Drag and drop on Wayland"
 msgstr "Přetahování pod Waylandem"
 
-#: crates/rolid-ui/src/app/menu.rs:827
+#: crates/rolid-ui/src/app/menu.rs:845
 msgid "Dual-panel file manager for the local disk and SSH/SFTP."
 msgstr "Dvoupanelový správce souborů pro lokální disk a SSH/SFTP."
 
-#: crates/rolid-ui/src/app/menu.rs:828
+#: crates/rolid-ui/src/app/menu.rs:848
 msgid "Built for {os} / {arch}"
 msgstr "Sestaveno pro {os} / {arch}"
 
-#: crates/rolid-ui/src/app/menu.rs:829
+#: crates/rolid-ui/src/app/menu.rs:849
 msgid "Configuration: {path}"
 msgstr "Konfigurace: {path}"
 
-#: crates/rolid-ui/src/app/menu.rs:830
+#: crates/rolid-ui/src/app/menu.rs:850
 msgid "Saved passwords: {path} (encrypted with the master password, Argon2id + XChaCha20-Poly1305)"
 msgstr "Uložená hesla: {path} (šifrováno hlavním heslem, Argon2id + XChaCha20-Poly1305)"
 
-#: crates/rolid-ui/src/app/menu.rs:836
+#: crates/rolid-ui/src/app/menu.rs:856
 msgid "Log: {path}"
 msgstr "Log: {path}"
 
-#: crates/rolid-ui/src/app/menu.rs:837
+#: crates/rolid-ui/src/app/menu.rs:857
 msgid "Copy the log path"
 msgstr "Zkopírovat cestu k logu"
 
 #. followed by the link "license text" and "; in the package …".
-#: crates/rolid-ui/src/app/menu.rs:844
+#: crates/rolid-ui/src/app/menu.rs:864
 msgid "© 2026 Martin Vorel (martin@vorel.eu). License: GNU GPL version 3 or later (GPL-3.0-or-later), "
 msgstr "© 2026 Martin Vorel (martin@vorel.eu). Licence: GNU GPL verze 3 nebo novější (GPL-3.0-or-later), "
 
 #. a link to the GPL text, between "…(GPL-3.0-or-later), " and "; in the package …".
-#: crates/rolid-ui/src/app/menu.rs:846
+#: crates/rolid-ui/src/app/menu.rs:866
 msgid "license text"
 msgstr "text licence"
 
 #. follows the link "license text".
-#: crates/rolid-ui/src/app/menu.rs:848
+#: crates/rolid-ui/src/app/menu.rs:868
 msgid "; in the package /usr/share/doc/rolidscp/copyright. No warranty of any kind."
 msgstr "; v balíčku /usr/share/doc/rolidscp/copyright. Bez jakékoli záruky."
 
-#: crates/rolid-ui/src/app/menu.rs:851
+#: crates/rolid-ui/src/app/menu.rs:871
 msgid "Source code:"
 msgstr "Zdrojový kód:"
 
-#: crates/rolid-ui/src/app/menu.rs:854
+#: crates/rolid-ui/src/app/menu.rs:874
 msgid "Icons: {set} – phosphoricons.com, built into the program"
 msgstr "Ikony: {set} – phosphoricons.com, vestavěné v programu"
 
-#: crates/rolid-ui/src/app/menu.rs:855
+#: crates/rolid-ui/src/app/menu.rs:875
 msgid "Font: {font} (© 2015 Google LLC, {license}) and the monospace Hack 3.003 (MIT and Bitstream Vera), built into the program; in use now: {current}"
 msgstr "Písmo: {font} (© 2015 Google LLC, {license}) a neproporcionální Hack 3.003 (MIT a Bitstream Vera), vestavěné v programu; právě použité: {current}"
 
-#: crates/rolid-ui/src/app/menu.rs:864
+#: crates/rolid-ui/src/app/menu.rs:884
 msgid "What's new"
 msgstr "Novinky"
 
-#: crates/rolid-ui/src/app/menu.rs:866
+#: crates/rolid-ui/src/app/menu.rs:886
 msgctxt "news"
 msgid "0.9.3 several ways to one server: a saved server can have more addresses (the local network first, then through a jump host, a proxy or a proxy command), tried in order with 3 s for each but the last, the key checked under one name, the way in use shown above the panel, the terminal (Ctrl+P) going the same way; after a reconnection the old server session is ended, so a proxy cannot deliver its late requests; a server that does not answer says so and every connection attempt is logged; the default proxy is a section of the settings window"
 msgstr "0.9.3 více cest k serveru: uložený server může mít více adres (nejdřív místní síť, pak přes přestupní server, proxy nebo příkaz proxy), zkoušejí se po pořadí, každá kromě poslední 3 s, klíč se kontroluje pod jedním jménem, použitá cesta je vidět nad panelem a terminál (Ctrl+P) jde stejnou cestou; po znovupřipojení se ukončí staré sezení na serveru, takže proxy nedoručí opožděné požadavky; server, který neodpovídá, to řekne a každý pokus o připojení je v logu; výchozí proxy je oddíl okna Nastavení"
 
-#: crates/rolid-ui/src/app/menu.rs:875
+#: crates/rolid-ui/src/app/menu.rs:895
 msgctxt "news"
 msgid "0.9.2 SSH config and proxies: the hosts of ~/.ssh/config in the server manager, read only, with Save as server and nothing that weakens the key check; a proxy command, from the file only after you confirm its exact text; SOCKS5 and HTTP CONNECT proxies per saved server and a default one (Settings → Default proxy…), the name resolved by the proxy; the terminal (Ctrl+P) goes the same way as the panel; a lost connection noticed within 15 s also in an idle window; Enter confirms no dialog that changes a production server; rolidscp --version and --help"
 msgstr "0.9.2 SSH config a proxy: hosty z ~/.ssh/config ve správci serverů, jen ke čtení, s Uložit jako server a bez čehokoli, co by oslabilo kontrolu klíčů; příkaz proxy, ze souboru až po potvrzení jeho přesného textu; proxy SOCKS5 a HTTP CONNECT u každého uloženého serveru a výchozí proxy (Nastavení → Výchozí proxy…), jméno překládá proxy; terminál (Ctrl+P) jde stejnou cestou jako panel; ztracené spojení se pozná do 15 s i v nečinném okně; Enter nepotvrdí žádný dialog, který mění produkční server; rolidscp --version a --help"
 
-#: crates/rolid-ui/src/app/menu.rs:884
+#: crates/rolid-ui/src/app/menu.rs:904
 msgctxt "news"
 msgid "0.9.1 jump hosts: a saved server can be reached through another saved server (Connect through in the server manager), with the keys of both checked, after a drop-out the same way and in the terminal (Ctrl+P) too; server keys are checked against ~/.ssh/known_hosts as well, which the program never writes to, and when the two lists disagree it does not connect; F8 moves local files to the trash of the desktop and Shift+F8 deletes permanently; on Wayland, dragging files to and from other programs works through XWayland (a setting, Help → Drag and drop on Wayland)"
 msgstr "0.9.1 přestupní servery: k uloženému serveru se jde připojit přes jiný uložený server (Připojit přes ve správci serverů), s kontrolou klíčů obou, po výpadku stejnou cestou a v terminálu (Ctrl+P) také; klíče serverů se kontrolují i proti ~/.ssh/known_hosts, kam program nikdy nezapisuje, a když se oba seznamy neshodnou, nepřipojí se; F8 přesouvá místní soubory do koše prostředí a Shift+F8 maže natrvalo; pod Waylandem funguje přetahování souborů do jiných programů a z nich přes XWayland (nastavení, Nápověda → Přetahování pod Waylandem)"
 
-#: crates/rolid-ui/src/app/menu.rs:893
+#: crates/rolid-ui/src/app/menu.rs:913
 msgctxt "news"
 msgid "0.9.0 settings window: the settings in a window of their own (Ctrl+,) with a tree of sections and a field that finds a setting, and saving changes only what was changed in the window; a saved server can be duplicated, with or without its saved password; context menus by keyboard (Shift+F10 or the Menu key for the item under the cursor, Ctrl+Shift+F10 for the tab, the tab colors too); a warning when the clock of a server is off by more than a minute, because “Overwrite only older” compares the times of files"
 msgstr "0.9.0 okno nastavení: nastavení ve vlastním okně (Ctrl+,) se stromem oddílů a polem, které nastavení najde, a uložení změní jen to, co se v okně změnilo; uložený server jde duplikovat, s uloženým heslem i bez něj; kontextová menu z klávesnice (Shift+F10 nebo klávesa Menu pro položku pod kurzorem, Ctrl+Shift+F10 pro záložku, i barvy záložek); varování, když se hodiny serveru liší o víc než minutu, protože „Přepsat jen starší“ porovnává časy souborů"
 
-#: crates/rolid-ui/src/app/menu.rs:902
+#: crates/rolid-ui/src/app/menu.rs:922
 msgctxt "news"
 msgid "0.8.20 polish: a calm remaining time that does not jump; the menu bar by keyboard (F10); screen readers hear the folder list, buttons and dialogs; long translations fit; zip times right in every time zone; two copies of the program at once keep each other's changes; a damaged settings file costs only what is damaged (a copy is kept), and going back to an older version keeps the settings; fuzz tests, a licence check and a load test on every build; signed checksums and reproducible packages"
 msgstr "0.8.20 doladění: klidný odhad zbývajícího času, který neskáče; lišta menu z klávesnice (F10); čtečky obrazovky slyší seznam složky, tlačítka a dialogy; dlouhé překlady se vejdou; časy v zipu správně v každém časovém pásmu; dvě spuštěné kopie programu si navzájem nepřepíšou změny; poškozený soubor nastavení stojí jen to, co je poškozené (kopie zůstane), a návrat ke starší verzi nastavení zachová; testy s poškozenými vstupy, kontrola licencí a zátěžový test při každém sestavení; podepsané kontrolní součty a reprodukovatelné balíčky"
 
-#: crates/rolid-ui/src/app/menu.rs:911
+#: crates/rolid-ui/src/app/menu.rs:931
 msgctxt "news"
 msgid "0.8.19 updates and real hardware: the AppImage carries update information, so AppImageUpdate finds a new release on GitHub and downloads only what changed (a .zsync file comes with every release); tested on a separate computer: a file of 110 GiB up and down over the network, canceled and killed at half and continued, a transfer through the night for 7 hours with its memory constant, the network cable pulled out for 30 s and for 5 minutes and the server put to sleep during transfers: each time the program connected again by itself and the copy came out whole"
 msgstr "0.8.19 aktualizace a skutečný hardware: AppImage nese informace o aktualizaci, takže AppImageUpdate najde nové vydání na GitHubu a stáhne jen to, co se změnilo (ke každému vydání patří soubor .zsync); vyzkoušeno na samostatném počítači: soubor 110 GiB nahoru i dolů po síti, v polovině zrušený i ukončený a pak dokončený, přenos přes noc po 7 hodin se stálou pamětí, síťový kabel vytažený na 30 s i na 5 minut a server uspaný během přenosu: program se pokaždé sám znovu připojil a kopie byla celá"
 
-#: crates/rolid-ui/src/app/menu.rs:921
+#: crates/rolid-ui/src/app/menu.rs:941
 msgctxt "news"
 msgid "0.8.18 servers and distributions: a connection on which nothing comes from the server for 15 s is made again at once, and in the first minutes after a drop-out it is tried every few seconds, so a line that keeps going down for 30 s is survived; an upload continues from the part the server confirmed; downloads over a distant line about twice as fast; a faulty or hostile server cannot make the program write outside the target folder, and an endless listing or a file sent far past its size is stopped; tested with OpenSSH 7.6 to 10.0, Dropbear, BusyBox, SFTP-only and chroot servers, and the packages on Debian, Ubuntu, Linux Mint, Fedora, openSUSE and Arch; the AppImage brings the libraries a minimal system lacks, and a start that fails shows its error in a window"
 msgstr "0.8.18 servery a distribuce: spojení, kterým ze serveru 15 s nic nepřijde, se hned naváže znovu a v prvních minutách po výpadku se to zkouší každých pár sekund, takže linka, která opakovaně na 30 s vypadává, se přežije; nahrávání pokračuje od části, kterou server potvrdil; stahování přes vzdálenou linku zhruba dvakrát rychlejší; vadný nebo zlomyslný server nemůže program přimět zapsat mimo cílovou složku a nekonečný výpis nebo soubor posílaný daleko za jeho velikost se zastaví; vyzkoušeno s OpenSSH 7.6 až 10.0, Dropbearem, BusyBoxem, servery jen se SFTP a s chrootem a balíčky na Debianu, Ubuntu, Linux Mintu, Fedoře, openSUSE a Archu; AppImage přináší knihovny, které minimálnímu systému chybí, a neúspěšný start ukáže chybu v okně"
 
-#: crates/rolid-ui/src/app/menu.rs:932
+#: crates/rolid-ui/src/app/menu.rs:952
 msgctxt "news"
 msgid "0.8.17 bad connections: every part of the path above a panel is a button (a click opens that folder, the middle button opens it in a new tab) and the path is edited by a double click on the empty part of the row, the pencil or Ctrl+G; bigger colored icons in the bar above the panels; the mask dialogs remember the mask and Include folders (never on a production server); a pack or extract killed in the middle no longer leaves a .filepart file behind; the first key of the quick filter in a folder of a million files takes under 0.1 s; transfers tested over a line with latency, jitter, packet loss, a changing speed, outages and a frozen connection, every file checked by checksum: a slow line no longer drops a working connection, a transfer goes on as long as it gets further and a file continued several times is counted once; the news translated into all languages"
 msgstr "0.8.17 špatná spojení: každá část cesty nad panelem je tlačítko (kliknutí otevře tu složku, prostřední tlačítko ji otevře v nové záložce) a cesta se upravuje dvojklikem na prázdné místo řádku, tužkou nebo Ctrl+G; větší barevné ikony v liště nad panely; dialogy masky si pamatují masku a volbu Včetně složek (na produkčním serveru nikdy); balení nebo rozbalování zabité uprostřed už nenechá soubor .filepart; první klávesa rychlého filtru ve složce s milionem souborů trvá pod 0,1 s; přenosy vyzkoušené na lince se zpožděním, kolísáním, ztrátou paketů, měnící se rychlostí, výpadky a zamrzlým spojením, každý soubor ověřený kontrolním součtem: pomalá linka už neshodí funkční spojení, přenos pokračuje, dokud postupuje, a soubor navázaný vícekrát se započítá jednou; novinky přeložené do všech jazyků"
 
-#: crates/rolid-ui/src/app/menu.rs:945
+#: crates/rolid-ui/src/app/menu.rs:965
 msgctxt "news"
 msgid "0.8.16 big files and marking: Shift+click and Shift with the arrows, PgUp, PgDn, Home and End mark a range from the last clicked item and going back unmarks only that range, a click without a key keeps the marks, Ctrl+A marks all and a second press unmarks (Tools → Select to the top / to the bottom); marking stays fast in a folder of a million files and survives a refresh, sorting and the filter; a full disk or a used-up quota is named and “Try again” continues where the transfer stopped; a move continued after the program was killed finishes and leaves no helper files; after a lost connection the progress no longer counts the resumed part twice; the remaining time shows days; sizes of petabytes and more are added up without overflowing; the journal of replaced files and the records of F4 copies are flushed to the disk."
 msgstr "0.8.16 velké soubory a označování: Shift+klik a Shift se šipkami, PgUp, PgDn, Home a End označí rozsah od naposledy kliknuté položky a návrat zpět odznačí jen tento rozsah, klik bez klávesy označení ponechá, Ctrl+A označí vše a druhé stisknutí označení zruší (Nástroje → Označit k začátku / ke konci); označování zůstává rychlé i ve složce s milionem souborů a přežije obnovení, seřazení i filtr; plný disk nebo vyčerpaná kvóta se pojmenuje a „Zkusit znovu“ pokračuje tam, kde přenos skončil; přesun navázaný po zabití programu se dokončí a nenechá pomocné soubory; po ztrátě spojení už průběh nepočítá navázanou část dvakrát; zbývající čas ukazuje dny; velikosti v petabajtech a víc se sčítají bez přetečení; deník vyměňovaných souborů a záznamy kopií F4 se zapisují až na disk."
 
-#: crates/rolid-ui/src/app/menu.rs:958
+#: crates/rolid-ui/src/app/menu.rs:978
 msgctxt "news"
 msgid "0.8.15 many files: copying many small files to and from a server is several times faster (the target folder is listed once, several files go at a time), deleting is a job in the queue with progress and Cancel, big folders are listed, sorted and filtered several times faster and refresh without stalling the window, folder listings over SFTP are much faster; pipes, sockets, devices and broken links are skipped with a message instead of hanging or stopping the copy; names with invalid UTF-8, backslashes, line breaks or 255 bytes are copied exactly and shown readably; very deep folder trees no longer crash the program; search, folder sizes and checksums use commands on the server again instead of the slow walk over SFTP."
 msgstr "0.8.15 mnoho souborů: kopírování mnoha malých souborů na server a ze serveru je několikrát rychlejší (cílová složka se vypíše jednou, několik souborů jde najednou), mazání je úloha ve frontě s průběhem a tlačítkem Zrušit, velké složky se vypíšou, seřadí a vyfiltrují několikrát rychleji a obnovují se bez zamrznutí okna, výpisy složek přes SFTP jsou mnohem rychlejší; roury, sockety, zařízení a rozbité odkazy se přeskočí s hláškou, místo aby kopírování viselo nebo se zastavilo; názvy s neplatným UTF-8, zpětným lomítkem, koncem řádku nebo 255 bajty se zkopírují přesně a zobrazí čitelně; velmi hluboké stromy složek už program neshodí; hledání, velikosti složek a kontrolní součty používají opět příkazy na serveru místo pomalého procházení přes SFTP."
 
-#: crates/rolid-ui/src/app/menu.rs:969
+#: crates/rolid-ui/src/app/menu.rs:989
 msgctxt "news"
 msgid "0.8.14 data protection: on a production server copying, uploading, moving and a new folder never start with Overwrite and Enter does not confirm them; a move deletes the source only when it did not change meanwhile, and to a server only after the checksums match; an interrupted transfer is resumed only from a part file of the same source; a file replaced on a server without atomic rename is repaired at the next connection after a cut-off; F4 copies are kept on disk, a failed upload is tried again, the time of the upload has seconds; starts without system fonts; slow server shells no longer hold up search and checksums."
 msgstr "0.8.14 ochrana dat: na produkčním serveru kopírování, nahrávání, přesun ani nová složka nezačínají volbou Přepsat a Enter je nepotvrdí; přesun smaže zdroj, jen když se mezitím nezměnil, a na server až po shodě kontrolních součtů; přerušený přenos se navazuje jen z rozpracovaného souboru téhož zdroje; soubor vyměňovaný na serveru bez atomického přejmenování se po přerušení opraví při dalším připojení; kopie F4 jsou na disku, neúspěšné nahrání se zopakuje, čas nahrání má sekundy; spustí se i bez systémových písem; pomalý shell serveru už nezdržuje hledání a kontrolní součty."
 
-#: crates/rolid-ui/src/app/menu.rs:979
+#: crates/rolid-ui/src/app/menu.rs:999
 msgctxt "news"
 msgid "0.8.13 listings refresh by themselves: local folders at once, server folders when you come back to them and every 30 s while the window is active (View → Automatic refresh), the cursor and the marks stay; thin lines between the columns, drag them to change the width (a double click fits the content), kept for each panel; names that do not fit end with “…”; the disk health badge shows the reason; dragging files into Thunar works; hovering changes only colors."
 msgstr "0.8.13 výpisy se obnovují samy: místní složky hned, složky na serveru při návratu k nim a každých 30 s, dokud je okno aktivní (Zobrazit → Automatické obnovování), kurzor i označení zůstanou; tenké čáry mezi sloupci, jejich tažením se mění šířka (dvojklik přizpůsobí obsahu), pamatuje se pro každý panel; názvy, které se nevejdou, končí „…“; odznak stavu disku ukazuje důvod; tažení souborů do Thunaru funguje; najetí myší mění jen barvy."
 
-#: crates/rolid-ui/src/app/menu.rs:987
+#: crates/rolid-ui/src/app/menu.rs:1007
 msgctxt "news"
 msgid "0.8.12 a bar above each panel: the folders on the path and the disks in a drop-down (Alt+↓), back, forward, up, root, home, refresh and favorites; the free space, file system and disk health moved into the path row; a right click on the empty space of a panel offers a new file, a new folder, a terminal and the disk properties."
 msgstr "0.8.12 lišta nad každým panelem: složky na cestě a disky v rozbalovacím poli (Alt+↓), zpět, vpřed, výš, kořen, domů, obnovit a oblíbené; volné místo, souborový systém a stav disku se přesunuly do řádku s cestou; pravé tlačítko na prázdném místě panelu nabídne nový soubor, novou složku, terminál a vlastnosti disku."
 
-#: crates/rolid-ui/src/app/menu.rs:994
+#: crates/rolid-ui/src/app/menu.rs:1014
 msgctxt "news"
 msgid "0.8.11 files and folders can be dragged out of the window to other applications (X11), from a server or an archive they are downloaded first; Shift+F4 creates a new file in the external editor; favorite folders can be added, renamed and removed in the new tab menu; stricter disk temperature and wear limits, the temperature is checked every 5 minutes."
 msgstr "0.8.11 soubory a složky jde vytáhnout z okna do jiných aplikací (X11), ze serveru nebo z archivu se nejdřív stáhnou; Shift+F4 vytvoří nový soubor v externím editoru; oblíbené složky jde v nabídce nové záložky přidat, přejmenovat a odebrat; přísnější limity teploty a opotřebení disků, teplota se kontroluje každých 5 minut."
 
-#: crates/rolid-ui/src/app/menu.rs:1001
+#: crates/rolid-ui/src/app/menu.rs:1021
 msgctxt "news"
 msgid "0.8.10 the free-space row shows the file system type and the disk health (SMART) with a detail in plain language; Ctrl+P opens a terminal in the panel's folder, on a server ssh with the saved password; the tab and server switcher moved to Ctrl+K."
 msgstr "0.8.10 řádek s volným místem ukazuje typ souborového systému a stav disku (SMART) se srozumitelným detailem; Ctrl+P otevře terminál ve složce panelu, na serveru ssh s uloženým heslem; hledání záložek a serverů se přesunulo na Ctrl+K."
 
-#: crates/rolid-ui/src/app/menu.rs:1007
+#: crates/rolid-ui/src/app/menu.rs:1027
 msgctxt "news"
 msgid "0.8.9 built-in viewer (F3) in a window of its own: files of any size, also on a server without downloading them whole, syntax highlighting, encodings, hex, following a growing log, searching with the ripgrep engine (on a server with grep over SSH) and images (JPEG, PNG, animated GIF, WebP, BMP) with zoom, rotation and next / previous image."
 msgstr "0.8.9 vestavěný prohlížeč (F3) ve vlastním okně: soubory libovolné velikosti, i na serveru bez stahování celého souboru, zvýraznění syntaxe, kódování, šestnáctkový výpis, sledování rostoucího logu, hledání jádrem ripgrepu (na serveru přes grep po SSH) a obrázky (JPEG, PNG, animovaný GIF, WebP, BMP) se zoomem, otáčením a dalším / předchozím obrázkem."
 
-#: crates/rolid-ui/src/app/menu.rs:1014
+#: crates/rolid-ui/src/app/menu.rs:1034
 msgctxt "news"
 msgid "0.8.8 new tab menu (Ctrl+T: home folder, favorites, servers, recent places), favorite folders (Ctrl+D), tab menu (duplicate, color, close others), dragging files inside the app (Shift moves, Esc cancels), saved passwords lock again after a set time, one look for all dialogs and a target history with Browse… when copying and moving."
 msgstr "0.8.8 nabídka nové záložky (Ctrl+T: domovská složka, oblíbené, servery, poslední místa), oblíbené složky (Ctrl+D), nabídka záložky (duplikovat, barva, zavřít ostatní), tažení souborů myší uvnitř aplikace (Shift přesouvá, Esc ruší), uložená hesla se po nastavené době znovu zamknou, jednotný vzhled všech dialogů a historie cílů s tlačítkem Procházet… při kopírování a přesunu."
 
-#: crates/rolid-ui/src/app/menu.rs:1021
+#: crates/rolid-ui/src/app/menu.rs:1041
 msgctxt "news"
 msgid "0.8.7 in eight languages: English, Czech, German, French, Polish, Spanish, Norwegian and Danish (by the system or in Settings, switches at once; your own translation in ~/.config/rolidscp/lang), numbers and dates written as the language does (or ISO), help on F1."
 msgstr "0.8.7 v osmi jazycích: angličtina, čeština, němčina, francouzština, polština, španělština, norština a dánština (podle systému nebo v Nastavení, přepne se hned; vlastní překlad v ~/.config/rolidscp/lang), čísla a data podle jazyka (nebo ISO), nápověda na F1."
 
-#: crates/rolid-ui/src/app/menu.rs:1027
+#: crates/rolid-ui/src/app/menu.rs:1047
 msgctxt "news"
 msgid "0.8.6 sharper text: strong hinting puts the vertical strokes of letters on whole pixels (the default, together with higher contrast); table lines stay sharp at 125% and 150% scaling too."
 msgstr "0.8.6 ostřejší písmo: silný hinting dá svislé tahy písmen na celé pixely (výchozí spolu s vyšším kontrastem), čáry tabulky ostré i při měřítku 125 % a 150 %."
 
-#: crates/rolid-ui/src/app/menu.rs:1032
+#: crates/rolid-ui/src/app/menu.rs:1052
 msgctxt "news"
 msgid "0.8.5 rename right in the list (F2, Shift+F6), move to the other panel (F6), also between disks and servers, rename a tab by double-clicking it, font size in whole points (default 14), font Hinting and Contrast options in Settings, the bottom bar adapts to the window width."
 msgstr "0.8.5 přejmenování přímo v seznamu (F2, Shift+F6), přesun do druhého panelu (F6) i mezi disky a servery, přejmenování záložky dvojklikem, velikost písma v celých bodech (výchozí 14), volby Hinting a Kontrast písma v Nastavení, spodní lišta podle šířky okna."
 
-#: crates/rolid-ui/src/app/menu.rs:1038
+#: crates/rolid-ui/src/app/menu.rs:1058
 msgctxt "news"
 msgid "0.8.4 GPL-3.0-or-later license and source code on GitHub, sharper Noto Sans font (system font and text size can be chosen in Settings), size of the folder under the cursor (Alt+Space or Shift+Space), more readable colors on the cursor row."
 msgstr "0.8.4 licence GPL-3.0-or-later a zdrojový kód na GitHubu, ostřejší písmo Noto Sans (volba systémového písma a velikosti textu v Nastavení), velikost složky pod kurzorem (Alt+Space nebo Shift+Space), čitelnější barvy na řádku kurzoru."
 
-#: crates/rolid-ui/src/app/menu.rs:1044
+#: crates/rolid-ui/src/app/menu.rs:1064
 msgctxt "news"
 msgid "0.8.3 Enter opens a file in the default application (for a program or script it asks: editor / Run), more precise drop target when dragging, compression on all cores (a No compression level; already compressed files are only stored), estimated time remaining, folders in [square brackets], selecting by mask also for folders, folder sizes (Alt+Shift+Enter, on a server via du), MD5/SHA/BLAKE3/CRC32 checksums saved in a format compatible with sha256sum -c."
 msgstr "0.8.3 Enter otevře soubor výchozí aplikací (u programu a skriptu se zeptá: editor / Spustit), přesnější cíl při tažení, komprese na všech jádrech (úroveň Bez komprese, už komprimované soubory se jen uloží), odhad zbývajícího času, složky v [hranatých závorkách], označení maskou i pro složky, velikost složek (Alt+Shift+Enter, na serveru přes du), kontrolní součty MD5/SHA/BLAKE3/CRC32 s uložením kompatibilním se sha256sum -c."
 
-#: crates/rolid-ui/src/app/menu.rs:1052
+#: crates/rolid-ui/src/app/menu.rs:1072
 msgctxt "news"
 msgid "0.8.2 archives: pack (Alt+F5: zip, 7z, tar, tar.gz, tar.zst, AES-256 password for zip and 7z), extract (Alt+F9) with protection against zip-slip and zip bombs, archive test (Alt+Shift+F9), Enter opens an archive as a read-only folder (F5 copies out, also from a server)."
 msgstr "0.8.2 archivy: zabalit (Alt+F5: zip, 7z, tar, tar.gz, tar.zst, heslo AES-256 u zip a 7z), rozbalit (Alt+F9) s ochranou proti zip-slip a zip bombám, test archivu (Alt+Shift+F9), Enter otevře archiv jako složku jen pro čtení (F5 kopíruje ven, i ze serveru)."
 
-#: crates/rolid-ui/src/app/menu.rs:1058
+#: crates/rolid-ui/src/app/menu.rs:1078
 msgctxt "news"
 msgid "0.8.1 toolbar, brief view and image thumbnails, folder history (Alt+←/→), selecting a group by mask, a distinct header for the active panel, free space, selection summary, file type icons and colors, exact drop target highlighting while dragging on X11."
 msgstr "0.8.1 nástrojová lišta, stručný výpis a miniatury obrázků, historie složek (Alt+←/→), označení skupiny maskou, výrazná hlavička aktivního panelu, volné místo, souhrn výběru, ikony a barvy typů souborů, na X11 přesné zvýraznění cíle při tažení."
 
-#: crates/rolid-ui/src/app/menu.rs:1064
+#: crates/rolid-ui/src/app/menu.rs:1084
 msgctxt "news"
 msgid "0.8.0 context menu (Open with, permissions, copying the path to the clipboard), default choice on conflict, consistent dialog look with icons, the queue shows “file 3 of 120”."
 msgstr "0.8.0 kontextová nabídka (Otevřít s, práva, kopírování cesty do schránky), výchozí volba při konfliktu, jednotný vzhled dialogů s ikonami, fronta ukazuje „soubor 3 z 120“."
 
-#: crates/rolid-ui/src/app/menu.rs:1074
+#: crates/rolid-ui/src/app/menu.rs:1094
 msgid "❤ Support development"
 msgstr "❤ Podpořte vývoj"
 
-#: crates/rolid-ui/src/app/menu.rs:1075
+#: crates/rolid-ui/src/app/menu.rs:1095
 msgid "RolidSCP is free and has no ads. If it saves you time, you can support its further development with a bitcoin donation of any amount. Thank you!"
 msgstr "RolidSCP je zdarma a bez reklam. Pokud vám šetří čas, můžete jeho další vývoj podpořit libovolným příspěvkem v bitcoinech. Děkuji!"
 
-#: crates/rolid-ui/src/app/menu.rs:1084
+#: crates/rolid-ui/src/app/menu.rs:1104
 msgid "Bitcoin (BTC):"
 msgstr "Bitcoin (BTC):"
 
-#: crates/rolid-ui/src/app/menu.rs:1087
+#: crates/rolid-ui/src/app/menu.rs:1107
 msgid "Copy address"
 msgstr "Zkopírovat adresu"
 
-#: crates/rolid-ui/src/app/menu.rs:1090
+#: crates/rolid-ui/src/app/menu.rs:1110
 msgid "₿ Open in wallet"
 msgstr "₿ Otevřít v peněžence"
 
-#: crates/rolid-ui/src/app/menu.rs:1092
+#: crates/rolid-ui/src/app/menu.rs:1112
 msgid "🔎 Address on mempool.space"
 msgstr "🔎 Adresa na mempool.space"
 
-#: crates/rolid-ui/src/app/menu.rs:1096
+#: crates/rolid-ui/src/app/menu.rs:1116
 msgid "Scan the QR code with a mobile wallet."
 msgstr "Naskenujte QR kód mobilní peněženkou."
 
@@ -4144,7 +4154,7 @@ msgid "(name)"
 msgstr "(jméno)"
 
 #: crates/rolid-ui/src/app/places.rs:147
-#: crates/rolid-ui/src/app/settings_ui.rs:694
+#: crates/rolid-ui/src/app/settings_ui.rs:700
 msgid "Save"
 msgstr "Uložit"
 
@@ -4259,14 +4269,14 @@ msgid "{host}:{port} (not connected)"
 msgstr "{host}:{port} (nepřipojeno)"
 
 #: crates/rolid-ui/src/app/places.rs:738
-#: crates/rolid-ui/src/pane.rs:1571
+#: crates/rolid-ui/src/pane.rs:1566
 msgid "connecting…"
 msgstr "připojuji…"
 
 #: crates/rolid-ui/src/app/places.rs:740
 #: crates/rolid-ui/src/app/places.rs:744
 #: crates/rolid-ui/src/app/session.rs:29
-#: crates/rolid-ui/src/pane.rs:1573
+#: crates/rolid-ui/src/pane.rs:1568
 msgid "not connected"
 msgstr "nepřipojeno"
 
@@ -4316,7 +4326,7 @@ msgstr "Změnit barvu"
 
 #: crates/rolid-ui/src/app/places.rs:793
 #: crates/rolid-ui/src/app/viewer/mod.rs:514
-#: crates/rolid-ui/src/dialog.rs:340
+#: crates/rolid-ui/src/dialog.rs:341
 msgid "Close"
 msgstr "Zavřít"
 
@@ -4345,7 +4355,7 @@ msgid "Confirm the warning about the password for the HTTP proxy, or choose SOCK
 msgstr "Potvrďte varování o hesle pro HTTP proxy, nebo zvolte SOCKS5."
 
 #: crates/rolid-ui/src/app/proxy_ui.rs:125
-#: crates/rolid-ui/src/app/settings_ui.rs:177
+#: crates/rolid-ui/src/app/settings_ui.rs:179
 msgid "Proxy:"
 msgstr "Proxy:"
 
@@ -4462,7 +4472,7 @@ msgid "Cannot move out of an archive (it is read-only), only copy out of it: ope
 msgstr "Z archivu nejde přesouvat (je jen pro čtení), jde jen kopírovat ven: otevírám kopírování (F5)."
 
 #: crates/rolid-ui/src/app/rename_ui.rs:273
-#: crates/rolid-ui/src/app.rs:1496
+#: crates/rolid-ui/src/app.rs:1516
 msgid "The target panel shows search results: open a folder in it first."
 msgstr "Cílový panel ukazuje výsledky hledání – nejdřív v něm otevřete složku."
 
@@ -4492,7 +4502,7 @@ msgid "On the same disk or server the items are only renamed. Otherwise they are
 msgstr "Na stejném disku nebo serveru se položky jen přejmenují. Jinak se zkopírují přes frontu přenosů a zdroj se smaže až po úspěšném dokončení (soubor, který v cíli nemá stejnou velikost, zůstane)."
 
 #: crates/rolid-ui/src/app/rename_ui.rs:344
-#: crates/rolid-ui/src/app.rs:3052
+#: crates/rolid-ui/src/app.rs:3078
 msgid "Browse…"
 msgstr "Procházet…"
 
@@ -4514,7 +4524,7 @@ msgstr "⚠ Cíl je PRODUKČNÍ server."
 
 #: crates/rolid-ui/src/app/rename_ui.rs:385
 #: crates/rolid-ui/src/app/unpack_ui.rs:532
-#: crates/rolid-ui/src/app.rs:3065
+#: crates/rolid-ui/src/app.rs:3091
 msgid "⚠ {n} item already exists in the target. What to do with existing files?"
 msgid_plural "⚠ {n} items already exist in the target. What to do with existing files?"
 msgstr[0] "⚠ {n} položka v cíli již existuje. Co s existujícími soubory?"
@@ -5179,330 +5189,334 @@ msgstr "Nástroje"
 msgid "Servers and security"
 msgstr "Servery a zabezpečení"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:142
+#: crates/rolid-ui/src/app/settings_ui.rs:143
 msgid "Language:"
 msgstr "Jazyk:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:143
+#: crates/rolid-ui/src/app/settings_ui.rs:144
 msgid "Date format:"
 msgstr "Formát data:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:143
-#: crates/rolid-ui/src/app/settings_ui.rs:814
+#: crates/rolid-ui/src/app/settings_ui.rs:144
+#: crates/rolid-ui/src/app/settings_ui.rs:820
 msgid "ISO (2026-11-08 21:08)"
 msgstr "ISO (2026-11-08 21:08)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:144
+#: crates/rolid-ui/src/app/settings_ui.rs:145
 msgid "Font:"
 msgstr "Písmo:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:144
-#: crates/rolid-ui/src/app/settings_ui.rs:821
+#: crates/rolid-ui/src/app/settings_ui.rs:145
+#: crates/rolid-ui/src/app/settings_ui.rs:827
 msgid "System (fontconfig)"
 msgstr "Systémové (fontconfig)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:145
+#: crates/rolid-ui/src/app/settings_ui.rs:146
 msgid "Font name:"
 msgstr "Název písma:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:146
+#: crates/rolid-ui/src/app/settings_ui.rs:147
 msgid "Text size in the list:"
 msgstr "Velikost textu v seznamu:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:147
+#: crates/rolid-ui/src/app/settings_ui.rs:148
 msgid "Hinting (sharpness):"
 msgstr "Hinting (ostrost):"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:148
+#: crates/rolid-ui/src/app/settings_ui.rs:149
 msgid "Font contrast:"
 msgstr "Kontrast písma:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:149
+#: crates/rolid-ui/src/app/settings_ui.rs:150
 msgid "Toolbar under the menu"
 msgstr "Nástrojová lišta pod menu"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:151
+#: crates/rolid-ui/src/app/settings_ui.rs:152
 msgid "Folders in [square brackets] (full and brief listing)"
 msgstr "Složky v [hranatých závorkách] (podrobný a stručný výpis)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:154
+#: crates/rolid-ui/src/app/settings_ui.rs:155
 msgid "Selecting by mask includes folders too (also Invert selection)"
 msgstr "Označení maskou zahrnuje i složky (také Invertovat výběr)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:155
+#: crates/rolid-ui/src/app/settings_ui.rs:156
 msgid "Automatic refresh:"
 msgstr "Automatické obnovování:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:156
+#: crates/rolid-ui/src/app/settings_ui.rs:157
 msgid "Color scheme:"
 msgstr "Barevné schéma:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:156
+#: crates/rolid-ui/src/app/settings_ui.rs:157
 msgid "Light, dark, FAR or by the desktop"
 msgstr "Světlé, tmavé, FAR nebo podle pracovního prostředí"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:157
+#: crates/rolid-ui/src/app/settings_ui.rs:159
 msgid "Name colors by file type"
 msgstr "Barvy názvů podle typu souboru"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:158
+#: crates/rolid-ui/src/app/settings_ui.rs:160
 msgid "Thumbnail size:"
 msgstr "Velikost miniatur:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:159
+#: crates/rolid-ui/src/app/settings_ui.rs:161
 msgid "Image previews on servers too"
 msgstr "Náhledy obrázků i na serverech"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:160
+#: crates/rolid-ui/src/app/settings_ui.rs:162
 msgid "Download only files up to"
 msgstr "Stahovat jen soubory do"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:161
+#: crates/rolid-ui/src/app/settings_ui.rs:163
 msgid "Also on production servers"
 msgstr "Také na produkčních serverech"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:162
+#: crates/rolid-ui/src/app/settings_ui.rs:164
 msgid "Transfer speed limit:"
 msgstr "Omezení rychlosti přenosů:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:163
+#: crates/rolid-ui/src/app/settings_ui.rs:165
 msgid "Dragging from a system window:"
 msgstr "Přetažení ze systémového okna:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:164
+#: crates/rolid-ui/src/app/settings_ui.rs:166
 msgid "Copying with F5:"
 msgstr "Kopírování klávesou F5:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:165
+#: crates/rolid-ui/src/app/settings_ui.rs:167
 msgid "F8 moves local files to the trash"
 msgstr "F8 přesouvá místní soubory do koše"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:165
+#: crates/rolid-ui/src/app/settings_ui.rs:167
 msgid "Deleting. Shift+F8 deletes permanently. Files on a server are always deleted permanently."
 msgstr "Mazání. Shift+F8 maže natrvalo. Soubory na serveru se mažou vždy natrvalo."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:166
+#: crates/rolid-ui/src/app/settings_ui.rs:168
 msgid "Extract at most"
 msgstr "Rozbalit nejvýš"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:167
+#: crates/rolid-ui/src/app/settings_ui.rs:169
 msgid "At most items in an archive"
 msgstr "Nejvýš položek v archivu"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:168
+#: crates/rolid-ui/src/app/settings_ui.rs:170
 msgid "Ask at a compression ratio above"
 msgstr "Ptát se při kompresním poměru nad"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:169
+#: crates/rolid-ui/src/app/settings_ui.rs:171
 msgid "Download and open a remote archive up to"
 msgstr "Stáhnout a otevřít vzdálený archiv do"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:170
+#: crates/rolid-ui/src/app/settings_ui.rs:172
 msgid "Number of compression threads"
 msgstr "Počet vláken pro kompresi"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:171
+#: crates/rolid-ui/src/app/settings_ui.rs:173
 msgid "On Wayland, use X11 (XWayland)"
 msgstr "Pod Waylandem používat X11 (XWayland)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:171
-#: crates/rolid-ui/src/app/settings_ui.rs:1090
+#: crates/rolid-ui/src/app/settings_ui.rs:173
+#: crates/rolid-ui/src/app/settings_ui.rs:1106
 msgid "Dragging files to and from other programs. Takes effect after the program is restarted."
 msgstr "Přetahování souborů do jiných programů a z nich. Platí po novém spuštění programu."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:172
+#: crates/rolid-ui/src/app/settings_ui.rs:174
 msgid "Syntax highlighting"
 msgstr "Zvýraznění syntaxe"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:173
+#: crates/rolid-ui/src/app/settings_ui.rs:175
 msgid "Highlight files up to"
 msgstr "Zvýrazňovat soubory do"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:174
+#: crates/rolid-ui/src/app/settings_ui.rs:176
 msgid "Download images from a server up to"
 msgstr "Stahovat obrázky ze serveru do"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:175
+#: crates/rolid-ui/src/app/settings_ui.rs:177
 msgid "Editor command:"
 msgstr "Příkaz editoru:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:175
-#: crates/rolid-ui/src/app/settings_ui.rs:1038
+#: crates/rolid-ui/src/app/settings_ui.rs:177
+#: crates/rolid-ui/src/app/settings_ui.rs:1054
 msgid "The command that opens the file. {{file}} is replaced by the path to the file."
 msgstr "Příkaz, kterým se soubor otevře. {{file}} se nahradí cestou k souboru."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:176
+#: crates/rolid-ui/src/app/settings_ui.rs:178
 msgid "Warn when a server's clock is off by more than a minute"
 msgstr "Upozornit, když se hodiny serveru liší o víc než minutu"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:177
+#: crates/rolid-ui/src/app/settings_ui.rs:179
 msgid "SOCKS5 HTTP CONNECT default proxy"
 msgstr "SOCKS5 HTTP CONNECT výchozí proxy"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:178
+#: crates/rolid-ui/src/app/settings_ui.rs:180
 msgid "Lock automatically:"
 msgstr "Automaticky zamknout:"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:600
+#: crates/rolid-ui/src/app/settings_ui.rs:606
 #: crates/rolid-ui/src/app/view_ui.rs:272
 msgid "Settings"
 msgstr "Nastavení"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:656
-#: crates/rolid-ui/src/app/settings_ui.rs:659
+#: crates/rolid-ui/src/app/settings_ui.rs:662
+#: crates/rolid-ui/src/app/settings_ui.rs:665
 msgid "Find a setting (Ctrl+F)"
 msgstr "Najít nastavení (Ctrl+F)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:667
+#: crates/rolid-ui/src/app/settings_ui.rs:673
 msgid "Clear"
 msgstr "Vymazat"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:680
+#: crates/rolid-ui/src/app/settings_ui.rs:686
 msgid "Some values are out of range (marked in red)."
 msgstr "Některé hodnoty jsou mimo rozsah (označené červeně)."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:682
+#: crates/rolid-ui/src/app/settings_ui.rs:688
 msgid "Changes are not saved yet."
 msgstr "Změny ještě nejsou uložené."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:684
+#: crates/rolid-ui/src/app/settings_ui.rs:690
 msgid "Saved."
 msgstr "Uloženo."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:695
+#: crates/rolid-ui/src/app/settings_ui.rs:701
 msgid "Apply"
 msgstr "Použít"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:733
+#: crates/rolid-ui/src/app/settings_ui.rs:739
 msgid "No setting matches the filter."
 msgstr "Filtru neodpovídá žádné nastavení."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:784
+#: crates/rolid-ui/src/app/settings_ui.rs:790
 msgid "number {lo} to {hi}"
 msgstr "číslo {lo} až {hi}"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:798
+#: crates/rolid-ui/src/app/settings_ui.rs:804
 msgid "Automatic (from the system)"
 msgstr "Automaticky podle systému"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:807
+#: crates/rolid-ui/src/app/settings_ui.rs:813
 msgid "The language changes at once. Your own translations: {dir}/<language>.po"
 msgstr "Jazyk se přepne hned. Vlastní překlady: {dir}/<jazyk>.po"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:813
+#: crates/rolid-ui/src/app/settings_ui.rs:819
 msgid "By language"
 msgstr "Podle jazyka"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:820
+#: crates/rolid-ui/src/app/settings_ui.rs:826
 msgid "Built-in ({font})"
 msgstr "Vestavěné ({font})"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:826
+#: crates/rolid-ui/src/app/settings_ui.rs:832
 msgid "empty = default sans-serif"
 msgstr "prázdné = výchozí sans-serif"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:836
+#: crates/rolid-ui/src/app/settings_ui.rs:842
 msgid "points (default {size})"
 msgstr "bodů (výchozí {size})"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:847
+#: crates/rolid-ui/src/app/settings_ui.rs:853
 msgid "How strongly the letter shapes snap to the pixel grid. Strong (default) = vertical strokes on whole pixels, the sharpest; medium = following the font's instructions (vertical only); off = shapes exactly as the font was designed, but softer."
 msgstr "Jak silně se tvary písmen přichytí k pixelové mřížce. Silný (výchozí) = svislé tahy na celých pixelech, nejostřejší; střední = podle instrukcí písma (jen svisle); vypnutý = tvary přesně podle návrhu písma, ale měkčí."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:863
+#: crates/rolid-ui/src/app/settings_ui.rs:869
 msgid "How dark the edges of the letters are drawn (how light in the dark theme). Higher (default) balances the thinner strokes of strong hinting; highest = the font looks bolder."
 msgstr "Jak tmavě se kreslí okraje písmen (v tmavém vzhledu jak světle). Vyšší (výchozí) vyrovná tenčí tahy silného hintingu; nejvyšší = písmo vypadá tučněji."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:914
+#: crates/rolid-ui/src/app/settings_ui.rs:920
 msgid "By the system = light or dark as the desktop prefers, also when it changes. FAR = navy panels with cyan names. Also in View → Color scheme."
 msgstr "Podle systému = světlé nebo tmavé, jak dává přednost pracovní prostředí, i když se to změní. FAR = tmavě modré panely s azurovými jmény. Také v nabídce Zobrazit → Barevné schéma."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:925
+#: crates/rolid-ui/src/app/settings_ui.rs:930
+msgid "From 20 December to 6 January the icon of the program has a golden star of Bethlehem: on the window, on the button at the bottom and in About. Also in View → Holiday look."
+msgstr "Od 20. prosince do 6. ledna má ikona programu zlatou Betlémskou hvězdu: na okně, na tlačítku dole a v okně O aplikaci. Také v nabídce Zobrazit → Sváteční vzhled."
+
+#: crates/rolid-ui/src/app/settings_ui.rs:941
 msgid "The colors apply to the light scheme; the dark scheme uses lighter shades and FAR colors of its own."
 msgstr "Barvy platí pro světlé schéma; tmavé používá světlejší odstíny a FAR vlastní barvy."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:946
+#: crates/rolid-ui/src/app/settings_ui.rs:962
 msgid "Default colors"
 msgstr "Výchozí barvy"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:970
+#: crates/rolid-ui/src/app/settings_ui.rs:986
 msgid "At most 2 previews are downloaded from a server at the same time; images larger than {px} px are not processed."
 msgstr "Ze serveru se stahují nejvýš 2 náhledy současně; obrázky větší než {px} px se nezpracují."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:978
+#: crates/rolid-ui/src/app/settings_ui.rs:994
 msgctxt "unit"
 msgid "KiB"
 msgstr "KiB"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1005
+#: crates/rolid-ui/src/app/settings_ui.rs:1021
 msgid "(default {threads} = number of cores − 1)"
 msgstr "(výchozí {threads} = počet jader − 1)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1007
+#: crates/rolid-ui/src/app/settings_ui.rs:1023
 msgid "GB (and always leave 1 GB free)"
 msgstr "GB (a vždy nechat 1 GB volný)"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1033
+#: crates/rolid-ui/src/app/settings_ui.rs:1049
 msgid "Empty = automatic (now: {command})."
 msgstr "Prázdné = automaticky (teď: {command})."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1034
+#: crates/rolid-ui/src/app/settings_ui.rs:1050
 msgid "A terminal editor only through a terminal, e.g.: x-terminal-emulator -e nano {{file}}"
 msgstr "Terminálový editor jen přes terminál, např.: x-terminal-emulator -e nano {{file}}"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1050
+#: crates/rolid-ui/src/app/settings_ui.rs:1066
 msgid "After connecting, the program asks the server for its time (with the date command, only where the server has a shell). When it is off by more than a minute, the line at the bottom of the window says so: \"Overwrite only older\" compares the times of files, and a file changed on that server gets a wrong time."
 msgstr "Po připojení se program zeptá serveru na jeho čas (příkazem date, jen tam, kde má server shell). Když se liší o víc než minutu, řekne to řádek dole v okně: „Přepsat jen starší“ porovnává časy souborů a soubor změněný na takovém serveru dostane špatný čas."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1066
+#: crates/rolid-ui/src/app/settings_ui.rs:1082
 msgid "The trash of the desktop: file managers show what is in it and put it back. A file on another disk goes to that disk's own trash. Where there is none (a read-only disk), the program says so and nothing is deleted."
 msgstr "Koš prostředí: správci souborů ukazují, co v něm je, a vrátí to zpět. Soubor na jiném disku jde do vlastního koše toho disku. Kde žádný není (disk jen pro čtení), program to řekne a nic nesmaže."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1073
+#: crates/rolid-ui/src/app/settings_ui.rs:1089
 msgid "Shift+F8 deletes permanently. Files on a server are always deleted permanently."
 msgstr "Shift+F8 maže natrvalo. Soubory na serveru se mažou vždy natrvalo."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1083
+#: crates/rolid-ui/src/app/settings_ui.rs:1099
 msgid "On Wayland the window library of the program cannot drag files to and from other programs yet. Through XWayland the window is an X11 one, and dragging works where the desktop passes it on between X11 and Wayland programs (GNOME does)."
 msgstr "Pod Waylandem knihovna oken programu zatím neumí přetahovat soubory do jiných programů a z nich. Přes XWayland je okno oknem X11 a přetahování funguje tam, kde ho prostředí předává mezi programy pro X11 a pro Wayland (GNOME ano)."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1093
+#: crates/rolid-ui/src/app/settings_ui.rs:1109
 msgid "What you lose: text is less sharp with fractional scaling (for example 125 % or 150 %), and other X11 programs can read what you type in this window, the master password too. A Wayland window keeps programs apart."
 msgstr "Co tím ztratíte: písmo je méně ostré při zlomkovém škálování (například 125 % nebo 150 %) a jiné programy pro X11 mohou číst, co do tohoto okna píšete, i hlavní heslo. Okno pro Wayland programy od sebe odděluje."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1119
+#: crates/rolid-ui/src/app/settings_ui.rs:1135
 msgid "No X11 display (XWayland) is available here: the window stays a Wayland one."
 msgstr "Displej X11 (XWayland) tu není k dispozici: okno zůstane oknem pro Wayland."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1120
+#: crates/rolid-ui/src/app/settings_ui.rs:1136
 msgid "This is an X11 session: dragging works, the setting matters only on Wayland."
 msgstr "Toto je relace X11: přetahování funguje, volba má význam jen pod Waylandem."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1125
+#: crates/rolid-ui/src/app/settings_ui.rs:1141
 msgid "Now: X11 through XWayland."
 msgstr "Teď: X11 přes XWayland."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1127
+#: crates/rolid-ui/src/app/settings_ui.rs:1143
 msgid "Now: Wayland."
 msgstr "Teď: Wayland."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1131
+#: crates/rolid-ui/src/app/settings_ui.rs:1147
 msgid "The change takes effect after the program is restarted."
 msgstr "Změna platí po novém spuštění programu."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1139
+#: crates/rolid-ui/src/app/settings_ui.rs:1155
 msgid "Now: {font}"
 msgstr "Teď: {font}"
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1140
+#: crates/rolid-ui/src/app/settings_ui.rs:1156
 msgid "Previews in memory: {size} (at most 48 MB)."
 msgstr "Náhledy v paměti: {size} (nejvýš 48 MB)."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1143
+#: crates/rolid-ui/src/app/settings_ui.rs:1159
 msgid "Saved servers whose proxy is “the default of Settings” and quick connections go through this proxy."
 msgstr "Přes tuto proxy jdou uložené servery s proxy „výchozí z Nastavení“ a rychlá připojení."
 
-#: crates/rolid-ui/src/app/settings_ui.rs:1150
+#: crates/rolid-ui/src/app/settings_ui.rs:1166
 msgid "Creating, unlocking and changing the master password: Settings → Master password (saved passwords) in the menu bar."
 msgstr "Vytvoření, odemčení a změna hlavního hesla: Nastavení → Hlavní heslo (uložená hesla) v liště menu."
 
@@ -5691,7 +5705,7 @@ msgid "Each archive into its own subfolder"
 msgstr "Každý archiv do vlastní podsložky"
 
 #: crates/rolid-ui/src/app/unpack_ui.rs:542
-#: crates/rolid-ui/src/app.rs:3313
+#: crates/rolid-ui/src/app.rs:3340
 msgid "Overwrite only older (by modification date)"
 msgstr "Přepsat jen starší (podle data změny)"
 
@@ -5903,7 +5917,7 @@ msgid "Creating…"
 msgstr "Vytvářím…"
 
 #: crates/rolid-ui/src/app/vault_ui.rs:649
-#: crates/rolid-ui/src/app.rs:3119
+#: crates/rolid-ui/src/app.rs:3145
 msgid "Create"
 msgstr "Vytvořit"
 
@@ -6234,7 +6248,7 @@ msgid "The file cannot be read: {error}"
 msgstr "Soubor nelze přečíst: {error}"
 
 #: crates/rolid-ui/src/app/viewer/mod.rs:677
-#: crates/rolid-ui/src/app.rs:2757
+#: crates/rolid-ui/src/app.rs:2772
 msgid "Try again"
 msgstr "Zkusit znovu"
 
@@ -6546,419 +6560,419 @@ msgstr "Přidat cestu"
 msgid "Other ways to the same server, for example its address in the local network first and a way through a jump host or a proxy from outside. The ways are tried in order: the address above first, then these; every way but the last gets 3 seconds, and only a way that cannot be connected moves to the next one. The user, key and password are the same on every way, and the server key is checked under the name of the first way on all of them: a different key on any way refuses the connection."
 msgstr "Další cesty ke stejnému serveru, třeba nejdřív jeho adresa v místní síti a zvenku cesta přes přestupní server nebo proxy. Cesty se zkoušejí popořadě: nejdřív adresa nahoře, potom tyto; každá cesta kromě poslední dostane 3 sekundy a na další se přejde jen tehdy, když se cesta nedá připojit. Uživatel, klíč a heslo jsou na všech cestách stejné a klíč serveru se na všech kontroluje pod jménem první cesty: jiný klíč na kterékoli cestě spojení odmítne."
 
-#: crates/rolid-ui/src/app.rs:589
+#: crates/rolid-ui/src/app.rs:603
 msgid "Cannot read the saved servers: {error}"
 msgstr "Uložené servery nelze načíst: {error}"
 
-#: crates/rolid-ui/src/app.rs:596
+#: crates/rolid-ui/src/app.rs:610
 msgid "Cannot load the workspace: {error}"
 msgstr "Pracovní prostor nelze načíst: {error}"
 
-#: crates/rolid-ui/src/app.rs:729
-#: crates/rolid-ui/src/app.rs:781
+#: crates/rolid-ui/src/app.rs:749
+#: crates/rolid-ui/src/app.rs:801
 msgid "Settings: {error}"
 msgstr "Nastavení: {error}"
 
-#: crates/rolid-ui/src/app.rs:763
+#: crates/rolid-ui/src/app.rs:783
 msgid "System font: {error}. The built-in {font} is used."
 msgstr "Systémové písmo: {error}. Používá se vestavěné {font}."
 
-#: crates/rolid-ui/src/app.rs:1254
+#: crates/rolid-ui/src/app.rs:1274
 msgid "{error}. On a production server overwriting is not repeated by itself after a lost connection: check the state and press “Try again”."
 msgstr "{error}. Na produkčním serveru se přepisování po ztrátě spojení samo neopakuje: zkontrolujte stav a stiskněte „Zkusit znovu“."
 
-#: crates/rolid-ui/src/app.rs:1270
+#: crates/rolid-ui/src/app.rs:1290
 msgid "{title}: {error}. The source stayed where it was."
 msgstr "{title}: {error}. Zdroj zůstal, kde byl."
 
-#: crates/rolid-ui/src/app.rs:1272
+#: crates/rolid-ui/src/app.rs:1292
 msgid "Copying: {error}"
 msgstr "Kopírování: {error}"
 
-#: crates/rolid-ui/src/app.rs:1499
+#: crates/rolid-ui/src/app.rs:1519
 msgid "Cannot copy into an archive"
 msgstr "Do archivu nelze kopírovat"
 
-#: crates/rolid-ui/src/app.rs:1574
+#: crates/rolid-ui/src/app.rs:1594
 msgid "{n} item → {target}"
 msgid_plural "{n} items → {target}"
 msgstr[0] "{n} položka → {target}"
 msgstr[1] "{n} položky → {target}"
 msgstr[2] "{n} položek → {target}"
 
-#: crates/rolid-ui/src/app.rs:1676
+#: crates/rolid-ui/src/app.rs:1696
 msgid "canceled in the queue"
 msgstr "zrušeno ve frontě"
 
-#: crates/rolid-ui/src/app.rs:1689
+#: crates/rolid-ui/src/app.rs:1709
 msgid "continuing through a proxy is not safe, the file starts over"
 msgstr "navázání přes proxy není bezpečné, soubor se posílá znovu od začátku"
 
-#: crates/rolid-ui/src/app.rs:1718
+#: crates/rolid-ui/src/app.rs:1738
 msgid "⚡ waiting for the connection to come back (attempt {n}/{max})"
 msgstr "⚡ čeká na obnovení spojení (pokus {n}/{max})"
 
-#: crates/rolid-ui/src/app.rs:1763
+#: crates/rolid-ui/src/app.rs:1783
 msgid "{n} file was sent again from the start: the connection was lost and came back through a proxy, and the old connection could not be ended on the server, so continuing the file was not safe (requests of the old connection can still arrive late). Nothing is wrong with the file."
 msgid_plural "{n} files were sent again from the start: the connection was lost and came back through a proxy, and the old connection could not be ended on the server, so continuing the files was not safe (requests of the old connection can still arrive late). Nothing is wrong with the files."
 msgstr[0] "{n} soubor byl poslán znovu od začátku: spojení vypadlo a obnovilo se přes proxy a staré spojení se na serveru nepodařilo ukončit, takže navázání nebylo bezpečné (požadavky starého spojení mohou ještě dorazit pozdě). Se souborem je vše v pořádku."
 msgstr[1] "{n} soubory byly poslány znovu od začátku: spojení vypadlo a obnovilo se přes proxy a staré spojení se na serveru nepodařilo ukončit, takže navázání nebylo bezpečné (požadavky starého spojení mohou ještě dorazit pozdě). Se soubory je vše v pořádku."
 msgstr[2] "{n} souborů bylo posláno znovu od začátku: spojení vypadlo a obnovilo se přes proxy a staré spojení se na serveru nepodařilo ukončit, takže navázání nebylo bezpečné (požadavky starého spojení mohou ještě dorazit pozdě). Se soubory je vše v pořádku."
 
-#: crates/rolid-ui/src/app.rs:1769
-#: crates/rolid-ui/src/app.rs:1791
-#: crates/rolid-ui/src/app.rs:3250
-#: crates/rolid-ui/src/app.rs:3260
-#: crates/rolid-ui/src/app.rs:3279
+#: crates/rolid-ui/src/app.rs:1789
+#: crates/rolid-ui/src/app.rs:1811
+#: crates/rolid-ui/src/app.rs:3277
+#: crates/rolid-ui/src/app.rs:3287
+#: crates/rolid-ui/src/app.rs:3306
 msgid "E.g. {path}"
 msgstr "Např. {path}"
 
-#: crates/rolid-ui/src/app.rs:1785
+#: crates/rolid-ui/src/app.rs:1805
 msgid "{n} unfinished transfer (.filepart) in the target was not resumed: it cannot be confirmed that it belongs to the same source file (path, size, time). It was left untouched. To start over, copy again with “Overwrite”."
 msgid_plural "{n} unfinished transfers (.filepart) in the target were not resumed: it cannot be confirmed that they belong to the same source files (path, size, time). They were left untouched. To start over, copy again with “Overwrite”."
 msgstr[0] "{n} nedokončený přenos (.filepart) v cíli nebyl navázán: nelze potvrdit, že patří ke stejnému zdrojovému souboru (cesta, velikost, čas). Zůstal nedotčený. Pro nový začátek kopírujte znovu s volbou „Přepsat“."
 msgstr[1] "{n} nedokončené přenosy (.filepart) v cíli nebyly navázány: nelze potvrdit, že patří ke stejným zdrojovým souborům (cesta, velikost, čas). Zůstaly nedotčené. Pro nový začátek kopírujte znovu s volbou „Přepsat“."
 msgstr[2] "{n} nedokončených přenosů (.filepart) v cíli nebylo navázáno: nelze potvrdit, že patří ke stejným zdrojovým souborům (cesta, velikost, čas). Zůstaly nedotčené. Pro nový začátek kopírujte znovu s volbou „Přepsat“."
 
-#: crates/rolid-ui/src/app.rs:1869
+#: crates/rolid-ui/src/app.rs:1889
 msgid "Moving to the trash: {what}"
 msgstr "Přesun do koše: {what}"
 
-#: crates/rolid-ui/src/app.rs:1871
+#: crates/rolid-ui/src/app.rs:1891
 msgid "Deleting: {what}"
 msgstr "Mazání: {what}"
 
-#: crates/rolid-ui/src/app.rs:1892
+#: crates/rolid-ui/src/app.rs:1912
 msgid "{n} item deleted"
 msgid_plural "{n} items deleted"
 msgstr[0] "{n} položka smazána"
 msgstr[1] "{n} položky smazány"
 msgstr[2] "{n} položek smazáno"
 
-#: crates/rolid-ui/src/app.rs:2252
+#: crates/rolid-ui/src/app.rs:2272
 msgid "Cannot create a folder in search results."
 msgstr "Ve výsledcích hledání nelze vytvořit složku."
 
-#: crates/rolid-ui/src/app.rs:2255
+#: crates/rolid-ui/src/app.rs:2275
 msgid "Cannot create a folder in an archive"
 msgstr "Složku v archivu nelze vytvořit"
 
-#: crates/rolid-ui/src/app.rs:2280
+#: crates/rolid-ui/src/app.rs:2300
 msgid "Cannot delete from an archive"
 msgstr "Z archivu nelze mazat"
 
-#: crates/rolid-ui/src/app.rs:2467
+#: crates/rolid-ui/src/app.rs:2491
 msgid "New tab: home folder, favorites, servers, recent places (Ctrl+T)"
 msgstr "Nová záložka: domovská složka, oblíbené, servery, nedávná místa (Ctrl+T)"
 
-#: crates/rolid-ui/src/app.rs:2641
+#: crates/rolid-ui/src/app.rs:2656
 msgid "F4 = edit another file · click = list of edits"
 msgstr "F4 = upravit další soubor · klik = seznam úprav"
 
-#: crates/rolid-ui/src/app.rs:2650
+#: crates/rolid-ui/src/app.rs:2665
 msgid "{title}: checking the free space on the target…"
 msgstr "{title}: zjišťuje se volné místo v cíli…"
 
-#: crates/rolid-ui/src/app.rs:2657
+#: crates/rolid-ui/src/app.rs:2672
 msgid "Transfers: {count}"
 msgstr "Přenosy: {count}"
 
-#: crates/rolid-ui/src/app.rs:2659
+#: crates/rolid-ui/src/app.rs:2674
 msgid "Max. speed:"
 msgstr "Max. rychlost:"
 
-#: crates/rolid-ui/src/app.rs:2708
+#: crates/rolid-ui/src/app.rs:2723
 msgid "{done} of {n} item"
 msgid_plural "{done} of {n} items"
 msgstr[0] "{done} z {n} položky"
 msgstr[1] "{done} z {n} položek"
 msgstr[2] "{done} z {n} položek"
 
-#: crates/rolid-ui/src/app.rs:2710
+#: crates/rolid-ui/src/app.rs:2725
 msgid "⏳ waiting in the queue"
 msgstr "⏳ čeká ve frontě"
 
-#: crates/rolid-ui/src/app.rs:2713
+#: crates/rolid-ui/src/app.rs:2728
 msgid "archive read {done} of {total}"
 msgstr "archiv přečten {done} z {total}"
 
-#: crates/rolid-ui/src/app.rs:2720
+#: crates/rolid-ui/src/app.rs:2735
 msgid "{size}/s"
 msgstr "{size}/s"
 
-#: crates/rolid-ui/src/app.rs:2721
+#: crates/rolid-ui/src/app.rs:2736
 msgid "speed: measuring"
 msgstr "rychlost: počítám"
 
-#: crates/rolid-ui/src/app.rs:2728
+#: crates/rolid-ui/src/app.rs:2743
 msgid "{n} skipped"
 msgid_plural "{n} skipped"
 msgstr[0] "{n} přeskočeno"
 msgstr[1] "{n} přeskočeno"
 msgstr[2] "{n} přeskočeno"
 
-#: crates/rolid-ui/src/app.rs:2755
+#: crates/rolid-ui/src/app.rs:2770
 msgid "⚠ Transfer {name} failed:"
 msgstr "⚠ Přenos {name} selhal:"
 
-#: crates/rolid-ui/src/app.rs:2757
+#: crates/rolid-ui/src/app.rs:2772
 msgid "Continues where the transfer stopped"
 msgstr "Pokračuje tam, kde přenos skončil"
 
-#: crates/rolid-ui/src/app.rs:2784
+#: crates/rolid-ui/src/app.rs:2799
 msgid "⚠ Dragging files to other programs does not work on Wayland yet."
 msgstr "⚠ Přetahování souborů do jiných programů pod Waylandem zatím nefunguje."
 
-#: crates/rolid-ui/src/app.rs:2786
+#: crates/rolid-ui/src/app.rs:2801
 msgid "What to do…"
 msgstr "Co dělat…"
 
-#: crates/rolid-ui/src/app.rs:2811
+#: crates/rolid-ui/src/app.rs:2826
 msgctxt "key bar"
 msgid "Help"
 msgstr "Nápověda"
 
-#: crates/rolid-ui/src/app.rs:2812
+#: crates/rolid-ui/src/app.rs:2827
 msgctxt "key bar"
 msgid "Rename"
 msgstr "Přejmenovat"
 
-#: crates/rolid-ui/src/app.rs:2813
+#: crates/rolid-ui/src/app.rs:2828
 msgctxt "key bar"
 msgid "View"
 msgstr "Zobrazit"
 
-#: crates/rolid-ui/src/app.rs:2814
+#: crates/rolid-ui/src/app.rs:2829
 msgctxt "key bar"
 msgid "Edit"
 msgstr "Upravit"
 
-#: crates/rolid-ui/src/app.rs:2815
+#: crates/rolid-ui/src/app.rs:2830
 msgctxt "key bar"
 msgid "Copy"
 msgstr "Kopírovat"
 
-#: crates/rolid-ui/src/app.rs:2816
+#: crates/rolid-ui/src/app.rs:2831
 msgctxt "key bar"
 msgid "Move"
 msgstr "Přesunout"
 
-#: crates/rolid-ui/src/app.rs:2817
+#: crates/rolid-ui/src/app.rs:2832
 msgctxt "key bar"
 msgid "New folder"
 msgstr "Nová složka"
 
-#: crates/rolid-ui/src/app.rs:2818
+#: crates/rolid-ui/src/app.rs:2833
 msgctxt "key bar"
 msgid "Delete"
 msgstr "Smazat"
 
-#: crates/rolid-ui/src/app.rs:2819
+#: crates/rolid-ui/src/app.rs:2834
 msgctxt "key bar"
 msgid "Search"
 msgstr "Hledat"
 
-#: crates/rolid-ui/src/app.rs:2820
+#: crates/rolid-ui/src/app.rs:2835
 msgctxt "key bar"
 msgid "Servers"
 msgstr "Servery"
 
-#: crates/rolid-ui/src/app.rs:2821
+#: crates/rolid-ui/src/app.rs:2836
 msgctxt "key bar"
 msgid "Local"
 msgstr "Lokální"
 
-#: crates/rolid-ui/src/app.rs:2822
+#: crates/rolid-ui/src/app.rs:2837
 msgctxt "key bar"
 msgid "Tab"
 msgstr "Záložka"
 
-#: crates/rolid-ui/src/app.rs:2823
+#: crates/rolid-ui/src/app.rs:2838
 msgctxt "key bar"
 msgid "Refresh"
 msgstr "Obnovit"
 
-#: crates/rolid-ui/src/app.rs:2841
+#: crates/rolid-ui/src/app.rs:2861
 msgid "🔓 Passwords unlocked · {time}"
 msgstr "🔓 Hesla odemčena · {time}"
 
-#: crates/rolid-ui/src/app.rs:2842
+#: crates/rolid-ui/src/app.rs:2862
 msgid "Saved passwords are unlocked; they lock in {time} unless used again. Click to lock them now."
 msgstr "Uložená hesla jsou odemčená; zamknou se za {time}, pokud se mezitím nepoužijí. Kliknutím je zamknete hned."
 
-#: crates/rolid-ui/src/app.rs:2845
+#: crates/rolid-ui/src/app.rs:2865
 msgid "🔓 Passwords unlocked"
 msgstr "🔓 Hesla odemčena"
 
-#: crates/rolid-ui/src/app.rs:2845
+#: crates/rolid-ui/src/app.rs:2865
 msgid "Saved passwords are unlocked. Click to lock them."
 msgstr "Uložená hesla jsou odemčená. Kliknutím je zamknete."
 
-#: crates/rolid-ui/src/app.rs:2848
+#: crates/rolid-ui/src/app.rs:2868
 msgid "🔒 Passwords locked"
 msgstr "🔒 Hesla zamčena"
 
-#: crates/rolid-ui/src/app.rs:2848
+#: crates/rolid-ui/src/app.rs:2868
 msgid "Saved passwords are locked. Click to unlock them."
 msgstr "Uložená hesla jsou zamčená. Kliknutím je odemknete."
 
-#: crates/rolid-ui/src/app.rs:2897
+#: crates/rolid-ui/src/app.rs:2923
 msgid "About and supporting the project"
 msgstr "O aplikaci a podpora projektu"
 
-#: crates/rolid-ui/src/app.rs:3042
+#: crates/rolid-ui/src/app.rs:3068
 msgid "Copy “{name}” to {disk}:"
 msgstr "Kopírovat „{name}“ na {disk}:"
 
-#: crates/rolid-ui/src/app.rs:3044
+#: crates/rolid-ui/src/app.rs:3070
 msgid "Copy {n} item to {disk}:"
 msgid_plural "Copy {n} items to {disk}:"
 msgstr[0] "Kopírovat {n} položku na {disk}:"
 msgstr[1] "Kopírovat {n} položky na {disk}:"
 msgstr[2] "Kopírovat {n} položek na {disk}:"
 
-#: crates/rolid-ui/src/app.rs:3075
+#: crates/rolid-ui/src/app.rs:3101
 msgid "Transfer"
 msgstr "Přenos"
 
-#: crates/rolid-ui/src/app.rs:3078
+#: crates/rolid-ui/src/app.rs:3104
 msgid "Max. speed (all transfers together):"
 msgstr "Max. rychlost (všechny přenosy dohromady):"
 
-#: crates/rolid-ui/src/app.rs:3082
+#: crates/rolid-ui/src/app.rs:3108
 msgid "Files are written through a temporary .filepart that is renamed when finished."
 msgstr "Soubory se zapisují přes dočasný .filepart, který se po dokončení přejmenuje."
 
-#: crates/rolid-ui/src/app.rs:3084
+#: crates/rolid-ui/src/app.rs:3110
 msgid "Tip: a speed limit keeps a slow line from being flooded (e.g. the server's outgoing line)."
 msgstr "Tip: omezení rychlosti zabrání zahlcení pomalé linky (např. odchozí linky serveru)."
 
-#: crates/rolid-ui/src/app.rs:3119
+#: crates/rolid-ui/src/app.rs:3145
 msgid "Create on production"
 msgstr "Vytvořit na produkci"
 
-#: crates/rolid-ui/src/app.rs:3140
-#: crates/rolid-ui/src/app.rs:3147
+#: crates/rolid-ui/src/app.rs:3166
+#: crates/rolid-ui/src/app.rs:3173
 msgid "Move to the trash"
 msgstr "Přesunout do koše"
 
-#: crates/rolid-ui/src/app.rs:3142
+#: crates/rolid-ui/src/app.rs:3168
 msgid "Move “{name}” to the trash?"
 msgstr "Přesunout „{name}“ do koše?"
 
-#: crates/rolid-ui/src/app.rs:3143
+#: crates/rolid-ui/src/app.rs:3169
 msgid "Move {n} item to the trash?"
 msgid_plural "Move {n} items to the trash?"
 msgstr[0] "Přesunout {n} položku do koše?"
 msgstr[1] "Přesunout {n} položky do koše?"
 msgstr[2] "Přesunout {n} položek do koše?"
 
-#: crates/rolid-ui/src/app.rs:3146
+#: crates/rolid-ui/src/app.rs:3172
 msgid "File managers show the trash and can put the files back. Shift+F8 deletes permanently."
 msgstr "Správci souborů koš ukazují a soubory umí vrátit. Shift+F8 maže natrvalo."
 
-#: crates/rolid-ui/src/app.rs:3165
-#: crates/rolid-ui/src/app.rs:3184
+#: crates/rolid-ui/src/app.rs:3191
+#: crates/rolid-ui/src/app.rs:3210
 msgctxt "verb"
 msgid "Delete"
 msgstr "Smazat"
 
-#: crates/rolid-ui/src/app.rs:3167
+#: crates/rolid-ui/src/app.rs:3193
 msgid "Permanently delete “{name}”? Folders are deleted with their contents."
 msgstr "Opravdu trvale smazat „{name}“? Složky se smažou i s obsahem."
 
-#: crates/rolid-ui/src/app.rs:3168
+#: crates/rolid-ui/src/app.rs:3194
 msgid "Permanently delete “{name}” ON THE SERVER? Folders are deleted with their contents."
 msgstr "Opravdu trvale smazat „{name}“ NA SERVERU? Složky se smažou i s obsahem."
 
-#: crates/rolid-ui/src/app.rs:3169
+#: crates/rolid-ui/src/app.rs:3195
 msgid "Permanently delete {n} item? Folders are deleted with their contents."
 msgid_plural "Permanently delete {n} items? Folders are deleted with their contents."
 msgstr[0] "Opravdu trvale smazat {n} položku? Složky se smažou i s obsahem."
 msgstr[1] "Opravdu trvale smazat {n} položky? Složky se smažou i s obsahem."
 msgstr[2] "Opravdu trvale smazat {n} položek? Složky se smažou i s obsahem."
 
-#: crates/rolid-ui/src/app.rs:3174
+#: crates/rolid-ui/src/app.rs:3200
 msgid "Permanently delete {n} item ON THE SERVER? Folders are deleted with their contents."
 msgid_plural "Permanently delete {n} items ON THE SERVER? Folders are deleted with their contents."
 msgstr[0] "Opravdu trvale smazat {n} položku NA SERVERU? Složky se smažou i s obsahem."
 msgstr[1] "Opravdu trvale smazat {n} položky NA SERVERU? Složky se smažou i s obsahem."
 msgstr[2] "Opravdu trvale smazat {n} položek NA SERVERU? Složky se smažou i s obsahem."
 
-#: crates/rolid-ui/src/app.rs:3184
+#: crates/rolid-ui/src/app.rs:3210
 msgid "Delete on production"
 msgstr "Smazat na produkci"
 
-#: crates/rolid-ui/src/app.rs:3244
+#: crates/rolid-ui/src/app.rs:3271
 msgid "⚠ The copy of {n} file differs from the source (checksum): the source was NOT deleted. Check the copy in the target."
 msgid_plural "⚠ The copies of {n} files differ from the source (checksum): the sources were NOT deleted. Check the copies in the target."
 msgstr[0] "⚠ Kopie {n} souboru se liší od zdroje (kontrolní součet): zdroj NEBYL smazán. Zkontrolujte kopii v cíli."
 msgstr[1] "⚠ Kopie {n} souborů se liší od zdrojů (kontrolní součet): zdroje NEBYLY smazány. Zkontrolujte kopie v cíli."
 msgstr[2] "⚠ Kopie {n} souborů se liší od zdrojů (kontrolní součet): zdroje NEBYLY smazány. Zkontrolujte kopie v cíli."
 
-#: crates/rolid-ui/src/app.rs:3254
+#: crates/rolid-ui/src/app.rs:3281
 msgid "{n} file changed in the source while it was being moved (size or modification time): it stayed in the source, the target may hold an older version."
 msgid_plural "{n} files changed in the source while they were being moved (size or modification time): they stayed in the source, the target may hold older versions."
 msgstr[0] "{n} soubor se ve zdroji během přesunu změnil (velikost nebo čas změny): zůstal ve zdroji, v cíli může být starší verze."
 msgstr[1] "{n} soubory se ve zdroji během přesunu změnily (velikost nebo čas změny): zůstaly ve zdroji, v cíli mohou být starší verze."
 msgstr[2] "{n} souborů se ve zdroji během přesunu změnilo (velikost nebo čas změny): zůstaly ve zdroji, v cíli mohou být starší verze."
 
-#: crates/rolid-ui/src/app.rs:3265
+#: crates/rolid-ui/src/app.rs:3292
 msgid "The move finished, but {files} and {dirs} stayed in the source (skipped by the choice for existing files, links, or files changed during the move)."
 msgstr "Přesun dokončen, ale ve zdroji zůstalo {files} a {dirs} (přeskočené podle volby u existujících souborů, odkazy, nebo soubory změněné během přesunu)."
 
-#: crates/rolid-ui/src/app.rs:3268
-#: crates/rolid-ui/src/pane.rs:2016
+#: crates/rolid-ui/src/app.rs:3295
+#: crates/rolid-ui/src/pane.rs:2011
 msgid "{n} folder"
 msgid_plural "{n} folders"
 msgstr[0] "{n} složka"
 msgstr[1] "{n} složky"
 msgstr[2] "{n} složek"
 
-#: crates/rolid-ui/src/app.rs:3271
+#: crates/rolid-ui/src/app.rs:3298
 msgid "The move finished, but {n} file stayed in the source (skipped by the choice for existing files, links, or files changed during the move)."
 msgid_plural "The move finished, but {n} files stayed in the source (skipped by the choice for existing files, links, or files changed during the move)."
 msgstr[0] "Přesun dokončen, ale ve zdroji zůstal {n} soubor (přeskočený podle volby u existujících souborů, odkaz, nebo soubor změněný během přesunu)."
 msgstr[1] "Přesun dokončen, ale ve zdroji zůstaly {n} soubory (přeskočené podle volby u existujících souborů, odkazy, nebo soubory změněné během přesunu)."
 msgstr[2] "Přesun dokončen, ale ve zdroji zůstalo {n} souborů (přeskočené podle volby u existujících souborů, odkazy, nebo soubory změněné během přesunu)."
 
-#: crates/rolid-ui/src/app.rs:3315
+#: crates/rolid-ui/src/app.rs:3342
 msgid "Resume an interrupted transfer (.filepart of the same source file)"
 msgstr "Navázat přerušený přenos (.filepart téhož zdrojového souboru)"
 
-#: crates/rolid-ui/src/app.rs:3319
+#: crates/rolid-ui/src/app.rs:3346
 msgid "{choice}  ⚠ existing files will be overwritten"
 msgstr "{choice}  ⚠ existující soubory se přepíší"
 
-#: crates/rolid-ui/src/app.rs:3328
+#: crates/rolid-ui/src/app.rs:3355
 msgid "Choose what to do with existing files: nothing is preselected."
 msgstr "Vyberte, co s existujícími soubory – nic není předvoleno."
 
-#: crates/rolid-ui/src/app.rs:3365
+#: crates/rolid-ui/src/app.rs:3392
 msgid "cannot be moved to the trash: the disk {disk} has no trash this program may use ({why}). Nothing was deleted; Shift+F8 deletes permanently."
 msgstr "nelze přesunout do koše: disk {disk} nemá koš, který by program směl použít ({why}). Nic nebylo smazáno; Shift+F8 maže natrvalo."
 
-#: crates/rolid-ui/src/app.rs:3604
+#: crates/rolid-ui/src/app.rs:3632
 msgid "{file}: {error}"
 msgstr "{file}: {error}"
 
-#: crates/rolid-ui/src/app.rs:3605
+#: crates/rolid-ui/src/app.rs:3633
 msgid "{file} cannot be read ({error}). The defaults are used; the file is kept as {backup}."
 msgstr "{file} nelze přečíst ({error}). Použije se výchozí nastavení; soubor je zachován jako {backup}."
 
-#: crates/rolid-ui/src/app.rs:3611
+#: crates/rolid-ui/src/app.rs:3639
 msgid "{file} is partly damaged ({error}). What can be read is used, without: {items}. The file is kept as {backup}."
 msgstr "{file} je zčásti poškozený ({error}). Použije se, co jde přečíst, bez: {items}. Soubor je zachován jako {backup}."
 
-#: crates/rolid-ui/src/app.rs:3619
+#: crates/rolid-ui/src/app.rs:3647
 msgid "line {number}"
 msgstr "řádek {number}"
 
-#: crates/rolid-ui/src/app.rs:3632
+#: crates/rolid-ui/src/app.rs:3660
 msgid "unlimited"
 msgstr "neomezeno"
 
-#: crates/rolid-ui/src/app.rs:3671
+#: crates/rolid-ui/src/app.rs:3699
 msgid "Exact value (drag, or double-click and type)"
 msgstr "Přesná hodnota (táhněte, nebo dvakrát klikněte a napište)"
 
@@ -7007,7 +7021,7 @@ msgstr "neznámá volba nebo argument „{arg}“"
 msgid "Try “rolidscp --help”."
 msgstr "Zkuste „rolidscp --help“."
 
-#: crates/rolid-ui/src/dialog.rs:451
+#: crates/rolid-ui/src/dialog.rs:452
 msgid "Recent targets"
 msgstr "Poslední cíle"
 
@@ -7285,132 +7299,132 @@ msgstr "aplikace vybraná ve Windows"
 msgid "Root /"
 msgstr "Kořen /"
 
-#: crates/rolid-ui/src/pane.rs:1500
+#: crates/rolid-ui/src/pane.rs:1495
 msgid "Click for details."
 msgstr "Kliknutím zobrazíte podrobnosti."
 
-#: crates/rolid-ui/src/pane.rs:1501
+#: crates/rolid-ui/src/pane.rs:1496
 msgid "Disk health (SMART) – click for details"
 msgstr "Stav disku (SMART) – kliknutím zobrazíte podrobnosti"
 
-#: crates/rolid-ui/src/pane.rs:1564
+#: crates/rolid-ui/src/pane.rs:1559
 msgid "Archive · read-only"
 msgstr "Archiv · jen pro čtení"
 
-#: crates/rolid-ui/src/pane.rs:1568
+#: crates/rolid-ui/src/pane.rs:1563
 msgid "PRODUCTION · {label}"
 msgstr "PRODUKCE · {label}"
 
-#: crates/rolid-ui/src/pane.rs:1647
-#: crates/rolid-ui/src/pane.rs:1674
+#: crates/rolid-ui/src/pane.rs:1642
+#: crates/rolid-ui/src/pane.rs:1669
 msgctxt "column"
 msgid "Ext"
 msgstr "Přípona"
 
-#: crates/rolid-ui/src/pane.rs:1648
-#: crates/rolid-ui/src/pane.rs:1680
+#: crates/rolid-ui/src/pane.rs:1643
+#: crates/rolid-ui/src/pane.rs:1675
 msgctxt "column"
 msgid "Size"
 msgstr "Velikost"
 
-#: crates/rolid-ui/src/pane.rs:1649
-#: crates/rolid-ui/src/pane.rs:1686
+#: crates/rolid-ui/src/pane.rs:1644
+#: crates/rolid-ui/src/pane.rs:1681
 msgctxt "column"
 msgid "Modified"
 msgstr "Změněno"
 
-#: crates/rolid-ui/src/pane.rs:1650
-#: crates/rolid-ui/src/pane.rs:1690
+#: crates/rolid-ui/src/pane.rs:1645
+#: crates/rolid-ui/src/pane.rs:1685
 msgctxt "column"
 msgid "Permissions"
 msgstr "Práva"
 
-#: crates/rolid-ui/src/pane.rs:1668
+#: crates/rolid-ui/src/pane.rs:1663
 msgctxt "column"
 msgid "Name"
 msgstr "Název"
 
-#: crates/rolid-ui/src/pane.rs:1719
+#: crates/rolid-ui/src/pane.rs:1714
 msgid "Column width (drag, double-click fits)"
 msgstr "Šířka sloupce (táhnout, dvojklik přizpůsobí)"
 
-#: crates/rolid-ui/src/pane.rs:1805
+#: crates/rolid-ui/src/pane.rs:1800
 msgid "computing the size of {n} folder…"
 msgid_plural "computing the size of {n} folders…"
 msgstr[0] "počítám velikost {n} složky…"
 msgstr[1] "počítám velikost {n} složek…"
 msgstr[2] "počítám velikost {n} složek…"
 
-#: crates/rolid-ui/src/pane.rs:1809
+#: crates/rolid-ui/src/pane.rs:1804
 msgid "searching… ({count} found, Esc stops)"
 msgstr "hledám… ({count} nalezeno, Esc zastaví)"
 
-#: crates/rolid-ui/src/pane.rs:1817
+#: crates/rolid-ui/src/pane.rs:1812
 msgid "filter: \"{filter}\" ({n} match, Esc clears)"
 msgid_plural "filter: \"{filter}\" ({n} matches, Esc clears)"
 msgstr[0] "filtr: \"{filter}\" ({n} shoda, Esc zruší)"
 msgstr[1] "filtr: \"{filter}\" ({n} shody, Esc zruší)"
 msgstr[2] "filtr: \"{filter}\" ({n} shod, Esc zruší)"
 
-#: crates/rolid-ui/src/pane.rs:1821
+#: crates/rolid-ui/src/pane.rs:1816
 msgid "loading…"
 msgstr "načítám…"
 
-#: crates/rolid-ui/src/pane.rs:1995
+#: crates/rolid-ui/src/pane.rs:1990
 msgid "{sel} of {n} file"
 msgid_plural "{sel} of {n} files"
 msgstr[0] "{sel} z {n} souboru"
 msgstr[1] "{sel} z {n} souborů"
 msgstr[2] "{sel} z {n} souborů"
 
-#: crates/rolid-ui/src/pane.rs:1996
+#: crates/rolid-ui/src/pane.rs:1991
 msgid "{sel} of {n} folder"
 msgid_plural "{sel} of {n} folders"
 msgstr[0] "{sel} z {n} složky"
 msgstr[1] "{sel} z {n} složek"
 msgstr[2] "{sel} z {n} složek"
 
-#: crates/rolid-ui/src/pane.rs:1999
+#: crates/rolid-ui/src/pane.rs:1994
 msgid "Selected: {folders}, {size}"
 msgstr "Vybráno: {folders}, {size}"
 
-#: crates/rolid-ui/src/pane.rs:2001
+#: crates/rolid-ui/src/pane.rs:1996
 msgid "Selected: {folders}"
 msgstr "Vybráno: {folders}"
 
-#: crates/rolid-ui/src/pane.rs:2006
+#: crates/rolid-ui/src/pane.rs:2001
 msgid "Selected: {files}, {size} of {total} and {folders}"
 msgstr "Vybráno: {files}, {size} z {total} a {folders}"
 
-#: crates/rolid-ui/src/pane.rs:2008
+#: crates/rolid-ui/src/pane.rs:2003
 msgid "Selected: {files}, {size} of {total}"
 msgstr "Vybráno: {files}, {size} z {total}"
 
-#: crates/rolid-ui/src/pane.rs:2014
+#: crates/rolid-ui/src/pane.rs:2009
 msgid "{files}, {size}"
 msgstr "{files}, {size}"
 
-#: crates/rolid-ui/src/pane.rs:2018
+#: crates/rolid-ui/src/pane.rs:2013
 msgid "{files}, {size}, {folders} (with folder sizes)"
 msgstr "{files}, {size}, {folders} (s velikostí složek)"
 
-#: crates/rolid-ui/src/pane.rs:2020
+#: crates/rolid-ui/src/pane.rs:2015
 msgid "{files}, {size}, {folders}"
 msgstr "{files}, {size}, {folders}"
 
-#: crates/rolid-ui/src/pane.rs:2420
+#: crates/rolid-ui/src/pane.rs:2415
 msgid "{app} (default)"
 msgstr "{app} (výchozí)"
 
-#: crates/rolid-ui/src/pane.rs:2424
+#: crates/rolid-ui/src/pane.rs:2419
 msgid "Text editor (F4)"
 msgstr "Textový editor (F4)"
 
-#: crates/rolid-ui/src/pane.rs:2426
+#: crates/rolid-ui/src/pane.rs:2421
 msgid "Choose an application in Windows…"
 msgstr "Vybrat aplikaci ve Windows…"
 
-#: crates/rolid-ui/src/pane.rs:2428
+#: crates/rolid-ui/src/pane.rs:2423
 msgid "Other application…"
 msgstr "Jiná aplikace…"
 

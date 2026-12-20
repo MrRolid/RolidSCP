@@ -217,8 +217,7 @@ mod tests {
     /// Every language explains the holiday look (ADR 0029): the season, the
     /// switch and where the icon cannot change.
     #[test]
-    #[ignore = "ADR 0029: tests first, not implemented yet"]
-    fn every_language_explains_the_holiday_look() {
+        fn every_language_explains_the_holiday_look() {
         for (code, _) in rolid_i18n::LANGUAGES {
             let (_, md) = PAGES.iter().find(|(l, _)| *l == code).unwrap();
             let s = section(md, "holiday").unwrap_or_else(|| panic!("help/{code}.md has no <!-- holiday --> section"));

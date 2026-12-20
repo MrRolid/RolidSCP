@@ -53,6 +53,7 @@ impl App {
         let style = self.active_style();
         let toolbar = !self.settings.hide_toolbar;
         let nav_bar = !self.settings.hide_nav_bar;
+        let holiday_look = !self.settings.holiday_look_off;
         let (ext_column, seconds) = (self.settings.ext_column, self.settings.seconds);
         let brackets = !self.settings.dir_brackets_off;
         let scheme = self.settings.color_scheme();
@@ -328,6 +329,15 @@ impl App {
                         }
                     }
                 });
+                let mut hl = holiday_look;
+                if ui
+                    .checkbox(&mut hl, tr!("Holiday look"))
+                    .on_hover_text(tr!("A star of Bethlehem on the icon of the program from 20 December to 6 January"))
+                    .clicked()
+                {
+                    set(Box::new(|a| a.toggle_holiday_look()));
+                    ui.close();
+                }
                 let mut tb = toolbar;
                 if ui.checkbox(&mut tb, tr!("Toolbar")).clicked() {
                     set(Box::new(|a| a.toggle_toolbar()));
@@ -819,12 +829,22 @@ pub const REPO_URL: &str = "https://github.com/MrRolid/RolidSCP";
 /// The text of the license.
 const GPL_URL: &str = "https://www.gnu.org/licenses/gpl-3.0.html";
 
-/// Returns true when the dialog should close.
-pub fn about_ui(ctx: &egui::Context, btc: &str, font_desc: &str) -> bool {
+/// The size of the icon of the program in the About dialog (points).
+pub const ABOUT_ICON: f32 = 64.0;
+
+/// Returns true when the dialog should close. `icon` = the icon of the
+/// program (with the star in the holiday season, ADR 0029).
+pub fn about_ui(ctx: &egui::Context, btc: &str, font_desc: &str, icon: &egui::TextureHandle) -> bool {
     let mut close = false;
     let title = format!("RolidSCP {}", crate::version::full_version());
     crate::dialog::window("about-modal", title).icon(crate::look::Role::Info).min_width(460.0).show(ctx, |ui| {
-        crate::dialog::lead(ui, tr!("Dual-panel file manager for the local disk and SSH/SFTP."));
+        ui.horizontal(|ui| {
+            ui.add(egui::Image::new((icon.id(), egui::Vec2::splat(ABOUT_ICON))));
+            ui.vertical(|ui| {
+                ui.add_space(ABOUT_ICON / 2.0 - 12.0);
+                crate::dialog::lead(ui, tr!("Dual-panel file manager for the local disk and SSH/SFTP."));
+            });
+        });
         ui.label(tr!("Built for {os} / {arch}", os = std::env::consts::OS, arch = std::env::consts::ARCH));
         ui.label(tr!("Configuration: {path}", path = rolid_config::config_dir()));
         ui.label(tr!(

@@ -27,14 +27,29 @@ impl App {
         let star = self.holiday_star();
         if self.holiday.sent != Some(star) {
             tracing::info!("window icon: {}", if star { "with the star of Bethlehem" } else { "without the star" });
-            let _ = Arc::new(app_icon::icon_data(app_icon::WINDOW_ICON_PX, star));
+            let icon = self.window_icon();
+            ctx.send_viewport_cmd(egui::ViewportCommand::Icon(Some(icon)));
+            self.holiday.sent = Some(star);
         }
         // Without events egui sleeps: wake up for the next check of the date.
         ctx.request_repaint_after(holiday::CHECK);
     }
 
+    /// The icon of the windows of the program (the main one, settings,
+    /// viewers): with the star while it is shown.
+    pub(crate) fn window_icon(&mut self) -> Arc<egui::IconData> {
+        let star = self.holiday_star();
+        match &self.window_icon {
+            Some((s, icon)) if *s == star => icon.clone(),
+            _ => {
+                let icon = Arc::new(app_icon::icon_data(app_icon::WINDOW_ICON_PX, star));
+                self.window_icon = Some((star, icon.clone()));
+                icon
+            }
+        }
+    }
+
     /// View → Holiday look.
-    #[allow(dead_code)] // ADR 0029: tests first, used when implemented
     pub(crate) fn toggle_holiday_look(&mut self) {
         self.settings.holiday_look_off = !self.settings.holiday_look_off;
         self.save_settings();
@@ -42,7 +57,6 @@ impl App {
 
     /// The icon of the program `points` big (sharp at the scale of the
     /// screen), with the star or without.
-    #[cfg_attr(not(test), allow(dead_code))] // ADR 0029: tests first, used when implemented
     pub(crate) fn icon_texture(&mut self, ctx: &egui::Context, points: f32, star: bool) -> egui::TextureHandle {
         let px = (points * ctx.pixels_per_point()).round().max(1.0) as u32;
         self.icon_tex

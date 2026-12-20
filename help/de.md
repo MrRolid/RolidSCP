@@ -492,6 +492,18 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   sie liegen. Der rote Streifen eines Produktionsservers ist in Dunkel heller (#FF5555), damit er sich
   auf der dunklen Liste abhebt.
 
+## Festliches Aussehen <!-- holiday -->
+
+- Vom 20. Dezember bis 6. Januar (nach dem Datum dieses Computers) hat das Symbol des Programms einen
+  goldenen Stern von Betlehem mit Schweif: am Fenster (Titelleiste, Taskleiste, Alt+Tab), auf der
+  Schaltfläche RolidSCP unten statt ⓘ und in „Über“, das das Symbol immer zeigt. Das Datum wird einmal
+  pro Minute geprüft, der Stern kommt und geht also um Mitternacht ohne Neustart.
+- **Ansicht → Festliches Aussehen** oder **Einstellungen → Farbschema → Festliches Aussehen** schaltet
+  es aus und ein; es ist standardmäßig eingeschaltet.
+- Wo die Arbeitsumgebung das Symbol des installierten Programms statt des Fenstersymbols nimmt, ändert
+  es sich nicht: unter Wayland, im Anwendungsmenü, auf Startern und Docks, an der AppImage-Datei und
+  unter Cinnamon und GNOME oft auch in der Taskleiste und bei Alt+Tab.
+
 ## Dateien und Protokoll
 
 - Konfiguration: `~/.config/rolidscp/` (nur für den eigenen Benutzer lesbar).

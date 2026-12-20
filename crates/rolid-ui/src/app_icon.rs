@@ -4,7 +4,7 @@
 //! with a tail above it. Own drawing, nothing downloaded.
 
 use eframe::egui;
-use tiny_skia::{Color, FillRule, Paint, PathBuilder, Pixmap, Rect, Stroke, Transform};
+use tiny_skia::{Color, FillRule, Paint, PathBuilder, Pixmap, Stroke, Transform};
 
 /// The size of the window icon (the desktop scales it for the task bar and Alt+Tab).
 pub const WINDOW_ICON_PX: u32 = 128;
@@ -14,8 +14,14 @@ pub fn rgba(px: u32, star: bool) -> Vec<u8> {
     let mut pm = Pixmap::new(px, px).expect("a size above 0");
     let unit = px as f32 / 64.0;
     let base = Transform::from_scale(unit, unit);
-    let _ = star;
-    window(&mut pm, base);
+    if star {
+        // The picture smaller, down and to the left; the star with its tail above it.
+        window(&mut pm, base.pre_translate(-0.56, 17.76).pre_scale(0.78, 0.78));
+        tail(&mut pm, base);
+        bethlehem(&mut pm, base, px);
+    } else {
+        window(&mut pm, base);
+    }
     pm.pixels().iter().flat_map(|p| {
         let c = p.demultiply();
         [c.red(), c.green(), c.blue(), c.alpha()]
@@ -74,7 +80,82 @@ fn window(pm: &mut Pixmap, t: Transform) {
     let arrow = b.finish().expect("the arrow");
     let stroke = Stroke { width: 3.5, line_cap: tiny_skia::LineCap::Round, line_join: tiny_skia::LineJoin::Round, ..Default::default() };
     pm.stroke_path(&arrow, &paint(hex(frame)), &stroke, t, None);
-    let _ = Rect::from_xywh(0.0, 0.0, 1.0, 1.0);
+}
+
+/// The center of the star and the length of its long and short rays (units of 64).
+const STAR: (f32, f32) = (49.0, 14.5);
+const LONG: f32 = 13.0;
+const SHORT: f32 = 7.0;
+const INNER: f32 = 3.6;
+
+/// The tail: a narrowing band of light from the star to the left, fading out.
+fn tail(pm: &mut Pixmap, t: Transform) {
+    let (cx, cy) = STAR;
+    let mut b = PathBuilder::new();
+    b.move_to(cx - 1.0, cy - 4.5);
+    b.quad_to(26.0, 4.0, 2.5, 3.0);
+    b.quad_to(25.0, 9.5, cx - 1.0, cy + 4.5);
+    b.close();
+    let path = b.finish().expect("the tail");
+    let stops = vec![
+        tiny_skia::GradientStop::new(0.0, Color::from_rgba8(0xFF, 0xD5, 0x4A, 235)),
+        tiny_skia::GradientStop::new(0.55, Color::from_rgba8(0xFF, 0xC8, 0x2E, 150)),
+        tiny_skia::GradientStop::new(1.0, Color::from_rgba8(0xFF, 0xC8, 0x2E, 0)),
+    ];
+    let shader = tiny_skia::LinearGradient::new(
+        tiny_skia::Point::from_xy(cx, cy),
+        tiny_skia::Point::from_xy(2.5, 3.0),
+        stops,
+        tiny_skia::SpreadMode::Pad,
+        Transform::identity(),
+    )
+    .expect("a gradient");
+    let paint = Paint { shader, anti_alias: true, ..Default::default() };
+    pm.fill_path(&path, &paint, FillRule::Winding, t, None);
+}
+
+/// The star of Bethlehem: eight rays, the four long ones up, down and to the
+/// sides, golden from a light middle, with a brown line around it so that it
+/// is seen on a light panel too.
+fn bethlehem(pm: &mut Pixmap, t: Transform, px: u32) {
+    let (cx, cy) = STAR;
+    let mut b = PathBuilder::new();
+    for i in 0..16 {
+        let a = std::f32::consts::PI / 8.0 * i as f32 - std::f32::consts::FRAC_PI_2;
+        let r = match i % 4 {
+            0 => LONG,
+            2 => SHORT,
+            _ => INNER,
+        };
+        let (x, y) = (cx + r * a.cos(), cy + r * a.sin());
+        if i == 0 {
+            b.move_to(x, y);
+        } else {
+            b.line_to(x, y);
+        }
+    }
+    b.close();
+    let path = b.finish().expect("the star");
+    let stops = vec![
+        tiny_skia::GradientStop::new(0.0, hex(0xFFF8D0)),
+        tiny_skia::GradientStop::new(0.35, hex(0xFFD23C)),
+        tiny_skia::GradientStop::new(1.0, hex(0xF0A500)),
+    ];
+    let shader = tiny_skia::RadialGradient::new(
+        tiny_skia::Point::from_xy(cx, cy),
+        tiny_skia::Point::from_xy(cx, cy),
+        LONG,
+        stops,
+        tiny_skia::SpreadMode::Pad,
+        Transform::identity(),
+    )
+    .expect("a gradient");
+    let fill = Paint { shader, anti_alias: true, ..Default::default() };
+    // The line at least about a pixel wide at small sizes, thin at big ones.
+    let width = (64.0 / px as f32 * 0.8).max(1.0);
+    let line = Stroke { width, line_join: tiny_skia::LineJoin::Round, ..Default::default() };
+    pm.stroke_path(&path, &paint(hex(0x8A5A00)), &line, t, None);
+    pm.fill_path(&path, &fill, FillRule::Winding, t, None);
 }
 
 #[cfg(test)]
@@ -112,7 +193,6 @@ mod tests {
     /// The star of Bethlehem: gold, above the picture (in the top third, at
     /// least a few pixels even at 16 px), and the picture is still there.
     #[test]
-    #[ignore = "ADR 0029: tests first, not implemented yet"]
     fn the_star_is_above_the_icon() {
         for (px, least) in [(16, 6), (32, 25), (64, 100), (256, 1500)] {
             let img = rgba(px, true);

@@ -19,6 +19,15 @@ file found by the window class `rolidscp`, or none (an AppImage that is not inst
   own drawing. The date is checked once a minute.
 - The star is on the window icon, on the RolidSCP pill at the bottom (a small icon instead of ⓘ)
   and in the About dialog, which shows the 64 px icon always.
+- The drawing: in the season the picture is 78 % of its size in the bottom left corner, the star
+  (eight rays, the four long ones up, down and to the sides, gold from a light middle with a brown
+  line around it) stands at its top right and its tail, a narrowing band of light fading out, runs
+  to the left above the picture. The window icon is 128 × 128 px; the settings window and the
+  viewers are windows of their own and get the same icon.
+- **View → Holiday look** and **Settings → Color scheme → Holiday look** (settings key
+  `holiday_look_off`, written only when it is off). Switching applies at once.
+- Tests never read the clock: the date is set. Builds for development also take
+  `ROLIDSCP_DATE=YYYY-MM-DD` for screenshots and manual checks; a release always uses the clock.
 
 ## Why
 

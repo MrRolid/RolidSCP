@@ -3,7 +3,6 @@
 //! (the date is set here, never read from the clock), the switch turns it
 //! off at once, and the icon changes over midnight without a restart.
 
-use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use chrono::NaiveDate;
@@ -65,7 +64,6 @@ fn at(day: NaiveDate, on: bool) -> Env {
 /// The owner's boundaries on the window icon (title bar, task bar, Alt+Tab):
 /// 19. 12. no, 20. 12. yes, 6. 1. yes, 7. 1. no; off = never.
 #[test]
-#[ignore = "ADR 0029: tests first, not implemented yet"]
 fn the_window_icon_has_the_star_in_the_season() {
     for (day, on, star) in [
         (date(2026, 12, 19), true, false),
@@ -84,7 +82,6 @@ fn the_window_icon_has_the_star_in_the_season() {
 /// minute, without a restart; the date is not read in every frame, and the
 /// window wakes up for the next check by itself.
 #[test]
-#[ignore = "ADR 0029: tests first, not implemented yet"]
 fn the_icon_changes_over_midnight() {
     let mut e = at(date(2026, 12, 19), true);
     let o = frame(&mut e);
@@ -103,7 +100,6 @@ fn the_icon_changes_over_midnight() {
 
 /// View → Holiday look turns it off and on at once and remembers it.
 #[test]
-#[ignore = "ADR 0029: tests first, not implemented yet"]
 fn the_view_menu_switches_the_holiday_look() {
     let mut e = at(date(2026, 12, 24), true);
     assert_eq!(icons(&frame(&mut e)), vec![Some(true)]);
@@ -129,9 +125,19 @@ fn the_holiday_look_is_on_by_default() {
     assert!(!rolid_config::load_settings(&p).unwrap().holiday_look_off);
 }
 
+/// The other windows of the program (settings, viewers) have the same icon.
+#[test]
+fn the_settings_window_has_the_icon_too() {
+    for (day, star) in [(date(2026, 12, 24), true), (date(2026, 12, 19), false)] {
+        let mut e = at(day, true);
+        frame(&mut e);
+        let icon = e.app.settings_viewport().icon.expect("the settings window has an icon");
+        assert_eq!(icon.rgba, app_icon::rgba(app_icon::WINDOW_ICON_PX, star), "{day}");
+    }
+}
+
 /// Settings → Color scheme has the switch "Holiday look".
 #[test]
-#[ignore = "ADR 0029: tests first, not implemented yet"]
 fn the_settings_have_the_switch() {
     let mut e = at(date(2026, 6, 15), true);
     e.app.open_settings_at(super::settings_ui::Sec::Scheme);
@@ -141,7 +147,7 @@ fn the_settings_have_the_switch() {
     assert!(t.iter().any(|(s, _)| s.trim() == "Holiday look"), "{:?}", t.iter().map(|x| &x.0).collect::<Vec<_>>());
 }
 
-/// Meshes painted with a texture.
+/// Where a texture is painted (an image is a rectangle with a brush, or a mesh).
 fn painted(shapes: &[epaint::ClippedShape], tex: egui::TextureId) -> Vec<Rect> {
     let mut flat = Vec::new();
     for c in shapes {
@@ -149,6 +155,7 @@ fn painted(shapes: &[epaint::ClippedShape], tex: egui::TextureId) -> Vec<Rect> {
     }
     flat.iter()
         .filter_map(|(_, s)| match s {
+            Shape::Rect(r) if r.brush.as_ref().is_some_and(|b| b.fill_texture_id == tex) => Some(r.rect),
             Shape::Mesh(m) if m.texture_id == tex => Some(m.calc_bounds()),
             _ => None,
         })
@@ -158,7 +165,6 @@ fn painted(shapes: &[epaint::ClippedShape], tex: egui::TextureId) -> Vec<Rect> {
 /// The pill at the bottom: in the season a small icon with the star instead
 /// of ⓘ; the About dialog: the icon 64 px always, with the star in the season.
 #[test]
-#[ignore = "ADR 0029: tests first, not implemented yet"]
 fn the_pill_and_about_show_the_icon() {
     for (day, star) in [(date(2026, 12, 20), true), (date(2026, 12, 19), false)] {
         let mut e = at(day, true);
@@ -188,5 +194,4 @@ fn the_pill_and_about_show_the_icon() {
         let other = e.app.icon_texture(&ctx, 64.0, !star);
         assert!(painted(&o.shapes, other.id()).is_empty(), "{day}: not the other one");
     }
-    let _ = Arc::new(());
 }

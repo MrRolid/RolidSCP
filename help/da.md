@@ -449,6 +449,18 @@ det er markeret), knapperne og dialogerne deres navne.
   farvet tekst 4,5 : 1, ikoner og linjer 3 : 1, mærker 3 : 1 mod den række, de ligger på. En
   produktionsservers røde stribe er lysere i Mørkt (#FF5555), så den træder frem på den mørke liste.
 
+## Festligt udseende <!-- holiday -->
+
+- Fra 20. december til 6. januar (efter denne computers dato) har programmets ikon en gylden
+  Betlehemsstjerne med hale: på vinduet (titellinje, opgavelinje, Alt+Tab), på knappen RolidSCP nederst
+  i stedet for ⓘ og i Om, som altid viser ikonet. Datoen kontrolleres en gang i minuttet, så stjernen
+  kommer og går ved midnat uden genstart.
+- **Vis → Festligt udseende** eller **Indstillinger → Farveskema → Festligt udseende** slår det fra og
+  til; som standard er det slået til.
+- Hvor skrivebordet bruger ikonet for det installerede program i stedet for vinduets ikon, ændres det
+  ikke: på Wayland, i programmenuen, på startere og docks, på AppImage-filen og i Cinnamon og GNOME ofte
+  også på opgavelinjen og i Alt+Tab.
+
 ## Filer og log
 
 - Konfiguration: `~/.config/rolidscp/` (kun læsbar for dig).

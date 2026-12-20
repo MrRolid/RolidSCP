@@ -426,6 +426,18 @@ označená), tlačítka a dialogy své názvy.
   text 4,5 : 1, ikony a čáry 3 : 1, odznaky 3 : 1 proti řádku, na kterém leží. Červený pruh produkčního
   serveru je ve Tmavém světlejší (#FF5555), aby na tmavém seznamu vynikl.
 
+## Sváteční vzhled <!-- holiday -->
+
+- Od 20. prosince do 6. ledna (podle data tohoto počítače) má ikona programu zlatou Betlémskou hvězdu
+  s ohonem: na okně (titulek, hlavní panel, Alt+Tab), na tlačítku RolidSCP dole místo ⓘ a v okně
+  O programu, které ikonu ukazuje vždy. Datum se kontroluje jednou za minutu, takže hvězda přijde
+  i odejde o půlnoci bez restartu.
+- **Zobrazit → Sváteční vzhled** nebo **Nastavení → Barevné schéma → Sváteční vzhled** ho vypne
+  a zapne; ve výchozím stavu je zapnutý.
+- Kde pracovní prostředí bere ikonu nainstalovaného programu místo ikony okna, se nezmění: pod
+  Waylandem, v nabídce aplikací, na spouštěčích a v docích, u souboru AppImage a v Cinnamonu a GNOME
+  často i na hlavním panelu a v Alt+Tab.
+
 ## Soubory a log
 
 - Konfigurace: `~/.config/rolidscp/` (čitelná jen pro vás).

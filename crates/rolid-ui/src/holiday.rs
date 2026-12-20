@@ -9,8 +9,7 @@ pub const CHECK: std::time::Duration = std::time::Duration::from_secs(60);
 
 /// The season of the star: 20 December to 6 January inclusive.
 pub fn is_holiday(d: NaiveDate) -> bool {
-    let _ = d.month();
-    false
+    (d.month() == 12 && d.day() >= 20) || (d.month() == 1 && d.day() <= 6)
 }
 
 /// The date of an instant where its clock is (not UTC).
@@ -66,7 +65,6 @@ mod tests {
 
     /// The owner's boundaries: 19. 12. no, 20. 12. yes, 6. 1. yes, 7. 1. no.
     #[test]
-    #[ignore = "ADR 0029: tests first, not implemented yet"]
     fn the_season_is_20_december_to_6_january() {
         for y in [2026, 2027, 2028] {
             assert!(!is_holiday(d(y, 12, 19)), "{y}-12-19");
@@ -85,7 +83,6 @@ mod tests {
     /// The local date counts, not UTC: 23:30 UTC on 19 December is already the
     /// 20th in Prague, 00:30 in Prague on 7 January is still the 6th in UTC.
     #[test]
-    #[ignore = "ADR 0029: tests first, not implemented yet"]
     fn the_local_date_counts() {
         use chrono::{FixedOffset, TimeZone, Utc};
         let prague = FixedOffset::east_opt(3600).unwrap();

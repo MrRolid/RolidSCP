@@ -506,8 +506,9 @@ pub struct App {
     /// The holiday look (ADR 0029): the date, the season, the icon sent.
     pub(crate) holiday: crate::holiday::HolidayState,
     /// The icon of the program as textures: (pixels, with the star).
-    #[allow(dead_code)] // ADR 0029: tests first, used when implemented
     icon_tex: HashMap<(u32, bool), egui::TextureHandle>,
+    /// The window icon as made last (with the star or without).
+    window_icon: Option<(bool, Arc<egui::IconData>)>,
 }
 
 /// Frame time diagnostics (ROLIDSCP_FRAME_STATS=1), logged every 2 s.
@@ -550,6 +551,9 @@ const MAX_PARALLEL_TRANSFERS: usize = 3;
 fn rgb32(c: Rgb) -> Color32 {
     Color32::from_rgb(c.0, c.1, c.2)
 }
+
+/// The icon of the program on the version pill in the holiday season (points).
+const PILL_ICON: f32 = 16.0;
 
 /// The height of the tab color stripe on a tab in FAR.
 pub(crate) const TAB_STRIPE: f32 = 4.0;
@@ -698,6 +702,7 @@ impl App {
                 ..Default::default()
             },
             icon_tex: HashMap::new(),
+            window_icon: None,
         }
     }
 
@@ -2842,7 +2847,12 @@ impl App {
         let pad = ui.spacing().button_padding.x * 2.0;
         let text_w = |t: &str| ui.painter().layout_no_wrap(t.to_string(), font.clone(), Color32::WHITE).size().x;
         // Right side: version and saved passwords – always visible, measured first.
-        let version = format!("ⓘ RolidSCP {}", menu::VERSION); // i18n-ok: info symbol and product name
+        // In the holiday season the icon with the star instead of ⓘ (ADR 0029).
+        let star = self.holiday_star().then(|| self.icon_texture(&ui.ctx().clone(), PILL_ICON, true));
+        let version = match star {
+            Some(_) => format!("RolidSCP {}", menu::VERSION), // i18n-ok: product name
+            None => format!("ⓘ RolidSCP {}", menu::VERSION), // i18n-ok: info symbol and product name
+        };
         let lock_left = self.vault_lock_left();
         let vault = self.vault.exists().then(|| {
             if self.vault.open.is_some() {
@@ -2861,7 +2871,8 @@ impl App {
                 (false, tr!("🔒 Passwords locked"), tr!("Saved passwords are locked. Click to unlock them."))
             }
         });
-        let right = text_w(&version) + pad + vault.as_ref().map(|(_, t, _)| text_w(t) + pad + gap).unwrap_or(0.0) + 2.0;
+        let star_w = if star.is_some() { PILL_ICON + ui.spacing().icon_spacing } else { 0.0 };
+        let right = text_w(&version) + star_w + pad + vault.as_ref().map(|(_, t, _)| text_w(t) + pad + gap).unwrap_or(0.0) + 2.0;
         let full: Vec<f32> = buttons.iter().map(|(k, t, _)| text_w(k) + text_w(&format!(" {t}")) + pad).collect();
         let keys: Vec<f32> = buttons.iter().map(|(k, _, _)| text_w(k) + pad).collect();
         let avail = ui.available_width();
@@ -2903,7 +2914,12 @@ impl App {
                 if let Some((_, fg)) = pill {
                     text = text.color(fg);
                 }
-                let mut v = egui::Button::new(text).stroke(stroke).min_size(Vec2::new(0.0, height));
+                let mut v = match &star {
+                    Some(tex) => egui::Button::image_and_text(egui::Image::new((tex.id(), Vec2::splat(PILL_ICON))), text),
+                    None => egui::Button::new(text),
+                }
+                .stroke(stroke)
+                .min_size(Vec2::new(0.0, height));
                 if let Some((fill, _)) = pill {
                     v = v.fill(fill);
                 }
@@ -3212,7 +3228,8 @@ impl App {
                 }
             }
             Dialog::About => {
-                if menu::about_ui(ctx, self.donate_btc, &self.font_desc) {
+                let icon = self.icon_texture(ctx, menu::ABOUT_ICON, self.holiday_star());
+                if menu::about_ui(ctx, self.donate_btc, &self.font_desc, &icon) {
                     next = Some(Dialog::None);
                 }
             }

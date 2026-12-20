@@ -243,13 +243,15 @@ impl App {
             return;
         }
         let mut acts: Vec<Act> = Vec::new();
+        let icon = self.window_icon();
         for v in &mut self.viewers.list {
             let id = egui::ViewportId::from_hash_of(("viewer", v.id));
             let builder = egui::ViewportBuilder::default()
                 .with_title(v.title())
                 .with_inner_size([1000.0, 720.0])
                 .with_min_inner_size([420.0, 260.0])
-                .with_app_id("rolidscp");
+                .with_app_id("rolidscp")
+                .with_icon(icon.clone());
             ctx.show_viewport_immediate(id, builder, |ui, class| {
                 if ui.ctx().input(|i| i.viewport().close_requested()) {
                     v.close = true;

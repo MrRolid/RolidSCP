@@ -461,6 +461,18 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   którym leżą. Czerwony pasek serwera produkcyjnego jest w Ciemnym jaśniejszy (#FF5555), aby wyróżniał
   się na ciemnej liście.
 
+## Świąteczny wygląd <!-- holiday -->
+
+- Od 20 grudnia do 6 stycznia (według daty tego komputera) ikona programu ma złotą Gwiazdę
+  Betlejemską z ogonem: na oknie (pasek tytułu, pasek zadań, Alt+Tab), na przycisku RolidSCP na dole
+  zamiast ⓘ i w oknie O programie, które zawsze pokazuje ikonę. Data jest sprawdzana raz na minutę,
+  więc gwiazda pojawia się i znika o północy bez ponownego uruchomienia.
+- **Widok → Świąteczny wygląd** lub **Ustawienia → Schemat kolorów → Świąteczny wygląd** wyłącza go
+  i włącza; domyślnie jest włączony.
+- Tam, gdzie środowisko pulpitu bierze ikonę zainstalowanego programu zamiast ikony okna, nie zmienia
+  się: pod Waylandem, w menu aplikacji, na programach uruchamiających i dokach, na pliku AppImage, a w
+  Cinnamonie i GNOME często także na pasku zadań i w Alt+Tab.
+
 ## Pliki i log
 
 - Konfiguracja: `~/.config/rolidscp/` (czytelna tylko dla Ciebie).

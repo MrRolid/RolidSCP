@@ -70,7 +70,8 @@ fn fill_under(flat: &[(Rect, Shape)], at: Pos2, window: Color32) -> Color32 {
     let mut bg = window;
     for (clip, under) in flat {
         if let Shape::Rect(r) = under {
-            if r.fill.a() > 0 && r.rect.contains(at) && clip.contains(at) {
+            // An image is a rectangle with a texture: its fill is only a tint.
+            if r.fill.a() > 0 && r.brush.is_none() && r.rect.contains(at) && clip.contains(at) {
                 bg = over(bg, r.fill);
             }
         }

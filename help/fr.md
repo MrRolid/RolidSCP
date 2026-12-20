@@ -503,6 +503,18 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   se trouvent. La bande rouge d'un serveur de production est plus claire en Sombre (#FF5555) pour
   ressortir sur la liste sombre.
 
+## Apparence festive <!-- holiday -->
+
+- Du 20 décembre au 6 janvier (selon la date de cet ordinateur), l'icône du programme a une étoile de
+  Bethléem dorée avec une queue : sur la fenêtre (barre de titre, barre des tâches, Alt+Tab), sur le
+  bouton RolidSCP en bas à la place de ⓘ et dans À propos, qui montre toujours l'icône. La date est
+  vérifiée une fois par minute : l'étoile arrive et repart à minuit sans redémarrage.
+- **Affichage → Apparence festive** ou **Paramètres → Jeu de couleurs → Apparence festive** la désactive
+  et l'active ; elle est activée par défaut.
+- Là où le bureau prend l'icône du programme installé au lieu de celle de la fenêtre, elle ne change
+  pas : sous Wayland, dans le menu des applications, sur les lanceurs et les docks, sur le fichier
+  AppImage et, sous Cinnamon et GNOME, souvent aussi dans la barre des tâches et Alt+Tab.
+
 ## Fichiers et journal
 
 - Configuration : `~/.config/rolidscp/` (lisible uniquement par vous).

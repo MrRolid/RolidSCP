@@ -441,6 +441,18 @@ and whether it is selected), the buttons and dialogs their names.
   and colored text 4.5 : 1, icons and lines 3 : 1, badges 3 : 1 against the row they lie on. The red
   stripe of a production server is lighter in Dark (#FF5555) so that it stands out on the dark list.
 
+## Holiday look <!-- holiday -->
+
+- From 20 December to 6 January (by the date of this computer) the icon of the program has a golden
+  star of Bethlehem with a tail: on the window (title bar, task bar, Alt+Tab), on the RolidSCP button at
+  the bottom instead of ⓘ, and in About, which always shows the icon. The date is checked once a minute,
+  so the star comes and goes at midnight without a restart.
+- **View → Holiday look** or **Settings → Color scheme → Holiday look** turns it off and on; it is on by
+  default.
+- Where the desktop takes the icon of the installed program instead of the icon of the window, it does
+  not change: on Wayland, in the application menu, on launchers and docks, on the AppImage file, and on
+  Cinnamon and GNOME often also in the task bar and Alt+Tab.
+
 ## Files and log
 
 - Configuration: `~/.config/rolidscp/` (readable only by you).

@@ -484,6 +484,18 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   la que están. La franja roja de un servidor de producción es más clara en Oscuro (#FF5555) para que
   destaque sobre la lista oscura.
 
+## Aspecto festivo <!-- holiday -->
+
+- Del 20 de diciembre al 6 de enero (según la fecha de este ordenador) el icono del programa tiene una
+  estrella de Belén dorada con cola: en la ventana (barra de título, barra de tareas, Alt+Tab), en el
+  botón RolidSCP de abajo en lugar de ⓘ y en Acerca de, que siempre muestra el icono. La fecha se
+  comprueba una vez por minuto, así que la estrella llega y se va a medianoche sin reiniciar.
+- **Ver → Aspecto festivo** o **Configuración → Esquema de colores → Aspecto festivo** lo desactiva y
+  activa; está activado por defecto.
+- Donde el escritorio toma el icono del programa instalado en lugar del icono de la ventana, no cambia:
+  en Wayland, en el menú de aplicaciones, en lanzadores y docks, en el archivo AppImage y en Cinnamon y
+  GNOME a menudo también en la barra de tareas y en Alt+Tab.
+
 ## Archivos y registro
 
 - Configuración: `~/.config/rolidscp/` (legible solo por usted).
