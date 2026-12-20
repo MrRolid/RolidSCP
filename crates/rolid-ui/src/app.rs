@@ -190,6 +190,8 @@ enum Msg {
     Edit(Box<edit_ui::EditMsg>),
     /// Files dragged in from the system are counted and checked.
     DropReady(Box<drop_ui::DropReady>),
+    /// The free space for a transfer was checked (ADR 0027).
+    SpaceChecked(Box<space_check::Checked>),
     /// Free space of a panel's disk (`None` = unknown / not offered by the server).
     Space {
         at: PaneRef,
@@ -314,7 +316,6 @@ struct FailedJob {
 enum Dialog {
     None,
     /// The files of a transfer do not fit on the target (ADR 0027).
-    #[allow(dead_code)] // tests first (ADR 0027)
     SpaceShort(Box<space_check::Short>),
     Checksum(Box<checksum_ui::SumDialog>),
     /// Disk health (SMART) detail.
@@ -452,8 +453,9 @@ pub struct App {
     /// How many times the disks of a panel were read (file system, disks, SMART).
     disk_info_asked: u64,
     /// Transfers whose free space is being checked (ADR 0027): their titles.
-    #[allow(dead_code)] // tests first (ADR 0027)
     space_checks: Vec<String>,
+    /// Warnings waiting for another dialog to close (ADR 0027).
+    space_short: Vec<space_check::Checked>,
     /// Drag and drop from the system file manager.
     drop: drop_ui::DropState,
     /// Image previews of the thumbnail listing (shared by all panels).
@@ -629,6 +631,7 @@ impl App {
             space_poll: HashMap::new(),
             disk_info_asked: 0,
             space_checks: Vec::new(),
+            space_short: Vec::new(),
             drop: drop_ui::DropState::default(),
             thumbs: crate::pane::thumbs::Thumbs::new(rt.clone(), ctx.clone()),
             inner_drag: None,
@@ -1160,6 +1163,7 @@ impl App {
                 }
             }
             Msg::DropReady(r) => self.on_drop_ready(*r),
+            Msg::SpaceChecked(c) => self.on_space_checked(*c),
             Msg::DiskHealth(h) => self.on_disk_health(*h),
             Msg::DiskTemps(t, at) => self.on_disk_temps(t, at),
             Msg::Space { at, path, space } => {
@@ -2603,6 +2607,12 @@ impl App {
                 self.edits.show_list = true;
             }
         }
+        for title in &self.space_checks {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label(tr!("{title}: checking the free space on the target…", title = title.as_str()));
+            });
+        }
         if !self.jobs.is_empty() {
             let mut speed = self.settings.speed_limit_kib;
             let mut changed = false;
@@ -2873,6 +2883,8 @@ impl App {
     }
 
     fn dialogs(&mut self, ctx: &egui::Context) {
+        // A transfer that does not fit waited for another dialog to close.
+        self.show_space_short();
         // A login question from the server is on top of everything else.
         if !self.auth_prompts.is_empty() {
             self.auth_prompt_ui(ctx);

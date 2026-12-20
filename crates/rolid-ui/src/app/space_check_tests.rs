@@ -90,7 +90,6 @@ impl Env {
 }
 
 #[test]
-#[ignore = "tests first: ADR 0027"]
 fn a_copy_that_does_not_fit_asks_first_and_enter_cancels_it() {
     let mut e = env(500, false);
     let (from, to, item, dest) = (e.refs[1], e.refs[0], e.item(), e.dest());
@@ -111,7 +110,6 @@ fn a_copy_that_does_not_fit_asks_first_and_enter_cancels_it() {
 }
 
 #[test]
-#[ignore = "tests first: ADR 0027"]
 fn escape_cancels_the_warning_too() {
     let mut e = env(500, false);
     let (from, to, item, dest) = (e.refs[1], e.refs[0], e.item(), e.dest());
@@ -125,7 +123,6 @@ fn escape_cancels_the_warning_too() {
 }
 
 #[test]
-#[ignore = "tests first: ADR 0027"]
 fn copy_anyway_starts_the_transfer() {
     let mut e = env(500, false);
     let (from, to, item, dest) = (e.refs[1], e.refs[0], e.item(), e.dest());
@@ -142,7 +139,6 @@ fn copy_anyway_starts_the_transfer() {
 }
 
 #[test]
-#[ignore = "tests first: ADR 0027"]
 fn a_copy_that_fits_starts_without_a_question() {
     let mut e = env(1 << 30, false);
     let (from, to, item, dest) = (e.refs[1], e.refs[0], e.item(), e.dest());
@@ -157,7 +153,6 @@ fn a_copy_that_fits_starts_without_a_question() {
 }
 
 #[test]
-#[ignore = "tests first: ADR 0027"]
 fn a_move_to_another_disk_is_checked_a_move_on_one_disk_is_not() {
     // Another disk (a server): the warning, with "Move anyway".
     let mut e = env(500, true);
@@ -179,7 +174,6 @@ fn a_move_to_another_disk_is_checked_a_move_on_one_disk_is_not() {
 }
 
 #[test]
-#[ignore = "tests first: ADR 0027"]
 fn a_dialog_opened_meanwhile_is_not_replaced() {
     let mut e = env(500, false);
     let (from, to, item, dest) = (e.refs[1], e.refs[0], e.item(), e.dest());
@@ -195,7 +189,6 @@ fn a_dialog_opened_meanwhile_is_not_replaced() {
 }
 
 #[test]
-#[ignore = "tests first: ADR 0027"]
 fn a_target_folder_that_does_not_exist_yet_is_checked_on_its_disk() {
     let mut e = env(500, false);
     let (from, to, item) = (e.refs[1], e.refs[0], e.item());
@@ -209,7 +202,6 @@ fn a_target_folder_that_does_not_exist_yet_is_checked_on_its_disk() {
 }
 
 #[test]
-#[ignore = "tests first: ADR 0027"]
 fn while_checking_the_window_says_so() {
     let mut e = env(500, false);
     let (from, to, item, dest) = (e.refs[1], e.refs[0], e.item(), e.dest());
