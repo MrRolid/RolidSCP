@@ -88,6 +88,29 @@ class Release(unittest.TestCase):
         # A clone without the private folder is not checked.
         self.assertIsNone(g.release_problem("/nonexistent/internal", tag="v9.9.9"))
 
+    def partial(self, d, text):
+        os.makedirs(os.path.join(d, "mereni", "9.9.9"), exist_ok=True)
+        with open(os.path.join(d, "mereni", "9.9.9", "overeni-vydani.log"), "w") as f:
+            f.write(text)
+        return g.release_problem(d, tag="v9.9.9")
+
+    def test_a_partial_verification_counts_only_with_what_was_deferred_and_why(self):
+        rest = "REMAINING: scripts/release/verify-release.sh 9.9.9\n"
+        deferred = "DEFERRED: the AppImage update on the test machine | WHY: the test machine is off\n"
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(self.partial(d, "== published\n" + deferred + rest + "RESULT: PARTIAL 9.9.9\n"))
+            # Nothing deferred, no reason, an empty reason or no command for the rest: not enough.
+            self.assertTrue(self.partial(d, rest + "RESULT: PARTIAL 9.9.9\n"))
+            self.assertTrue(self.partial(d, "DEFERRED: the update\n" + rest + "RESULT: PARTIAL 9.9.9\n"))
+            self.assertTrue(self.partial(d, "DEFERRED: the update | WHY:  \n" + rest + "RESULT: PARTIAL 9.9.9\n"))
+            self.assertTrue(self.partial(d, "DEFERRED:  | WHY: off\n" + rest + "RESULT: PARTIAL 9.9.9\n"))
+            self.assertTrue(self.partial(d, deferred + "RESULT: PARTIAL 9.9.9\n"))
+            # Another version, or a step that failed, does not count.
+            self.assertTrue(self.partial(d, deferred + rest + "RESULT: PARTIAL 9.9.8\n"))
+            self.assertTrue(self.partial(d, deferred + rest + "RESULT: FAILED 9.9.9 (published)\nRESULT: PARTIAL 9.9.9\n"))
+            # The message says how to verify the rest.
+            self.assertIn("verify-release.sh 9.9.9", self.partial(d, "RESULT: PARTIAL 9.9.9\n"))
+
 
 if __name__ == "__main__":
     unittest.main()

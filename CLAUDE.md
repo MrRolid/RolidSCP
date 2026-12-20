@@ -67,6 +67,11 @@ they report.
    in `internal/mereni/<version>/overeni-vydani.log` must end with
    `RESULT: OK <version>`; until then the pre-commit hook refuses commits. The CI
    workflow "Verify release" runs the public part after every tag on its own.
+   Only when the owner says the test machine cannot be used:
+   `verify-release.sh --without-test-machine "<why>" <version>` does all the rest
+   on this computer and ends with `RESULT: PARTIAL <version>`, the deferred steps
+   and why, and the one command for the rest (the whole check again), which the
+   hook also takes; write the deferred part into `internal/odlozene-zkousky.md`.
 
 ## Steps the owner does by hand
 

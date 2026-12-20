@@ -106,11 +106,28 @@ def latest_tag():
 
 
 def release_verified(version, internal=INTERNAL):
+    """The log of verify-release.sh says the release is verified: all of it
+    ("RESULT: OK"), or all that could be done ("RESULT: PARTIAL", from
+    verify-release.sh --without-test-machine) with every deferred step named
+    and its reason ("DEFERRED: what | WHY: why"), the one command that verifies
+    the rest ("REMAINING: ...") and no step failed."""
     log = os.path.join(internal, "mereni", version, "overeni-vydani.log")
     if not os.path.exists(log):
         return False
     with open(log, encoding="utf-8", errors="replace") as f:
-        return any(line.strip() == f"RESULT: OK {version}" for line in f)
+        lines = [line.strip() for line in f]
+    if f"RESULT: OK {version}" in lines:
+        return True
+    if f"RESULT: PARTIAL {version}" not in lines or any(l.startswith(f"RESULT: FAILED {version}") for l in lines):
+        return False
+    deferred = [l[len("DEFERRED:"):] for l in lines if l.startswith("DEFERRED:")]
+    if not deferred:
+        return False
+    for d in deferred:
+        what, sep, why = d.partition("| WHY:")
+        if not sep or not what.strip() or not why.strip():
+            return False
+    return any(l.startswith("REMAINING:") and l[len("REMAINING:"):].strip() for l in lines)
 
 
 def release_problem(internal=INTERNAL, tag=None):
@@ -123,7 +140,8 @@ def release_problem(internal=INTERNAL, tag=None):
     if release_verified(version, internal):
         return None
     return (f"release {version} is not verified yet: run scripts/release/verify-release.sh {version} "
-            f"(the whole of it) before anything else is committed")
+            f"(the whole of it; without the test machine: --without-test-machine REASON) "
+            f"before anything else is committed")
 
 
 # ------------------------------------------------------------ identity
