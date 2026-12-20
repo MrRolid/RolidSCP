@@ -106,6 +106,15 @@ The name in code is given where it differs from the word users read.
   a mask). Without marked items an operation takes the item under the cursor.
 - **Quick filter**: typing in a panel hides the items whose name does not match: a substring,
   then a fuzzy match. It is not a mask.
+- **Available space** (free space in the panel): the space an ordinary user can still write on
+  the disk of a location, the same number as `df` gives as "Avail" (`f_bavail`; on a server
+  `statvfs@openssh.com`). Shown as "Free: X of Y", where Y is the size of the file system. Code:
+  `Space::avail`. See [ADR 0027](adr/0027-free-space.md).
+- **Reserved space**: the free space that only the system administrator (root) can use
+  (`f_bfree` − `f_bavail`, on ext4 5 % by default). Not available space; shown only in the tooltip.
+- **Low space**: the available space under the **warning threshold** (less than 10 % of the disk
+  or 25 GB, whichever is smaller) or the **critical threshold** (less than 5 % or 10 GB, and
+  always at 0). The disk is the used plus the available space, as in `df`.
 - **Mask**: a name pattern with `*` (any text) and `?` (one character), several separated by
   `;`, case-insensitive. Used to mark a group and in search (see the open question below).
 
@@ -158,6 +167,12 @@ The name in code is given where it differs from the word users read.
   window inside a Wayland session). See [ADR 0009](adr/0009-wayland-and-xwayland.md).
 - **Terminal**: Ctrl+P, a terminal in the panel's folder; on a server `ssh` into it, with the
   saved password passed by the **askpass helper** (the program itself, started by ssh).
+- **Color scheme**: the colors of the whole window: **By the system** (light or dark as the
+  desktop says), **Light**, **Dark** or **FAR** (dark blue panels in the style of the classic
+  dual-panel managers of DOS). Not a theme (a theme in desktops means more than colors). See
+  [ADR 0028](adr/0028-color-schemes.md).
+- **Holiday look**: from 20 December to 6 January the program's icon has a star of Bethlehem
+  (a setting, on by default). See [ADR 0029](adr/0029-holiday-look-and-window-icon.md).
 - **Command line options**: `--version` and `--help`, which print and end without creating
   anything. See [ADR 0015](adr/0015-command-line-options.md).
 - **Release checks**: the tests run before every release: the **kill test** (`kill -9` at

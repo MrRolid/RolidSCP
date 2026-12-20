@@ -40,6 +40,10 @@ the old record with the number of the new one.
 | [0024](0024-old-session-ended-on-the-server.md) | Late requests: the old session is ended on the server, or the file starts over | planned 0.9.3 |
 | [0025](0025-what-a-way-is.md) | What a way is, its time limit, and which servers have ways | planned 0.9.3 |
 | [0026](0026-default-proxy-in-the-settings-window.md) | The default proxy is a section of the settings window | planned 0.9.3 |
+| [0027](0027-free-space.md) | Free space is the available space of `df`, read often outside the window's thread and apart from SMART; a warning before a transfer that does not fit | planned 0.9.4 |
+| [0028](0028-color-schemes.md) | Color schemes by the system, light, dark and FAR, on one palette | planned 0.9.4 |
+| [0029](0029-holiday-look-and-window-icon.md) | The window icon is drawn by the program; a star of Bethlehem from 20 December to 6 January | planned 0.9.4 |
+| [0030](0030-smart-never-asks-for-a-password.md) | Reading SMART never asks for a password | planned 0.9.4 |
 
 ## Template
 

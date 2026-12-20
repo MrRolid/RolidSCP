@@ -215,13 +215,27 @@ tests are run again.
     address and the step where it ended. Switching ways was verified in network namespaces only;
     the test on real hardware is postponed. The proxies were verified on this computer only; the
     test against the separate test machine is postponed.
-- **0.9.4 Looks:**
-  - Dark theme and color themes built on one palette.
-  - Display density: icon size, row height, font.
+- **0.9.4 Free space and color schemes:**
+  - Free space is the space available to you, the same number as `df` shows, in local and server
+    panels; the tooltip also gives the space reserved for the system. It refreshes by itself (local
+    panels every few seconds, servers every 30 s) and at once after the program's own operations,
+    never in the thread of the window and apart from reading SMART. It is colored under a threshold,
+    and a copy or move to another disk warns first when the files do not fit
+    ([ADR 0027](docs/adr/0027-free-space.md)).
+  - Color schemes on one palette: by the system, light, dark and FAR, the look of the classic
+    dual-panel managers of DOS, a Christmas gift for MoDDO(CZ)
+    ([ADR 0028](docs/adr/0028-color-schemes.md)).
+  - Holiday look: from 20 December to 6 January the program's icon has a star of Bethlehem; the
+    window has the program's own icon ([ADR 0029](docs/adr/0029-holiday-look-and-window-icon.md)).
+  - The transfer speed is shown 2 s after a transfer starts; the remaining time still waits until
+    it is reliable.
+  - Reading SMART never asks for a password ([ADR 0030](docs/adr/0030-smart-never-asks-for-a-password.md)).
+- **0.9.5 Control and looks:**
+  - Display density: icon size, row height, font (moved from 0.9.4).
   - Layout: show or hide parts of the window (hiding the toolbar and the bar above the panels already
-    works).
-  - Custom columns: which columns, in which order.
-- **0.9.5 Control:**
+    works; moved from 0.9.4).
+  - Custom columns: which columns, in which order (moved from 0.9.4).
+  - Size units: GB of 1024³ bytes as today or GiB, decided in a decision record.
   - Mouse and keyboard behavior.
   - Custom keyboard shortcuts.
   - One mask syntax for marking, search and ignored files, with one table of tests; it changes how
