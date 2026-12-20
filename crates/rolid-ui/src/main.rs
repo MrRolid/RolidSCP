@@ -17,6 +17,7 @@ mod fonts;
 mod help;
 mod icons;
 mod look;
+mod system_scheme;
 mod dialog;
 mod open_rule;
 mod pane;

@@ -69,7 +69,7 @@ impl ItemColors {
         let dark = ui.visuals().dark_mode;
         let mut kind = [None; 11];
         for k in FileKind::COLORED {
-            kind[k as usize] = view.kinds.color(k, dark);
+            kind[k as usize] = view.kinds.color(k, if dark { crate::look::KindLook::Dark } else { crate::look::KindLook::Light });
         }
         ItemColors {
             kind,

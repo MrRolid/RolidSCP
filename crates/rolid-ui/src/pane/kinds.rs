@@ -161,6 +161,14 @@ impl FileKind {
     }
 }
 
+impl FileKind {
+    /// The default color in the colors of `look` (ADR 0028).
+    pub fn default_color_of(self, look: crate::look::KindLook) -> Option<Color32> {
+        // Stub until ADR 0028 is implemented (tests first).
+        self.default_color(look == crate::look::KindLook::Dark)
+    }
+}
+
 /// "#rrggbb" → color.
 pub fn parse_hex(s: &str) -> Option<Color32> {
     let h = s.trim().strip_prefix('#')?;
@@ -184,16 +192,17 @@ pub struct KindColors {
 }
 
 impl KindColors {
-    pub fn color(&self, k: FileKind, dark: bool) -> Option<Color32> {
+    pub fn color(&self, k: FileKind, look: crate::look::KindLook) -> Option<Color32> {
         if !self.on {
             return None;
         }
+        let dark = look == crate::look::KindLook::Dark;
         if !dark {
             if let Some(c) = self.custom.get(k.key()).and_then(|s| parse_hex(s)) {
                 return Some(c);
             }
         }
-        k.default_color(dark)
+        k.default_color_of(look)
     }
 }
 
@@ -284,17 +293,46 @@ mod tests {
         assert_eq!(FileKind::of(&d), FileKind::Folder);
     }
 
+    /// FAR has colors of its own and does not use own colors from the
+    /// settings (ADR 0028).
+    #[test]
+    #[ignore = "ADR 0028: tests first, not implemented yet"]
+    fn far_has_its_own_name_colors() {
+        use crate::look::KindLook;
+        let rgb = |v: u32| Some(Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8));
+        for (k, c) in [
+            (FileKind::Folder, rgb(0xFFFFFF)),
+            (FileKind::Executable, rgb(0x55FF55)),
+            (FileKind::Archive, rgb(0xFF55FF)),
+            (FileKind::Image, rgb(0xFFB86C)),
+            (FileKind::Audio, rgb(0xFFB86C)),
+            (FileKind::Video, rgb(0xFFB86C)),
+            (FileKind::Text, None),
+            (FileKind::Code, None),
+            (FileKind::Other, None),
+        ] {
+            assert_eq!(k.default_color_of(KindLook::Far), c, "{k:?}");
+        }
+        let mut kc = KindColors { on: true, ..Default::default() };
+        kc.custom.insert("image".into(), "#112233".into());
+        assert_eq!(kc.color(FileKind::Image, KindLook::Far), rgb(0xFFB86C), "own colors are not used in FAR");
+        assert_eq!(kc.color(FileKind::Image, KindLook::Light), rgb(0x112233));
+        assert_eq!(kc.color(FileKind::Image, KindLook::Dark), FileKind::Image.default_color(true));
+        kc.on = false;
+        assert_eq!(kc.color(FileKind::Image, KindLook::Far), None, "turned off: the color of names");
+    }
+
     #[test]
     fn colors_can_be_changed_or_turned_off() {
         let mut kc = KindColors { on: true, ..Default::default() };
-        assert_eq!(kc.color(FileKind::Image, false), FileKind::Image.default_color(false));
-        assert_eq!(kc.color(FileKind::Text, false), None, "plain text keeps the normal color");
+        assert_eq!(kc.color(FileKind::Image, crate::look::KindLook::Light), FileKind::Image.default_color(false));
+        assert_eq!(kc.color(FileKind::Text, crate::look::KindLook::Light), None, "plain text keeps the normal color");
         kc.custom.insert("image".into(), "#112233".into());
-        assert_eq!(kc.color(FileKind::Image, false), Some(Color32::from_rgb(0x11, 0x22, 0x33)));
+        assert_eq!(kc.color(FileKind::Image, crate::look::KindLook::Light), Some(Color32::from_rgb(0x11, 0x22, 0x33)));
         assert_eq!(to_hex(Color32::from_rgb(0x11, 0x22, 0x33)), "#112233");
         assert_eq!(parse_hex("#12"), None);
         kc.on = false;
-        assert_eq!(kc.color(FileKind::Image, false), None);
+        assert_eq!(kc.color(FileKind::Image, crate::look::KindLook::Light), None);
     }
 
     #[test]

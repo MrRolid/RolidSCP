@@ -822,6 +822,11 @@ pub struct Settings {
     /// trash (0.9.1; the trash is the default).
     #[serde(default, skip_serializing_if = "is_false")]
     pub delete_permanently: bool,
+    /// Color scheme (ADR 0028); `None` = light: settings written before
+    /// 0.9.4 keep the look they had. A new installation writes `system`
+    /// (see [`load_settings`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color_scheme: Option<ColorScheme>,
 }
 
 /// Widths of the listing columns set by dragging, in points at text size 1:1
@@ -900,6 +905,46 @@ impl FontContrast {
             FontContrast::Highest => rolid_text::nc!("contrast", "Highest"),
         }
     }
+}
+
+/// The color scheme chosen in the settings (ADR 0028).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ColorScheme {
+    /// Light or dark as the desktop says (the portal's `color-scheme`).
+    System,
+    Light,
+    Dark,
+    /// The look of the classic dual-panel managers of DOS.
+    Far,
+}
+
+impl ColorScheme {
+    pub const ALL: [ColorScheme; 4] = [ColorScheme::System, ColorScheme::Light, ColorScheme::Dark, ColorScheme::Far];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            ColorScheme::System => rolid_text::nc!("scheme", "By the system"),
+            ColorScheme::Light => rolid_text::nc!("scheme", "Light"),
+            ColorScheme::Dark => rolid_text::nc!("scheme", "Dark"),
+            ColorScheme::Far => rolid_text::nc!("scheme", "FAR"),
+        }
+    }
+}
+
+impl Settings {
+    /// The color scheme; settings without the choice keep the light one.
+    pub fn color_scheme(&self) -> ColorScheme {
+        // Stub until ADR 0028 is implemented (tests first).
+        ColorScheme::Light
+    }
+}
+
+/// Read the settings file at `path`. When there is none yet (a new
+/// installation), the settings start with the scheme of the system and say
+/// so explicitly, so that the first save keeps it (ADR 0028).
+pub fn load_settings(path: &Path) -> Loaded<Settings> {
+    load(path)
 }
 
 fn is_false(b: &bool) -> bool {
@@ -2495,5 +2540,45 @@ mod way_tests {
             let s = p.get(id).unwrap_or_else(|| panic!("server {id} lost"));
             assert_eq!(s.all_ways(), [way(&format!("{id}.lan"), 22), way(&format!("{id}.example.com"), 1000 + EACH - 1)]);
         }
+    }
+}
+
+#[cfg(test)]
+mod scheme_tests {
+    /// ADR 0028: a new installation starts with the scheme of the system and
+    /// keeps it after its first save; settings of an older version without
+    /// the choice stay light; every choice survives a save.
+    #[test]
+    #[ignore = "ADR 0028: tests first, not implemented yet"]
+    fn a_new_installation_follows_the_system_and_old_settings_stay_light() {
+        use super::*;
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("settings.toml");
+        let mut s = load_settings(&p).unwrap();
+        assert_eq!(s.color_scheme(), ColorScheme::System, "a new installation");
+        // The first start saves the settings at once (the donation address):
+        // the next start must still follow the system.
+        s.donate_address = Some("x".into());
+        save(&p, &s).unwrap();
+        assert!(std::fs::read_to_string(&p).unwrap().contains("color_scheme = \"system\""));
+        assert_eq!(load_settings(&p).unwrap().color_scheme(), ColorScheme::System, "the second start");
+        // Settings of 0.9.3 (a file without the key) keep the light scheme.
+        std::fs::write(&p, "language = \"cs\"\n").unwrap();
+        let old = load_settings(&p).unwrap();
+        assert_eq!(old.color_scheme, None);
+        assert_eq!(old.color_scheme(), ColorScheme::Light);
+        assert_eq!(Settings::default().color_scheme(), ColorScheme::Light);
+        // Every choice is written and read back.
+        for c in ColorScheme::ALL {
+            let s = Settings { color_scheme: Some(c), ..Default::default() };
+            save(&p, &s).unwrap();
+            assert_eq!(load_settings(&p).unwrap().color_scheme(), c);
+        }
+        let text = std::fs::read_to_string(&p).unwrap();
+        assert!(text.contains("color_scheme = \"far\""), "{text}");
+        // An unknown scheme of a newer version: light, the rest of the file stays.
+        std::fs::write(&p, "color_scheme = \"solarized\"\nlanguage = \"cs\"\n").unwrap();
+        let (got, _) = *load_settings(&p).unwrap_err();
+        assert_eq!((got.color_scheme(), got.language.as_deref()), (ColorScheme::Light, Some("cs")));
     }
 }

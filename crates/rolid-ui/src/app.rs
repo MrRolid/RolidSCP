@@ -33,6 +33,8 @@ mod settings_ui;
 mod size_ui;
 mod space_check;
 #[cfg(test)]
+mod scheme_tests;
+#[cfg(test)]
 mod space_check_tests;
 mod space_poll;
 #[cfg(test)]
@@ -419,6 +421,9 @@ pub struct App {
     /// Shared connections per server (with automatic reconnection).
     links: link_ui::LinksState,
     last_error: Option<String>,
+    /// What the desktop prefers (ADR 0028): `Some(true)` = dark, `None` = it
+    /// says nothing (yet); used by the scheme "by the system".
+    system_dark: Option<bool>,
     /// A short confirmation in the status line (not an error); hides itself.
     notice: Option<(String, Instant)>,
     /// The note that dragging out does not work on Wayland: shown now, and
@@ -539,6 +544,13 @@ fn rgb32(c: Rgb) -> Color32 {
 /// How much of the tab color tints the file list (the rest is the text background).
 pub(crate) const LIST_TINT: f32 = 0.22;
 
+/// The background of a file list: the text background `base` tinted by the
+/// tab color, or the list color of the scheme (FAR, ADR 0028).
+pub(crate) fn list_background(ctx: &egui::Context, base: Color32, tab: Color32) -> Color32 {
+    let _ = ctx;
+    blend(base, tab, LIST_TINT)
+}
+
 pub(crate) fn blend(a: Color32, b: Color32, t: f32) -> Color32 {
     let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
@@ -555,6 +567,7 @@ impl App {
         rolid_edit::apps::AppDb::preload();
         let mut app = Self::blank(&cc.egui_ctx, rt);
         app.load_settings();
+        app.apply_scheme(&cc.egui_ctx);
         app.load_search_history();
         app.edits_startup();
         std::thread::spawn(archive_ui::clean_old_temps);
@@ -610,6 +623,7 @@ impl App {
             job_kinds: HashMap::new(),
             links: link_ui::LinksState::default(),
             last_error: None,
+            system_dark: None,
             notice: None,
             wayland_note: false,
             wayland_note_shown: false,
@@ -2472,7 +2486,7 @@ impl App {
             let tab = self.sides[side].current();
             let tab_id = tab.id;
             let color = rgb32(tab.color);
-            let list_bg = blend(base, color, LIST_TINT);
+            let list_bg = list_background(ui.ctx(), base, color);
             let active = self.active_side == side;
             ui.painter().rect_filled(rect, 4.0, color);
             if active {
@@ -3397,6 +3411,43 @@ fn remove_entry<'a>(
     })
 }
 
+impl App {
+    /// Draw the scheme of the settings (ADR 0028), resolved with what the
+    /// desktop prefers.
+    pub(crate) fn apply_scheme(&mut self, ctx: &egui::Context) {
+        let s = crate::look::Scheme::resolve(self.settings.color_scheme(), self.system_dark);
+        crate::look::set_scheme(ctx, s);
+    }
+
+    /// Everything the window shows: the bars, the panels, the dialogs and the
+    /// other windows (also drawn by the tests of every color scheme).
+    pub(crate) fn draw_window(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        egui::Panel::top("menu").show(ui, |ui| self.menu_bar(ui));
+        if !self.settings.hide_toolbar {
+            egui::Panel::top("toolbar").show(ui, |ui| self.toolbar(ui));
+        }
+        egui::Panel::bottom("status").show(ui, |ui| {
+            ui.add_space(2.0);
+            self.status_bar(ui);
+        });
+        egui::CentralPanel::default().show(ui, |ui| self.panels(ui));
+        self.drop_hover_ui(&ctx);
+        self.inner_drag_ui(&ctx);
+        crate::dialog::block_keys(self.folder_pick.is_some() || !self.edits.prompts.is_empty());
+        self.dialogs(&ctx);
+        crate::dialog::block_keys(false);
+        self.folder_pick_ui(&ctx);
+        self.viewers_ui(&ctx);
+        self.settings_window_ui(&ctx);
+        self.report_window(&ctx);
+        self.edits_list_ui(&ctx);
+        self.edit_prompt_ui(&ctx);
+        // Master password dialogs are on top (they may be needed by the site manager).
+        self.vault_dialog_ui(&ctx);
+    }
+}
+
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
@@ -3432,28 +3483,7 @@ impl eframe::App for App {
         self.drop_frame(&ctx);
         self.thumbs.frame();
 
-        egui::Panel::top("menu").show(ui, |ui| self.menu_bar(ui));
-        if !self.settings.hide_toolbar {
-            egui::Panel::top("toolbar").show(ui, |ui| self.toolbar(ui));
-        }
-        egui::Panel::bottom("status").show(ui, |ui| {
-            ui.add_space(2.0);
-            self.status_bar(ui);
-        });
-        egui::CentralPanel::default().show(ui, |ui| self.panels(ui));
-        self.drop_hover_ui(&ctx);
-        self.inner_drag_ui(&ctx);
-        crate::dialog::block_keys(self.folder_pick.is_some() || !self.edits.prompts.is_empty());
-        self.dialogs(&ctx);
-        crate::dialog::block_keys(false);
-        self.folder_pick_ui(&ctx);
-        self.viewers_ui(&ctx);
-        self.settings_window_ui(&ctx);
-        self.report_window(&ctx);
-        self.edits_list_ui(&ctx);
-        self.edit_prompt_ui(&ctx);
-        // Master password dialogs are on top (they may be needed by the site manager).
-        self.vault_dialog_ui(&ctx);
+        self.draw_window(ui);
         self.auto_refresh_frame(&ctx);
         self.space_frame(&ctx);
 

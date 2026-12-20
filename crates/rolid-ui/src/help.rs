@@ -202,6 +202,19 @@ mod tests {
         }
     }
 
+    /// Every language explains the color schemes (ADR 0028).
+    #[test]
+    #[ignore = "ADR 0028: tests first, not implemented yet"]
+    fn every_language_explains_the_color_schemes() {
+        for (code, _) in rolid_i18n::LANGUAGES {
+            let (_, md) = PAGES.iter().find(|(l, _)| *l == code).unwrap();
+            let s = section(md, "schemes").unwrap_or_else(|| panic!("help/{code}.md has no <!-- schemes --> section"));
+            assert!(s.contains("FAR"), "{code}: FAR");
+            assert!(s.contains("#000080") || s.contains("MoDDO"), "{code}: what FAR looks like");
+            assert!(parse(&s).len() >= 4, "{code}");
+        }
+    }
+
     #[test]
     fn every_language_has_help_and_english_is_the_fallback() {
         for (code, _) in rolid_i18n::LANGUAGES {
