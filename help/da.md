@@ -159,6 +159,8 @@ det er markeret), knapperne og dialogerne deres navne.
   kontroltegn som `\n` eller `\t`, hver ugyldig byte som `\xFF`. Et navn, der ikke er gyldig UTF-8,
   kan ikke sendes til en server (SFTP tager navne som tekst); det meldes.
 - Overførselskøen kører op til tre overførsler ad gangen. Hastighedsgrænsen findes i kopieringsdialogen.
+  En overførsels hastighed vises 2 s efter, at de første bytes flytter sig; den resterende tid kommer,
+  når hastigheden er stabil (efter 10 til 30 s).
 - **Hvad en kopi bevarer** ud over indholdet: rettighederne (læse, skrive, køre; setuid, setgid og
   sticky udelades) og ændringstidspunktet. Den bevarer ikke ejer og gruppe (kopien tilhører den
   bruger, der skriver den), ACL'er, udvidede attributter (heller ikke SELinux-etiketter og

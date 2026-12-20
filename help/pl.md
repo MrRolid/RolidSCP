@@ -161,6 +161,8 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   Nazwy, która nie jest poprawnym UTF-8, nie można wysłać na serwer (SFTP przyjmuje nazwy jako
   tekst); program to zgłasza.
 - Kolejka transferów wykonuje do trzech transferów naraz. Limit prędkości jest w oknie kopiowania.
+  Prędkość transferu pojawia się 2 s po tym, jak ruszą pierwsze bajty; pozostały czas, gdy prędkość
+  jest stała (po 10 do 30 s).
 - **Co zachowuje kopia** oprócz zawartości: uprawnienia (odczyt, zapis, wykonywanie; setuid, setgid i
   sticky są pomijane) oraz czas modyfikacji. Nie zachowuje właściciela i grupy (kopia należy do
   użytkownika, który ją zapisuje), list ACL, atrybutów rozszerzonych (także etykiet SELinux i

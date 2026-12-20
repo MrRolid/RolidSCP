@@ -175,7 +175,9 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   kein gültiges UTF-8 ist, kann nicht auf einen Server übertragen werden (SFTP nimmt Namen als
   Text); das wird gemeldet.
 - Die Übertragungswarteschlange führt bis zu drei Übertragungen gleichzeitig aus. Das
-  Geschwindigkeitslimit befindet sich im Kopierdialog.
+  Geschwindigkeitslimit befindet sich im Kopierdialog. Die Geschwindigkeit einer Übertragung erscheint
+  2 s, nachdem sich die ersten Bytes bewegen; die Restzeit, sobald die Geschwindigkeit stabil ist
+  (nach 10 bis 30 s).
 - **Was eine Kopie behält** außer dem Inhalt: die Rechte (Lesen, Schreiben, Ausführen; setuid, setgid
   und sticky werden weggelassen) und die Änderungszeit. Nicht behalten werden Besitzer und Gruppe (die
   Kopie gehört dem Benutzer, der sie schreibt), ACLs, erweiterte Attribute (auch SELinux-Labels und

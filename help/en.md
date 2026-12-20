@@ -156,6 +156,8 @@ and whether it is selected), the buttons and dialogs their names.
   characters as `\n` or `\t`, each invalid byte as `\xFF`. A name that is not valid UTF-8 cannot be
   sent to a server (SFTP takes names as text); it is reported.
 - The transfer queue runs up to three transfers at a time. The speed limit is in the copy dialog.
+  The speed of a transfer shows 2 s after the first bytes move; the remaining time comes once the
+  speed is steady (after 10 to 30 s).
 - **What a copy keeps** besides the content: the permissions (read, write, execute; setuid, setgid
   and sticky are left out) and the modification time. It does not keep the owner and group (the copy
   belongs to the user who writes it), ACLs, extended attributes (also SELinux labels and file

@@ -180,7 +180,8 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   `\xFF`. Un nom qui n’est pas en UTF-8 valide ne peut pas être envoyé à un serveur (SFTP prend les
   noms comme du texte) ; c’est signalé.
 - La file de transferts exécute jusqu'à trois transferts à la fois. La limite de vitesse se trouve
-  dans la boîte de dialogue de copie.
+  dans la boîte de dialogue de copie. La vitesse d'un transfert s'affiche 2 s après que les premiers
+  octets bougent ; le temps restant, une fois la vitesse stable (après 10 à 30 s).
 - **Ce qu'une copie conserve** en plus du contenu : les permissions (lecture, écriture, exécution ;
   setuid, setgid et sticky sont omis) et la date de modification. Elle ne conserve pas le propriétaire
   ni le groupe (la copie appartient à l'utilisateur qui l'écrit), les ACL, les attributs étendus (ni les

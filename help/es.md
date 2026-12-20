@@ -173,7 +173,8 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   nombre que no es UTF-8 válido no se puede enviar a un servidor (SFTP toma los nombres como texto);
   se informa.
 - La cola de transferencias ejecuta hasta tres transferencias a la vez. El límite de velocidad está
-  en el diálogo de copia.
+  en el diálogo de copia. La velocidad de una transferencia aparece 2 s después de que se muevan los
+  primeros bytes; el tiempo restante, cuando la velocidad es estable (tras 10 a 30 s).
 - **Qué conserva una copia** además del contenido: los permisos (lectura, escritura, ejecución; setuid,
   setgid y sticky se omiten) y la hora de modificación. No conserva el propietario ni el grupo (la copia
   pertenece al usuario que la escribe), las ACL, los atributos extendidos (tampoco las etiquetas de

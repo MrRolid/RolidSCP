@@ -150,6 +150,8 @@ označená), tlačítka a dialogy své názvy.
   jako `\n` nebo `\t`, každý neplatný bajt jako `\xFF`. Název, který není platné UTF-8, na server
   poslat nejde (SFTP bere názvy jako text); program to oznámí.
 - Fronta přenosů běží nejvýš se třemi přenosy současně. Omezení rychlosti je v dialogu kopírování.
+  Rychlost přenosu se ukáže 2 s poté, co se pohnou první bajty; zbývající čas, až je rychlost ustálená
+  (po 10 až 30 s).
 - **Co kopie zachová** kromě obsahu: oprávnění (čtení, zápis, spouštění; setuid, setgid a sticky se
   vynechávají) a čas změny. Nezachová vlastníka a skupinu (kopie patří uživateli, který ji zapisuje),
   ACL, rozšířené atributy (ani štítky SELinuxu a capabilities souborů) ani pevné odkazy (z každého

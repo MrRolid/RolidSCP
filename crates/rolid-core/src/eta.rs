@@ -2,7 +2,10 @@
 //!
 //! Once a second a sample of the processed bytes. Two numbers come out of it:
 //!
-//! - the current speed: the bytes of the last [`WINDOW`] seconds / [`WINDOW`];
+//! - the current speed: the bytes of the last [`WINDOW`] seconds / [`WINDOW`],
+//!   from [`SPEED_FROM`] seconds after the first byte on the mean of the
+//!   seconds so far (the seconds before the first byte, opening the
+//!   connection, are not a speed);
 //! - the remaining time, which has to be calm: a speed averaged over a longer
 //!   horizon (an exponential average whose horizon grows with the transfer up
 //!   to [`HORIZON`] seconds), and a shown value that counts down by itself,
@@ -26,6 +29,8 @@ use crate::copy::Progress;
 /// Seconds in the window of the current speed; also the pause after which the
 /// remaining time is unknown.
 pub const WINDOW: usize = 10;
+/// The speed is shown once this many seconds since the first byte are there.
+pub const SPEED_FROM: usize = 2;
 /// No remaining time before this many seconds with progress.
 pub const WARMUP: u64 = 10;
 /// After this many seconds the remaining time is shown even when the speed
@@ -56,6 +61,8 @@ pub struct Window {
     deltas: VecDeque<u64>,
     /// Time and byte count of the last sample.
     last: Option<(Duration, u64)>,
+    /// Seconds since the first byte (at most [`WINDOW`]).
+    moving: usize,
     /// Seconds fed into the averaged speed.
     fed: u64,
     /// Averaged speed, bytes a second.
@@ -107,6 +114,9 @@ impl Window {
         self.deltas.push_back(bytes);
         if self.deltas.len() > WINDOW {
             self.deltas.pop_front();
+        }
+        if self.moving > 0 || bytes > 0 {
+            self.moving = (self.moving + 1).min(WINDOW);
         }
         if bytes == 0 {
             self.idle += 1;
@@ -178,11 +188,12 @@ impl Window {
         self.deltas.len()
     }
 
-    /// Bytes per second over the last [`WINDOW`] seconds (`None` before the
-    /// first full window).
+    /// Bytes per second over the last [`WINDOW`] seconds, before that over the
+    /// seconds since the first byte (`None` before [`SPEED_FROM`] of them).
     pub fn speed(&self) -> Option<f64> {
+        let n = self.moving;
         // Summed as floats: ten huge jumps (a resumed part counted at once) must not overflow.
-        (self.deltas.len() >= WINDOW).then(|| self.deltas.iter().map(|&d| d as f64).sum::<f64>() / WINDOW as f64)
+        (n >= SPEED_FROM).then(|| self.deltas.iter().rev().take(n).map(|&d| d as f64).sum::<f64>() / n as f64)
     }
 
     /// Bytes per second averaged over the longer horizon of the remaining
@@ -303,7 +314,8 @@ mod tests {
         }
         assert_eq!(w.samples(), 9);
         assert_eq!(format_eta(w.eta()).to_string(), "remaining: calculating");
-        assert_eq!(w.speed(), None);
+        // The speed is there from 2 s (0.9.4); only the remaining time waits.
+        assert_eq!(w.speed(), Some(1000.0));
         w.sample(secs(10), 10_000, Some(90_000));
         assert_eq!(w.speed(), Some(1000.0));
         assert_eq!(w.eta(), Eta::Secs(90));
@@ -313,7 +325,6 @@ mod tests {
     /// after 10 s – the mean of the seconds so far until there are ten, then
     /// the last ten. The remaining time still waits until it is reliable.
     #[test]
-    #[ignore = "0.9.4: tests first, not implemented yet"]
     fn the_speed_shows_after_two_seconds() {
         let mut w = Window::default();
         w.sample(secs(0), 0, Some(1_000_000));
@@ -328,12 +339,13 @@ mod tests {
             w.sample(secs(t), 6_000 + (t - 3) * 2_000, None);
             assert_eq!(w.speed(), Some(2_000.0), "second {t}");
         }
-        // From ten seconds on the last ten: the slow first second drops out.
-        for t in 10..=11 {
-            w.sample(secs(t), 18_000 + (t - 9) * 2_000, None);
-        }
+        // Ten seconds: all of them (1000 + 3000 + 8 × 2000).
+        w.sample(secs(10), 20_000, None);
         assert_eq!(w.samples(), WINDOW);
         assert_eq!(w.speed(), Some(2_000.0));
+        // Then the last ten: the first second drops out, the second stays.
+        w.sample(secs(11), 22_000, None);
+        assert_eq!(w.speed(), Some(2_100.0));
         w.sample(secs(12), 22_000 + 12_000, None);
         assert_eq!(w.speed(), Some((9.0 * 2_000.0 + 12_000.0) / 10.0));
     }
@@ -342,7 +354,6 @@ mod tests {
     /// the first byte are not a speed ("measuring", not 0 B/s), and the speed
     /// does not drop when they would fall into the window of ten seconds.
     #[test]
-    #[ignore = "0.9.4: tests first, not implemented yet"]
     fn the_time_before_the_first_byte_is_not_a_speed() {
         let mut w = Window::default();
         for t in 0..=3 {
@@ -362,7 +373,6 @@ mod tests {
     /// Bytes counted before the first sample (a transfer that goes on from a
     /// part, a busy start) are not a speed: only what moves from then on.
     #[test]
-    #[ignore = "0.9.4: tests first, not implemented yet"]
     fn bytes_before_the_first_sample_are_not_a_speed() {
         let mut w = Window::default();
         w.sample(secs(0), 5_000_000_000, Some(1_000_000));
@@ -383,7 +393,6 @@ mod tests {
     /// second file, or after a lost connection): the speed is what moves, from
     /// 2 s on, and the remaining time does not count the part.
     #[test]
-    #[ignore = "0.9.4: tests first, not implemented yet"]
     fn a_continued_part_is_not_a_speed() {
         let mut w = Window::default();
         let total = Some(10_000_000_000);
