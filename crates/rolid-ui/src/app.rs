@@ -31,6 +31,9 @@ mod search;
 mod session;
 mod settings_ui;
 mod size_ui;
+mod space_check;
+#[cfg(test)]
+mod space_check_tests;
 mod space_poll;
 #[cfg(test)]
 mod space_tests;
@@ -310,6 +313,9 @@ struct FailedJob {
 
 enum Dialog {
     None,
+    /// The files of a transfer do not fit on the target (ADR 0027).
+    #[allow(dead_code)] // tests first (ADR 0027)
+    SpaceShort(Box<space_check::Short>),
     Checksum(Box<checksum_ui::SumDialog>),
     /// Disk health (SMART) detail.
     Disk(Box<disk_ui::DiskDialog>),
@@ -445,6 +451,9 @@ pub struct App {
     space_poll: HashMap<u64, space_poll::Poll>,
     /// How many times the disks of a panel were read (file system, disks, SMART).
     disk_info_asked: u64,
+    /// Transfers whose free space is being checked (ADR 0027): their titles.
+    #[allow(dead_code)] // tests first (ADR 0027)
+    space_checks: Vec<String>,
     /// Drag and drop from the system file manager.
     drop: drop_ui::DropState,
     /// Image previews of the thumbnail listing (shared by all panels).
@@ -619,6 +628,7 @@ impl App {
             auto: refresh::AutoRefresh::default(),
             space_poll: HashMap::new(),
             disk_info_asked: 0,
+            space_checks: Vec::new(),
             drop: drop_ui::DropState::default(),
             thumbs: crate::pane::thumbs::Thumbs::new(rt.clone(), ctx.clone()),
             inner_drag: None,
@@ -1531,10 +1541,8 @@ impl App {
             trn!("{n} item → {target}", "{n} items → {target}", items.len(), target = dst_label.as_str())
         };
         let links = [self.pane_link(from), self.pane_link(to)].into_iter().flatten().collect();
-        if let Some(p) = self.pane_mut(from) {
-            p.marked.clear();
-        }
-        self.spawn_copy(CopySpec {
+        self.start_checked(
+            CopySpec {
             sfs,
             dfs,
             dpath,
@@ -1553,7 +1561,9 @@ impl App {
             moving: false,
             verify: false,
             target_name: None,
-        });
+            },
+            Some(from),
+        );
     }
 
     /// Run a copy job through the queue. After a lost connection it waits for the
@@ -2928,6 +2938,10 @@ impl App {
             self.rename_dialog_ui(ctx);
             return;
         }
+        if matches!(self.dialog, Dialog::SpaceShort(_)) {
+            self.space_short_ui(ctx);
+            return;
+        }
         let mut next: Option<Dialog> = None;
         let mut act: Option<Action> = None;
         let clock_note = self.clock_note();
@@ -2937,6 +2951,7 @@ impl App {
 
         match &mut self.dialog {
             Dialog::None
+            | Dialog::SpaceShort(_)
             | Dialog::Drop(_)
             | Dialog::DropWhere { .. }
             | Dialog::Perms(_)

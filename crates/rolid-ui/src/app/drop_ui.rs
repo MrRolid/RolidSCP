@@ -492,7 +492,7 @@ impl App {
                 }
             }
         });
-        self.spawn_copy(CopySpec {
+        self.start_checked(CopySpec {
             sfs: Arc::new(LocalFs),
             dfs: r.dfs,
             dpath: r.dest,
@@ -510,7 +510,7 @@ impl App {
             moving: false,
             verify: false,
             target_name: None,
-        });
+        }, None);
     }
 
     /// Record the panels on screen (for finding the drop target).

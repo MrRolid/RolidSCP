@@ -434,7 +434,7 @@ impl App {
 
     /// Move `items` into folder `dpath` of panel `to` (a single item may get `name`).
     #[allow(clippy::too_many_arguments)]
-    fn start_move(&mut self, from: PaneRef, to: PaneRef, items: Vec<Target>, dpath: String, name: Option<String>, conflict: Conflict, verify: bool) {
+    pub(super) fn start_move(&mut self, from: PaneRef, to: PaneRef, items: Vec<Target>, dpath: String, name: Option<String>, conflict: Conflict, verify: bool) {
         let (Some(src), Some(dst)) = (self.pane(from), self.pane(to)) else { return };
         let (sfs, dfs) = (src.fs.clone(), dst.fs.clone());
         // The same disk or server: a rename on the server side.
@@ -446,12 +446,13 @@ impl App {
         if let Some(l) = self.location_at(to, &dpath) {
             self.places.remember_target(l);
         }
+        if !same {
+            // The marks go when the transfer starts (not when the space check cancels it).
+            self.move_by_copy(from, to, items, dpath, name, conflict, verify, Some(from));
+            return;
+        }
         if let Some(p) = self.pane_mut(from) {
             p.marked.clear();
-        }
-        if !same {
-            self.move_by_copy(from, to, items, dpath, name, conflict, verify);
-            return;
         }
         self.spawn(async move {
             let mut needs_copy = Vec::new();
@@ -485,7 +486,7 @@ impl App {
                         }
                     }
                     if !needs_copy.is_empty() {
-                        a.move_by_copy(from, to, needs_copy, dpath, name, conflict, verify);
+                        a.move_by_copy(from, to, needs_copy, dpath, name, conflict, verify, None);
                     }
                 }),
             }
@@ -494,7 +495,7 @@ impl App {
 
     /// Copy through the transfer queue, then delete the sources (see `MoveOpts`).
     #[allow(clippy::too_many_arguments)]
-    fn move_by_copy(&mut self, from: PaneRef, to: PaneRef, items: Vec<Target>, dpath: String, name: Option<String>, conflict: Conflict, verify: bool) {
+    fn move_by_copy(&mut self, from: PaneRef, to: PaneRef, items: Vec<Target>, dpath: String, name: Option<String>, conflict: Conflict, verify: bool, clear_marks: Option<PaneRef>) {
         let (Some(src), Some(dst)) = (self.pane(from), self.pane(to)) else { return };
         let (sfs, dfs): (Arc<dyn Vfs>, Arc<dyn Vfs>) = (src.fs.clone(), dst.fs.clone());
         let dst_label = dst.display_label();
@@ -505,7 +506,7 @@ impl App {
             trn!("Moving {n} item → {target}", "Moving {n} items → {target}", items.len(), target = &dst_label)
         };
         let links = [self.pane_link(from), self.pane_link(to)].into_iter().flatten().collect();
-        self.spawn_copy(CopySpec {
+        self.start_checked(CopySpec {
             sfs,
             dfs,
             dpath,
@@ -523,7 +524,7 @@ impl App {
             temp: None,
             moving: true,
             verify,
-        });
+        }, clear_marks);
     }
 }
 
