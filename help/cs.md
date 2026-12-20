@@ -52,6 +52,12 @@ označená), tlačítka a dialogy své názvy.
   systém (ext4, btrfs, nfs4, fuse.sshfs…) a u disků tohoto počítače odznak se stavem disku; v úzkém
   panelu se vynechá nejdřív „Volné:“, pak velikost disku a pak souborový systém. V archivu ukazuje
   disk, na kterém archiv leží. Kliknutím se otevřou podrobnosti.
+- Volné místo je místo, které máte k dispozici, stejné číslo, jaké ukazuje `df` („Avail“). Po najetí
+  myší ukáže velikost disku, obsazení v procentech spočítané jako v `df` a, pokud nějaké je, místo
+  rezervované pro systém, které může použít jen správce systému. Pod 10 % disku nebo 25 GB (podle
+  toho, co je méně) je text na oranžovém odznaku, pod 5 % nebo 10 GB a vždy při 0 na červeném. Údaj
+  se obnovuje sám: u disků tohoto počítače každé 3 s (každých 10 s, když okno nemá fokus), u serverů
+  a síťových disků každých 30 s a hned, jakmile skončí přenos nebo jiná operace programu.
 - Pravé tlačítko na prázdném místě seznamu (nebo na `..`) nabídne **Nový soubor…**, **Nová složka**,
   **Obnovit**, **Přidat složku do oblíbených**, **Otevřít terminál zde** a **Vlastnosti disku…** (volné
   místo, souborový systém a stav disku).
@@ -118,6 +124,11 @@ označená), tlačítka a dialogy své názvy.
   stejného jména zůstane, jak byl, a zapsaná část se ponechá. Uvolněte místo a ve frontě přenosů
   stiskněte **Zkusit znovu**: přenos pokračuje tam, kde skončil. Server často hlásí jen „Failure“;
   program se pak podívá na volné místo na serveru.
+- Před kopírováním nebo přesunem na jiný disk či server program spočítá velikost souborů (nejvýš 3
+  s) a podívá se na místo dostupné v cíli. Když se nevejdou, řekne, kolik je potřeba a kolik je
+  dostupné, a zeptá se: předvolené je **Zrušit** a Enter zruší; **Přesto kopírovat** (**Přesto
+  přesunout**) přenos spustí, například když přepisuje soubory, a potřebuje tak méně. Přesun na
+  stejném disku je jen přejmenování a nekontroluje se.
 - Přesun mezi disky nebo servery smaže zdrojový soubor, jen když se během přenosu nezměnil (velikost
   a čas změny) a kopie má stejnou velikost. S volbou **Před smazáním zdroje ověřit kontrolním
   součtem** (ve výchozím stavu zapnuto, i mezi místními disky) se navíc oba znovu přečtou a porovnají; při
@@ -375,8 +386,8 @@ označená), tlačítka a dialogy své názvy.
   podrobnosti řeknou proč.
 - Odznak je malá ikona srdečního tepu: šedá, když stav není známý, zelená, když je disk v pořádku,
   oranžová nebo červená s nejvážnějším důvodem vedle (např. „Opotřebení 87 %“, „Vadné sektory“ nebo
-  „61 °C“). Po najetí myší ukáže všechny důvody. Pruh volného místa zoranžoví pod 10 % volného místa a
-  zčervená pod 5 %.
+  „61 °C“). Po najetí myší ukáže všechny důvody. Pruh volného místa zoranžoví a zčervená při
+  stejných prazích jako volné místo v řádku s cestou.
 
 ## Nastavení
 

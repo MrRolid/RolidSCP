@@ -56,6 +56,13 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   system plików (ext4, btrfs, nfs4, fuse.sshfs…) oraz, dla dysków tego komputera, plakietkę ze
   stanem dysku; w wąskim panelu znika najpierw „Wolne:”, potem rozmiar dysku, a potem system plików.
   W archiwum pokazuje dysk, na którym leży archiwum. Kliknięcie otwiera szczegóły.
+- Wolne miejsce to miejsce dostępne dla Ciebie, ta sama liczba, którą pokazuje `df` („Avail”). Po
+  najechaniu myszą pokazuje rozmiar dysku, zajętość w procentach liczoną jak w `df` oraz, jeśli
+  jest, miejsce zarezerwowane dla systemu, którego może użyć tylko administrator. Poniżej 10 % dysku
+  lub 25 GB (mniejsza z tych wartości) tekst jest na pomarańczowej plakietce, poniżej 5 % lub 10 GB,
+  i zawsze przy 0, na czerwonej. Liczba odświeża się sama: dla dysków tego komputera co 3 s (co 10
+  s, gdy okno nie ma fokusu), dla serwerów i dysków sieciowych co 30 s, a od razu po zakończeniu
+  transferu lub innej operacji programu.
 - Prawy przycisk na pustym miejscu listy (lub na `..`) oferuje **Nowy plik…**, **Nowy folder**,
   **Odśwież**, **Dodaj folder do ulubionych**, **Otwórz terminal tutaj** i **Właściwości dysku…**
   (wolne miejsce, system plików i stan dysku).
@@ -127,6 +134,11 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   miejsce i naciśnij **Spróbuj ponownie** w kolejce transferów: transfer będzie kontynuowany tam,
   gdzie się zatrzymał. Serwer często zgłasza tylko „Failure”; program sprawdza wtedy wolne miejsce
   na serwerze.
+- Przed kopiowaniem albo przeniesieniem na inny dysk lub serwer program liczy rozmiar plików
+  (najwyżej 3 s) i sprawdza miejsce dostępne w celu. Gdy się nie mieszczą, podaje, ile potrzeba i
+  ile jest dostępne, i pyta: domyślnie wybrane jest **Anuluj**, a Enter anuluje; **Kopiuj mimo to**
+  (**Przenieś mimo to**) uruchamia transfer, na przykład gdy nadpisuje pliki i dlatego potrzebuje
+  mniej. Przeniesienie na tym samym dysku to tylko zmiana nazwy i nie jest sprawdzane.
 - Przenoszenie między dyskami lub serwerami usuwa plik źródłowy tylko wtedy, gdy nie zmienił się
   podczas transferu (rozmiar i czas modyfikacji), a kopia ma ten sam rozmiar. Z opcją **Sprawdź sumą
   kontrolną przed usunięciem źródła** (domyślnie włączona, także między dyskami lokalnymi) oba pliki są
@@ -408,7 +420,7 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
 - Znaczek to mała ikona pulsu: szara, gdy stan nie jest znany, zielona, gdy dysk jest w porządku,
   pomarańczowa lub czerwona z najpoważniejszym powodem obok (np. „Zużycie 87 %”, „Uszkodzone sektory”
   lub „61 °C”). Po najechaniu myszą pokazuje wszystkie powody. Pasek wolnego miejsca robi się
-  pomarańczowy poniżej 10 % wolnego miejsca i czerwony poniżej 5 %.
+  pomarańczowy i czerwony przy tych samych progach co wolne miejsce w wierszu ze ścieżką.
 
 ## Ustawienia
 

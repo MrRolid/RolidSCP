@@ -54,6 +54,13 @@ and whether it is selected), the buttons and dialogs their names.
   file system (ext4, btrfs, nfs4, fuse.sshfs…) and, for disks of this computer, a badge with the
   disk health; in a narrow panel “Free:”, then the size of the disk and then the file system are
   left out. Inside an archive it shows the disk the archive is on. Click it for the details.
+- The free space is the space available to you, the same number as `df` shows (“Avail”). Hover over
+  it to see the size of the disk, the used percentage as `df` counts it and, when there is some, the
+  space reserved for the system, which only the administrator can use. Under 10 % of the disk or 25
+  GB (whichever is smaller) the text is an orange badge, under 5 % or 10 GB, and always at 0, a red
+  one. The number keeps up by itself: on the disks of this computer every 3 s (every 10 s when the
+  window does not have the focus), on servers and network disks every 30 s, and at once when a
+  transfer or another operation of the program ends.
 - A right click on the empty space of the list (or on `..`) offers **New file…**, **New folder**,
   **Refresh**, **Add folder to favorites**, **Open terminal here** and **Disk properties…** (free
   space, file system and disk health).
@@ -123,6 +130,11 @@ and whether it is selected), the buttons and dialogs their names.
   older file of the same name stays as it was and the written part is kept. Free some space and press
   **Try again** in the transfer queue: the transfer continues where it stopped. A server often
   reports only "Failure"; the program then looks at the free space on the server to tell.
+- Before a copy, or a move to another disk or server, the program counts the size of the files (at
+  most 3 s) and looks at the space available on the target. When they do not fit, it says how much
+  is needed and how much is available, and asks: **Cancel** is preselected and Enter cancels; **Copy
+  anyway** (**Move anyway**) starts the transfer, for example when it overwrites files and so needs
+  less. A move on the same disk is only a rename and is not checked.
 - Moving between disks or servers deletes a source file only when it did not change during the
   transfer (size and modification time) and the copy has the same size. With **Verify by checksum
   before deleting the source** (on by default, also between local disks) both are read again and
@@ -389,8 +401,8 @@ and whether it is selected), the buttons and dialogs their names.
   the details say why.
 - The badge is a small heart-rate icon: grey when the state is not known, green when the disk is fine,
   orange or red with the most serious reason next to it (for example “Wear 87 %”, “Bad sectors” or
-  “61 °C”). Hover over it to see all the reasons. The free-space bar turns orange under 10 % free space
-  and red under 5 %.
+  “61 °C”). Hover over it to see all the reasons. The free-space bar turns orange and red at the
+  thresholds of the free space in the path row.
 
 ## Settings
 

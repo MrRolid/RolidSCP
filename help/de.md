@@ -59,6 +59,14 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   mit ihrem Zustand; in einem schmalen Panel entfallen zuerst „Frei:“, dann die Größe der Platte und
   dann das Dateisystem. In einem Archiv zeigt sie die Platte, auf der das Archiv liegt. Ein Klick
   öffnet die Details.
+- Der freie Speicher ist der Platz, der Ihnen zur Verfügung steht, dieselbe Zahl wie bei `df`
+  („Avail“). Mit der Maus darüber sehen Sie die Größe des Datenträgers, die Belegung in Prozent wie
+  bei `df` und, wenn es welchen gibt, den für das System reservierten Platz, den nur der
+  Administrator nutzen kann. Unter 10 % des Datenträgers oder 25 GB (je nachdem, was kleiner ist)
+  steht der Text auf einem orangen Abzeichen, unter 5 % oder 10 GB und immer bei 0 auf einem roten.
+  Die Zahl bleibt von selbst aktuell: bei Platten dieses Computers alle 3 s (alle 10 s, wenn das
+  Fenster nicht den Fokus hat), bei Servern und Netzlaufwerken alle 30 s und sofort, wenn eine
+  Übertragung oder eine andere Aktion des Programms endet.
 - Ein Rechtsklick auf die leere Fläche der Liste (oder auf `..`) bietet **Neue Datei…**, **Neuer
   Ordner**, **Aktualisieren**, **Ordner zu Favoriten hinzufügen**, **Terminal hier öffnen** und
   **Laufwerkseigenschaften…** (freier Platz, Dateisystem und Zustand der Platte).
@@ -135,6 +143,12 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   geschriebene Teil bleibt erhalten. Schaffen Sie Platz und drücken Sie in der
   Übertragungswarteschlange **Erneut versuchen**: Die Übertragung setzt dort fort, wo sie aufgehört
   hat. Ein Server meldet oft nur „Failure“; das Programm prüft dann den freien Platz auf dem Server.
+- Vor dem Kopieren oder Verschieben auf einen anderen Datenträger oder Server zählt das Programm die
+  Größe der Dateien (höchstens 3 s) und prüft den verfügbaren Platz am Ziel. Passen sie nicht, nennt
+  es den benötigten und den verfügbaren Platz und fragt: **Abbrechen** ist vorgewählt, Enter bricht
+  ab; **Trotzdem kopieren** (**Trotzdem verschieben**) startet die Übertragung, etwa wenn sie
+  Dateien überschreibt und daher weniger braucht. Ein Verschieben auf demselben Datenträger ist nur
+  ein Umbenennen und wird nicht geprüft.
 - Verschieben zwischen Datenträgern oder Servern löscht eine Quelldatei nur, wenn sie sich während
   der Übertragung nicht geändert hat (Größe und Änderungszeit) und die Kopie dieselbe Größe hat. Mit
   **Vor dem Löschen der Quelle per Prüfsumme prüfen** (standardmäßig an, auch zwischen
@@ -434,8 +448,9 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   Hinweis und die Details sagen, warum.
 - Das Abzeichen ist ein kleines Herzschlag-Symbol: grau, wenn der Zustand unbekannt ist, grün, wenn die
   Platte in Ordnung ist, orange oder rot mit dem ernstesten Grund daneben (z. B. „Abnutzung 87 %“,
-  „Defekte Sektoren“ oder „61 °C“). Mit der Maus darüber sehen Sie alle Gründe. Der Balken des freien
-  Speichers wird unter 10 % freiem Platz orange und unter 5 % rot.
+  „Defekte Sektoren“ oder „61 °C“). Mit der Maus darüber sehen Sie alle Gründe. Der Balken des
+  freien Speichers wird bei denselben Schwellen wie der freie Speicher in der Pfadzeile orange und
+  rot.
 
 ## Einstellungen
 

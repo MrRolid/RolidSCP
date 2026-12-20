@@ -54,6 +54,13 @@ om det er merket), knappene og dialogene sine navn.
   filsystemet (ext4, btrfs, nfs4, fuse.sshfs…) og, for disker i denne datamaskinen, et merke med
   diskens helse; i et smalt panel utelates først «Ledig:», så diskens størrelse og så filsystemet. I
   et arkiv viser den disken arkivet ligger på. Klikk for detaljer.
+- Den ledige plassen er plassen du har tilgjengelig, samme tall som `df` viser («Avail»). Hold musen
+  over den for å se diskens størrelse, brukt andel i prosent slik `df` regner den og, hvis det
+  finnes, plassen reservert for systemet, som bare administratoren kan bruke. Under 10 % av disken
+  eller 25 GB (det minste av de to) er teksten et oransje merke, under 5 % eller 10 GB, og alltid
+  ved 0, et rødt. Tallet holder seg oppdatert selv: på diskene i denne datamaskinen hvert 3. s
+  (hvert 10. s når vinduet ikke har fokus), på servere og nettverksdisker hvert 30. s, og straks når
+  en overføring eller en annen handling i programmet er ferdig.
 - Et høyreklikk på den tomme plassen i listen (eller på `..`) gir **Ny fil…**, **Ny mappe**,
   **Oppdater**, **Legg til mappen i favoritter**, **Åpne terminal her** og **Diskegenskaper…** (ledig
   plass, filsystem og diskens helse).
@@ -123,6 +130,12 @@ om det er merket), knappene og dialogene sine navn.
   fil med samme navn forblir uendret, og den skrevne delen beholdes. Frigjør plass og trykk **Prøv
   igjen** i overføringskøen: overføringen fortsetter der den stoppet. En server melder ofte bare
   "Failure"; programmet ser da på den ledige plassen på serveren.
+- Før en kopiering, eller en flytting til en annen disk eller server, teller programmet størrelsen
+  på filene (høyst 3 s) og ser på den tilgjengelige plassen på målet. Når de ikke får plass, sier
+  det hvor mye som trengs og hvor mye som er tilgjengelig, og spør: **Avbryt** er forhåndsvalgt og
+  Enter avbryter; **Kopier likevel** (**Flytt likevel**) starter overføringen, for eksempel når den
+  overskriver filer og derfor trenger mindre. En flytting på samme disk er bare en omdøping og
+  kontrolleres ikke.
 - Flytting mellom disker eller servere sletter en kildefil bare når den ikke ble endret under
   overføringen (størrelse og endringstid) og kopien har samme størrelse. Med **Kontroller med
   kontrollsum før kilden slettes** (slått på som standard, også mellom lokale disker) leses begge på
@@ -396,8 +409,8 @@ om det er merket), knappene og dialogene sine navn.
   detaljene sier hvorfor.
 - Merket er et lite pulsikon: grått når tilstanden ikke er kjent, grønt når disken er i orden, oransje
   eller rødt med den alvorligste grunnen ved siden av (for eksempel «Slitasje 87 %», «Dårlige sektorer»
-  eller «61 °C»). Hold musen over for å se alle grunnene. Linjen for ledig plass blir oransje under 10 %
-  ledig plass og rød under 5 %.
+  eller «61 °C»). Hold musen over for å se alle grunnene. Linjen for ledig plass blir oransje og rød
+  ved de samme grensene som den ledige plassen i stiraden.
 
 ## Innstillinger
 

@@ -60,6 +60,13 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   una insignia con el estado del disco; en un panel estrecho se omite primero «Libre:», luego el
   tamaño del disco y luego el sistema de archivos. Dentro de un archivo comprimido muestra el disco
   en el que está. Un clic abre los detalles.
+- El espacio libre es el espacio del que usted dispone, el mismo número que muestra `df` («Avail»).
+  Al pasar el ratón muestra el tamaño del disco, el porcentaje usado tal como lo calcula `df` y, si
+  lo hay, el espacio reservado para el sistema, que solo el administrador puede usar. Por debajo del
+  10 % del disco o de 25 GB (lo que sea menor) el texto es una insignia naranja; por debajo del 5 %
+  o de 10 GB, y siempre en 0, una roja. El número se actualiza solo: en los discos de este ordenador
+  cada 3 s (cada 10 s cuando la ventana no tiene el foco), en servidores y discos de red cada 30 s,
+  y en cuanto termina una transferencia u otra operación del programa.
 - Un clic derecho en el espacio vacío de la lista (o en `..`) ofrece **Archivo nuevo…**, **Nueva
   carpeta**, **Actualizar**, **Añadir carpeta a favoritos**, **Abrir terminal aquí** y **Propiedades
   del disco…** (espacio libre, sistema de archivos y estado del disco).
@@ -135,6 +142,12 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   Libere espacio y pulse **Reintentar** en la cola de transferencias: la transferencia continúa donde
   se detuvo. Un servidor a menudo solo informa "Failure"; el programa consulta entonces el espacio
   libre en el servidor.
+- Antes de copiar, o de mover a otro disco o servidor, el programa cuenta el tamaño de los archivos
+  (como máximo 3 s) y mira el espacio disponible en el destino. Si no caben, dice cuánto se necesita
+  y cuánto hay disponible, y pregunta: **Cancelar** está preseleccionado y Enter cancela; **Copiar
+  de todos modos** (**Mover de todos modos**) inicia la transferencia, por ejemplo cuando
+  sobrescribe archivos y por eso necesita menos. Mover dentro del mismo disco es solo un cambio de
+  nombre y no se comprueba.
 - Mover entre discos o servidores elimina un archivo de origen solo si no cambió durante la
   transferencia (tamaño y fecha de modificación) y la copia tiene el mismo tamaño. Con **Verificar
   con suma de comprobación antes de eliminar el origen** (activado por defecto, también entre
@@ -427,8 +440,8 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   insignia gris; su descripción y los detalles dicen por qué.
 - La insignia es un pequeño icono de pulso: gris cuando el estado no se conoce, verde cuando el disco
   está bien, naranja o rojo con el motivo más grave al lado (por ejemplo «Desgaste 87 %», «Sectores
-  defectuosos» o «61 °C»). Al pasar el ratón muestra todos los motivos. La barra del espacio libre se
-  vuelve naranja por debajo del 10 % libre y roja por debajo del 5 %.
+  defectuosos» o «61 °C»). Al pasar el ratón muestra todos los motivos. La barra del espacio libre
+  se vuelve naranja y roja en los mismos umbrales que el espacio libre de la fila de la ruta.
 
 ## Configuración
 

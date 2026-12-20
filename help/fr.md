@@ -64,6 +64,14 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   ordinateur, un badge avec l'état du disque ; dans un panneau étroit, « Libre : » disparaît
   d'abord, puis la taille du disque, puis le système de fichiers. Dans une archive, elle montre le
   disque où se trouve l'archive. Un clic ouvre le détail.
+- L’espace libre est l’espace dont vous disposez, le même nombre que celui de `df` (« Avail »).
+  Survolez-le pour voir la taille du disque, le pourcentage utilisé tel que `df` le calcule et, s’il
+  y en a, l’espace réservé au système, que seul l’administrateur peut utiliser. Sous 10 % du disque
+  ou 25 GB (le plus petit des deux), le texte est un badge orange ; sous 5 % ou 10 GB, et toujours à
+  0, un badge rouge. Le nombre se met à jour tout seul : sur les disques de cet ordinateur toutes
+  les 3 s (toutes les 10 s quand la fenêtre n’a pas le focus), sur les serveurs et les disques
+  réseau toutes les 30 s, et aussitôt qu’un transfert ou une autre opération du programme se
+  termine.
 - Un clic droit sur l'espace vide de la liste (ou sur `..`) propose **Nouveau fichier…**, **Nouveau
   dossier**, **Actualiser**, **Ajouter le dossier aux favoris**, **Ouvrir un terminal ici** et
   **Propriétés du disque…** (espace libre, système de fichiers et état du disque).
@@ -141,6 +149,12 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   l’espace et appuyez sur **Réessayer** dans la file des transferts : le transfert reprend là où il
   s’est arrêté. Un serveur ne signale souvent que « Failure » ; le programme regarde alors l’espace
   libre sur le serveur.
+- Avant une copie, ou un déplacement vers un autre disque ou serveur, le programme compte la taille
+  des fichiers (au plus 3 s) et regarde l’espace disponible sur la cible. S’ils ne tiennent pas, il
+  indique l’espace nécessaire et l’espace disponible, et demande : **Annuler** est présélectionné et
+  Entrée annule ; **Copier quand même** (**Déplacer quand même**) lance le transfert, par exemple
+  quand il écrase des fichiers et a donc besoin de moins. Un déplacement sur le même disque n’est
+  qu’un renommage et n’est pas vérifié.
 - Un déplacement entre disques ou serveurs ne supprime un fichier source que s’il n’a pas changé
   pendant le transfert (taille et date de modification) et que la copie a la même taille. Avec
   **Vérifier par somme de contrôle avant de supprimer la source** (activé par défaut, aussi entre
@@ -445,7 +459,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - Le badge est une petite icône de pouls : gris quand l’état est inconnu, vert quand le disque va bien,
   orange ou rouge avec la raison la plus grave à côté (par exemple « Usure 87 % », « Secteurs
   défectueux » ou « 61 °C »). Survolez-le pour voir toutes les raisons. La barre de l’espace libre
-  devient orange sous 10 % d’espace libre et rouge sous 5 %.
+  devient orange puis rouge aux mêmes seuils que l’espace libre de la ligne du chemin.
 
 ## Paramètres
 
