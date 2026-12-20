@@ -25,7 +25,10 @@ rpm)
         # The package is not signed; zypper refuses that without the switch.
         # findutils: the minimal image lacks it, and without it the font set-up
         # (fonts-config) fails; every real installation has it.
-        zypper --non-interactive install --allow-unsigned-rpm "./$PKG" xorg-x11-server-Xvfb xwininfo findutils
+        # The metadata first, tried again when a mirror is in the middle of
+        # its synchronisation; then no refresh during the install.
+        bash packaging/ci/zypper-refresh.sh
+        zypper --non-interactive --no-refresh install --allow-unsigned-rpm "./$PKG" xorg-x11-server-Xvfb xwininfo findutils
     fi
     ;;
 *)
