@@ -31,6 +31,9 @@ mod search;
 mod session;
 mod settings_ui;
 mod size_ui;
+mod space_poll;
+#[cfg(test)]
+mod space_tests;
 mod unpack_ui;
 mod vault_ui;
 mod ways_ui;
@@ -433,6 +436,11 @@ pub struct App {
     edits: edit_ui::EditsState,
     /// Listings that keep up by themselves.
     auto: refresh::AutoRefresh,
+    /// Reading the free space of the panels on screen (ADR 0027), by tab id.
+    #[allow(dead_code)] // tests first (ADR 0027)
+    space_poll: HashMap<u64, space_poll::Poll>,
+    /// How many times the disks of a panel were read (file system, disks, SMART).
+    disk_info_asked: u64,
     /// Drag and drop from the system file manager.
     drop: drop_ui::DropState,
     /// Image previews of the thumbnail listing (shared by all panels).
@@ -605,6 +613,8 @@ impl App {
             vault: vault_ui::VaultState::new(),
             edits: edit_ui::EditsState::default(),
             auto: refresh::AutoRefresh::default(),
+            space_poll: HashMap::new(),
+            disk_info_asked: 0,
             drop: drop_ui::DropState::default(),
             thumbs: crate::pane::thumbs::Thumbs::new(rt.clone(), ctx.clone()),
             inner_drag: None,
@@ -948,7 +958,7 @@ impl App {
 
     /// Free space and file system type of the disk shown in `at` (in the
     /// background, after each listing). Inside an archive: the disk the archive is on.
-    fn request_space(&self, at: PaneRef, path: String) {
+    fn request_space(&mut self, at: PaneRef, path: String) {
         let Some(p) = self.pane(at) else { return };
         let mut outer = p.archive.as_deref();
         while let Some(b) = outer.and_then(|a| a.back_archive.as_deref()) {
@@ -960,6 +970,7 @@ impl App {
         };
         let link = remote.as_ref().and_then(|r| self.link(&r.target.key()));
         let local = remote.is_none() && !fs.is_remote();
+        self.disk_info_asked += 1;
         self.spawn(async move {
             let space = match tokio::time::timeout(Duration::from_secs(10), fs.space(&disk_path)).await {
                 Ok(Ok(s)) => s,
@@ -3373,6 +3384,7 @@ impl eframe::App for App {
         // Master password dialogs are on top (they may be needed by the site manager).
         self.vault_dialog_ui(&ctx);
         self.auto_refresh_frame(&ctx);
+        self.space_frame(&ctx);
 
         let title = crate::version::window_title(&self.sides[self.active_side].current().title());
         if title != self.last_title {
