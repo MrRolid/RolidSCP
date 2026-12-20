@@ -44,20 +44,65 @@ const TEXT: &str = "rolid-text";
 const MONO: &str = "Hack";
 const SYMBOLS: &str = "rolid-symbols";
 
-static SCALE: AtomicU32 = AtomicU32::new(0x3f80_0000); // 1.0
-/// Screen pixels per point the font sizes were rounded for.
-static PPP: AtomicU32 = AtomicU32::new(0x3f80_0000); // 1.0
-/// The font contrast set last (an index into `FontContrast::ALL`), for a
-/// surface whose lightness differs from the window's (look::region).
-static CONTRAST: AtomicU32 = AtomicU32::new(u32::MAX);
+/// A value of the font setup that the whole program reads. In the tests every
+/// test thread has its own: the tests run side by side with different sizes
+/// and screen scales, and a shared value let a test lay out its window at the
+/// size another one had just set (the tab strip test failed now and then).
+struct Global {
+    #[cfg(not(test))]
+    v: AtomicU32,
+    #[cfg(test)]
+    v: &'static std::thread::LocalKey<AtomicU32>,
+}
+
+impl Global {
+    fn get(&self) -> u32 {
+        #[cfg(not(test))]
+        return self.v.load(Ordering::Relaxed);
+        #[cfg(test)]
+        return self.v.with(|a| a.load(Ordering::Relaxed));
+    }
+
+    fn set(&self, x: u32) {
+        #[cfg(not(test))]
+        self.v.store(x, Ordering::Relaxed);
+        #[cfg(test)]
+        self.v.with(|a| a.store(x, Ordering::Relaxed));
+    }
+}
+
+macro_rules! global {
+    ($(#[$m:meta])* $name:ident = $init:expr) => {
+        $(#[$m])*
+        #[cfg(not(test))]
+        static $name: Global = Global { v: AtomicU32::new($init) };
+        $(#[$m])*
+        #[cfg(test)]
+        static $name: Global = {
+            thread_local! { static V: AtomicU32 = const { AtomicU32::new($init) }; }
+            Global { v: &V }
+        };
+    };
+}
+
+global!(SCALE = 0x3f80_0000); // 1.0
+global!(
+    /// Screen pixels per point the font sizes were rounded for.
+    PPP = 0x3f80_0000 // 1.0
+);
+global!(
+    /// The font contrast set last (an index into `FontContrast::ALL`), for a
+    /// surface whose lightness differs from the window's (look::region).
+    CONTRAST = u32::MAX
+);
 
 /// The font contrast of the settings (the default before they are applied).
 pub fn contrast() -> FontContrast {
-    FontContrast::ALL.get(CONTRAST.load(Ordering::Relaxed) as usize).copied().unwrap_or_default()
+    FontContrast::ALL.get(CONTRAST.get() as usize).copied().unwrap_or_default()
 }
 
-fn load(a: &AtomicU32) -> f32 {
-    f32::from_bits(a.load(Ordering::Relaxed))
+fn load(a: &Global) -> f32 {
+    f32::from_bits(a.get())
 }
 
 /// Text size ÷ the size the code was made for.
@@ -246,7 +291,7 @@ fn set_styles(ctx: &egui::Context, contrast: Option<FontContrast>) {
         .into();
         if let Some(c) = contrast {
             s.visuals.text_options.color_transfer_function = transfer(c, s.visuals.dark_mode);
-            CONTRAST.store(FontContrast::ALL.iter().position(|x| *x == c).unwrap_or(0) as u32, Ordering::Relaxed);
+            CONTRAST.set(FontContrast::ALL.iter().position(|x| *x == c).unwrap_or(0) as u32);
         }
     });
 }
@@ -256,7 +301,7 @@ fn set_styles(ctx: &egui::Context, contrast: Option<FontContrast>) {
 pub fn follow_screen_scale(ctx: &egui::Context) {
     let ppp = ctx.pixels_per_point();
     if ppp.is_finite() && ppp > 0.0 && (ppp - load(&PPP)).abs() > 1e-4 {
-        PPP.store(ppp.to_bits(), Ordering::Relaxed);
+        PPP.set(ppp.to_bits());
         set_styles(ctx, None);
     }
 }
@@ -265,10 +310,10 @@ pub fn follow_screen_scale(ctx: &egui::Context) {
 /// the settings change).
 pub fn apply(ctx: &egui::Context, spec: &Spec) -> Applied {
     let size = clamp_size(spec.size);
-    SCALE.store((size / BASE_SIZE).to_bits(), Ordering::Relaxed);
+    SCALE.set((size / BASE_SIZE).to_bits());
     let ppp = ctx.pixels_per_point();
     if ppp.is_finite() && ppp > 0.0 {
-        PPP.store(ppp.to_bits(), Ordering::Relaxed);
+        PPP.set(ppp.to_bits());
     }
     let mut error = None;
     let mut chosen = None;
@@ -464,9 +509,9 @@ mod tests {
         assert_eq!(scale(), MAX_SIZE / BASE_SIZE);
         // Every size from the code lands on whole pixels, at 1:1 and at 125 %.
         for ppp in [1.0f32, 1.25, 1.5, 2.0] {
-            PPP.store(ppp.to_bits(), Ordering::Relaxed);
+            PPP.set(ppp.to_bits());
             for size in 10..=20 {
-                SCALE.store((size as f32 / BASE_SIZE).to_bits(), Ordering::Relaxed);
+                SCALE.set((size as f32 / BASE_SIZE).to_bits());
                 assert_eq!(fs(BASE_SIZE) * ppp, (size as f32 * ppp).round(), "{size} pt at {ppp}");
                 for pt in [9.5, 12.5, 13.0, 18.0, 11.0] {
                     let px = fs(pt) * ppp;
@@ -474,7 +519,7 @@ mod tests {
                 }
             }
         }
-        PPP.store(1.0f32.to_bits(), Ordering::Relaxed);
+        PPP.set(1.0f32.to_bits());
         let a = apply(&ctx, &spec(DEFAULT_SIZE));
         assert!(a.desc.contains("14 pt (14 px)"), "{}", a.desc);
         assert_eq!((fs(13.5), row_h()), (14.0, 21.0));
@@ -567,7 +612,7 @@ mod tests {
                 assert!(n > 100, "text was painted ({n} vertices)");
             }
         }
-        PPP.store(1.0f32.to_bits(), Ordering::Relaxed);
+        PPP.set(1.0f32.to_bits());
     }
 
     #[test]

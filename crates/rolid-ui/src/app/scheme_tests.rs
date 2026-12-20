@@ -19,6 +19,7 @@ use rolid_core::{Entry, EntryKind};
 use rolid_local::LocalFs;
 
 use super::settings_ui::Sec;
+use super::TAB_STRIPE;
 use super::{App, Dialog, PaneRef};
 use crate::look::{self, contrast, Scheme};
 use crate::pane::{Pane, RemoteInfo, Target};
@@ -174,6 +175,7 @@ pub(super) fn env(choice: ColorScheme) -> Env {
     app.settings.editor_command = Some("true".into());
     app.settings.color_scheme = Some(choice);
     app.apply_scheme(&ctx);
+    app.apply_font();
     let dirs = [tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap()];
     let mut refs = Vec::new();
     for (side, d) in dirs.iter().enumerate() {
@@ -418,6 +420,57 @@ impl Env {
         out
     }
 }
+
+/// FAR: the stripe of the tab color and the line under it lie above the tab
+/// text at every text size of the settings (10 – 20 pt) and screen scale; the
+/// stripe has a fixed height, the text grows. Accented capitals reach the top
+/// of the text.
+#[test]
+fn the_far_stripe_stays_above_the_tab_text_at_every_size() {
+    for ppp in [1.0, 1.5] {
+        for size in [10.0, 14.0, 20.0] {
+            let mut e = env(ColorScheme::Far);
+            e.ctx.set_pixels_per_point(ppp);
+            e.app.settings.font_size = Some(size);
+            e.app.apply_font();
+            e.frame();
+            let shapes = e.run(Vec::new());
+            let mut flat = Vec::new();
+            for c in &shapes {
+                flatten(&mut flat, c.clip_rect, &c.shape);
+            }
+            let found = texts(&shapes);
+            for side in 0..2 {
+                for (name, color) in OTHER_TABS[side].iter().chain([&MAIN_TABS[side]]) {
+                    let r = found.iter().find(|(t, _)| t.trim_end().ends_with(name)).unwrap_or_else(|| panic!("{size} pt: no tab {name}")).1;
+                    // The stripe (an own color may be changed to be seen) is the
+                    // band right above the text, as wide as the tab.
+                    let band = flat.iter().find_map(|(_, s)| match s {
+                        Shape::Rect(x)
+                            if x.rect.height() <= TAB_STRIPE + 0.01
+                                && x.rect.left() < r.left()
+                                && x.rect.right() > r.right()
+                                && x.rect.top() < r.top()
+                                && x.rect.bottom() > r.top() - TAB_STRIPE - 10.0
+                                && x.fill != Color32::TRANSPARENT =>
+                        {
+                            Some(x.rect)
+                        }
+                        _ => None,
+                    });
+                    let band = band.unwrap_or_else(|| panic!("{size} pt at {ppp}: the tab {name} ({color:?}) has no stripe"));
+                    assert!(
+                        band.bottom() + 1.0 <= r.top() + 0.01,
+                        "{size} pt at {ppp}: the stripe of {name} ends at {} under the top of its text {}",
+                        band.bottom() + 1.0,
+                        r.top()
+                    );
+                }
+            }
+        }
+    }
+}
+
 
 /// The tab strips (the owner's finding in 0.9.4, not seen on the shots of
 /// 0.9.4 with one tab a side): several tabs of different colors on both

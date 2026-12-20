@@ -36,7 +36,9 @@ were written in place.
   dark window, and the active panel is outlined in its tab color. In FAR the tabs are navy `#000080`
   with cyan `#55FFFF` text (a cyan line around), the active one `#00AAAA` with black text, and the tab
   color is a 4 px stripe along the top with a line in the tab text color under it; an own tab color
-  that is seen neither on the tab nor on that line (3 : 1) is brought towards white or black. Tab text
+  that is seen neither on the tab nor on that line (3 : 1) is brought towards white or black. The FAR
+  tabs keep room for the stripe above the text at every text size (padding 6 px, the tabs 6 px higher
+  than in the other schemes; at 14 pt the text came within 1 px of the stripe, at 20 pt under it). Tab text
   is at least 4.5 : 1 in every scheme (black or white where the soft black is not).
 - Badges in the path row (free space, disk health; owner, after the first build): the fill at least
   3 : 1 against the row it lies on and the text 4.5 : 1, in every scheme; an outline is not enough.

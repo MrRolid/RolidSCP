@@ -557,6 +557,8 @@ const PILL_ICON: f32 = 16.0;
 
 /// The height of the tab color stripe on a tab in FAR.
 pub(crate) const TAB_STRIPE: f32 = 4.0;
+/// The widest outline of a FAR tab ([`crate::look::tab_look`]).
+const TAB_FRAME: f32 = 1.0;
 
 /// How much of the tab color tints the file list (the rest is the text background).
 pub(crate) const LIST_TINT: f32 = 0.22;
@@ -2419,6 +2421,12 @@ impl App {
         let scheme = crate::look::scheme(ui.ctx());
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = Vec2::new(3.0, 3.0);
+            if scheme == crate::look::Scheme::Far {
+                // Room above the text for the stripe of the tab color and its
+                // line, at every text size (the text is centered: the same below).
+                let p = &mut ui.spacing_mut().button_padding.y;
+                *p = p.max(TAB_FRAME + TAB_STRIPE + 1.0);
+            }
             let active_idx = self.sides[side].active;
             for (idx, tab) in self.sides[side].tabs.iter_mut().enumerate() {
                 let is_active = idx == active_idx;
