@@ -54,6 +54,9 @@ sha2 = "0.11.1"
 crc32fast = "1.5.4"
 blake3 = { version = "1", features = ["pure"] }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "gif", "webp", "bmp"] }
+# The icon of the program drawn in code (ADR 0029); the version and features the
+# window decorations of winit already bring (sctk-adwaita).
+tiny-skia = { version = "0.11.4", default-features = false, features = ["std", "simd"] }
 
 # Ctrl+P terminal: the SSH_ASKPASS helper (socket peer check, terminal echo,
 # one-time token). Both already in the build (rolid-local, rolid-config).

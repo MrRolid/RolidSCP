@@ -15,6 +15,8 @@ mod cli;
 mod dirsize;
 mod fonts;
 mod help;
+mod holiday;
+mod app_icon;
 mod icons;
 mod look;
 mod system_scheme;
@@ -130,17 +132,22 @@ fn main() -> eframe::Result {
     // "On Wayland, use X11": read before the window exists (it takes effect
     // only at the start). The environment stays as it is, so programs started
     // from here (the editor, a terminal) are not moved to X11.
-    let x11_on_wayland = match rolid_config::load_file::<rolid_config::Settings>(app::SETTINGS_FILE) {
-        Ok(s) => s.x11_on_wayland,
-        Err(e) => e.0.x11_on_wayland,
+    let settings = match rolid_config::load_file::<rolid_config::Settings>(app::SETTINGS_FILE) {
+        Ok(s) => s,
+        Err(e) => e.0,
     };
+    let x11_on_wayland = settings.x11_on_wayland;
+    // The icon of the window from the start (ADR 0029); the app keeps it up to date.
+    let today = holiday::date_from_env().unwrap_or_else(holiday::local_today);
+    let star = !settings.holiday_look_off && holiday::is_holiday(today);
     let backend = app::x11_drag::choose(x11_on_wayland);
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_title("RolidSCP")
             .with_app_id("rolidscp")
             .with_inner_size([1280.0, 800.0])
-            .with_min_inner_size([640.0, 400.0]),
+            .with_min_inner_size([640.0, 400.0])
+            .with_icon(std::sync::Arc::new(app_icon::icon_data(app_icon::WINDOW_ICON_PX, star))),
         // Installed by the app with a guard instead (fonts::GuardedFontProvider):
         // eframe's own one ends the program on a system without fonts.
         system_font_fallback: false,

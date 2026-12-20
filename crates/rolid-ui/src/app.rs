@@ -32,6 +32,9 @@ mod session;
 mod settings_ui;
 mod size_ui;
 mod space_check;
+mod holiday_ui;
+#[cfg(test)]
+mod holiday_tests;
 #[cfg(test)]
 mod scheme_tests;
 #[cfg(test)]
@@ -500,6 +503,11 @@ pub struct App {
     pub(crate) font_desc: String,
     /// The display scale was written to the log (first frame).
     scale_logged: bool,
+    /// The holiday look (ADR 0029): the date, the season, the icon sent.
+    pub(crate) holiday: crate::holiday::HolidayState,
+    /// The icon of the program as textures: (pixels, with the star).
+    #[allow(dead_code)] // ADR 0029: tests first, used when implemented
+    icon_tex: HashMap<(u32, bool), egui::TextureHandle>,
 }
 
 /// Frame time diagnostics (ROLIDSCP_FRAME_STATS=1), logged every 2 s.
@@ -570,6 +578,7 @@ impl App {
         // Applications for "Open with" are read in the background.
         rolid_edit::apps::AppDb::preload();
         let mut app = Self::blank(&cc.egui_ctx, rt);
+        app.holiday.today = crate::holiday::date_from_env();
         app.load_settings();
         app.apply_scheme(&cc.egui_ctx);
         // What the desktop prefers, for the scheme "by the system" (ADR 0028).
@@ -683,6 +692,12 @@ impl App {
             }),
             font_desc: String::new(),
             scale_logged: false,
+            holiday: crate::holiday::HolidayState {
+                // Tests never read the clock: a summer day, outside the season.
+                today: if cfg!(test) { chrono::NaiveDate::from_ymd_opt(2026, 6, 15) } else { None },
+                ..Default::default()
+            },
+            icon_tex: HashMap::new(),
         }
     }
 
@@ -3549,6 +3564,7 @@ impl eframe::App for App {
         self.drop_frame(&ctx);
         self.thumbs.frame();
 
+        self.holiday_frame(&ctx);
         self.draw_window(ui);
         self.auto_refresh_frame(&ctx);
         self.space_frame(&ctx);

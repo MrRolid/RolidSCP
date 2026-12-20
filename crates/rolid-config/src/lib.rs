@@ -827,6 +827,10 @@ pub struct Settings {
     /// (see [`load_settings`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color_scheme: Option<ColorScheme>,
+    /// The holiday look is turned off (ADR 0029: on by default, a star of
+    /// Bethlehem on the icon from 20 December to 6 January).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub holiday_look_off: bool,
 }
 
 /// Widths of the listing columns set by dragging, in points at text size 1:1

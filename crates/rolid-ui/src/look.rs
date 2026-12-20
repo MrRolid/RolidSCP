@@ -1451,6 +1451,7 @@ mod no_colors_in_place {
         ("app/viewer/text.rs", "Color32::from_rgb(s.rgb[0], s.rgb[1], s.rgb[2])", "syntax highlighting"),
         ("app/viewer/image.rs", "ColorImage::from_rgba_unmultiplied", "image data"),
         ("pane/thumbs.rs", "ColorImage::from_rgba_unmultiplied", "image data"),
+        ("app/holiday_ui.rs", "ColorImage::from_rgba_unmultiplied", "the icon of the program as image data"),
     ];
 
     /// Code of a file without its tests (`#[cfg(test)] mod … {` to the end;

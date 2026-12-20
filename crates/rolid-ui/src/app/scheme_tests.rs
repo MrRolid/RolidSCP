@@ -58,7 +58,7 @@ fn over(under: Color32, top: Color32) -> Color32 {
 }
 
 /// Flat list of painted shapes with their clip rectangles, in paint order.
-fn flatten(out: &mut Vec<(Rect, Shape)>, clip: Rect, s: &Shape) {
+pub(super) fn flatten(out: &mut Vec<(Rect, Shape)>, clip: Rect, s: &Shape) {
     match s {
         Shape::Vec(v) => v.iter().for_each(|s| flatten(out, clip, s)),
         s => out.push((clip, s.clone())),
@@ -153,9 +153,9 @@ const OTHER_TABS: [[(&str, Rgb); 2]; 2] = [
     [("Lavender", Rgb(0xDC, 0xD3, 0xFF)), ("Deep", Rgb(0x20, 0x30, 0x40))],
 ];
 
-struct Env {
-    app: App,
-    ctx: egui::Context,
+pub(super) struct Env {
+    pub(super) app: App,
+    pub(super) ctx: egui::Context,
     dirs: [tempfile::TempDir; 2],
     refs: [PaneRef; 2],
     _rt: tokio::runtime::Runtime,
@@ -163,7 +163,7 @@ struct Env {
 
 /// Left: a local folder with every kind, two marked, the cursor on a marked
 /// one, low space; right: a production server with critical space.
-fn env(choice: ColorScheme) -> Env {
+pub(super) fn env(choice: ColorScheme) -> Env {
     let rt = crate::runtime();
     let ctx = egui::Context::default();
     // As App::new does.
@@ -370,7 +370,7 @@ fn far_does_not_tint_the_list_by_the_tab_color() {
 }
 
 /// The texts painted in the last frame, with their rectangles.
-fn texts(shapes: &[epaint::ClippedShape]) -> Vec<(String, Rect)> {
+pub(super) fn texts(shapes: &[epaint::ClippedShape]) -> Vec<(String, Rect)> {
     let mut flat = Vec::new();
     for c in shapes {
         flatten(&mut flat, c.clip_rect, &c.shape);
@@ -384,7 +384,7 @@ fn texts(shapes: &[epaint::ClippedShape]) -> Vec<(String, Rect)> {
 }
 
 impl Env {
-    fn run(&mut self, events: Vec<egui::Event>) -> Vec<epaint::ClippedShape> {
+    pub(super) fn run(&mut self, events: Vec<egui::Event>) -> Vec<epaint::ClippedShape> {
         let app = &mut self.app;
         let input = egui::RawInput {
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(1400.0, 900.0))),
@@ -397,7 +397,7 @@ impl Env {
     }
 
     /// Point at the text `label` (the last one painted with exactly that text), and click it.
-    fn click(&mut self, shapes: &[epaint::ClippedShape], label: &str, press: bool) -> Vec<epaint::ClippedShape> {
+    pub(super) fn click(&mut self, shapes: &[epaint::ClippedShape], label: &str, press: bool) -> Vec<epaint::ClippedShape> {
         let found = texts(shapes);
         let (_, r) = found
             .iter()
