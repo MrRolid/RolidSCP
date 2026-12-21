@@ -224,7 +224,7 @@ det er markeret), knapperne og dialogerne deres navne.
   gælder. En springserver kan have sin egen springserver (højst fire efter hinanden). Efter et
   udfald genoprettes forbindelsen ad samme vej, og terminalen (**Ctrl+P**) går samme vej. En gemt
   server, som andre går igennem, kan ikke slettes, før de har fået en anden vej.
-- **Værter fra `~/.ssh/config`** (menuen Indstillinger → Værter fra ~/.ssh/config, eller gruppen
+- **Værter fra `~/.ssh/config`** (Indstillinger → Værter fra ~/.ssh/config…, eller gruppen
   under de gemte servere i serverhåndteringen): `Host`-posterne i din `~/.ssh/config` uden jokertegn,
   kun til læsning. Filen læses igen, når håndteringen åbnes, og ved hver forbindelse, og den ændres
   aldrig. Der bruges `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`, `ProxyJump`,
@@ -279,9 +279,9 @@ det er markeret), knapperne og dialogerne deres navne.
   læses, springes den over.
 - Login prøver ssh-agent, dine nøgler og derefter adgangskoden. Gemte adgangskoder opbevares
   krypteret, beskyttet af en hovedadgangskode.
-- Gemte adgangskoder låses igen en valgt tid efter sidste brug (menuen Indstillinger → hovedadgangskode,
-  60 sekunder som standard); statuslinjen viser den resterende tid. Låsning glemmer også adgangskoderne,
-  der holdes til genforbindelse.
+- Gemte adgangskoder låses igen en valgt tid efter sidste brug (Indstillinger → Hovedadgangskode (gemte
+  adgangskoder) → Lås automatisk, 60 sekunder som standard); statuslinjen viser den resterende tid.
+  Låsning glemmer også adgangskoderne, der holdes til genforbindelse.
 - Når forbindelsen afbrydes, forbinder RolidSCP igen af sig selv, og afbrudte overførsler
   fortsætter. En overførsel fortsætter, så længe den kommer videre mellem afbrydelserne; efter fem
   afbrydelser i træk uden fremskridt stopper den, og du kan starte den igen fra køen.

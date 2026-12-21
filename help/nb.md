@@ -222,7 +222,7 @@ om det er merket), knappene og dialogene sine navn.
   av dem det gjelder. En hoppserver kan ha sin egen hoppserver (høyst fire etter hverandre). Etter et
   brudd gjenopprettes tilkoblingen samme vei, og terminalen (**Ctrl+P**) går samme vei. En lagret
   server som andre går gjennom, kan ikke slettes før de har fått en annen vei.
-- **Verter fra `~/.ssh/config`** (menyen Innstillinger → Verter fra ~/.ssh/config, eller gruppen
+- **Verter fra `~/.ssh/config`** (Innstillinger → Verter fra ~/.ssh/config…, eller gruppen
   under de lagrede serverne i serverbehandleren): `Host`-oppføringene i din `~/.ssh/config` uten
   jokertegn, bare for lesing. Filen leses på nytt når behandleren åpnes og ved hver tilkobling, og
   den endres aldri. Brukt blir `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`,
@@ -278,9 +278,9 @@ om det er merket), knappene og dialogene sine navn.
   hoppes den over.
 - Innloggingen prøver ssh-agent, nøklene dine og deretter passordet. Lagrede passord lagres kryptert,
   beskyttet av et hovedpassord.
-- Lagrede passord låses igjen en valgt tid etter siste bruk (menyen Innstillinger → hovedpassord, 60
-  sekunder som standard); statuslinjen viser gjenværende tid. Låsing glemmer også passordene som holdes
-  for gjentilkobling.
+- Lagrede passord låses igjen en valgt tid etter siste bruk (Innstillinger → Hovedpassord (lagrede
+  passord) → Lås automatisk, 60 sekunder som standard); statuslinjen viser gjenværende tid. Låsing
+  glemmer også passordene som holdes for gjentilkobling.
 - Når tilkoblingen brytes, kobler RolidSCP til på nytt av seg selv, og avbrutte overføringer
   fortsetter. En overføring fortsetter så lenge den kommer videre mellom bruddene; etter fem brudd
   på rad uten fremgang stopper den, og du kan starte den igjen fra køen.
@@ -477,7 +477,8 @@ om det er merket), knappene og dialogene sine navn.
   `<navn>.damaged`. Å gå tilbake til en eldre versjon og tilbake igjen beholder innstillingene
   (testet tilbake til 0.8.13); fra 0.8.20 blir verdier som den eldre versjonen ikke kjenner, værende
   i filene.
-- Logg: `~/.local/state/rolidscp/rolidscp.log` (Hjelp-menyen → Åpne logg (innloggingsdiagnostikk)). Den inneholder aldri passord.
+- Logg: `~/.local/state/rolidscp/rolidscp.log` (Hjelp → Åpne logg (innloggingsdiagnostikk)). Den
+  inneholder aldri passord.
 - **Serveren svarer ikke, sjekk nettverket eller en brannmur**: navnet på serveren kunne ikke slås
   opp, eller serverens datamaskin svarte ikke på tilkoblingen i det hele tatt (ingenting kom tilbake,
   ikke engang en avvisning). Som regel er nettverket nede, adressen feil, eller en brannmur kaster

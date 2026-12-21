@@ -80,14 +80,14 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   titres des colonnes pour changer la largeur de la colonne à sa droite ; un double clic ajuste la
   colonne à son contenu. Nom occupe le reste du panneau et s’élargit donc avec la fenêtre ; dans un
   panneau étroit, Permissions puis Modifié sont masqués. Les largeurs sont gardées séparément pour le
-  panneau de gauche et celui de droite (même après un redémarrage) ; **Afficher → Réinitialiser la
+  panneau de gauche et celui de droite (même après un redémarrage) ; **Affichage → Réinitialiser la
   largeur des colonnes** rétablit les valeurs par défaut. Un nom ou une extension qui ne tient pas se
   termine par « … » ; survolez-le pour le voir en entier.
 - Les listes se tiennent à jour toutes seules. Un dossier de cet ordinateur montre en un instant les
   changements faits par d’autres programmes. Un dossier sur un serveur (ou sur un disque réseau) est
   actualisé quand vous y revenez – un autre onglet, l’autre panneau ou le retour dans la fenêtre – si la
   liste date de plus de 5 secondes, et tant que la fenêtre est active, aussi toutes les 30 secondes
-  (**Afficher → Actualisation automatique** : désactivée, 10 s, 30 s, 1 min ou 5 min ; un dossier de
+  (**Affichage → Actualisation automatique** : désactivée, 10 s, 30 s, 1 min ou 5 min ; un dossier de
   plus de 20 000 éléments au plus toutes les 5 minutes). Le curseur, les sélections, la position de
   défilement, le tri et les tailles de dossiers calculées restent. Rien n’est actualisé pendant que vous
   renommez dans la liste, faites glisser ou qu’un dialogue est ouvert, et une connexion perdue n’est pas
@@ -253,7 +253,7 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   avoir un (au plus quatre à la suite). Après une coupure, la connexion est rétablie par le même
   chemin, et le terminal (**Ctrl+P**) passe aussi par là. Un serveur enregistré par lequel passent
   d'autres serveurs ne peut pas être supprimé tant qu’ils n'ont pas un autre chemin.
-- **Hôtes de `~/.ssh/config`** (menu Paramètres → Hôtes de ~/.ssh/config, ou le groupe sous les
+- **Hôtes de `~/.ssh/config`** (Paramètres → Hôtes de ~/.ssh/config…, ou le groupe sous les
   serveurs enregistrés dans le gestionnaire de serveurs) : les entrées `Host` de votre
   `~/.ssh/config` sans caractères génériques, en lecture seule. Le fichier est relu à l'ouverture du
   gestionnaire et à chaque connexion, et n’est jamais modifié. Sont repris `HostName`, `Port`,
@@ -317,8 +317,9 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - La connexion essaie ssh-agent, vos clés, puis le mot de passe. Les mots de passe enregistrés sont
   conservés chiffrés, protégés par un mot de passe principal.
 - Les mots de passe enregistrés se verrouillent à nouveau après un délai réglable depuis leur dernière
-  utilisation (menu Paramètres → mot de passe principal, 60 secondes par défaut) ; la barre d'état
-  affiche le temps restant. Le verrouillage efface aussi les mots de passe gardés pour la reconnexion.
+  utilisation (Paramètres → Mot de passe principal (mots de passe enregistrés) → Verrouiller
+  automatiquement, 60 secondes par défaut) ; la barre d'état affiche le temps restant. Le verrouillage
+  efface aussi les mots de passe gardés pour la reconnexion.
 - Si la connexion est coupée, RolidSCP se reconnecte de lui-même et les transferts interrompus
   reprennent. Un transfert continue tant qu'il progresse entre les coupures ; après cinq coupures
   d'affilée sans progrès, il s'arrête et vous pouvez le relancer depuis la file d'attente.

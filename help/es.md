@@ -242,7 +242,7 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   tener su propio servidor de salto (como máximo cuatro seguidos). Tras un corte, la conexión se
   restablece por el mismo camino, y el terminal (**Ctrl+P**) va por el mismo camino. Un servidor
   guardado por el que pasan otros no se puede borrar hasta que tengan otro camino.
-- **Hosts de `~/.ssh/config`** (menú Configuración → Hosts de ~/.ssh/config, o el grupo bajo los
+- **Hosts de `~/.ssh/config`** (Configuración → Hosts de ~/.ssh/config…, o el grupo bajo los
   servidores guardados en el gestor de servidores): las entradas `Host` de su `~/.ssh/config` sin
   comodines, solo lectura. El archivo se vuelve a leer al abrir el gestor y en cada conexión, y nunca
   se modifica. Se usan `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`, `ProxyJump`,
@@ -301,9 +301,10 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   desde el terminal) y nunca se cambia; si no se puede leer, se omite.
 - El inicio de sesión prueba ssh-agent, sus claves y después la contraseña. Las contraseñas
   guardadas se conservan cifradas, protegidas por una contraseña maestra.
-- Las contraseñas guardadas se vuelven a bloquear un tiempo ajustable después de su último uso (menú
-  Configuración → contraseña maestra, 60 segundos por defecto); la barra de estado muestra el tiempo
-  restante. Al bloquear también se olvidan las contraseñas guardadas para reconectar.
+- Las contraseñas guardadas se vuelven a bloquear un tiempo ajustable después de su último uso
+  (Configuración → Contraseña maestra (contraseñas guardadas) → Bloquear automáticamente, 60 segundos
+  por defecto); la barra de estado muestra el tiempo restante. Al bloquear también se olvidan las
+  contraseñas guardadas para reconectar.
 - Si se pierde la conexión, RolidSCP vuelve a conectarse solo y las transferencias interrumpidas
   continúan. Una transferencia sigue mientras avance entre los cortes; tras cinco cortes seguidos
   sin avanzar se detiene y puede iniciarla de nuevo desde la cola.

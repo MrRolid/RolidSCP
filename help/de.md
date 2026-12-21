@@ -76,14 +76,14 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   Spaltentiteln, um die Breite der Spalte rechts davon zu ändern; ein Doppelklick passt die Spalte an
   ihren Inhalt an. Name nimmt den Rest des Panels ein und wächst mit einem breiteren Fenster; in einem
   schmalen Panel werden Rechte und dann Geändert ausgeblendet. Die Breiten werden für das linke und das
-  rechte Panel getrennt gespeichert (auch nach einem Neustart); **Anzeigen → Spaltenbreiten
+  rechte Panel getrennt gespeichert (auch nach einem Neustart); **Ansicht → Spaltenbreiten
   zurücksetzen** stellt die Vorgaben wieder her. Ein Name oder eine Endung, die nicht passt, endet mit
   „…“; mit der Maus darüber sehen Sie sie vollständig.
 - Die Listen halten sich selbst aktuell. Ein Ordner auf diesem Computer zeigt Änderungen anderer
   Programme nach einem Augenblick. Ein Ordner auf einem Server (oder auf einem Netzlaufwerk) wird
   aktualisiert, wenn Sie zu ihm zurückkehren – ein anderer Tab, das andere Panel oder zurück ins Fenster
   –, sofern die Liste älter als 5 Sekunden ist, und solange das Fenster aktiv ist, auch alle 30 Sekunden
-  (**Anzeigen → Automatisch aktualisieren**: aus, 10 s, 30 s, 1 min oder 5 min; ein Ordner mit mehr als
+  (**Ansicht → Automatisch aktualisieren**: aus, 10 s, 30 s, 1 min oder 5 min; ein Ordner mit mehr als
   20 000 Einträgen höchstens alle 5 Minuten). Cursor, Markierungen, Bildlaufposition, Sortierung und
   berechnete Ordnergrößen bleiben erhalten. Während Sie in der Liste umbenennen, ziehen oder ein Dialog
   offen ist, wird nichts aktualisiert, und eine verlorene Verbindung wird nicht versucht. Nach Ihren
@@ -246,7 +246,7 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   einem Ausfall wird die Verbindung auf demselben Weg wiederhergestellt, und das Terminal
   (**Ctrl+P**) geht denselben Weg. Ein gespeicherter Server, über den andere gehen, lässt sich erst
   löschen, wenn diese einen anderen Weg haben.
-- **Hosts aus `~/.ssh/config`** (Menü Einstellungen → Hosts aus ~/.ssh/config, oder die Gruppe unter
+- **Hosts aus `~/.ssh/config`** (Einstellungen → Hosts aus ~/.ssh/config…, oder die Gruppe unter
   den gespeicherten Servern in der Serververwaltung): die `Host`-Einträge Ihrer `~/.ssh/config` ohne
   Platzhalter, nur lesend. Die Datei wird beim Öffnen der Verwaltung und bei jeder Verbindung neu
   gelesen und nie geändert. Übernommen werden `HostName`, `Port`, `User`, `IdentityFile`,
@@ -308,9 +308,9 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
 - Die Anmeldung versucht ssh-agent, dann die eigenen Schlüssel, dann das Passwort. Gespeicherte
   Passwörter werden verschlüsselt aufbewahrt, geschützt durch ein Master-Passwort.
 - Gespeicherte Passwörter werden eine einstellbare Zeit nach ihrer letzten Verwendung wieder gesperrt
-  (Menü Einstellungen → Master-Passwort, standardmäßig 60 Sekunden); die Statusleiste zeigt die
-  verbleibende Zeit. Beim Sperren werden auch die für die Wiederverbindung gehaltenen Passwörter
-  vergessen.
+  (Einstellungen → Master-Passwort (gespeicherte Passwörter) → Automatisch sperren, standardmäßig 60
+  Sekunden); die Statusleiste zeigt die verbleibende Zeit. Beim Sperren werden auch die für die
+  Wiederverbindung gehaltenen Passwörter vergessen.
 - Bricht die Verbindung ab, verbindet sich RolidSCP von selbst neu, und unterbrochene Übertragungen
   laufen weiter. Eine Übertragung läuft weiter, solange sie zwischen den Abbrüchen vorankommt; nach
   fünf Abbrüchen in Folge ohne Fortschritt hält sie an, und Sie können sie in der Warteschlange

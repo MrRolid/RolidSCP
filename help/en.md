@@ -217,7 +217,7 @@ and whether it is selected), the buttons and dialogs their names.
   them it is. A jump host can have its own jump host (at most four in a row). After a drop-out the
   connection is made again the same way, and the terminal (**Ctrl+P**) goes the same way too. A
   saved server that others go through cannot be deleted until they get another way.
-- **Hosts from `~/.ssh/config`** (Settings menu → Hosts from ~/.ssh/config, or the group under the
+- **Hosts from `~/.ssh/config`** (Settings → Hosts from ~/.ssh/config…, or the group under the
   saved servers in the server manager): the `Host` entries of your `~/.ssh/config` without wildcards,
   read only. The file is read again when the manager opens and on every connection, and it is never
   changed. Taken are `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`, `ProxyJump`,
@@ -237,7 +237,7 @@ and whether it is selected), the buttons and dialogs their names.
   confirm it; exactly that text is remembered, and when the file changes it, you are asked again (a
   reconnection never runs a changed command by itself). A proxy command and **Connect through**
   exclude each other, as in OpenSSH.
-- **Several ways to one server** (Settings menu → Ways to this server…, or **Other ways** in the
+- **Several ways to one server** (Settings → Ways to this server…, or **Other ways** in the
   server manager): a saved server can be reached by more than one way, for example by its address in
   the local network and from outside through a jump host or a proxy. Each way has its own address and
   port and at most one of a jump host, a proxy and a proxy command; the user, key and password are
@@ -271,9 +271,9 @@ and whether it is selected), the buttons and dialogs their names.
   list (also by the terminal) and never changed; if it cannot be read, it is skipped.
 - Login tries ssh-agent, your keys, then the password. Saved passwords are kept encrypted, protected
   by a master password.
-- Saved passwords lock again a set time after their last use (Settings menu → master password, 60
-  seconds by default); the status bar shows the time left. Locking also forgets the passwords kept for
-  reconnecting.
+- Saved passwords lock again a set time after their last use (Settings → Master password (saved
+  passwords) → Lock automatically, 60 seconds by default); the status bar shows the time left. Locking
+  also forgets the passwords kept for reconnecting.
 - When the connection drops, RolidSCP connects again by itself and interrupted transfers continue. A
   transfer goes on as long as it gets further between the drop-outs; after five drop-outs in a row
   without progress it stops, and you can start it again from the queue.
@@ -467,7 +467,8 @@ and whether it is selected), the buttons and dialogs their names.
   read is used, the rest is named in the error line, and the file as it was is kept next to it as
   `<name>.damaged`. Going back to an older version and returning keeps the settings (tested back to
   0.8.13); from 0.8.20 on, values that the older version does not know stay in the files.
-- Log: `~/.local/state/rolidscp/rolidscp.log` (Help menu → Open log). It never contains passwords.
+- Log: `~/.local/state/rolidscp/rolidscp.log` (Help → Open log (login diagnostics)). It never contains
+  passwords.
 - **The server does not answer, check the network or a firewall**: the name of the server could not
   be looked up, or the server's computer did not answer the connection at all (nothing came back, not
   even a refusal). Usually the network is down, the address is wrong, or a firewall drops the

@@ -71,12 +71,12 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   aby zmienić szerokość kolumny po jej prawej stronie; dwuklik dopasuje kolumnę do zawartości. Nazwa
   zajmuje resztę panelu, więc rośnie wraz z szerszym oknem; w wąskim panelu znikają Uprawnienia, a potem
   Zmieniono. Szerokości są zapamiętywane osobno dla lewego i prawego panelu (także po ponownym
-  uruchomieniu); **Wyświetl → Przywróć domyślne szerokości kolumn** przywraca wartości domyślne. Nazwa
+  uruchomieniu); **Widok → Przywróć domyślne szerokości kolumn** przywraca wartości domyślne. Nazwa
   lub rozszerzenie, które się nie mieści, kończy się „…”; po najechaniu myszą widać całość.
 - Listy aktualizują się same. Folder na tym komputerze pokazuje zmiany wprowadzone przez inne programy w
   ciągu chwili. Folder na serwerze (lub na dysku sieciowym) odświeża się, gdy do niego wracasz – inna
   karta, drugi panel lub powrót do okna – jeśli lista jest starsza niż 5 sekund, a dopóki okno jest
-  aktywne, także co 30 sekund (**Wyświetl → Automatyczne odświeżanie**: wyłączone, 10 s, 30 s, 1 min lub
+  aktywne, także co 30 sekund (**Widok → Automatyczne odświeżanie**: wyłączone, 10 s, 30 s, 1 min lub
   5 min; folder z ponad 20 000 elementów najwyżej co 5 minut). Kursor, zaznaczenia, położenie
   przewinięcia, sortowanie i obliczone rozmiary folderów pozostają. Podczas zmiany nazwy na liście,
   przeciągania lub otwartego okna dialogowego nic się nie odświeża, a utracone połączenie nie jest
@@ -227,7 +227,7 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   cztery po kolei). Po zerwaniu połączenie jest odtwarzane tą samą drogą i tak samo prowadzi terminal
   (**Ctrl+P**). Zapisanego serwera, przez który prowadzą inne, nie można usunąć, dopóki nie dostaną
   innej drogi.
-- **Hosty z `~/.ssh/config`** (menu Ustawienia → Hosty z ~/.ssh/config lub grupa pod zapisanymi
+- **Hosty z `~/.ssh/config`** (Ustawienia → Hosty z ~/.ssh/config… lub grupa pod zapisanymi
   serwerami w menedżerze serwerów): wpisy `Host` z Twojego `~/.ssh/config` bez symboli
   wieloznacznych, tylko do odczytu. Plik jest czytany ponownie przy otwarciu menedżera i przy każdym
   połączeniu i nigdy nie jest zmieniany. Używane są `HostName`, `Port`, `User`, `IdentityFile`,
@@ -283,9 +283,9 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   jest pomijana.
 - Logowanie próbuje kolejno ssh-agent, Twoje klucze, a potem hasło. Zapisane hasła są przechowywane
   w postaci zaszyfrowanej, chronione hasłem głównym.
-- Zapisane hasła blokują się ponownie po ustawionym czasie od ostatniego użycia (menu Ustawienia → hasło
-  główne, domyślnie 60 sekund); pasek stanu pokazuje pozostały czas. Zablokowanie usuwa też hasła
-  przechowywane do ponownego łączenia.
+- Zapisane hasła blokują się ponownie po ustawionym czasie od ostatniego użycia (Ustawienia → Hasło
+  główne (zapisane hasła) → Blokuj automatycznie, domyślnie 60 sekund); pasek stanu pokazuje pozostały
+  czas. Zablokowanie usuwa też hasła przechowywane do ponownego łączenia.
 - Gdy połączenie zostanie zerwane, RolidSCP sam łączy się ponownie, a przerwane transfery są
   kontynuowane. Transfer trwa, dopóki posuwa się naprzód między przerwami; po pięciu przerwach z
   rzędu bez postępu zatrzymuje się i można go uruchomić ponownie z kolejki.
@@ -489,7 +489,8 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   zostaje obok jako `<nazwa>.damaged`. Powrót do starszej wersji i z powrotem zachowuje ustawienia
   (sprawdzone aż do 0.8.13); od 0.8.20 w plikach zostają też wartości, których starsza wersja nie
   zna.
-- Log: `~/.local/state/rolidscp/rolidscp.log` (menu Pomoc → Otwórz log). Nigdy nie zawiera haseł.
+- Log: `~/.local/state/rolidscp/rolidscp.log` (Pomoc → Otwórz log (diagnostyka logowania)). Nigdy nie
+  zawiera haseł.
 - **Serwer nie odpowiada, sprawdź sieć lub zaporę**: nazwy serwera nie udało się przetłumaczyć albo
   komputer serwera w ogóle nie odpowiedział na połączenie (nic nie wróciło, nawet odmowa). Zwykle nie
   działa sieć, adres jest błędny albo połączenie odrzuca zapora, także na tym komputerze (np.

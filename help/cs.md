@@ -212,7 +212,7 @@ označená), tlačítka a dialogy své názvy.
   server může mít vlastní přestupní server (nejvýš čtyři za sebou). Po výpadku se program znovu připojí
   stejnou cestou a stejně vede i terminál (**Ctrl+P**). Uložený server, přes který vedou jiné, nejde
   smazat, dokud jim nevyberete jinou cestu.
-- **Hosty z `~/.ssh/config`** (menu Nastavení → Hosty z ~/.ssh/config, nebo skupina pod uloženými
+- **Hosty z `~/.ssh/config`** (Nastavení → Hosty z ~/.ssh/config…, nebo skupina pod uloženými
   servery ve správci serverů): položky `Host` z vašeho `~/.ssh/config` bez zástupných znaků, jen ke
   čtení. Soubor se načte znovu při otevření správce a při každém připojení a program ho nikdy nemění.
   Použijí se `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`, `ProxyJump`,
@@ -263,9 +263,9 @@ označená), tlačítka a dialogy své názvy.
   přečíst, přeskočí se.
 - Přihlášení zkouší ssh-agent, vaše klíče a pak heslo. Uložená hesla jsou šifrovaná a chráněná
   hlavním heslem.
-- Uložená hesla se znovu zamknou po nastavené době od posledního použití (nabídka Nastavení → hlavní
-  heslo, výchozí 60 sekund); stavový řádek ukazuje zbývající čas. Zamčení smaže i hesla držená pro
-  znovupřipojení.
+- Uložená hesla se znovu zamknou po nastavené době od posledního použití (Nastavení → Hlavní heslo
+  (uložená hesla) → Automaticky zamknout, výchozí 60 sekund); stavový řádek ukazuje zbývající čas.
+  Zamčení smaže i hesla držená pro znovupřipojení.
 - Když spojení spadne, RolidSCP se sám připojí znovu a přerušené přenosy pokračují. Přenos
   pokračuje, dokud se mezi výpadky posouvá; po pěti výpadcích za sebou bez posunu se zastaví a
   můžete ho spustit znovu z fronty.
@@ -452,7 +452,8 @@ označená), tlačítka a dialogy své názvy.
   se, co jde přečíst, zbytek vyjmenuje chybový řádek a soubor v původním stavu zůstane vedle jako
   `<jméno>.damaged`. Návrat ke starší verzi a zpět nastavení zachová (vyzkoušeno až po 0.8.13); od
   0.8.20 zůstávají v souborech i hodnoty, které starší verze nezná.
-- Log: `~/.local/state/rolidscp/rolidscp.log` (menu Nápověda → Otevřít log). Nikdy neobsahuje hesla.
+- Log: `~/.local/state/rolidscp/rolidscp.log` (Nápověda → Otevřít log (diagnostika přihlášení)). Nikdy
+  neobsahuje hesla.
 - **Server neodpovídá, zkontrolujte síť nebo firewall**: jméno serveru nešlo přeložit, nebo počítač
   serveru na spojení vůbec neodpověděl (nepřišlo nic, ani odmítnutí). Obvykle nejde síť, adresa je
   špatná, nebo spojení zahazuje firewall, i ten na tomto počítači (třeba OpenSnitch). Každé spojení,

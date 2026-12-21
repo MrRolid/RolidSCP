@@ -227,6 +227,170 @@ mod tests {
         }
     }
 
+    /// A label of the program in a menu path: context, English id, quoted short.
+    type Label = (&'static str, &'static str, bool);
+
+    /// The menus of the menu bar by their English names (context "menu").
+    const MENUS: [&str; 5] = ["File", "Settings", "View", "Tools", "Help"];
+
+    /// Text as it reads: no `**`, no backticks, one space between words.
+    fn plain(s: &str) -> String {
+        s.replace("**", "").replace('`', "").split_whitespace().collect::<Vec<_>>().join(" ")
+    }
+
+    /// The messages of the program, English (context, id) with their
+    /// translation in `lang` (the English text for English).
+    fn catalog(lang: &str) -> std::collections::HashMap<(&'static str, &'static str), &'static str> {
+        let cs = rolid_i18n::EMBEDDED.iter().find(|e| e.lang == "cs").expect("cs.po is built in");
+        let tr = rolid_i18n::EMBEDDED.iter().find(|e| e.lang == lang);
+        cs.entries
+            .iter()
+            .map(|(ctx, id, _)| {
+                let t = tr
+                    .and_then(|e| e.entries.iter().find(|(c, i, _)| c == ctx && i == id))
+                    .and_then(|(_, _, f)| f.first().copied())
+                    .filter(|t| !t.is_empty())
+                    .unwrap_or(id);
+                ((*ctx, *id), t)
+            })
+            .collect()
+    }
+
+    /// A label as a text can quote it: whole, or `short` up to its first
+    /// placeholder or explanation in brackets ("Bar above the panels" for
+    /// "Bar above the panels (path tree, navigation)").
+    fn quotable(s: &str, short: bool) -> Option<&str> {
+        let cut = [s.find('{'), s.find(" (")].into_iter().flatten().min();
+        match (short, cut) {
+            (false, _) if s.contains('{') => None,
+            (false, _) => Some(s.trim_end().trim_end_matches(':').trim_end()),
+            (true, Some(i)) => Some(s[..i].trim_end().trim_end_matches(':').trim_end()),
+            (true, None) => None,
+        }
+    }
+
+    /// The menu paths of an English text: a menu of the menu bar followed by
+    /// ` → ` and labels of the program, each the longest message of the
+    /// program the text goes on with. A path whose first label is no message
+    /// of the program is an error.
+    fn menu_paths(text: &str, ids: &[(&'static str, &'static str)]) -> Result<Vec<Vec<Label>>, String> {
+        const ARROW: &str = " → ";
+        let mut out = Vec::new();
+        for (at, _) in text.match_indices(ARROW) {
+            let before = &text[..at];
+            let Some(menu) = MENUS.iter().find(|m| {
+                before.ends_with(**m) && before[..before.len() - m.len()].chars().next_back().is_none_or(|c| !c.is_alphanumeric())
+            }) else {
+                continue;
+            };
+            let mut path = vec![("menu", *menu, false)];
+            let mut rest = &text[at + ARROW.len()..];
+            loop {
+                let best = ids
+                    .iter()
+                    .flat_map(|&(ctx, id)| [(ctx, id, false), (ctx, id, true)])
+                    .filter(|&(_, id, short)| {
+                        quotable(id, short).is_some_and(|q| {
+                            q.chars().count() >= 3
+                                && rest.starts_with(q)
+                                && rest[q.len()..].chars().next().is_none_or(|c| !c.is_alphanumeric())
+                        })
+                    })
+                    .max_by_key(|&(ctx, id, short)| {
+                        // A section of the settings window after Settings, else a label without context.
+                        let rank = match ctx {
+                            "settings" if *menu == "Settings" => 3,
+                            "" => 2,
+                            "menu" => 1,
+                            _ => 0,
+                        };
+                        (quotable(id, short).map_or(0, str::len), rank, !short, std::cmp::Reverse(id.len()), id)
+                    });
+                let Some(label) = best else {
+                    if path.len() == 1 {
+                        return Err(format!("{menu} → {}", rest.chars().take(50).collect::<String>()));
+                    }
+                    break;
+                };
+                path.push(label);
+                rest = &rest[quotable(label.1, label.2).map_or(0, str::len)..];
+                if !rest.starts_with(ARROW) {
+                    break;
+                }
+                rest = &rest[ARROW.len()..];
+            }
+            out.push(path);
+        }
+        Ok(out)
+    }
+
+    /// A path as `lang` writes it, from the translations of the program.
+    fn written(path: &[Label], tr: &std::collections::HashMap<(&'static str, &'static str), &'static str>) -> String {
+        path.iter()
+            .map(|&(ctx, id, short)| {
+                let t = tr.get(&(ctx, id)).copied().unwrap_or(id);
+                quotable(t, short).unwrap_or(t).to_string()
+            })
+            .collect::<Vec<_>>()
+            .join(" → ")
+    }
+
+    /// How many times a menu of the menu bar starts a path in `text`.
+    fn menu_count(text: &str, menu: &str) -> usize {
+        let pat = format!("{menu} → ");
+        text.match_indices(&pat).filter(|(at, _)| text[..*at].chars().next_back().is_none_or(|c| !c.is_alphanumeric())).count()
+    }
+
+    /// The help and the texts of the program name the menus and their items
+    /// as the menu bar of the program does, in every language: every path
+    /// "Menu → Item" of the English help and of an English message is found
+    /// in the help and in the translated message of each language with the
+    /// translated names, and no language names a menu path more often or
+    /// less often than English.
+    #[test]
+    fn the_help_and_the_messages_name_the_menus_as_the_program_does() {
+        let en = catalog("en");
+        let ids: Vec<_> = en.keys().copied().collect();
+        let en_help = plain(text("en"));
+        let help_paths = menu_paths(&en_help, &ids).unwrap_or_else(|e| panic!("help/en.md: “{e}” is no label of the program"));
+        assert!(help_paths.len() >= 15, "help/en.md: {} menu paths found", help_paths.len());
+        let mut msg_paths = Vec::new();
+        for &(ctx, id) in &ids {
+            let p = menu_paths(id, &ids).unwrap_or_else(|e| panic!("message “{id}”: “{e}” is no label of the program"));
+            if !p.is_empty() {
+                msg_paths.push(((ctx, id), p));
+            }
+        }
+        assert!(msg_paths.len() >= 5, "{} messages with a menu path", msg_paths.len());
+        let mut wrong = Vec::new();
+        for (code, _) in rolid_i18n::LANGUAGES {
+            let tr = catalog(code);
+            let help = plain(text(code));
+            for p in &help_paths {
+                let w = written(p, &tr);
+                if !help.contains(&w) {
+                    wrong.push(format!("help/{code}.md lacks “{w}”"));
+                }
+            }
+            for m in MENUS {
+                let (e, t) = (menu_count(&en_help, m), menu_count(&help, tr[&("menu", m)]));
+                if e != t {
+                    wrong.push(format!("help/{code}.md: “{} → ” {t}×, English “{m} → ” {e}×", tr[&("menu", m)]));
+                }
+            }
+            for (key, paths) in &msg_paths {
+                let msg = tr[key];
+                for p in paths {
+                    let w = written(p, &tr);
+                    if !msg.contains(&w) {
+                        wrong.push(format!("{code}.po “{}”: lacks “{w}” in “{msg}”", key.1));
+                    }
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{} places:\n{}", wrong.len(), wrong.join("\n"));
+    }
+
     #[test]
     fn every_language_has_help_and_english_is_the_fallback() {
         for (code, _) in rolid_i18n::LANGUAGES {
