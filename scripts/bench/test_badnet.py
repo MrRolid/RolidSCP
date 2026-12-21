@@ -119,6 +119,37 @@ class Badnet(unittest.TestCase):
         self.assertRegex(self.text, r"net\.ways\.connect_way")
         self.assertRegex(self.text, r"net\.ways\.last_way")
 
+    def test_the_running_program_goes_through_a_bad_line(self):
+        """0.9.4 (ADR 0027, 0028): the question before a copy that does not
+        fit, the free space and the color scheme during transfers."""
+        s = self.scenarios()
+        self.assertEqual(s.get("app_outages"), "outages")
+        self.assertEqual(s.get("app_frozen"), "frozen")
+        self.assertEqual(s.get("app_check"), "frozen")
+        self.assertEqual(s.get("app_everything"), "everything")
+        self.assertIn('--exact "bench_net::$BENCH"', self.text)
+        self.assertEqual(self.text.count("BENCH=bench_net_app"), 2)
+
+
+class TestHome(unittest.TestCase):
+    """The scripts start the test binary without cargo: a home of their own."""
+
+    def test_the_scripts_give_the_program_a_throwaway_home(self):
+        for name, binary in (("badnet.sh", '"$TEST_BIN" --ignored'), ("kill.sh", 'stage prepare prepare |')):
+            with open(os.path.join(HERE, name)) as f:
+                text = f.read()
+            self.assertIn('use_test_home "$BASE/home"', text, name)
+            self.assertLess(text.index('use_test_home "$BASE/home"'), text.index(binary), name)
+
+    def test_every_folder_of_the_program_is_in_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = subprocess.run(["bash", "-c", '. "$1/test-home.sh"; use_test_home "$2/h"; env', "_", HERE, d],
+                               capture_output=True, text=True, timeout=30, check=True)
+            env = dict(l.split("=", 1) for l in r.stdout.splitlines() if "=" in l)
+            for v in ("HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME", "XDG_RUNTIME_DIR",
+                      "ROLIDSCP_CONFIG_DIR", "ROLIDSCP_STATE_DIR", "ROLIDSCP_LOG_DIR"):
+                self.assertTrue(env[v].startswith(d + "/h"), f"{v}={env.get(v)}")
+
 
 if __name__ == "__main__":
     unittest.main()

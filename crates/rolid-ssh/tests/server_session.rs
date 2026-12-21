@@ -173,15 +173,29 @@ fn children_of(pid: u32) -> Vec<u32> {
     v
 }
 
-/// The children of a session process that stay: not the short `sh` that
-/// told which session it is (`learn_command`, its script reads `boot_id`).
-/// When its answer arrives, that `sh` may still be ending or be a zombie not
-/// yet reaped, and be gone a moment later (0.9.4: counted as a child of the
-/// session, it was no longer there to be ended: "1 children ended, 2 were
-/// there").
-fn lasting_children_of(pid: u32) -> Vec<u32> {
-    let learn = |k: u32| std::fs::read(format!("/proc/{k}/cmdline")).is_ok_and(|c| String::from_utf8_lossy(&c).contains("boot_id"));
-    children_of(pid).into_iter().filter(|&k| alive(k) && !learn(k)).collect()
+/// The children of a session process that stay: the short `sh` that told which
+/// session it is (`learn_command`, its script reads `boot_id`) is waited for.
+/// When its answer arrives, that `sh` may still be ending, and be gone a
+/// moment later (0.9.4: counted as a child of the session, it was no longer
+/// there to be ended: "1 children ended, 2 were there"). While it ends it is
+/// not a zombie yet, but its command line is already empty, so it cannot be
+/// told by its command line alone: under load that was every seventh
+/// connection. Nothing else starts a child here, so once it is gone the
+/// children do not change.
+async fn lasting_children_of(pid: u32) -> Vec<u32> {
+    let t = Instant::now();
+    loop {
+        let kids = children_of(pid);
+        let ending = |k: &u32| {
+            let cmd = std::fs::read(format!("/proc/{k}/cmdline")).unwrap_or_default();
+            !alive(*k) || cmd.is_empty() || String::from_utf8_lossy(&cmd).contains("boot_id")
+        };
+        if !kids.iter().any(ending) {
+            return kids;
+        }
+        assert!(t.elapsed() < Duration::from_secs(10), "the sh that told the session does not end: {kids:?}");
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
 }
 
 async fn gone_soon(pid: u32) -> bool {
@@ -198,7 +212,7 @@ async fn the_old_session_and_its_children_are_ended() {
     let a = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
     let _sftp = a.sftp().await.expect("sftp");
     let sa = known(a.server_session_within(LEARN).await);
-    let kids = lasting_children_of(sa.pid);
+    let kids = lasting_children_of(sa.pid).await;
     assert!(!kids.is_empty(), "the SFTP channel has a process");
     let b = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
     match b.end_session(&sa).await {

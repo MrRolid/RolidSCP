@@ -26,6 +26,8 @@ mod production_enter_tests;
 mod places;
 mod proxy_ui;
 mod refresh;
+#[cfg(test)]
+pub(crate) mod release_rig;
 mod rename_ui;
 mod search;
 mod session;

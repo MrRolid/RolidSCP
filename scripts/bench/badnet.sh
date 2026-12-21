@@ -28,6 +28,13 @@
 # comes back, so the reconnection goes from the first way again. Only the
 # packets of one way are dropped (tc prio with a u32 filter on the loopback).
 #
+# app_frozen, app_outages, app_everything and app_check (0.9.4): the transfers
+# by the running program itself without a window (bench_net_app), with the
+# question before a copy that does not fit, the free space read ten times as
+# often as in the program and the color scheme switched twice a second.
+# app_check: the upload starts while the line is dead, so the space of the
+# target gives no answer. Its settings and state are in BASE (HOME too).
+#
 # No root needed: everything runs in a private user and network namespace
 # (unshare -rn). In it this script is "root" only for that namespace and
 # sets the line on its loopback with `tc netem`; the SSH server runs in a
@@ -47,6 +54,10 @@ HERE=$(dirname "$(realpath "$0")")
 ROOT=$(realpath "$HERE/../..")
 OUT=$(realpath -m "${2:-$BASE.tsv}")
 CARGO=${CARGO:-cargo}
+# BENCH_DEBUG=1: the debug build, for trying the script out. BENCH_BIN: a test
+# binary built before (several parts of the test at once share one).
+PROFILE=--release
+[ -z "${BENCH_DEBUG:-}" ] || PROFILE=
 . "$HERE/free-space.sh"
 need_free_space "$BASE" "$ROOT"
 TC=/usr/sbin/tc
@@ -57,12 +68,12 @@ if [ "${BADNET_INSIDE:-}" != 1 ]; then
   mkdir -p "$BASE"
   free_before=$(df -B1 --output=avail "$BASE" | tail -1)
   echo "== $(date +%T) building" >&2
-  TEST_BIN=$(cd "$ROOT" && "$CARGO" test --release -p rolidscp --no-run --message-format=json 2>/dev/null |
+  TEST_BIN=${BENCH_BIN:-$(cd "$ROOT" && "$CARGO" test $PROFILE -p rolidscp --no-run --message-format=json 2>/dev/null |
     python3 -c 'import json,sys
 for l in sys.stdin:
     m = json.loads(l)
     if m.get("reason") == "compiler-artifact" and m.get("executable") and m["target"]["kind"] == ["bin"] and m["profile"]["test"]:
-        print(m["executable"])')
+        print(m["executable"])')}
   : >"$OUT"
   set +e
   BADNET_INSIDE=1 TEST_BIN="$TEST_BIN" REAL_UID=$(id -u) REAL_GID=$(id -g) \
@@ -89,6 +100,8 @@ SSHD_LISTEN_EXTRA="127.0.0.2 127.0.0.3" SSHD_SFTP_TRACE=${ROLIDSCP_NET_SFTP_TRAC
 SSHD_NS=$!
 for _ in $(seq 100); do [ -e "$BASE/ssh.env" ] && break; sleep 0.1; done
 [ -e "$BASE/ssh.env" ] || { echo "the SSH server did not start" >&2; exit 1; }
+. "$HERE/test-home.sh"
+use_test_home "$BASE/home"
 export ROLIDSCP_BIG_SSH=$(cat "$BASE/ssh.env") ROLIDSCP_NET_DIR="$BASE/w" ROLIDSCP_NET_MB=$MB
 
 # With a speed limit the queue holds 300 packets (450 kB: under a second at
@@ -152,6 +165,10 @@ SCENARIOS=(
   "frozen_cmd|delay 30ms 10ms rate 4mbit|frozen"
   "ways|delay 30ms 10ms rate 4mbit|ways_switch"
   "everything|delay 80ms 30ms loss 1% rate 8mbit|everything"
+  "app_outages|delay 30ms 10ms rate 4mbit|outages"
+  "app_frozen|delay 30ms 10ms rate 4mbit|frozen"
+  "app_check|delay 30ms 10ms rate 4mbit|frozen"
+  "app_everything|delay 80ms 30ms loss 1% rate 8mbit|everything"
 )
 # Run only when named with -s.
 EXTRA=(
@@ -182,8 +199,12 @@ IFS='|' read -r SPORT SUSER SKEY SKH <<<"$ROLIDSCP_BIG_SSH"
 SSH_ARGS="-F /dev/null -i $SKEY -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$SKH -o GlobalKnownHostsFile=/dev/null -p $SPORT"
 PROXY_PID=
 start_way() {
-  unset ROLIDSCP_NET_PROXY ROLIDSCP_NET_PROXY_COMMAND ROLIDSCP_NET_WAYS
+  unset ROLIDSCP_NET_PROXY ROLIDSCP_NET_PROXY_COMMAND ROLIDSCP_NET_WAYS ROLIDSCP_NET_APP ROLIDSCP_NET_APP_WAIT
+  BENCH=bench_net
   case $1 in
+    # The line goes dead 8 s after the start (frozen), the upload starts after 12 s.
+    app_check) BENCH=bench_net_app; export ROLIDSCP_NET_APP=check ROLIDSCP_NET_APP_WAIT=12 ;;
+    app_*) BENCH=bench_net_app; export ROLIDSCP_NET_APP=short ;;
     ways) export ROLIDSCP_NET_WAYS="127.0.0.2 127.0.0.3" ;;
     frozen_socks)
       local sp
@@ -226,7 +247,7 @@ for s in "${ALL[@]}"; do
   if [ "$dist" != - ]; then "$dist" & DPID=$!; fi
   t0=$(date +%s)
   set +e
-  ROLIDSCP_NET_TAG=$name timeout 1800 "$TEST_BIN" --ignored --exact bench_net::bench_net --test-threads=1 --nocapture >"$BASE/$name.log" 2>&1
+  ROLIDSCP_NET_TAG=$name timeout 1800 "$TEST_BIN" --ignored --exact "bench_net::$BENCH" --test-threads=1 --nocapture >"$BASE/$name.log" 2>&1
   rc=$?
   set -e
   [ -n "$DPID" ] && { kill "$DPID" 2>/dev/null || true; wait "$DPID" 2>/dev/null || true; }

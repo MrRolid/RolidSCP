@@ -13,7 +13,11 @@
 //!   `pack`, `unpack`, `settings`, `vault`, `trash`; `copy_up_socks` (the
 //!   upload through the SOCKS5 proxy of `ROLIDSCP_KILL_PROXY`,
 //!   `socks5:HOST:PORT`) and `copy_up_ways` (a saved server with two ways, the
-//!   first refused; ADR 0025) since 0.9.3
+//!   first refused; ADR 0025) since 0.9.3; since 0.9.4 uploads by the running
+//!   program itself (`app::release_rig`): `app_short` (the files do not fit:
+//!   killed at the question or after "Copy anyway"), `app_space` (the free
+//!   space of both panels read all the time) and `app_scheme` (the color
+//!   scheme switched and saved in every frame)
 //! - `ROLIDSCP_KILL_STAGE`: `prepare` (once), `do`, `check`
 //!
 //! `check` prints `KILLCHECK <op> ok <what was found>` or panics.
@@ -168,6 +172,31 @@ fn settings_text(which: &str) -> String {
     (0..400).map(|i| format!("[[tab]]\nversion = \"{which}\"\nn = {i}\npath = \"/home/user/{which}/{i}\"\n")).collect()
 }
 
+/// An upload by the running program (0.9.4), into `to`.
+fn app_upload(op: &str, w: &Path, to: &Path, local: &Path) {
+    use crate::app::release_rig::{Plan, Rig};
+    use std::time::Duration;
+    let spec = std::env::var("ROLIDSCP_BIG_SSH").expect("ROLIDSCP_BIG_SSH");
+    let answered = w.join("app_short-answered");
+    let _ = std::fs::remove_file(&answered);
+    let mut rig = Rig::connect(local, &spec, to);
+    let plan = Plan {
+        short: (op == "app_short").then_some((1_000_000, Duration::from_millis(400))),
+        scheme_every: (op == "app_scheme").then_some(Duration::ZERO),
+        // A query of the server's space every 100 ms instead of 30 s.
+        clock: if op == "app_space" { 300 } else { 1 },
+    };
+    let (l, r) = (rig.local, rig.server);
+    let seen = rig.copy(l, r, "data", to, plan, || std::fs::write(&answered, "").unwrap()).expect("the upload");
+    assert!(seen.most <= 1, "one query of the space at a time: {seen:?}");
+    match op {
+        "app_space" => assert!(seen.answered >= 3, "the space is read during the upload: {seen:?}"),
+        "app_scheme" => assert!(seen.scheme_changes >= 8, "every scheme during the upload: {seen:?}"),
+        _ => {}
+    }
+    println!("{op}: {seen:?}");
+}
+
 fn master() -> SecretString {
     SecretString::from("kill test master password".to_string())
 }
@@ -186,7 +215,8 @@ fn bench_kill() {
     rolid_core::replace::set_journal_dir(journal.clone());
     let src = w.join("src");
     let (up, mv_src, mv_dst) = (w.join(format!("{op}-to")), w.join(format!("{op}-from")), w.join(format!("{op}-to")));
-    let needs_ssh = matches!(op.as_str(), "copy_up" | "copy_down" | "move_up" | "move_down" | "f4" | "copy_up_socks" | "copy_up_ways");
+    let needs_ssh = matches!(op.as_str(), "copy_up" | "copy_down" | "move_up" | "move_down" | "f4" | "copy_up_socks" | "copy_up_ways")
+        || (op.starts_with("app_") && stage == "check");
     let (sftp, _conn) = if needs_ssh {
         let (f, c) = rt.block_on(connect(&op));
         (Some(f), Some(c))
@@ -233,6 +263,36 @@ fn bench_kill() {
             all_complete(&up.join("data"));
             std::fs::remove_dir_all(&up).unwrap();
             println!("KILLCHECK {op} ok complete={ok} part_files={parts}");
+        }
+        ("app_short" | "app_space" | "app_scheme", "do") => {
+            std::fs::create_dir_all(&up).unwrap();
+            if op == "app_scheme" {
+                std::fs::create_dir_all(rolid_config::config_dir()).unwrap();
+                std::fs::write(rolid_config::config_dir().join("settings.toml"), "editor_command = \"true\"\n").unwrap();
+            }
+            app_upload(&op, &w, &up, &src);
+        }
+        ("app_short" | "app_space" | "app_scheme", "check") => {
+            let (ok, parts) = real_files_complete(&up.join("data"));
+            let mut more = String::new();
+            if op == "app_short" {
+                let answered = w.join("app_short-answered").exists();
+                assert!(answered || !up.join("data").exists(), "something was copied before the question was answered");
+                more = format!(" answered={answered}");
+            }
+            if op == "app_scheme" {
+                // Whole, with a scheme the program knows, the rest kept.
+                let text = std::fs::read_to_string(rolid_config::config_dir().join("settings.toml")).expect("the settings are there");
+                let st: rolid_config::Settings = rolid_config::load_file("settings.toml").unwrap_or_else(|_| panic!("the settings are damaged: {text:?}"));
+                assert_eq!(st.editor_command.as_deref(), Some("true"), "a setting was lost: {text:?}");
+                more = format!(" scheme={:?}", st.color_scheme);
+            }
+            std::fs::create_dir_all(&up).unwrap();
+            let (a, b) = pair(true);
+            rt.block_on(copy(a.as_ref(), b.as_ref(), &src, &up, Conflict::Resume, false));
+            all_complete(&up.join("data"));
+            std::fs::remove_dir_all(&up).unwrap();
+            println!("KILLCHECK {op} ok complete={ok} part_files={parts}{more}");
         }
         ("move_up" | "move_down", "do") => {
             let (a, b) = pair(op == "move_up");

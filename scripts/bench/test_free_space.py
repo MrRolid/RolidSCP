@@ -39,6 +39,7 @@ GUARDED = [
 NOT_GUARDED = [
     "scripts/bench/free-space.sh",  # the check itself
     "scripts/bench/sshd-lib.sh",  # sourced by the test scripts
+    "scripts/bench/test-home.sh",  # sourced by the test scripts
     "scripts/compat/inroot.sh",  # runs a command in a tree distros.sh or servers.sh unpacked
     "scripts/compat/rootfs.sh",  # unpacks an image for distros.sh or servers.sh
 ]

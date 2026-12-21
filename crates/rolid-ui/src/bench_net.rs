@@ -23,6 +23,14 @@
 //!   spaces (a saved server with several ways, ADR 0025; 0.9.3); the key is
 //!   checked under the name of 127.0.0.1 on every way
 //!
+//! `bench_net_app` (0.9.4) makes the same transfers by the running program
+//! itself (`app::release_rig`): its connection, its reconnection, its queue,
+//! with the free space of both panels read ten times as often as in the
+//! program, the color scheme switched twice a second and the question before
+//! a copy that does not fit. `ROLIDSCP_NET_APP=check`: the upload starts
+//! `ROLIDSCP_NET_APP_WAIT` seconds after the connection, on a line that is
+//! already dead, without the question.
+//!
 //! Prints `BENCH net.<tag>.<value>` lines; a wrong checksum or a transfer
 //! that does not finish fails the test.
 
@@ -277,4 +285,98 @@ fn bench_net() {
         }
         assert!(failed.is_empty(), "{failed:?}");
     });
+}
+
+#[test]
+#[ignore]
+fn bench_net_app() {
+    use crate::app::release_rig::{Plan, Rig};
+    let (Ok(spec), Ok(dir)) = (std::env::var("ROLIDSCP_BIG_SSH"), std::env::var("ROLIDSCP_NET_DIR")) else {
+        eprintln!("SKIP: ROLIDSCP_BIG_SSH / ROLIDSCP_NET_DIR not set");
+        return;
+    };
+    let tag = std::env::var("ROLIDSCP_NET_TAG").unwrap_or_else(|_| "app".into());
+    let mb: usize = std::env::var("ROLIDSCP_NET_MB").ok().and_then(|v| v.parse().ok()).unwrap_or(64);
+    let small: usize = std::env::var("ROLIDSCP_NET_SMALL").ok().and_then(|v| v.parse().ok()).unwrap_or(SMALL);
+    let dead_check = std::env::var("ROLIDSCP_NET_APP").is_ok_and(|v| v == "check");
+    let wait: u64 = std::env::var("ROLIDSCP_NET_APP_WAIT").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+    let w = PathBuf::from(dir);
+    let src = w.join(format!("src-{mb}-{small}"));
+    make_source(&src, mb, small);
+    let want = sums(&src.join("data"));
+    let (up, down) = (w.join(format!("{tag}-up")), w.join(format!("{tag}-down")));
+    for d in [&up, &down] {
+        let _ = std::fs::remove_dir_all(d);
+        std::fs::create_dir_all(d).unwrap();
+    }
+    let started = Instant::now();
+    let mut rig = Rig::connect(&src, &spec, &up);
+    while started.elapsed() < Duration::from_secs(wait) {
+        rig.frame();
+    }
+    let (l, r) = (rig.local, rig.server);
+    let mut failed: Vec<String> = Vec::new();
+    for way in ["up", "down"] {
+        let (from, to, dest) = if way == "up" { (l, r, &up) } else { (r, l, &down) };
+        let dead = dead_check && way == "up";
+        let plan = Plan {
+            short: (!dead).then_some((1_000_000, Duration::from_millis(500))),
+            scheme_every: Some(Duration::from_millis(500)),
+            clock: 10,
+        };
+        rig.listed();
+        let seen = match rig.copy(from, to, "data", dest, plan, || ()) {
+            Ok(s) => s,
+            Err(e) => {
+                failed.push(format!("{way}: {e}"));
+                break;
+            }
+        };
+        eprintln!("{way}: {seen:?}");
+        let got = sums(&dest.join("data"));
+        let ok = got == want;
+        report(&format!("net.{tag}.{way}_ms"), ms(seen.took), "ms");
+        report(&format!("net.{tag}.{way}_files_ok"), got.iter().filter(|g| want.contains(g)).count() as f64, "files");
+        report(&format!("net.{tag}.{way}_checksums_ok"), f64::from(u8::from(ok)), "bool");
+        report(&format!("net.{tag}.{way}_check_ms"), ms(seen.check), "ms");
+        report(&format!("net.{tag}.{way}_longest_frame_ms"), ms(seen.longest_frame), "ms");
+        report(&format!("net.{tag}.{way}_longest_blocked_ms"), ms(seen.longest_blocked), "ms");
+        report(&format!("net.{tag}.{way}_scheme_changes"), seen.scheme_changes as f64, "times");
+        report(&format!("net.{tag}.{way}_space_asked"), seen.asked as f64, "queries");
+        report(&format!("net.{tag}.{way}_space_answered"), seen.answered as f64, "queries");
+        report(&format!("net.{tag}.{way}_space_at_once"), f64::from(seen.most), "queries");
+        if let Some(n) = seen.noticed_after {
+            report(&format!("net.{tag}.{way}_loss_noticed_after_ms"), ms(n), "ms");
+            // Keepalive 15 s × 3; reading the space must not put it off.
+            if n > Duration::from_secs(60) {
+                failed.push(format!("{way}: the dead line was noticed only after {n:?}"));
+            }
+        }
+        if !ok {
+            failed.push(format!("{way}: {} of {} files right", got.iter().filter(|g| want.contains(g)).count(), want.len()));
+        }
+        // 3 s for counting and 5 s for the space (ADR 0027).
+        if seen.check > Duration::from_secs(9) {
+            failed.push(format!("{way}: the check took {:?}", seen.check));
+        }
+        if seen.most > 1 {
+            failed.push(format!("{way}: {} queries of the space at once", seen.most));
+        }
+        // Not the whole frame: on a busy computer it waits for a processor too.
+        if seen.longest_blocked > Duration::from_millis(500) {
+            failed.push(format!("{way}: the window waited for something for {:?}", seen.longest_blocked));
+        }
+        if way == "up" && seen.answered_after_reconnection == 0 {
+            failed.push(format!("{way}: the space is not read any more after the last connection"));
+        }
+    }
+    if let Some(link) = rig.link() {
+        report(&format!("net.{tag}.reconnections"), rig.reconnections() as f64, "times");
+        report(&format!("net.{tag}.unsafe_resumes"), link.unsafe_resumes() as f64, "times");
+        link.stop();
+    }
+    for d in [&up, &down] {
+        let _ = std::fs::remove_dir_all(d);
+    }
+    assert!(failed.is_empty(), "{failed:?}");
 }

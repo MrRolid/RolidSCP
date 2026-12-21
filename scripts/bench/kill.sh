@@ -14,7 +14,13 @@
 # OPS     only these operations, comma-separated (e.g. pack,unpack).
 #
 # copy_up_socks uploads through a SOCKS5 proxy (ssh -D, started here) and
-# copy_up_ways connects by two ways, the first refused (0.9.3).
+# copy_up_ways connects by two ways, the first refused (0.9.3). app_short,
+# app_space and app_scheme (0.9.4) are uploads by the running program without
+# a window: the question before a copy that does not fit, the free space read
+# all the time, the color scheme switched and saved all the time.
+#
+# An operation that fails by itself before it is killed is a failure too.
+# The program's settings and state are in BASE (HOME and XDG folders too).
 #
 # Needs OpenSSH (sshd, ssh-keygen). Nothing is written to ~/.ssh. Processes
 # are stopped by the PIDs they were started with.
@@ -31,6 +37,10 @@ HERE=$(dirname "$(realpath "$0")")
 ROOT=$(realpath "$HERE/../..")
 OUT=$(realpath -m "${2:-$BASE.tsv}")
 CARGO=${CARGO:-cargo}
+# BENCH_DEBUG=1: the debug build, for trying the script out. BENCH_BIN: a test
+# binary built before (several parts of the test at once share one).
+PROFILE=--release
+[ -z "${BENCH_DEBUG:-}" ] || PROFILE=
 . "$HERE/free-space.sh"
 need_free_space "$BASE" "$ROOT"
 if [ -e "$BASE" ] && [ -n "$(ls -A "$BASE")" ]; then echo "$BASE is not empty" >&2; exit 1; fi
@@ -55,14 +65,16 @@ cleanup() {
 trap cleanup EXIT
 
 note "building"
-TEST_BIN=$(cd "$ROOT" && "$CARGO" test --release -p rolidscp --no-run --message-format=json 2>/dev/null |
+TEST_BIN=${BENCH_BIN:-$(cd "$ROOT" && "$CARGO" test $PROFILE -p rolidscp --no-run --message-format=json 2>/dev/null |
   python3 -c 'import json,sys
 for l in sys.stdin:
     m = json.loads(l)
     if m.get("reason") == "compiler-artifact" and m.get("executable") and m["target"]["kind"] == ["bin"] and m["profile"]["test"]:
-        print(m["executable"])')
+        print(m["executable"])')}
 . "$HERE/sshd-lib.sh"
+. "$HERE/test-home.sh"
 start_sshd "$BASE/ssh"
+use_test_home "$BASE/home"
 export ROLIDSCP_KILL_DIR="$BASE/w"
 W="$BASE/w"
 # The SOCKS5 proxy of copy_up_socks: OpenSSH's own settings only, the key from the file.
@@ -81,14 +93,14 @@ stage() { # OP STAGE
   ROLIDSCP_KILL_OP=$1 ROLIDSCP_KILL_STAGE=$2 "$TEST_BIN" --ignored --exact bench_kill::bench_kill --test-threads=1 --nocapture 2>&1
 }
 fresh_source() { # OP: an empty target (also after a failed check) and a new source for a move
-  case $1 in copy_* | move_*) rm -rf "${W:?}/$1-to" ;; esac
+  case $1 in copy_* | move_* | app_*) rm -rf "${W:?}/$1-to" ;; esac
   case $1 in move_*) rm -rf "${W:?}/$1-from"; mkdir -p "$W/$1-from"; cp -r "$W/src/data" "$W/$1-from/" ;; esac
   case $1 in trash) rm -rf "${W:?}/trash-from" "${W:?}/trash-bin"; mkdir -p "$W/trash-from"; cp -r "$W/src/data" "$W/trash-from/" ;; esac
 }
 note "preparing"
 stage prepare prepare | grep -E "panicked|SKIP" >&2 || true
 
-OPS=(copy_up copy_down move_up move_down f4 pack unpack settings vault trash copy_up_socks copy_up_ways)
+OPS=(copy_up copy_down move_up move_down f4 pack unpack settings vault trash copy_up_socks copy_up_ways app_short app_space app_scheme)
 [ -z "$ONLY" ] || IFS=, read -r -a OPS <<<"$ONLY"
 declare -A LONG OK FAIL FINISHED
 note "how long each operation takes when it is not killed"
@@ -98,7 +110,8 @@ for op in "${OPS[@]}"; do
     *)
       fresh_source "$op"
       t0=$(date +%s%N)
-      stage "$op" do | grep -E "panicked" -A3 >&2 || true
+      full=$(stage "$op" do) || { note "$op: the full run failed"; grep -E "panicked" -A4 <<<"$full" >&2 || tail -15 <<<"$full" >&2; exit 1; }
+      grep -E "^(test .*)?app_[a-z]*: " <<<"$full" >>"$OUT.log" || true
       LONG[$op]=$(( ($(date +%s%N) - t0) / 1000000 ))
       stage "$op" check >/dev/null 2>&1 || { note "$op: check after a full run failed"; exit 1; }
       ;;
@@ -115,12 +128,21 @@ for ((r = 0; r < ROUNDS; r++)); do
   delay=$(( RANDOM * LONG[$op] * 12 / 10 / 32768 ))
   # The test binary itself in the background (not a shell function: $! would
   # be a subshell, and killing it would leave the binary running).
-  ROLIDSCP_KILL_OP=$op ROLIDSCP_KILL_STAGE=do "$TEST_BIN" --ignored --exact bench_kill::bench_kill --test-threads=1 >/dev/null 2>&1 &
+  ROLIDSCP_KILL_OP=$op ROLIDSCP_KILL_STAGE=do "$TEST_BIN" --ignored --exact bench_kill::bench_kill --test-threads=1 >"$BASE/do.out" 2>&1 &
   JOB_PID=$!
   sleep "$(printf '%d.%03d' $((delay / 1000)) $((delay % 1000)))"
   if kill -KILL "$JOB_PID" 2>/dev/null; then :; else FINISHED[$op]=$(( FINISHED[$op] + 1 )); fi
-  wait "$JOB_PID" 2>/dev/null || true
+  rc=0
+  wait "$JOB_PID" 2>/dev/null || rc=$?
   JOB_PID=
+  # 137: killed; 0: done before that; anything else: it failed by itself.
+  if [ "$rc" != 0 ] && [ "$rc" != 137 ]; then
+    FAIL[$op]=$(( FAIL[$op] + 1 ))
+    echo "$r $op ${delay}ms FAILED by itself (exit code $rc)" >>"$OUT.log"
+    { grep -E "panicked" -A4 "$BASE/do.out" || tail -15 "$BASE/do.out"; } | tee -a "$OUT.log" >&2
+    stage "$op" check >/dev/null 2>&1 || true
+    continue
+  fi
   res=$(stage "$op" check) || true
   # (The test harness prints "test ... " on the same line first.)
   if line=$(grep -o "KILLCHECK.*" <<<"$res"); then
