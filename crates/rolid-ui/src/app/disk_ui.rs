@@ -241,17 +241,31 @@ fn no_smart_text(n: NoSmart) -> String {
             tr!("This is a virtual disk (a virtual machine, a disk image or a RAM disk). It has no SMART data.")
         }
         NoSmart::NoDisk => tr!("This folder is not on a physical disk (for example a file system in memory)."),
+        NoSmart::Inactive => tr!("Not read while another session is on the screen; it is read when you come back."),
         NoSmart::NotOffered => tr!(
             "The disk did not give any SMART data. USB adapters and card readers often do not pass it on, and smartctl may need administrator rights."
         ),
     }
 }
 
+/// Whether a disk is to be read: never read yet or `force`. (Tests first:
+/// a disk not read because the session was inactive is read again.)
+fn to_read(entry: Option<&Option<DiskHealth>>, force: bool) -> bool {
+    force || entry.is_none()
+}
+
+/// What the panel keeps after a new reading `new` of a disk whose last one
+/// is `old`. (Tests first: a reading skipped in an inactive session keeps the
+/// last one.)
+fn kept(_old: Option<&Option<DiskHealth>>, new: DiskHealth) -> DiskHealth {
+    new
+}
+
 impl App {
     /// The panel's disks are known: read those not read yet (in the background).
     pub(super) fn request_health(&mut self, names: &[String], force: bool) {
         for n in names {
-            if !force && self.disks.map.contains_key(n) {
+            if !to_read(self.disks.map.get(n), force) {
                 continue;
             }
             self.disks.map.insert(n.clone(), None);
@@ -318,6 +332,7 @@ impl App {
     }
 
     pub(super) fn on_disk_health(&mut self, h: DiskHealth) {
+        let h = kept(self.disks.map.get(&h.name), h);
         self.disks.map.insert(h.name.clone(), Some(h));
         self.update_pane_health();
     }
@@ -653,6 +668,39 @@ mod tests {
     fn badge(names: &[&str], map: Vec<(String, Option<DiskHealth>)>) -> Badge {
         let disks = Some(Ok(names.iter().map(|s| s.to_string()).collect()));
         badge_of(&disks, &map.into_iter().collect()).unwrap()
+    }
+
+    /// ADR 0030: in an inactive session nothing is read. The last reading
+    /// stays on the panel, and a disk that got no reading then is read again
+    /// later (the next listing of its folder), not left unknown.
+    #[test]
+    #[ignore = "tests first: SMART without a password (ADR 0030)"]
+    fn a_reading_skipped_in_an_inactive_session_keeps_the_last_one_and_comes_again() {
+        let (_, good) = disk("sda", |r| r.temp_c = Some(35.0));
+        let skipped = DiskHealth { name: "sda".into(), result: Err(NoSmart::Inactive) };
+        let after = kept(Some(&good), skipped.clone());
+        assert!(after.result.is_ok(), "the last reading stays: {:?}", after.result.err());
+        // Nothing read before: the skipped one is shown (as unknown) …
+        assert_eq!(kept(None, skipped.clone()).result.err(), Some(NoSmart::Inactive));
+        assert_eq!(kept(Some(&None), skipped.clone()).result.err(), Some(NoSmart::Inactive));
+        // … and read again later.
+        assert!(to_read(Some(&Some(skipped.clone())), false), "read again after coming back");
+        // A real answer replaces the last one as before.
+        let none = DiskHealth { name: "sda".into(), result: Err(NoSmart::NotOffered) };
+        assert_eq!(kept(Some(&good), none.clone()).result.err(), Some(NoSmart::NotOffered));
+        let (_, hot) = disk("sda", |r| r.temp_c = Some(80.0));
+        assert_eq!(kept(Some(&good), hot.clone().unwrap()).result.unwrap().report.temp_c, Some(80.0));
+        // Read once, being read, or with nothing to show: not again unless forced.
+        assert!(!to_read(Some(&good), false));
+        assert!(!to_read(Some(&None), false));
+        assert!(!to_read(Some(&Some(none)), false));
+        assert!(to_read(None, false));
+        assert!(to_read(Some(&good), true));
+        // Silently: no reason a disk would need a password, and the badge
+        // says only that the health is unknown for now.
+        let b = badge(&["sda"], vec![("sda".to_string(), Some(skipped))]);
+        assert_eq!(b.level, None);
+        assert!(!b.tip.to_lowercase().contains("password"), "{}", b.tip);
     }
 
     #[test]

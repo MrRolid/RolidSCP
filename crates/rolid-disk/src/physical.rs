@@ -28,6 +28,9 @@ pub enum NoSmart {
     NotOffered,
     /// A folder on a server: its disks are not read.
     Server,
+    /// Not read now: this login session is not active (another session is
+    /// on the screen), and nothing is read then (ADR 0030).
+    Inactive,
 }
 
 /// The physical disks of a mount (sorted, without repeats), or why there are none.

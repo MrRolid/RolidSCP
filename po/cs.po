@@ -1864,7 +1864,7 @@ msgid "Disk: critical"
 msgstr "Disk: kritický stav"
 
 #: crates/rolid-ui/src/app/disk_ui.rs:145
-#: crates/rolid-ui/src/app/disk_ui.rs:541
+#: crates/rolid-ui/src/app/disk_ui.rs:556
 msgid "Temperature"
 msgstr "Teplota"
 
@@ -1873,7 +1873,7 @@ msgid "Wear {used} %"
 msgstr "Opotřebení {used} %"
 
 #: crates/rolid-ui/src/app/disk_ui.rs:149
-#: crates/rolid-ui/src/app/disk_ui.rs:525
+#: crates/rolid-ui/src/app/disk_ui.rs:540
 msgid "Wear"
 msgstr "Opotřebení"
 
@@ -1882,7 +1882,7 @@ msgid "Bad sectors"
 msgstr "Vadné sektory"
 
 #: crates/rolid-ui/src/app/disk_ui.rs:152
-#: crates/rolid-ui/src/app/disk_ui.rs:571
+#: crates/rolid-ui/src/app/disk_ui.rs:586
 msgid "Data errors"
 msgstr "Chyby dat"
 
@@ -1895,7 +1895,7 @@ msgid "Self-test failed"
 msgstr "Autotest selhal"
 
 #: crates/rolid-ui/src/app/disk_ui.rs:155
-#: crates/rolid-ui/src/app/disk_ui.rs:575
+#: crates/rolid-ui/src/app/disk_ui.rs:590
 msgid "Critical warning"
 msgstr "Kritické varování"
 
@@ -1918,7 +1918,7 @@ msgid "Disk health unknown"
 msgstr "Stav disku neznámý"
 
 #: crates/rolid-ui/src/app/disk_ui.rs:175
-#: crates/rolid-ui/src/app/disk_ui.rs:375
+#: crates/rolid-ui/src/app/disk_ui.rs:390
 msgid "Reading the state of disk {name}…"
 msgstr "Načítám stav disku {name}…"
 
@@ -1987,288 +1987,292 @@ msgid "This folder is not on a physical disk (for example a file system in memor
 msgstr "Tato složka není na fyzickém disku (například souborový systém v paměti)."
 
 #: crates/rolid-ui/src/app/disk_ui.rs:244
+msgid "Not read while another session is on the screen; it is read when you come back."
+msgstr "Nečte se, dokud je na obrazovce jiné sezení; přečte se, až se vrátíte."
+
+#: crates/rolid-ui/src/app/disk_ui.rs:245
 msgid "The disk did not give any SMART data. USB adapters and card readers often do not pass it on, and smartctl may need administrator rights."
 msgstr "Disk neposkytl žádná data SMART. Adaptéry USB a čtečky karet je často nepředávají a smartctl může potřebovat práva správce."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:348
+#: crates/rolid-ui/src/app/disk_ui.rs:363
 msgid "Disk properties"
 msgstr "Vlastnosti disku"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:348
+#: crates/rolid-ui/src/app/disk_ui.rs:363
 msgid "Disk health (SMART)"
 msgstr "Stav disku (SMART)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:394
+#: crates/rolid-ui/src/app/disk_ui.rs:409
 #: crates/rolid-ui/src/app/viewer/mod.rs:509
 #: crates/rolid-ui/src/app/viewer/mod.rs:693
 msgid "Reload"
 msgstr "Načíst znovu"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:394
+#: crates/rolid-ui/src/app/disk_ui.rs:409
 msgid "Read the disk again now (otherwise once a day)."
 msgstr "Načíst disk znovu hned (jinak jednou denně)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:414
+#: crates/rolid-ui/src/app/disk_ui.rs:429
 msgid "Folder:"
 msgstr "Složka:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:419
-#: crates/rolid-ui/src/app/disk_ui.rs:438
+#: crates/rolid-ui/src/app/disk_ui.rs:434
+#: crates/rolid-ui/src/app/disk_ui.rs:453
 msgid "Free space:"
 msgstr "Volné místo:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:420
+#: crates/rolid-ui/src/app/disk_ui.rs:435
 #: crates/rolid-ui/src/pane/navbar.rs:120
 msgid "{free} of {total}"
 msgstr "{free} z {total}"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:430
+#: crates/rolid-ui/src/app/disk_ui.rs:445
 #: crates/rolid-ui/src/app/space_check.rs:152
 msgid "Reserved for the system:"
 msgstr "Rezervováno pro systém:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:434
+#: crates/rolid-ui/src/app/disk_ui.rs:449
 msgid "Used:"
 msgstr "Obsazeno:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:439
+#: crates/rolid-ui/src/app/disk_ui.rs:454
 msgid "unknown"
 msgstr "neznámé"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:443
+#: crates/rolid-ui/src/app/disk_ui.rs:458
 msgid "File system:"
 msgstr "Souborový systém:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:448
+#: crates/rolid-ui/src/app/disk_ui.rs:463
 msgid "Disk health:"
 msgstr "Stav disku:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:465
+#: crates/rolid-ui/src/app/disk_ui.rs:480
 msgid "{hours} h (about {years} years)"
 msgstr "{hours} h (asi {years} let)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:467
+#: crates/rolid-ui/src/app/disk_ui.rs:482
 msgid "{hours} h"
 msgstr "{hours} h"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:473
+#: crates/rolid-ui/src/app/disk_ui.rs:488
 msgid "Hard disk (HDD)"
 msgstr "Pevný disk (HDD)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:474
+#: crates/rolid-ui/src/app/disk_ui.rs:489
 msgid "SSD (SATA)"
 msgstr "SSD (SATA)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:475
+#: crates/rolid-ui/src/app/disk_ui.rs:490
 msgid "SSD (NVMe)"
 msgstr "SSD (NVMe)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:511
+#: crates/rolid-ui/src/app/disk_ui.rs:526
 msgid "Model"
 msgstr "Model"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:511
+#: crates/rolid-ui/src/app/disk_ui.rs:526
 msgid "The name of the disk as the manufacturer gives it."
 msgstr "Název disku, jak ho uvádí výrobce."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:513
+#: crates/rolid-ui/src/app/disk_ui.rs:528
 msgid "Serial number"
 msgstr "Sériové číslo"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:513
+#: crates/rolid-ui/src/app/disk_ui.rs:528
 msgid "Identifies this particular disk (for example for a warranty claim)."
 msgstr "Určuje právě tento disk (např. pro reklamaci)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:515
+#: crates/rolid-ui/src/app/disk_ui.rs:530
 msgid "Type"
 msgstr "Typ"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:515
+#: crates/rolid-ui/src/app/disk_ui.rs:530
 msgid "A hard disk has spinning platters; an SSD stores data in flash memory and wears out by writing."
 msgstr "Pevný disk má rotující plotny; SSD ukládá data do paměti flash a zápisem se opotřebovává."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:518
+#: crates/rolid-ui/src/app/disk_ui.rs:533
 msgid "{used} % used, {left} % of life left"
 msgstr "{used} % spotřebováno, zbývá {left} % životnosti"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:521
+#: crates/rolid-ui/src/app/disk_ui.rs:536
 msgid " · at the current use about {years} years left"
 msgstr " · při současném používání zbývá asi {years} let"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:528
+#: crates/rolid-ui/src/app/disk_ui.rs:543
 msgid "How much of the rated write endurance is used up. From {warn} % plan a replacement, from {crit} % replace it."
 msgstr "Kolik z jmenovité životnosti zápisu je spotřebováno. Od {warn} % plánujte výměnu, od {crit} % disk vyměňte."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:542
+#: crates/rolid-ui/src/app/disk_ui.rs:557
 msgid "{t} °C (checked {time})"
 msgstr "{t} °C (zjištěno {time})"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:544
+#: crates/rolid-ui/src/app/disk_ui.rs:559
 msgid "The disk's temperature, checked every 5 minutes. From {warn} °C it ages faster, from {crit} °C it is dangerously hot; check the cooling."
 msgstr "Teplota disku, kontroluje se každých 5 minut. Od {warn} °C disk rychleji stárne, od {crit} °C je nebezpečně horký; zkontrolujte chlazení."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:553
+#: crates/rolid-ui/src/app/disk_ui.rs:568
 msgid "Power-on time"
 msgstr "Doba provozu"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:553
+#: crates/rolid-ui/src/app/disk_ui.rs:568
 msgid "How long the disk has been running in total."
 msgstr "Jak dlouho disk celkem běžel."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:556
+#: crates/rolid-ui/src/app/disk_ui.rs:571
 msgid "Power cycles"
 msgstr "Počet zapnutí"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:556
+#: crates/rolid-ui/src/app/disk_ui.rs:571
 msgid "How many times the disk was switched on."
 msgstr "Kolikrát byl disk zapnut."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:559
+#: crates/rolid-ui/src/app/disk_ui.rs:574
 msgid "Unexpected shutdowns"
 msgstr "Neočekávaná vypnutí"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:559
+#: crates/rolid-ui/src/app/disk_ui.rs:574
 msgid "Power lost without a proper shutdown (power cut, pulled cable). Many of them can damage data."
 msgstr "Ztráta napájení bez řádného vypnutí (výpadek proudu, vytažený kabel). Mnoho takových může poškodit data."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:562
+#: crates/rolid-ui/src/app/disk_ui.rs:577
 msgid "Bad sectors (replaced)"
 msgstr "Vadné sektory (nahrazené)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:562
+#: crates/rolid-ui/src/app/disk_ui.rs:577
 msgid "Damaged places the disk has replaced with spare ones. A few are not a disaster; a growing number is a warning sign."
 msgstr "Poškozená místa, která disk nahradil rezervními. Pár jich není katastrofa; rostoucí počet je varovný signál."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:565
+#: crates/rolid-ui/src/app/disk_ui.rs:580
 msgid "Unstable sectors (waiting)"
 msgstr "Nestabilní sektory (čekající)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:565
+#: crates/rolid-ui/src/app/disk_ui.rs:580
 msgid "Places that could not be read reliably; the disk will try them again. Data in them may be lost."
 msgstr "Místa, která nešla spolehlivě přečíst; disk to u nich zkusí znovu. Data v nich se mohou ztratit."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:568
+#: crates/rolid-ui/src/app/disk_ui.rs:583
 msgid "Unreadable sectors"
 msgstr "Nečitelné sektory"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:568
+#: crates/rolid-ui/src/app/disk_ui.rs:583
 msgid "Places the disk could not read even with error correction."
 msgstr "Místa, která disk nepřečetl ani s opravou chyb."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:571
+#: crates/rolid-ui/src/app/disk_ui.rs:586
 msgid "Errors the NVMe disk could not correct when reading or writing."
 msgstr "Chyby, které disk NVMe nedokázal opravit při čtení nebo zápisu."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:574
+#: crates/rolid-ui/src/app/disk_ui.rs:589
 msgid "none"
 msgstr "žádné"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:574
+#: crates/rolid-ui/src/app/disk_ui.rs:589
 msgid "yes (code {code})"
 msgstr "ano (kód {code})"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:575
+#: crates/rolid-ui/src/app/disk_ui.rs:590
 msgid "The NVMe disk itself reports a serious problem (spare space, temperature, reliability or read-only mode)."
 msgstr "Disk NVMe sám hlásí vážný problém (rezerva, teplota, spolehlivost nebo režim jen pro čtení)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:579
+#: crates/rolid-ui/src/app/disk_ui.rs:594
 msgid "{spare} % (limit {limit} %)"
 msgstr "{spare} % (limit {limit} %)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:580
+#: crates/rolid-ui/src/app/disk_ui.rs:595
 msgid "{spare} %"
 msgstr "{spare} %"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:582
+#: crates/rolid-ui/src/app/disk_ui.rs:597
 msgid "Spare space"
 msgstr "Rezerva"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:582
+#: crates/rolid-ui/src/app/disk_ui.rs:597
 msgid "Reserve memory for replacing worn-out cells. Under the limit the disk is at the end of its life."
 msgstr "Rezervní paměť pro náhradu opotřebených buněk. Pod limitem je disk na konci životnosti."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:587
+#: crates/rolid-ui/src/app/disk_ui.rs:602
 msgid "Transfer errors (CRC)"
 msgstr "Chyby přenosu (CRC)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:588
+#: crates/rolid-ui/src/app/disk_ui.rs:603
 msgid "{n} – usually a cable or a connector"
 msgstr "{n} – obvykle kabel nebo konektor"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:590
+#: crates/rolid-ui/src/app/disk_ui.rs:605
 msgid "Errors on the way between the disk and the computer, usually a cable or a connector, not the disk itself."
 msgstr "Chyby na cestě mezi diskem a počítačem – obvykle kabel nebo konektor, ne samotný disk."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:595
+#: crates/rolid-ui/src/app/disk_ui.rs:610
 msgid "Data written"
 msgstr "Zapsaná data"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:595
+#: crates/rolid-ui/src/app/disk_ui.rs:610
 msgid "How much data has been written to the disk in its whole life."
 msgstr "Kolik dat bylo na disk za celou dobu zapsáno."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:598
+#: crates/rolid-ui/src/app/disk_ui.rs:613
 msgid "failed"
 msgstr "neprošel"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:598
+#: crates/rolid-ui/src/app/disk_ui.rs:613
 msgid "passed"
 msgstr "prošel"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:599
+#: crates/rolid-ui/src/app/disk_ui.rs:614
 msgid "Last self-test"
 msgstr "Poslední autotest"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:599
+#: crates/rolid-ui/src/app/disk_ui.rs:614
 msgid "The result of the disk's own test, the last time one was run."
 msgstr "Výsledek vlastního testu disku, když byl naposledy spuštěn."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:602
+#: crates/rolid-ui/src/app/disk_ui.rs:617
 msgid "The disk's own verdict"
 msgstr "Vlastní hodnocení disku"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:602
+#: crates/rolid-ui/src/app/disk_ui.rs:617
 msgid "failing"
 msgstr "selhává"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:602
+#: crates/rolid-ui/src/app/disk_ui.rs:617
 msgid "The disk itself reports that it is about to fail."
 msgstr "Disk sám hlásí, že brzy selže."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:609
+#: crates/rolid-ui/src/app/disk_ui.rs:624
 msgctxt "smart"
 msgid "sample data"
 msgstr "vzorová data"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:611
+#: crates/rolid-ui/src/app/disk_ui.rs:626
 msgid "Read {time} from {source}."
 msgstr "Načteno {time}, zdroj: {source}."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:612
+#: crates/rolid-ui/src/app/disk_ui.rs:627
 msgid "Advanced: all attributes"
 msgstr "Pokročilé: všechny atributy"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:615
+#: crates/rolid-ui/src/app/disk_ui.rs:630
 msgid "ID"
 msgstr "ID"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:615
+#: crates/rolid-ui/src/app/disk_ui.rs:630
 msgid "Attribute"
 msgstr "Atribut"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:615
+#: crates/rolid-ui/src/app/disk_ui.rs:630
 msgid "Value"
 msgstr "Hodnota"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:615
+#: crates/rolid-ui/src/app/disk_ui.rs:630
 msgid "Worst"
 msgstr "Nejhorší"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:615
+#: crates/rolid-ui/src/app/disk_ui.rs:630
 msgid "Threshold"
 msgstr "Práh"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:615
+#: crates/rolid-ui/src/app/disk_ui.rs:630
 msgid "Raw value"
 msgstr "Surová hodnota"
 

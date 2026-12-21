@@ -1846,7 +1846,7 @@ msgid "Disk: critical"
 msgstr "Disk: kritisk"
 
 #: crates/rolid-ui/src/app/disk_ui.rs:145
-#: crates/rolid-ui/src/app/disk_ui.rs:541
+#: crates/rolid-ui/src/app/disk_ui.rs:556
 msgid "Temperature"
 msgstr "Temperatur"
 
@@ -1855,7 +1855,7 @@ msgid "Wear {used} %"
 msgstr "Slitasje {used} %"
 
 #: crates/rolid-ui/src/app/disk_ui.rs:149
-#: crates/rolid-ui/src/app/disk_ui.rs:525
+#: crates/rolid-ui/src/app/disk_ui.rs:540
 msgid "Wear"
 msgstr "Slitasje"
 
@@ -1864,7 +1864,7 @@ msgid "Bad sectors"
 msgstr "Dårlige sektorer"
 
 #: crates/rolid-ui/src/app/disk_ui.rs:152
-#: crates/rolid-ui/src/app/disk_ui.rs:571
+#: crates/rolid-ui/src/app/disk_ui.rs:586
 msgid "Data errors"
 msgstr "Datafeil"
 
@@ -1877,7 +1877,7 @@ msgid "Self-test failed"
 msgstr "Selvtest mislyktes"
 
 #: crates/rolid-ui/src/app/disk_ui.rs:155
-#: crates/rolid-ui/src/app/disk_ui.rs:575
+#: crates/rolid-ui/src/app/disk_ui.rs:590
 msgid "Critical warning"
 msgstr "Kritisk advarsel"
 
@@ -1900,7 +1900,7 @@ msgid "Disk health unknown"
 msgstr "Diskens helse ukjent"
 
 #: crates/rolid-ui/src/app/disk_ui.rs:175
-#: crates/rolid-ui/src/app/disk_ui.rs:375
+#: crates/rolid-ui/src/app/disk_ui.rs:390
 msgid "Reading the state of disk {name}…"
 msgstr "Leser tilstanden til disk {name}…"
 
@@ -1969,288 +1969,292 @@ msgid "This folder is not on a physical disk (for example a file system in memor
 msgstr "Denne mappen ligger ikke på en fysisk disk (for eksempel et filsystem i minnet)."
 
 #: crates/rolid-ui/src/app/disk_ui.rs:244
+msgid "Not read while another session is on the screen; it is read when you come back."
+msgstr "Leses ikke mens en annen økt er på skjermen; det leses når du kommer tilbake."
+
+#: crates/rolid-ui/src/app/disk_ui.rs:245
 msgid "The disk did not give any SMART data. USB adapters and card readers often do not pass it on, and smartctl may need administrator rights."
 msgstr "Disken ga ingen SMART-data. USB-adaptere og kortlesere sender dem ofte ikke videre, og smartctl kan trenge administratorrettigheter."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:348
+#: crates/rolid-ui/src/app/disk_ui.rs:363
 msgid "Disk properties"
 msgstr "Diskegenskaper"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:348
+#: crates/rolid-ui/src/app/disk_ui.rs:363
 msgid "Disk health (SMART)"
 msgstr "Diskens helse (SMART)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:394
+#: crates/rolid-ui/src/app/disk_ui.rs:409
 #: crates/rolid-ui/src/app/viewer/mod.rs:509
 #: crates/rolid-ui/src/app/viewer/mod.rs:693
 msgid "Reload"
 msgstr "Last inn på nytt"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:394
+#: crates/rolid-ui/src/app/disk_ui.rs:409
 msgid "Read the disk again now (otherwise once a day)."
 msgstr "Les disken på nytt nå (ellers én gang om dagen)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:414
+#: crates/rolid-ui/src/app/disk_ui.rs:429
 msgid "Folder:"
 msgstr "Mappe:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:419
-#: crates/rolid-ui/src/app/disk_ui.rs:438
+#: crates/rolid-ui/src/app/disk_ui.rs:434
+#: crates/rolid-ui/src/app/disk_ui.rs:453
 msgid "Free space:"
 msgstr "Ledig plass:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:420
+#: crates/rolid-ui/src/app/disk_ui.rs:435
 #: crates/rolid-ui/src/pane/navbar.rs:120
 msgid "{free} of {total}"
 msgstr "{free} av {total}"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:430
+#: crates/rolid-ui/src/app/disk_ui.rs:445
 #: crates/rolid-ui/src/app/space_check.rs:152
 msgid "Reserved for the system:"
 msgstr "Reservert for systemet:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:434
+#: crates/rolid-ui/src/app/disk_ui.rs:449
 msgid "Used:"
 msgstr "Brukt:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:439
+#: crates/rolid-ui/src/app/disk_ui.rs:454
 msgid "unknown"
 msgstr "ukjent"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:443
+#: crates/rolid-ui/src/app/disk_ui.rs:458
 msgid "File system:"
 msgstr "Filsystem:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:448
+#: crates/rolid-ui/src/app/disk_ui.rs:463
 msgid "Disk health:"
 msgstr "Diskens helse:"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:465
+#: crates/rolid-ui/src/app/disk_ui.rs:480
 msgid "{hours} h (about {years} years)"
 msgstr "{hours} t (ca. {years} år)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:467
+#: crates/rolid-ui/src/app/disk_ui.rs:482
 msgid "{hours} h"
 msgstr "{hours} t"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:473
+#: crates/rolid-ui/src/app/disk_ui.rs:488
 msgid "Hard disk (HDD)"
 msgstr "Harddisk (HDD)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:474
+#: crates/rolid-ui/src/app/disk_ui.rs:489
 msgid "SSD (SATA)"
 msgstr "SSD (SATA)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:475
+#: crates/rolid-ui/src/app/disk_ui.rs:490
 msgid "SSD (NVMe)"
 msgstr "SSD (NVMe)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:511
+#: crates/rolid-ui/src/app/disk_ui.rs:526
 msgid "Model"
 msgstr "Modell"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:511
+#: crates/rolid-ui/src/app/disk_ui.rs:526
 msgid "The name of the disk as the manufacturer gives it."
 msgstr "Navnet på disken slik produsenten oppgir det."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:513
+#: crates/rolid-ui/src/app/disk_ui.rs:528
 msgid "Serial number"
 msgstr "Serienummer"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:513
+#: crates/rolid-ui/src/app/disk_ui.rs:528
 msgid "Identifies this particular disk (for example for a warranty claim)."
 msgstr "Identifiserer akkurat denne disken (for eksempel ved garantikrav)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:515
+#: crates/rolid-ui/src/app/disk_ui.rs:530
 msgid "Type"
 msgstr "Type"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:515
+#: crates/rolid-ui/src/app/disk_ui.rs:530
 msgid "A hard disk has spinning platters; an SSD stores data in flash memory and wears out by writing."
 msgstr "En harddisk har roterende plater; en SSD lagrer data i flashminne og slites av skriving."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:518
+#: crates/rolid-ui/src/app/disk_ui.rs:533
 msgid "{used} % used, {left} % of life left"
 msgstr "{used} % brukt, {left} % av levetiden igjen"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:521
+#: crates/rolid-ui/src/app/disk_ui.rs:536
 msgid " · at the current use about {years} years left"
 msgstr " · med dagens bruk gjenstår ca. {years} år"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:528
+#: crates/rolid-ui/src/app/disk_ui.rs:543
 msgid "How much of the rated write endurance is used up. From {warn} % plan a replacement, from {crit} % replace it."
 msgstr "Hvor mye av den oppgitte skriveutholdenheten som er brukt opp. Fra {warn} % bør du planlegge utskifting, fra {crit} % bytt den."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:542
+#: crates/rolid-ui/src/app/disk_ui.rs:557
 msgid "{t} °C (checked {time})"
 msgstr "{t} °C (kontrollert {time})"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:544
+#: crates/rolid-ui/src/app/disk_ui.rs:559
 msgid "The disk's temperature, checked every 5 minutes. From {warn} °C it ages faster, from {crit} °C it is dangerously hot; check the cooling."
 msgstr "Disktemperaturen, kontrollert hvert 5. minutt. Fra {warn} °C eldes den raskere, fra {crit} °C er den farlig varm; sjekk kjølingen."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:553
+#: crates/rolid-ui/src/app/disk_ui.rs:568
 msgid "Power-on time"
 msgstr "Driftstid"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:553
+#: crates/rolid-ui/src/app/disk_ui.rs:568
 msgid "How long the disk has been running in total."
 msgstr "Hvor lenge disken har gått til sammen."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:556
+#: crates/rolid-ui/src/app/disk_ui.rs:571
 msgid "Power cycles"
 msgstr "Antall oppstarter"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:556
+#: crates/rolid-ui/src/app/disk_ui.rs:571
 msgid "How many times the disk was switched on."
 msgstr "Hvor mange ganger disken er slått på."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:559
+#: crates/rolid-ui/src/app/disk_ui.rs:574
 msgid "Unexpected shutdowns"
 msgstr "Uventede avslutninger"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:559
+#: crates/rolid-ui/src/app/disk_ui.rs:574
 msgid "Power lost without a proper shutdown (power cut, pulled cable). Many of them can damage data."
 msgstr "Strømmen forsvant uten ordentlig avslutning (strømbrudd, utrukket kabel). Mange av dem kan skade data."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:562
+#: crates/rolid-ui/src/app/disk_ui.rs:577
 msgid "Bad sectors (replaced)"
 msgstr "Dårlige sektorer (erstattet)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:562
+#: crates/rolid-ui/src/app/disk_ui.rs:577
 msgid "Damaged places the disk has replaced with spare ones. A few are not a disaster; a growing number is a warning sign."
 msgstr "Skadde steder som disken har erstattet med reserver. Noen få er ingen katastrofe; et økende antall er et varselsignal."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:565
+#: crates/rolid-ui/src/app/disk_ui.rs:580
 msgid "Unstable sectors (waiting)"
 msgstr "Ustabile sektorer (venter)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:565
+#: crates/rolid-ui/src/app/disk_ui.rs:580
 msgid "Places that could not be read reliably; the disk will try them again. Data in them may be lost."
 msgstr "Steder som ikke kunne leses pålitelig; disken prøver igjen. Data i dem kan gå tapt."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:568
+#: crates/rolid-ui/src/app/disk_ui.rs:583
 msgid "Unreadable sectors"
 msgstr "Uleselige sektorer"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:568
+#: crates/rolid-ui/src/app/disk_ui.rs:583
 msgid "Places the disk could not read even with error correction."
 msgstr "Steder disken ikke kunne lese selv med feilretting."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:571
+#: crates/rolid-ui/src/app/disk_ui.rs:586
 msgid "Errors the NVMe disk could not correct when reading or writing."
 msgstr "Feil NVMe-disken ikke kunne rette ved lesing eller skriving."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:574
+#: crates/rolid-ui/src/app/disk_ui.rs:589
 msgid "none"
 msgstr "ingen"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:574
+#: crates/rolid-ui/src/app/disk_ui.rs:589
 msgid "yes (code {code})"
 msgstr "ja (kode {code})"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:575
+#: crates/rolid-ui/src/app/disk_ui.rs:590
 msgid "The NVMe disk itself reports a serious problem (spare space, temperature, reliability or read-only mode)."
 msgstr "NVMe-disken melder selv om et alvorlig problem (reserve, temperatur, pålitelighet eller skrivebeskyttet modus)."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:579
+#: crates/rolid-ui/src/app/disk_ui.rs:594
 msgid "{spare} % (limit {limit} %)"
 msgstr "{spare} % (grense {limit} %)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:580
+#: crates/rolid-ui/src/app/disk_ui.rs:595
 msgid "{spare} %"
 msgstr "{spare} %"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:582
+#: crates/rolid-ui/src/app/disk_ui.rs:597
 msgid "Spare space"
 msgstr "Reserve"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:582
+#: crates/rolid-ui/src/app/disk_ui.rs:597
 msgid "Reserve memory for replacing worn-out cells. Under the limit the disk is at the end of its life."
 msgstr "Reserveminne for å erstatte utslitte celler. Under grensen er disken ved slutten av levetiden."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:587
+#: crates/rolid-ui/src/app/disk_ui.rs:602
 msgid "Transfer errors (CRC)"
 msgstr "Overføringsfeil (CRC)"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:588
+#: crates/rolid-ui/src/app/disk_ui.rs:603
 msgid "{n} – usually a cable or a connector"
 msgstr "{n} – som regel en kabel eller kontakt"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:590
+#: crates/rolid-ui/src/app/disk_ui.rs:605
 msgid "Errors on the way between the disk and the computer, usually a cable or a connector, not the disk itself."
 msgstr "Feil på veien mellom disken og datamaskinen, som regel en kabel eller kontakt, ikke selve disken."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:595
+#: crates/rolid-ui/src/app/disk_ui.rs:610
 msgid "Data written"
 msgstr "Skrevne data"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:595
+#: crates/rolid-ui/src/app/disk_ui.rs:610
 msgid "How much data has been written to the disk in its whole life."
 msgstr "Hvor mye data som er skrevet til disken gjennom hele levetiden."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:598
+#: crates/rolid-ui/src/app/disk_ui.rs:613
 msgid "failed"
 msgstr "feilet"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:598
+#: crates/rolid-ui/src/app/disk_ui.rs:613
 msgid "passed"
 msgstr "bestått"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:599
+#: crates/rolid-ui/src/app/disk_ui.rs:614
 msgid "Last self-test"
 msgstr "Siste selvtest"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:599
+#: crates/rolid-ui/src/app/disk_ui.rs:614
 msgid "The result of the disk's own test, the last time one was run."
 msgstr "Resultatet av diskens egen test sist den ble kjørt."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:602
+#: crates/rolid-ui/src/app/disk_ui.rs:617
 msgid "The disk's own verdict"
 msgstr "Diskens egen vurdering"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:602
+#: crates/rolid-ui/src/app/disk_ui.rs:617
 msgid "failing"
 msgstr "svikter"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:602
+#: crates/rolid-ui/src/app/disk_ui.rs:617
 msgid "The disk itself reports that it is about to fail."
 msgstr "Disken melder selv at den snart svikter."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:609
+#: crates/rolid-ui/src/app/disk_ui.rs:624
 msgctxt "smart"
 msgid "sample data"
 msgstr "eksempeldata"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:611
+#: crates/rolid-ui/src/app/disk_ui.rs:626
 msgid "Read {time} from {source}."
 msgstr "Lest {time} fra {source}."
 
-#: crates/rolid-ui/src/app/disk_ui.rs:612
+#: crates/rolid-ui/src/app/disk_ui.rs:627
 msgid "Advanced: all attributes"
 msgstr "Avansert: alle attributter"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:615
+#: crates/rolid-ui/src/app/disk_ui.rs:630
 msgid "ID"
 msgstr "ID"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:615
+#: crates/rolid-ui/src/app/disk_ui.rs:630
 msgid "Attribute"
 msgstr "Attributt"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:615
+#: crates/rolid-ui/src/app/disk_ui.rs:630
 msgid "Value"
 msgstr "Verdi"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:615
+#: crates/rolid-ui/src/app/disk_ui.rs:630
 msgid "Worst"
 msgstr "Dårligste"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:615
+#: crates/rolid-ui/src/app/disk_ui.rs:630
 msgid "Threshold"
 msgstr "Terskel"
 
-#: crates/rolid-ui/src/app/disk_ui.rs:615
+#: crates/rolid-ui/src/app/disk_ui.rs:630
 msgid "Raw value"
 msgstr "Råverdi"
 
