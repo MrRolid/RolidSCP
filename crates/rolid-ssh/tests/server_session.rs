@@ -173,6 +173,17 @@ fn children_of(pid: u32) -> Vec<u32> {
     v
 }
 
+/// The children of a session process that stay: not the short `sh` that
+/// told which session it is (`learn_command`, its script reads `boot_id`).
+/// When its answer arrives, that `sh` may still be ending or be a zombie not
+/// yet reaped, and be gone a moment later (0.9.4: counted as a child of the
+/// session, it was no longer there to be ended: "1 children ended, 2 were
+/// there").
+fn lasting_children_of(pid: u32) -> Vec<u32> {
+    let learn = |k: u32| std::fs::read(format!("/proc/{k}/cmdline")).is_ok_and(|c| String::from_utf8_lossy(&c).contains("boot_id"));
+    children_of(pid).into_iter().filter(|&k| alive(k) && !learn(k)).collect()
+}
+
 async fn gone_soon(pid: u32) -> bool {
     let t = Instant::now();
     while alive(pid) && t.elapsed() < Duration::from_secs(5) {
@@ -187,7 +198,7 @@ async fn the_old_session_and_its_children_are_ended() {
     let a = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
     let _sftp = a.sftp().await.expect("sftp");
     let sa = known(a.server_session_within(LEARN).await);
-    let kids = children_of(sa.pid);
+    let kids = lasting_children_of(sa.pid);
     assert!(!kids.is_empty(), "the SFTP channel has a process");
     let b = SshConnection::connect(&srv.params(srv.port)).await.expect("connect");
     match b.end_session(&sa).await {
