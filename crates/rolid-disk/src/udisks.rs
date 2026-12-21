@@ -1,14 +1,60 @@
 //! SMART data from UDisks2 over D-Bus (no root needed): `Drive.Ata` for
 //! SATA disks, `NVMe.Controller` for NVMe.
+//!
+//! Never a password (ADR 0030): every method call carries
+//! `auth.no_user_interaction = true`, so without the right polkit refuses
+//! instead of asking, and a refused reading is simply not shown; logind
+//! tells whether this session is active, and nothing is read while it is not.
 
 use std::collections::HashMap;
 
 use zbus::blocking::{Connection, Proxy};
-use zbus::zvariant::{OwnedObjectPath, OwnedValue};
+use zbus::zvariant::{OwnedObjectPath, OwnedValue, Value};
 
 use crate::smart::{Attr, Kind, Report, Source};
 
 const DEST: &str = "org.freedesktop.UDisks2";
+
+/// The option of every method call: polkit refuses instead of asking.
+const NO_QUESTION: &str = "auth.no_user_interaction";
+
+/// Options of a method call: [`NO_QUESTION`] and `extra`.
+fn options(extra: &[(&'static str, bool)]) -> HashMap<&'static str, Value<'static>> {
+    let mut o = HashMap::new();
+    o.insert(NO_QUESTION, Value::from(true));
+    for (k, v) in extra {
+        o.insert(*k, Value::from(*v));
+    }
+    o
+}
+
+/// polkit refused the call (with [`NO_QUESTION`] it never asks).
+fn refused(e: &zbus::Error) -> bool {
+    matches!(e, zbus::Error::MethodError(name, _, _) if name.as_str().starts_with("org.freedesktop.UDisks2.Error.NotAuthorized"))
+}
+
+/// The system bus (`DBUS_SYSTEM_BUS_ADDRESS` when set); `None` without one.
+pub fn system_bus() -> Option<Connection> {
+    Connection::system().ok()
+}
+
+/// Whether the login session of this program is active, from logind
+/// (`session/auto`: the caller's session, else the user's display session).
+/// `Some(false)` while another session is on the screen; `None` when logind
+/// or a session cannot be asked.
+pub fn session_active(conn: &Connection) -> Option<bool> {
+    let p = zbus::blocking::proxy::Builder::<Proxy>::new(conn)
+        .destination("org.freedesktop.login1")
+        .ok()?
+        .path("/org/freedesktop/login1/session/auto")
+        .ok()?
+        .interface("org.freedesktop.login1.Session")
+        .ok()?
+        .cache_properties(zbus::proxy::CacheProperties::No)
+        .build()
+        .ok()?;
+    p.get_property::<bool>("Active").ok()
+}
 
 /// Object path part for a kernel device name (UDisks escapes all but letters and digits).
 fn escape(name: &str) -> String {
@@ -36,9 +82,15 @@ fn proxy<'a>(conn: &Connection, path: &'a OwnedObjectPath, iface: &'a str) -> zb
     Proxy::new(conn, DEST, path.as_str(), iface)
 }
 
-/// The UDisks drive of `disk` (`sda`, `nvme0n1`); `None` without UDisks.
+/// The UDisks drive of `disk` (`sda`, `nvme0n1`) on the system bus; `None`
+/// without UDisks.
 pub fn drive(disk: &str) -> Option<Drive> {
-    let conn = Connection::system().ok()?;
+    drive_on(&system_bus()?, disk)
+}
+
+/// The UDisks drive of `disk` on `conn`.
+pub fn drive_on(conn: &Connection, disk: &str) -> Option<Drive> {
+    let conn = conn.clone();
     let block = OwnedObjectPath::try_from(format!("/org/freedesktop/UDisks2/block_devices/{}", escape(disk))).ok()?;
     let b = proxy(&conn, &block, "org.freedesktop.UDisks2.Block").ok()?;
     let path: OwnedObjectPath = b.get_property("Drive").ok()?;
@@ -78,9 +130,14 @@ fn kelvin(k: f64) -> Option<f64> {
 }
 
 impl Drive {
-    /// Read SMART; `None` when UDisks has no SMART data for this drive.
+    /// Read SMART; `None` when UDisks has no SMART data for this drive or
+    /// polkit refused it (not shown then, no question).
     pub fn smart(&self) -> Option<Report> {
-        let mut r = self.nvme().or_else(|| self.ata())?;
+        let got = match self.nvme() {
+            Some(got) => got,
+            None => self.ata()?,
+        };
+        let mut r = got.ok()?;
         r.model = self.model.clone();
         r.serial = self.serial.clone();
         if let Ok(d) = proxy(&self.conn, &self.path, "org.freedesktop.UDisks2.Drive") {
@@ -91,14 +148,13 @@ impl Drive {
     }
 
     /// The temperature now (°C). Asks UDisks to read the disk again first, but
-    /// never wakes up a sleeping disk; without the right to do that UDisks
-    /// gives its own last reading (it refreshes it every few minutes).
+    /// never wakes up a sleeping disk; without the right to do that (refused,
+    /// never asked) UDisks gives its own last reading (it refreshes it every
+    /// few minutes).
     pub fn temperature(&self) -> Option<f64> {
-        let mut opts: HashMap<&str, zbus::zvariant::Value> = HashMap::new();
-        opts.insert("nowakeup", zbus::zvariant::Value::from(true));
         if let Ok(p) = proxy(&self.conn, &self.path, "org.freedesktop.UDisks2.NVMe.Controller") {
             if let Ok(k) = p.get_property::<u16>("SmartTemperature") {
-                let _ = p.call_method("SmartUpdate", &(HashMap::<&str, zbus::zvariant::Value>::new(),));
+                let _ = p.call_method("SmartUpdate", &(options(&[]),));
                 let k = p.get_property::<u16>("SmartTemperature").unwrap_or(k);
                 return kelvin(k as f64);
             }
@@ -107,11 +163,12 @@ impl Drive {
         if !p.get_property::<bool>("SmartSupported").unwrap_or(false) {
             return None;
         }
-        let _ = p.call_method("SmartUpdate", &(opts,));
+        let _ = p.call_method("SmartUpdate", &(options(&[("nowakeup", true)]),));
         p.get_property::<f64>("SmartTemperature").ok().and_then(kelvin)
     }
 
-    fn nvme(&self) -> Option<Report> {
+    /// `None`: no NVMe SMART; `Some(Err(Refused))`: polkit refused.
+    fn nvme(&self) -> Option<Result<Report, Refused>> {
         let p = proxy(&self.conn, &self.path, "org.freedesktop.UDisks2.NVMe.Controller").ok()?;
         let updated: u64 = p.get_property("SmartUpdated").ok()?;
         if updated == 0 {
@@ -132,8 +189,11 @@ impl Drive {
         }));
         r.power_on_hours = p.get_property::<u64>("SmartPowerOnHours").ok();
         r.temp_c = p.get_property::<u16>("SmartTemperature").ok().and_then(|k| kelvin(k as f64));
-        let opts: HashMap<&str, zbus::zvariant::Value> = HashMap::new();
-        let a: HashMap<String, OwnedValue> = p.call("SmartGetAttributes", &(opts,)).unwrap_or_default();
+        let a: HashMap<String, OwnedValue> = match p.call("SmartGetAttributes", &(options(&[]),)) {
+            Ok(a) => a,
+            Err(e) if refused(&e) => return Some(Err(Refused)),
+            Err(_) => HashMap::new(),
+        };
         let g = |k: &str| a.get(k).and_then(num);
         r.spare = g("avail_spare").map(|v| v as f64);
         r.spare_thresh = g("spare_thresh").map(|v| v as f64);
@@ -148,10 +208,11 @@ impl Drive {
             let raw = a.get(k).and_then(num).map(|n| n.to_string()).unwrap_or_else(|| format!("{:?}", a[k]));
             r.attrs.push(Attr { id: 0, name: k.clone(), raw, ..Default::default() });
         }
-        Some(r)
+        Some(Ok(r))
     }
 
-    fn ata(&self) -> Option<Report> {
+    /// `None`: no ATA SMART; `Some(Err(Refused))`: polkit refused.
+    fn ata(&self) -> Option<Result<Report, Refused>> {
         let p = proxy(&self.conn, &self.path, "org.freedesktop.UDisks2.Drive.Ata").ok()?;
         let supported: bool = p.get_property("SmartSupported").unwrap_or(false);
         let updated: u64 = p.get_property("SmartUpdated").unwrap_or(0);
@@ -170,8 +231,11 @@ impl Drive {
             _ => None,
         };
         type Row = (u8, String, u16, i32, i32, i32, i64, i32, HashMap<String, OwnedValue>);
-        let opts: HashMap<&str, zbus::zvariant::Value> = HashMap::new();
-        let rows: Vec<Row> = p.call("SmartGetAttributes", &(opts,)).unwrap_or_default();
+        let rows: Vec<Row> = match p.call("SmartGetAttributes", &(options(&[]),)) {
+            Ok(rows) => rows,
+            Err(e) if refused(&e) => return Some(Err(Refused)),
+            Err(_) => Vec::new(),
+        };
         for (id, name, _flags, value, worst, thresh, pretty, unit, _) in rows {
             // libatasmart units: 2 ms, 3 sectors, 4 mK, 5/6 percent, 7 MB.
             let raw = match unit {
@@ -188,12 +252,36 @@ impl Drive {
             r.attrs.push(Attr { id: id as u32, name, value: opt(value), worst: opt(worst), thresh: opt(thresh), raw, failing });
         }
         r.fill_from_ata_attrs();
-        Some(r)
+        Some(Ok(r))
     }
 }
 
+/// polkit refused a SMART call.
+struct Refused;
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn every_call_says_not_to_ask() {
+        let o = super::options(&[("nowakeup", true)]);
+        assert_eq!(o.get("auth.no_user_interaction"), Some(&zbus::zvariant::Value::from(true)));
+        assert_eq!(o.get("nowakeup"), Some(&zbus::zvariant::Value::from(true)));
+        assert_eq!(super::options(&[]).len(), 1);
+    }
+
+    /// A method call added later without the option would ask for a
+    /// password again (ADR 0030): every call in this file passes `options(`.
+    #[test]
+    fn no_call_is_made_without_the_option() {
+        let src = include_str!("udisks.rs");
+        let code = &src[..src.find("#[cfg(test)]").unwrap()];
+        let calls: Vec<&str> = code.lines().filter(|l| l.contains(".call(") || l.contains(".call_method(")).collect();
+        assert_eq!(calls.len(), 4, "{calls:#?}");
+        for l in calls {
+            assert!(l.contains("options("), "a call without the option: {l}");
+        }
+    }
+
     #[test]
     fn object_path_names() {
         assert_eq!(super::escape("nvme0n1"), "nvme0n1");

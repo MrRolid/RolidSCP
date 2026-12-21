@@ -404,6 +404,10 @@ det er markeret), knapperne og dialogerne deres navne.
 - Data kommer fra UDisks2 (uden administratorrettigheder) eller fra `smartctl`, når det kører uden
   dem. De læses i baggrunden, højst én gang om dagen pr. disk (gemt i
   `~/.cache/rolidscp/smart.json`); **Indlæs igen** læser disken nu.
+- Læsning af tilstanden beder aldrig om en adgangskode: hver forespørgsel til UDisks2 siger, at der ikke
+  skal spørges, og uden rettigheden vises værdien simpelthen ikke. Mens en anden session er på skærmen
+  (for eksempel efter Ctrl+Alt+F8), læses intet; mærket beholder den sidste værdi, og disken læses igen,
+  når du kommer tilbage.
 - Advarsel: SSD-slid fra 60 %, dårlige, ustabile eller ulæselige sektorer, en harddisk fra 45 °C
   eller en SSD fra 60 °C. Kritisk: slid fra 95 %, mere end 50 dårlige sektorer eller et stigende
   antal, en harddisk fra 55 °C eller en SSD fra 75 °C, en kritisk NVMe-advarsel eller lav reserve,

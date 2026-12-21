@@ -404,6 +404,10 @@ om det er merket), knappene og dialogene sine navn.
 - Dataene kommer fra UDisks2 (uten administratorrettigheter), eller fra `smartctl` når det kjører uten
   dem. De leses i bakgrunnen, høyst én gang om dagen per disk (lagret i
   `~/.cache/rolidscp/smart.json`); **Last inn på nytt** leser disken nå.
+- Lesing av tilstanden spør aldri om passord: hver forespørsel til UDisks2 sier at det ikke skal
+  spørres, og uten rettigheten vises verdien rett og slett ikke. Mens en annen økt er på skjermen (for
+  eksempel etter Ctrl+Alt+F8), leses ingenting; merket beholder den siste verdien, og disken leses igjen
+  når du kommer tilbake.
 - Advarsel: SSD-slitasje fra 60 %, dårlige, ustabile eller uleselige sektorer, en harddisk fra 45 °C
   eller en SSD fra 60 °C. Kritisk: slitasje fra 95 %, mer enn 50 dårlige sektorer eller et økende
   antall, en harddisk fra 55 °C eller en SSD fra 75 °C, en kritisk NVMe-advarsel eller lite reserve,

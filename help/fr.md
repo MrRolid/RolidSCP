@@ -452,6 +452,10 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - Les données viennent d'UDisks2 (sans droits d'administrateur), ou de `smartctl` s'il fonctionne
   sans eux. Elles sont lues en arrière-plan, au plus une fois par jour et par disque (gardées dans
   `~/.cache/rolidscp/smart.json`) ; **Recharger** relit le disque tout de suite.
+- La lecture de l'état ne demande jamais de mot de passe : chaque requête à UDisks2 indique de ne pas
+  demander, et sans le droit la donnée n'est simplement pas affichée. Tant qu'une autre session est à
+  l'écran (par exemple après Ctrl+Alt+F8), rien n'est lu ; le badge garde sa dernière valeur et le
+  disque est relu à votre retour.
 - Avertissement : usure d'un SSD à partir de 60 %, des secteurs défectueux, instables ou illisibles,
   un disque dur à partir de 45 °C ou un SSD à partir de 60 °C. Critique : usure à partir de 95 %, plus
   de 50 secteurs défectueux ou un nombre qui augmente, un disque dur à partir de 55 °C ou un SSD à

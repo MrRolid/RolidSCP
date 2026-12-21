@@ -443,6 +443,10 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
 - Die Daten kommen von UDisks2 (ohne Administratorrechte) oder von `smartctl`, wenn es ohne sie
   läuft. Sie werden im Hintergrund gelesen, höchstens einmal am Tag pro Platte (gespeichert in
   `~/.cache/rolidscp/smart.json`); **Neu laden** liest die Platte sofort.
+- Das Lesen des Zustands fragt nie nach einem Passwort: Jede Anfrage an UDisks2 sagt, dass nicht gefragt
+  werden soll, und ohne die Berechtigung wird der Wert einfach nicht angezeigt. Solange eine andere
+  Sitzung auf dem Bildschirm ist (zum Beispiel nach Strg+Alt+F8), wird nichts gelesen; das Abzeichen
+  behält den letzten Wert, und die Platte wird nach Ihrer Rückkehr erneut gelesen.
 - Warnung: SSD-Abnutzung ab 60 %, beliebige defekte, instabile oder unlesbare Sektoren, eine
   Festplatte ab 45 °C oder eine SSD ab 60 °C. Kritisch: Abnutzung ab 95 %, mehr als 50 defekte
   Sektoren oder eine wachsende Zahl, eine Festplatte ab 55 °C oder eine SSD ab 75 °C, eine kritische

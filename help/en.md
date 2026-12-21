@@ -396,6 +396,10 @@ and whether it is selected), the buttons and dialogs their names.
 - The data come from UDisks2 (no administrator rights needed), or from `smartctl` when it runs
   without them. They are read in the background, at most once a day per disk (kept in
   `~/.cache/rolidscp/smart.json`); **Reload** reads the disk again now.
+- Reading the health never asks for a password: every request to UDisks2 says not to ask, and without
+  the right the reading is simply not shown. While another session is on the screen (for example after
+  Ctrl+Alt+F8), nothing is read; the badge keeps its last reading and the disk is read again after you
+  come back.
 - Warning: SSD wear from 60 %, any bad, unstable or unreadable sectors, a hard disk from 45 °C or an
   SSD from 60 °C. Critical: wear from 95 %, more than 50 bad sectors or a growing number of them, a
   hard disk from 55 °C or an SSD from 75 °C, an NVMe critical warning or low spare space, a failed

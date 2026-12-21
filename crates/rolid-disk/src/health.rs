@@ -63,9 +63,17 @@ fn sample() -> Option<std::ffi::OsString> {
     }
 }
 
+/// Whether SMART may be read now: not while logind says this session is not
+/// active (ADR 0030). Without logind or a session: yes, every UDisks2 call
+/// says not to ask anyway.
+fn may_read(bus: Option<&zbus::blocking::Connection>) -> bool {
+    bus.and_then(crate::udisks::session_active) != Some(false)
+}
+
 /// Read the health of one disk: from the cache when read less than a day
 /// ago (unless `force`), else from UDisks2, else smartctl. Blocking; never
-/// wakes up a sleeping hard disk through smartctl.
+/// wakes up a sleeping hard disk through smartctl, never asks for a password,
+/// reads nothing while this session is not active ([`NoSmart::Inactive`]).
 pub fn read_disk(name: &str, cache_path: &Path, force: bool) -> DiskHealth {
     let result = match sample() {
         Some(p) => std::fs::read_to_string(p).ok().and_then(|j| crate::smartctl::parse(&j, Source::Sample)).ok_or(NoSmart::NotOffered).map(|r| reading(r, None, cache::now())),
@@ -75,10 +83,15 @@ pub fn read_disk(name: &str, cache_path: &Path, force: bool) -> DiskHealth {
 }
 
 /// The temperature of a disk now (°C), read every few minutes. Blocking;
-/// never wakes up a sleeping disk. `None` when it cannot be read.
+/// never wakes up a sleeping disk, never asks for a password. `None` when it
+/// cannot be read, and while this session is not active (nothing is read).
 pub fn read_temperature(name: &str, kind: Kind) -> Option<f64> {
     if let Some(p) = sample() {
         return std::fs::read_to_string(p).ok().and_then(|j| crate::smartctl::temperature_of(&j));
+    }
+    let bus = crate::udisks::system_bus();
+    if !may_read(bus.as_ref()) {
+        return None;
     }
     // NVMe and SSD: the kernel's sensor (no D-Bus, no waking up); not for
     // hard disks, where reading it might spin up a sleeping disk.
@@ -87,7 +100,7 @@ pub fn read_temperature(name: &str, kind: Kind) -> Option<f64> {
             return Some(t);
         }
     }
-    match crate::udisks::drive(name) {
+    match bus.as_ref().and_then(|c| crate::udisks::drive_on(c, name)) {
         Some(d) => d.temperature(),
         None => crate::smartctl::temperature(name),
     }
@@ -125,7 +138,11 @@ fn read_real(name: &str, cache_path: &Path, force: bool) -> Result<Reading, NoSm
     if physical::is_virtual(name, &vendor, &model, &hw_path) {
         return Err(NoSmart::Virtual);
     }
-    let drive = crate::udisks::drive(name);
+    let bus = crate::udisks::system_bus();
+    if !may_read(bus.as_ref()) {
+        return Err(NoSmart::Inactive);
+    }
+    let drive = bus.as_ref().and_then(|c| crate::udisks::drive_on(c, name));
     let serial = drive.as_ref().map(|d| d.serial.clone()).filter(|s| !s.is_empty()).unwrap_or_else(|| {
         let s = std::fs::read_to_string(format!("/sys/block/{name}/device/serial")).unwrap_or_default();
         if s.trim().is_empty() { format!("{name}:{}", model.trim()) } else { s.trim().to_string() }

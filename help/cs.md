@@ -382,6 +382,9 @@ označená), tlačítka a dialogy své názvy.
 - Data pocházejí z UDisks2 (bez práv správce), případně ze `smartctl`, pokud běží bez nich. Čtou se
   na pozadí, nejvýš jednou denně pro každý disk (uložené v `~/.cache/rolidscp/smart.json`);
   **Načíst znovu** disk přečte hned.
+- Čtení stavu se nikdy neptá na heslo: každý dotaz na UDisks2 říká, ať se neptá, a bez oprávnění se údaj
+  prostě nezobrazí. Když je na obrazovce jiné sezení (třeba po Ctrl+Alt+F8), nečte se nic; odznak si
+  nechá poslední údaj a disk se přečte znovu, až se vrátíte.
 - Varování: opotřebení SSD od 60 %, jakékoli vadné, nestabilní nebo nečitelné sektory, pevný disk
   od 45 °C nebo SSD od 60 °C. Kritický stav: opotřebení od 95 %, víc než 50 vadných sektorů nebo
   jejich rostoucí počet, pevný disk od 55 °C nebo SSD od 75 °C, kritické varování NVMe nebo nízká

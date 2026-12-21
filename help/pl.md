@@ -414,6 +414,10 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
 - Dane pochodzą z UDisks2 (bez uprawnień administratora) lub ze `smartctl`, jeśli działa bez nich.
   Są odczytywane w tle, najwyżej raz dziennie dla każdego dysku (zapisane w
   `~/.cache/rolidscp/smart.json`); **Wczytaj ponownie** odczytuje dysk od razu.
+- Odczyt stanu nigdy nie pyta o hasło: każde zapytanie do UDisks2 mówi, by nie pytać, a bez uprawnień
+  dane po prostu się nie wyświetlają. Gdy na ekranie jest inna sesja (na przykład po Ctrl+Alt+F8), nic
+  nie jest odczytywane; plakietka zachowuje ostatni odczyt, a dysk zostanie odczytany ponownie po Twoim
+  powrocie.
 - Ostrzeżenie: zużycie SSD od 60 %, jakiekolwiek uszkodzone, niestabilne lub nieczytelne sektory,
   dysk twardy od 45 °C lub SSD od 60 °C. Stan krytyczny: zużycie od 95 %, ponad 50 uszkodzonych
   sektorów lub ich rosnąca liczba, dysk twardy od 55 °C lub SSD od 75 °C, krytyczne ostrzeżenie NVMe

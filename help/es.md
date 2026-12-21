@@ -434,6 +434,10 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
 - Los datos vienen de UDisks2 (sin permisos de administrador) o de `smartctl` cuando funciona sin
   ellos. Se leen en segundo plano, como mucho una vez al día por disco (guardados en
   `~/.cache/rolidscp/smart.json`); **Volver a cargar** lee el disco ahora.
+- La lectura del estado nunca pide una contraseña: cada petición a UDisks2 indica que no pregunte y, sin
+  el permiso, el dato simplemente no se muestra. Mientras otra sesión está en pantalla (por ejemplo tras
+  Ctrl+Alt+F8), no se lee nada; la insignia conserva su última lectura y el disco se vuelve a leer
+  cuando usted regresa.
 - Aviso: desgaste de un SSD a partir del 60 %, cualquier sector defectuoso, inestable o ilegible, un
   disco duro a partir de 45 °C o un SSD a partir de 60 °C. Crítico: desgaste a partir del 95 %, más
   de 50 sectores defectuosos o un número creciente, un disco duro a partir de 55 °C o un SSD a partir

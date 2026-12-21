@@ -248,17 +248,24 @@ fn no_smart_text(n: NoSmart) -> String {
     }
 }
 
-/// Whether a disk is to be read: never read yet or `force`. (Tests first:
-/// a disk not read because the session was inactive is read again.)
+/// Whether a disk is to be read: never read yet, not read because the
+/// session was inactive (ADR 0030), or `force`.
 fn to_read(entry: Option<&Option<DiskHealth>>, force: bool) -> bool {
-    force || entry.is_none()
+    force
+        || match entry {
+            None => true,
+            Some(Some(h)) => matches!(h.result, Err(NoSmart::Inactive)),
+            Some(None) => false,
+        }
 }
 
 /// What the panel keeps after a new reading `new` of a disk whose last one
-/// is `old`. (Tests first: a reading skipped in an inactive session keeps the
-/// last one.)
-fn kept(_old: Option<&Option<DiskHealth>>, new: DiskHealth) -> DiskHealth {
-    new
+/// is `old`: a reading skipped in an inactive session keeps the last one.
+fn kept(old: Option<&Option<DiskHealth>>, new: DiskHealth) -> DiskHealth {
+    match (old, &new.result) {
+        (Some(Some(h)), Err(NoSmart::Inactive)) if h.result.is_ok() => h.clone(),
+        _ => new,
+    }
 }
 
 impl App {
@@ -674,7 +681,6 @@ mod tests {
     /// stays on the panel, and a disk that got no reading then is read again
     /// later (the next listing of its folder), not left unknown.
     #[test]
-    #[ignore = "tests first: SMART without a password (ADR 0030)"]
     fn a_reading_skipped_in_an_inactive_session_keeps_the_last_one_and_comes_again() {
         let (_, good) = disk("sda", |r| r.temp_c = Some(35.0));
         let skipped = DiskHealth { name: "sda".into(), result: Err(NoSmart::Inactive) };

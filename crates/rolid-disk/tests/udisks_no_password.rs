@@ -364,7 +364,6 @@ fn untouched(state: &Shared, what: &str) {
 }
 
 #[test]
-#[ignore = "tests first: SMART without a password (ADR 0030)"]
 fn smart_never_asks_for_a_password() {
     let Some(bus) = private_bus() else { return };
     // The only test of this binary: nothing else reads the environment now.
