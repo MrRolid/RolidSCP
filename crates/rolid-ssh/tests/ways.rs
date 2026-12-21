@@ -36,12 +36,6 @@ async fn black_hole() -> BlackHole {
     panic!("the queue of the listening socket never got full");
 }
 
-/// A port nobody listens on (refused at once).
-fn refused() -> u16 {
-    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    l.local_addr().unwrap().port()
-}
-
 /// A saved server whose first way is `first` (a port of 127.0.0.1), the key
 /// known only under that name, and further ways to `others`.
 fn with_ways(srv: &sshd::Sshd, first: u16, others: &[u16]) -> ConnectParams {
@@ -78,7 +72,8 @@ async fn a_way_that_drops_its_packets_is_left_after_3_s() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_refused_way_is_left_at_once() {
     let Some(srv) = sshd::Sshd::start("ways-refused") else { return };
-    let dead = refused();
+    let refused = sshd::refused_port();
+    let dead = refused.port;
     let p = with_ways(&srv, dead, &[srv.port]);
     std::fs::write(&srv.known_hosts, std::fs::read_to_string(&srv.known_hosts).unwrap().replace(&format!("[127.0.0.1]:{}", srv.port), &format!("[127.0.0.1]:{dead}"))).unwrap();
     let t = Instant::now();
@@ -121,7 +116,8 @@ async fn a_different_key_on_any_way_refuses_and_no_other_way_is_tried() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn an_unknown_key_is_asked_once_and_saved_under_the_servers_name() {
     let Some(srv) = sshd::Sshd::start("ways-unknown") else { return };
-    let dead = refused();
+    let refused = sshd::refused_port();
+    let dead = refused.port;
     std::fs::write(&srv.known_hosts, "").unwrap();
     let mut p = with_ways(&srv, dead, &[srv.port]);
     let e = SshConnection::connect(&p).await.err().expect("unknown key");

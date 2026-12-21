@@ -85,13 +85,24 @@ async fn a_proxy_that_does_not_answer_is_named() {
 #[tokio::test]
 async fn a_refused_connection_is_said_as_before() {
     // The server's computer answered (refused): not a dropped packet.
-    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = l.local_addr().unwrap().port();
-    drop(l);
-    let (p, t) = traced(plain("127.0.0.1", port));
+    let dead = sshd::refused_port();
+    let (p, t) = traced(plain("127.0.0.1", dead.port));
     let e = SshConnection::connect(&p).await.err().expect("refused");
     assert!(!matches!(e, SshError::NoAnswer { .. }), "{e:?}");
     assert_eq!(t.lock().unwrap().phase, Phase::Tcp);
+}
+
+/// The refused port of the tests stays refused while it is held: no socket
+/// can listen there (std and tokio listeners set `SO_REUSEADDR`), and a
+/// connection is refused at once.
+#[tokio::test]
+async fn the_refused_port_cannot_be_taken_while_it_is_held() {
+    let dead = sshd::refused_port();
+    let at = format!("127.0.0.1:{}", dead.port);
+    assert!(std::net::TcpListener::bind(&at).is_err(), "std listener on {at}");
+    assert!(tokio::net::TcpListener::bind(&at).await.is_err(), "tokio listener on {at}");
+    let e = tokio::net::TcpStream::connect(&at).await.expect_err("refused");
+    assert_eq!(e.kind(), std::io::ErrorKind::ConnectionRefused, "{e}");
 }
 
 #[tokio::test]

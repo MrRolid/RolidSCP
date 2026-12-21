@@ -27,6 +27,25 @@ pub struct Sshd {
     extra: String,
 }
 
+/// A port of 127.0.0.1 where every connection is refused for as long as the
+/// value lives: bound, never listening, without `SO_REUSEADDR`, so that no
+/// other socket can listen there meanwhile. A port bound and let go at once
+/// (0.9.4) was sometimes taken by the listening socket of a test running
+/// alongside (`black_hole`), which took the connection: the "refused" test
+/// then failed at the key exchange.
+pub struct RefusedPort {
+    pub port: u16,
+    _held: tokio::net::TcpSocket,
+}
+
+pub fn refused_port() -> RefusedPort {
+    let sock = tokio::net::TcpSocket::new_v4().expect("a socket");
+    sock.set_reuseaddr(false).expect("SO_REUSEADDR off");
+    sock.bind("127.0.0.1:0".parse().unwrap()).expect("bound");
+    let port = sock.local_addr().expect("its port").port();
+    RefusedPort { port, _held: sock }
+}
+
 /// A free port below the range the system hands out for outgoing connections
 /// and for binding to port 0 (`ip_local_port_range`). A port from that range,
 /// free when checked, can be taken by any other socket before sshd binds it
