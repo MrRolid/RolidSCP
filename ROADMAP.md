@@ -233,6 +233,9 @@ tests are run again.
   - Verified on one computer only: the SMART change against a stand-in UDisks2 and logind, reading the
     free space without a spinning disk that sleeps, the star as a property of the window without a
     desktop. The tests on real hardware and on the separate test machine are postponed.
+  - The published release was checked on the same computer: signature, checksums, the packages built
+    again the same, and the AppImage of 0.9.3 updated to 0.9.4 by AppImageUpdate and started. The same
+    update on the separate test machine is postponed.
 - **0.9.5 Control and looks:**
   - Display density: icon size, row height, font (moved from 0.9.4).
   - Layout: show or hide parts of the window (hiding the toolbar and the bar above the panels already
