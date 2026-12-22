@@ -44,6 +44,7 @@ the old record with the number of the new one.
 | [0028](0028-color-schemes.md) | Color schemes by the system, light, dark and FAR, on one palette | planned 0.9.4 |
 | [0029](0029-holiday-look-and-window-icon.md) | The window icon is drawn by the program; a star of Bethlehem from 20 December to 6 January | planned 0.9.4 |
 | [0030](0030-smart-never-asks-for-a-password.md) | Reading SMART never asks for a password | planned 0.9.4 |
+| [0031](0031-check-for-a-new-version.md) | The check for a new version asks for consent first, sends three values and installs nothing | planned 0.9.5 |
 
 ## Template
 

@@ -248,6 +248,11 @@ tests are run again.
     some marking masks match ([ADR 0022](docs/adr/0022-one-mask-syntax.md)).
   - Ignored files by masks.
   - Your own viewer, file comparison tool and terminal (your own editor already works).
+  - Last in this version: a check for a new version, only with your consent. It sends the version of
+    the program and the name and version of the system, at most once a day, and nothing without
+    the consent. A new version is shown quietly on the RolidSCP button and in the About dialog;
+    the program never downloads or installs anything itself
+    ([ADR 0031](docs/adr/0031-check-for-a-new-version.md)).
 - **0.9.6 Command line and records:**
   - A command line under the panels: on the left the current folder, then a field for a command. In
     a local panel the command runs in the current folder, in a server panel over SSH in the current
