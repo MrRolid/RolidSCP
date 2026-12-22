@@ -2,7 +2,7 @@
 //! gives it, the space reserved for the system, the used percentage counted
 //! as `df` does, and the thresholds of low space.
 
-/// One GB as the program shows sizes (1024³ bytes; units decided in 0.9.5).
+/// One GB as the program shows sizes (1024³ bytes, ADR 0034).
 pub const GB: u64 = 1024 * 1024 * 1024;
 
 /// Warning under this share of the disk (or [`WARN_ABS`], whichever is smaller).

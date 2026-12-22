@@ -59,4 +59,9 @@ that knows people's servers must not send anything they did not agree to.
 
 ## Open questions
 
-- None.
+- Who runs a pre-release? Answered (2026-12-23): only a version with a suffix, such as
+  `1.0.0-beta.1`. The 0.9 versions do not count, though GitHub marks their releases as pre-releases.
+- The password of the default proxy is among the locked saved passwords? Answered (2026-12-23): the
+  automatic check is left out without a question and the log says so.
+- Which TLS library? Answered (2026-12-23): rustls, with the certificates of the system
+  (no list of certificates of our own, so a company's certificate works).

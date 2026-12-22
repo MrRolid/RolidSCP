@@ -35,7 +35,7 @@ the old record with the number of the new one.
 | [0019](0019-system-known-hosts-read.md) | The system-wide list of known servers is read, never written | 0.9.2 |
 | [0020](0020-move-verifies-by-default.md) | A move checks the copy by checksum by default, also between local disks | 0.9.2 |
 | [0021](0021-one-word-for-one-thing.md) | One word for one thing, and the formal address in Czech | 0.9.2 |
-| [0022](0022-one-mask-syntax.md) | One mask syntax for marking, search and ignored files | planned 0.9.5 |
+| [0022](0022-one-mask-syntax.md) | One mask syntax for marking, search and ignored files | planned 0.9.6 |
 | [0023](0023-given-up-connection-is-cut-off.md) | A given-up connection is cut off, not closed | 0.9.2 |
 | [0024](0024-old-session-ended-on-the-server.md) | Late requests: the old session is ended on the server, or the file starts over | planned 0.9.3 |
 | [0025](0025-what-a-way-is.md) | What a way is, its time limit, and which servers have ways | planned 0.9.3 |
@@ -45,6 +45,9 @@ the old record with the number of the new one.
 | [0029](0029-holiday-look-and-window-icon.md) | The window icon is drawn by the program; a star of Bethlehem from 20 December to 6 January | planned 0.9.4 |
 | [0030](0030-smart-never-asks-for-a-password.md) | Reading SMART never asks for a password | planned 0.9.4 |
 | [0031](0031-check-for-a-new-version.md) | The check for a new version asks for consent first, sends three values and installs nothing | planned 0.9.5 |
+| [0032](0032-reconnection-pauses.md) | Reconnection pauses after 30 minutes, after 24 hours when something waits for it | planned 0.9.5 |
+| [0033](0033-package-repositories.md) | apt and RPM repositories on GitHub Pages, signed with the release key, filled only by a finished release | planned 0.9.5 |
+| [0034](0034-size-units.md) | GB means 1024³ bytes everywhere | in force, written 0.9.5 |
 
 ## Template
 

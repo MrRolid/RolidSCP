@@ -23,7 +23,7 @@ There was no check of the space before a copy or move; only a failed write looke
   (`f_bfree − f_bavail`, never below 0) is given in the tooltip when it is not 0.
 - **Thresholds:** warning under min(10 % of the disk, 25 GB), critical under min(5 %, 10 GB) and
   always at 0, where the disk is used + available. GB is 1024³ bytes, as everywhere in the
-  program (units decided again in 0.9.5). Both levels are drawn as a filled badge, because the
+  program (confirmed by 0034). Both levels are drawn as a filled badge, because the
   text lies on the tab color.
 - **When:** for the panels on screen only (the current tab of each side), not while the window is
   minimized:
@@ -74,4 +74,4 @@ There was no check of the space before a copy or move; only a failed write looke
 
 ## Open questions
 
-- Units: GB of 1024³ bytes or GiB (0.9.5).
+- Units: GB of 1024³ bytes or GiB. Answered by 0034: GB of 1024³ bytes.

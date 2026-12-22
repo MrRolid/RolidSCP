@@ -236,24 +236,42 @@ tests are run again.
   - The published release was checked on the same computer: signature, checksums, the packages built
     again the same, and the AppImage of 0.9.3 updated to 0.9.4 by AppImageUpdate and started. The same
     update on the separate test machine is postponed.
-- **0.9.5 Control and looks:**
-  - Display density: icon size, row height, font (moved from 0.9.4).
-  - Layout: show or hide parts of the window (hiding the toolbar and the bar above the panels already
-    works; moved from 0.9.4).
-  - Custom columns: which columns, in which order (moved from 0.9.4).
-  - Size units: GB of 1024³ bytes as today or GiB, decided in a decision record.
-  - Mouse and keyboard behavior.
-  - Custom keyboard shortcuts.
-  - One mask syntax for marking, search and ignored files, with one table of tests; it changes how
-    some marking masks match ([ADR 0022](docs/adr/0022-one-mask-syntax.md)).
-  - Ignored files by masks.
-  - Your own viewer, file comparison tool and terminal (your own editor already works).
+- **0.9.5 Package repositories:**
+  - Fix: the program could end by itself after switching between two graphical sessions (Ctrl+Alt+F7,
+    Ctrl+Alt+F8), which lost the graphics device. The window comes back by itself, and transfers and
+    connections go on. The log says why the program ended, every time.
+  - Fix: unreadable text in drop-down lists of the FAR scheme; the contrast check covers what is
+    really drawn in lists, menus and dialogs.
+  - The installation test on openSUSE Tumbleweed uses a daily snapshot from the archive of openSUSE,
+    so that a file missing on its main server no longer stops a release.
+  - Reconnection to a server that does not answer pauses after 30 minutes, or after 24 hours when a
+    transfer or an edit waits for it, and says so
+    ([ADR 0032](docs/adr/0032-reconnection-pauses.md)). A changed address of the saved server is used
+    at once.
+  - Size units stay as they are, GB of 1024³ bytes, and the help says so
+    ([ADR 0034](docs/adr/0034-size-units.md)).
+  - An apt repository for Debian, Ubuntu and Linux Mint, signed with the release key: added once,
+    then the program comes with the updates of the system
+    ([ADR 0033](docs/adr/0033-package-repositories.md)).
+  - After it, a signed RPM repository for Fedora and openSUSE.
   - Last in this version: a check for a new version, only with your consent. It sends the version of
     the program and the name and version of the system, at most once a day, and nothing without
     the consent. A new version is shown quietly on the RolidSCP button and in the About dialog;
     the program never downloads or installs anything itself
     ([ADR 0031](docs/adr/0031-check-for-a-new-version.md)).
-- **0.9.6 Command line and records:**
+- **0.9.6 Masks and your own tools** (moved from 0.9.5):
+  - One mask syntax for marking, search and ignored files, with one table of tests; it changes how
+    some marking masks match ([ADR 0022](docs/adr/0022-one-mask-syntax.md)).
+  - Ignored files by masks.
+  - Your own viewer, file comparison tool and terminal (your own editor already works).
+- **0.9.7 Control and looks** (moved from 0.9.5):
+  - Custom columns: which columns, in which order.
+  - Display density: icon size, row height, font.
+  - Layout: show or hide parts of the window (hiding the toolbar and the bar above the panels already
+    works).
+  - Custom keyboard shortcuts.
+  - Mouse and keyboard behavior.
+- **0.9.8 Command line and records** (moved from 0.9.6):
   - A command line under the panels: on the left the current folder, then a field for a command. In
     a local panel the command runs in the current folder, in a server panel over SSH in the current
     remote folder. The output appears in a window. On a production server the command needs a
