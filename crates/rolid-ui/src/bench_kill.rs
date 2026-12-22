@@ -367,6 +367,8 @@ fn bench_kill() {
             } else {
                 "not_there"
             };
+            // Killed before it made its folder: nothing was begun.
+            std::fs::create_dir_all(w.join("pack")).unwrap();
             // Anything else in the folder: a temporary file the killed process left.
             let left = files(&w.join("pack")).iter().filter(|f| f.as_str() != "out.zip").count();
             std::fs::remove_dir_all(w.join("pack")).unwrap();
@@ -384,6 +386,8 @@ fn bench_kill() {
         ("unpack", "check") => {
             let cleaned = rolid_archive::journal::clean(&w.join("parts")).len();
             let (ok, parts) = real_files_complete(&w.join("unpack/data"));
+            // Killed before it made its folder: nothing was begun.
+            std::fs::create_dir_all(w.join("unpack")).unwrap();
             std::fs::remove_dir_all(w.join("unpack")).unwrap();
             assert_eq!(parts, 0, "the part file of the killed extraction is cleaned up");
             println!("KILLCHECK unpack ok complete={ok} part_file_cleaned={cleaned} part_files={parts}");
