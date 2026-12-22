@@ -203,6 +203,9 @@ o beta verzi.
 - **Server, který neodpovídá** (od 0.9.3): jméno, které nejde přeložit, nebo spojení, kterému vyprší
   čas nebo které na tomto počítači něco zablokuje (třeba firewall), to řekne, a každý pokus
   o připojení se zapíše do logu s adresou a krokem, ve kterém skončil.
+- **Dotaz před kopírováním, které se nevejde** (od 0.9.4): kopírování, přesun na jiný disk nebo server
+  a puštění souborů do panelu porovnají velikost souborů s místem dostupným v cíli, a když se nevejdou,
+  napřed se zeptají; předvolené je Zrušit.
 - **Proxy SOCKS5 a HTTP CONNECT** (od 0.9.2): u každého uloženého serveru nebo jako výchozí
   v Nastavení (od 0.9.3 oddíl okna Nastavení), „bez proxy“ je samostatná volba; jméno serveru překládá proxy; přes proxy jde jen první
   spojení, které opouští počítač; proměnné prostředí se nečtou; heslo k proxy je jen v trezoru, u HTTP
@@ -653,16 +656,25 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
   V úzkém panelu se zkracuje: nejdřív zmizí „Volné:“, pak celková velikost, pak typ souborového
   systému; ukazatel a odznak zůstanou.
   Lokálně přes `statvfs`, na serveru přes rozšíření SFTP `statvfs@openssh.com` (když ho server
-  nenabízí, řádek se neukáže). Počítá se na pozadí po každém načtení složky. Za velikostí je typ
+  nenabízí, řádek se neukáže). Od 0.9.4 je to místo dostupné vám, stejné číslo jako v `df`; místo
+  rezervované pro systém ukáže bublina. Čte se na pozadí po načtení složky, u místních disků znovu
+  každých pár sekund (u serverů a síťových disků každých 30 s) a hned po vlastních operacích programu.
+  Když ho zbývá málo, je z něj oranžový odznak (pod 10 % disku nebo 25 GB, podle toho, co je méně)
+  nebo červený (pod 5 % nebo 10 GB). Za velikostí je typ
   souborového systému (ext4, btrfs, nfs4, fuse.sshfs…; lokálně z `/proc/self/mountinfo`, na serveru
   přes `df -PT`, případně `stat -f`). V archivu se ukazuje disk, na kterém archiv leží.
+- **Barevná schémata** (od 0.9.4, Zobrazit → Barevné schéma nebo okno Nastavení): podle systému, světlé,
+  tmavé a FAR, vzhled klasických dvoupanelových správců z DOSu.
+- **Sváteční vzhled** (od 0.9.4, vypnout jde v nabídce Zobrazit): od 20. prosince do 6. ledna má ikona
+  programu Betlémskou hvězdu.
 - **Stav disku (SMART):** u lokálních disků je v řádku cesty odznak (v pořádku / varování / kritický
   stav, oranžově nebo červeně). Kliknutím na volné místo nebo odznak se otevře
   detail se srozumitelným vysvětlením, doporučením a v části Pokročilé se všemi atributy. Disk za
   složkou se najde i přes LVM, LUKS a RAID. Data z UDisks2 přes D-Bus (bez práv správce), případně
   ze `smartctl -j`, pokud běží bez nich; čtou se na pozadí, nejvýš jednou denně pro disk (mezipaměť
   `~/.cache/rolidscp/smart.json`, tlačítko **Načíst znovu**). Teplota se kontroluje každých 5 minut
-  (NVMe a SSD z čidla jádra v `/sys`, jinak přes UDisks2 bez probouzení spícího disku).
+  (NVMe a SSD z čidla jádra v `/sys`, jinak přes UDisks2 bez probouzení spícího disku). Od 0.9.4 se
+  SMART čte s volbou, která dotaz na heslo nedovolí, a dokud je na obrazovce jiné sezení, nečte se nic.
   - Varování: opotřebení SSD od 60 %, vadné / čekající / neopravitelné sektory nad 0, teplota HDD od
     45 °C, SSD a NVMe od 60 °C, chyby média NVMe nad 0.
   - Kritický stav: opotřebení od 95 %, víc než 50 vadných sektorů nebo jejich nárůst od předchozího

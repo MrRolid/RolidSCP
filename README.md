@@ -213,6 +213,9 @@ use it on data that matters: RolidSCP is beta software.
 - **A server that does not answer** (since 0.9.3): a name that cannot be looked up, or a connection
   that times out or is blocked on this computer (for example by a firewall), says so, and every
   connection attempt is logged with its address and the step where it ended.
+- **A question before a copy that does not fit** (since 0.9.4): a copy, a move to another disk or server
+  and a drop into a panel compare the size of the files with the space available on the target and
+  ask first when they do not fit; Cancel is the default.
 - **SOCKS5 and HTTP CONNECT proxies** (since 0.9.2): per saved server or as a default in Settings
   (a section of the settings window since 0.9.3),
   with "no proxy" as a choice of its own; the proxy resolves the server's name; only the first
@@ -273,7 +276,11 @@ hung network mount) waits until you cancel it.
   (Ctrl+\\), Home (Ctrl+H), Refresh and Favorites. It can be hidden in the View menu.
 - Free disk space in the path row (a thin bar and "Free: X of Y", locally and over SFTP
   `statvfs@openssh.com`) with the file system type (ext4, btrfs, nfs4, fuse.sshfs…; on a server from
-  `df -PT`); in a narrow panel the text gets shorter. Selection summary
+  `df -PT`); in a narrow panel the text gets shorter. Since 0.9.4 it is the space available to you,
+  the same number as `df` shows, with the space reserved for the system in the tooltip; it is read
+  again every few seconds on local disks (every 30 s on servers and network disks) and after the
+  program's own operations, and it is drawn as an orange or red badge when little is left (under 10 %
+  of the disk or 25 GB, whichever is less; under 5 % or 10 GB). Selection summary
   ("Selected: 3 of 95 files, 12.4 MB of 850 MB").
 - A right click on the empty space of a panel: new file, new folder, refresh, add the folder to the
   favorites, terminal here, disk properties (free space and SMART).
@@ -282,7 +289,12 @@ hung network mount) waits until you cancel it.
   reason, e.g. "Wear 87 %") and a detail dialog
   in plain language with advice and all the attributes. Read from UDisks2 without administrator
   rights (or `smartctl` when it runs without them), in the background, at most once a day per disk;
-  the temperature is checked every 5 minutes.
+  the temperature is checked every 5 minutes. Since 0.9.4 reading SMART is asked for without a
+  password question, and nothing is read while another session is on the screen.
+- Color schemes (since 0.9.4, View → Color scheme or the settings window): by the system, light, dark
+  and FAR, the look of the classic dual-panel managers of DOS.
+- Holiday look (since 0.9.4, can be turned off in the View menu): from 20 December to 6 January the
+  program's icon has a star of Bethlehem.
 - Folder sizes on demand (Alt+Shift+Enter for all, Alt+Space or Shift+Space for the folder under the
   cursor or the marked ones): counted like GNU `du -sb`, on a server with `du` over SSH, otherwise
   by walking over SFTP. Symbolic links are not followed. Sorting and the selection summary use them.

@@ -230,6 +230,9 @@ tests are run again.
   - The transfer speed is shown 2 s after a transfer starts; the remaining time still waits until
     it is reliable.
   - Reading SMART never asks for a password ([ADR 0030](docs/adr/0030-smart-never-asks-for-a-password.md)).
+  - Verified on one computer only: the SMART change against a stand-in UDisks2 and logind, reading the
+    free space without a spinning disk that sleeps, the star as a property of the window without a
+    desktop. The tests on real hardware and on the separate test machine are postponed.
 - **0.9.5 Control and looks:**
   - Display density: icon size, row height, font (moved from 0.9.4).
   - Layout: show or hide parts of the window (hiding the toolbar and the bar above the panels already

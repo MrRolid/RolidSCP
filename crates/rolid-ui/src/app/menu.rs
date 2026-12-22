@@ -885,6 +885,14 @@ pub fn about_ui(ctx: &egui::Context, btc: &str, font_desc: &str, icon: &egui::Te
             for news in [
                 trc!(
                     "news",
+                    "0.9.4 free space and color schemes: the free space is what is available to you, as in df, kept up \
+                     to date by itself and drawn as a badge when little is left, and a copy that does not fit asks \
+                     first; color schemes by the system, light, dark and FAR, a Christmas gift for MoDDO(CZ); from 20 \
+                     December to 6 January a star of Bethlehem on the program's icon; the speed of a transfer after 2 \
+                     s; reading the disk health never asks for a password"
+                ),
+                trc!(
+                    "news",
                     "0.9.3 several ways to one server: a saved server can have more addresses (the local network \
                      first, then through a jump host, a proxy or a proxy command), tried in order with 3 s for each \
                      but the last, the key checked under one name, the way in use shown above the panel, the \
