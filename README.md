@@ -126,10 +126,12 @@ use it on data that matters: RolidSCP is beta software.
   are deleted only when the whole copy succeeded, and each file only when its size and modification
   time are still those it had when it was read, and the target has the same size. With *Verify by
   checksum before deleting the source* (on by default, also between local disks since 0.9.2, can be
-  turned off in the move dialog) both files are read again and their BLAKE3 checksums compared first. A file that
+  turned off in the move dialog) the copy is written to the disk, read back from
+  there and its BLAKE3 checksum compared first with the one of the source, made while it was copied. A file that
   changed or whose copy differs stays in the source, and the end of the move says so. A change
   within the same second that keeps the size is noticed only by the checksum. When the copy fails,
-  nothing is deleted; files already copied stay in the target.
+  nothing is deleted; files already copied stay in the target. Canceling before the deleting starts
+  also keeps every original and the finished copies.
 - Symbolic links: links to folders inside a copied folder are skipped (no loops, nothing from
   outside the tree); links to files are followed, so the file they point to is copied as an ordinary
   file. A move leaves links where they are. The result summary does not list skipped links yet.
@@ -363,8 +365,8 @@ hung network mount) waits until you cancel it.
   renamed folder follow it.
 - Move (F6): a rename on the same disk or server; otherwise a copy through the transfer queue, and the
   sources are deleted only after the whole copy succeeded, the target has the same size and the
-  source did not change meanwhile (size, modification time); moves to a server also compare BLAKE3
-  checksums first (can be turned off).
+  source did not change meanwhile (size, modification time); BLAKE3 checksums are compared first
+  (can be turned off).
 - Permissions dialog (rwx / octal, recursive with separate file and folder modes).
 - Copy names, paths or `sftp://` URLs to the clipboard.
 - Search (Ctrl+F7): by name (mask, substring, regex) and content; locally with the ripgrep engine,

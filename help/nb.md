@@ -139,8 +139,13 @@ om det er merket), knappene og dialogene sine navn.
   kontrolleres ikke.
 - Flytting mellom disker eller servere sletter en kildefil bare når den ikke ble endret under
   overføringen (størrelse og endringstid) og kopien har samme størrelse. Med **Kontroller med
-  kontrollsum før kilden slettes** (slått på som standard, også mellom lokale disker) leses begge på
-  nytt og sammenlignes først; en forskjell meldes, og kilden blir.
+  kontrollsum før kilden slettes** (slått på som standard, også mellom lokale disker) skrives
+  kopien først til disken, leses tilbake derfra og sammenlignes; en forskjell meldes, og kilden blir.
+  Overføringskøen navngir disse trinnene (**Skriver kopien til disken**, **Kontrollerer før originalen
+  slettes**, **Sletter originalen**), og gjenstående tid regner dem med. Imens er filen begge steder.
+  **Avbryt** før slettingen begynner, beholder alle originalene; de ferdige kopiene blir også værende
+  i målet. En slik flytting fullføres ved å flytte de samme elementene på nytt med **Gjenoppta en
+  avbrutt overføring**: ingenting kopieres på nytt, kopiene kontrolleres bare.
 - **F2** eller **Shift+F6** gir nytt navn direkte i listen: navnet uten filendelse er merket,
   **Enter** bekrefter, **Esc** avbryter.
 - **F7** oppretter en mappe. **F8** flytter filer på denne datamaskinens disker til skrivebordets

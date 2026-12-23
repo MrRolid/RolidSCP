@@ -398,8 +398,8 @@ impl App {
                 ui.checkbox(&mut f.verify, tr!("Verify by checksum before deleting the source"));
                 dialog::help(
                     ui,
-                    tr!("When the files have to be copied (another disk or server), the source and the copy are read again afterwards and their checksums (BLAKE3) compared; the source is deleted only when they match. \
-                         Takes as long as reading both once more. A rename on the same disk copies nothing and checks nothing. On by default."),
+                    tr!("When the files have to be copied (another disk or server), the copy is written to the disk, read back from there and its checksum (BLAKE3) compared with the one of the source, made while it was copied; the source is deleted only when they match. \
+                         Takes as long as reading the copy once more. A rename on the same disk copies nothing and checks nothing. On by default."),
                 );
             });
             let label = if production { tr!("Move on production") } else { tr!("Move") };

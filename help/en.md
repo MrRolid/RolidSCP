@@ -138,8 +138,14 @@ and whether it is selected), the buttons and dialogs their names.
   less. A move on the same disk is only a rename and is not checked.
 - Moving between disks or servers deletes a source file only when it did not change during the
   transfer (size and modification time) and the copy has the same size. With **Verify by checksum
-  before deleting the source** (on by default, also between local disks) both are read again and
-  compared first; a difference is reported and the source stays.
+  before deleting the source** (on by default, also between local disks) the copy is
+  written to the disk, read back from there and compared first; a difference is reported and the
+  source stays. The transfer queue names these steps (**Writing the copy to the disk**, **Verifying
+  before the original is deleted**, **Deleting the original**), and the remaining time counts with
+  them. Meanwhile the file is in both places. **Cancel** before the deleting starts keeps every
+  original; the finished copies stay in the target too. To finish such a move, move the same items
+  again with **Resume an interrupted transfer**: nothing is copied again, the copies are only
+  verified.
 - **F2** or **Shift+F6** renames right in the list: the name without the extension is selected,
   **Enter** confirms, **Esc** cancels.
 - **F7** creates a folder. **F8** moves files on this computer's disks to the trash of the desktop

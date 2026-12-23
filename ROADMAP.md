@@ -242,6 +242,10 @@ tests are run again.
     connections go on. The log says why the program ended, every time.
   - Fix: unreadable text in drop-down lists of the FAR scheme; the contrast check covers what is
     really drawn in lists, menus and dialogs.
+  - Fix: the check at the end of a move looked as if the program hung. The transfer queue names what
+    it does (writing to the disk, verifying, deleting the original) with its own progress, and the
+    remaining time counts with it. The source is read only once, and the copy is really read from the
+    disk ([ADR 0037](docs/adr/0037-phases-of-a-move.md)).
   - The installation test on openSUSE Tumbleweed uses a daily snapshot from the archive of openSUSE,
     so that a file missing on its main server no longer stops a release.
   - Reconnection to a server that does not answer pauses after 30 minutes, or after 24 hours when a

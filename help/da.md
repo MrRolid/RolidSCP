@@ -140,8 +140,13 @@ det er markeret), knapperne og dialogerne deres navne.
   en omdøbning og kontrolleres ikke.
 - Flytning mellem diske eller servere sletter kun en kildefil, når den ikke ændrede sig under
   overførslen (størrelse og ændringstid), og kopien har samme størrelse. Med **Kontrollér med
-  kontrolsum før kilden slettes** (slået til som standard, også mellem lokale diske) læses begge
-  igen og sammenlignes først; en forskel meldes, og kilden bliver.
+  kontrolsum før kilden slettes** (slået til som standard, også mellem lokale diske) skrives
+  kopien først til disken, læses tilbage derfra og sammenlignes; en forskel meldes, og kilden bliver.
+  Overførselskøen navngiver disse trin (**Skriver kopien til disken**, **Kontrollerer, før originalen
+  slettes**, **Sletter originalen**), og den resterende tid regner dem med. Imens er filen begge
+  steder. **Annuller**, før sletningen begynder, beholder alle originaler; de færdige kopier bliver
+  også i målet. En sådan flytning gøres færdig ved at flytte de samme elementer igen med **Genoptag
+  en afbrudt overførsel**: intet kopieres igen, kopierne kontrolleres kun.
 - **F2** eller **Shift+F6** omdøber direkte i listen: navnet uden filendelse er markeret, **Enter**
   bekræfter, **Esc** annullerer.
 - **F7** opretter en mappe. **F8** flytter filer på denne computers diske til skrivebordets

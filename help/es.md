@@ -152,8 +152,13 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
 - Mover entre discos o servidores elimina un archivo de origen solo si no cambió durante la
   transferencia (tamaño y fecha de modificación) y la copia tiene el mismo tamaño. Con **Verificar
   con suma de comprobación antes de eliminar el origen** (activado por defecto, también entre
-  discos locales) ambos se vuelven a leer y se comparan antes; una diferencia se avisa y el origen se
-  queda.
+  discos locales) la copia se escribe antes en el disco, se vuelve a leer desde allí y se compara; una
+  diferencia se avisa y el origen se queda. La cola de transferencias nombra estos pasos
+  (**Escribiendo la copia en el disco**, **Verificando antes de eliminar el original**, **Eliminando
+  el original**) y el tiempo restante los incluye. Mientras tanto, el archivo está en los dos sitios.
+  **Cancelar** antes de que empiece la eliminación conserva todos los originales; las copias
+  terminadas también quedan en el destino. Para terminar, vuelva a mover los mismos elementos con
+  **Reanudar una transferencia interrumpida**: no se copia nada de nuevo, solo se verifican las copias.
 - **F2** o **Shift+F6** renombra directamente en la lista: se selecciona el nombre sin la extensión,
   **Enter** confirma, **Esc** cancela.
 - **F7** crea una carpeta. **F8** mueve los archivos de los discos de este ordenador a la papelera

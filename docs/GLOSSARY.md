@@ -133,6 +133,8 @@ The name in code is given where it differs from the word users read.
 - **Verification**: comparing the BLAKE3 checksums of the source and the copy before a moved
   source is deleted. On by default for every move that copies; a rename checks nothing. See
   [ADR 0020](adr/0020-move-verifies-by-default.md).
+- **Phase** of a move: copying, writing the copy to the disk, verifying, deleting the original. The
+  transfer queue names each and shows its own progress. See [ADR 0037](adr/0037-phases-of-a-move.md).
 - **Job**: one operation running in the background: a copy, a move, deleting, moving to the
   trash, changing permissions, packing, extracting.
 - **Queue**: the jobs of the window. At most three transfers run at once; further jobs wait. A

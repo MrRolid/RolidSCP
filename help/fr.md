@@ -159,8 +159,14 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - Un déplacement entre disques ou serveurs ne supprime un fichier source que s’il n’a pas changé
   pendant le transfert (taille et date de modification) et que la copie a la même taille. Avec
   **Vérifier par somme de contrôle avant de supprimer la source** (activé par défaut, aussi entre
-  disques locaux), les deux sont d’abord relus et comparés ; une différence est
-  signalée et la source reste.
+  disques locaux), la copie est d’abord écrite sur le disque, relue depuis celui-ci et comparée ;
+  une différence est signalée et la source reste. La file des transferts nomme ces étapes
+  (**Écriture de la copie sur le disque**, **Vérification avant la suppression de l'original**,
+  **Suppression de l'original**) et le temps restant en tient compte. Pendant ce temps, le fichier est
+  aux deux endroits. **Annuler** avant le début de la suppression conserve tous les originaux ; les
+  copies terminées restent aussi dans la cible. Pour terminer un tel déplacement, déplacez à nouveau
+  les mêmes éléments avec **Reprendre un transfert interrompu** : rien n’est recopié, les copies sont
+  seulement vérifiées.
 - **F2** ou **Shift+F6** renomme directement dans la liste : le nom sans l'extension est sélectionné,
   **Enter** confirme, **Esc** annule.
 - **F7** crée un dossier. **F8** met les fichiers des disques de cet ordinateur à la corbeille du

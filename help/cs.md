@@ -133,8 +133,13 @@ označená), tlačítka a dialogy své názvy.
   stejném disku je jen přejmenování a nekontroluje se.
 - Přesun mezi disky nebo servery smaže zdrojový soubor, jen když se během přenosu nezměnil (velikost
   a čas změny) a kopie má stejnou velikost. S volbou **Před smazáním zdroje ověřit kontrolním
-  součtem** (ve výchozím stavu zapnuto, i mezi místními disky) se navíc oba znovu přečtou a porovnají; při
-  rozdílu to program ohlásí a zdroj zůstane.
+  součtem** (ve výchozím stavu zapnuto, i mezi místními disky) se kopie nejdřív
+  zapíše na disk, znovu se z něj přečte a porovná; při rozdílu to program ohlásí a zdroj zůstane.
+  Fronta přenosů tyto kroky pojmenuje (**Zápis kopie na disk**, **Ověřování před smazáním
+  originálu**, **Mazání originálu**) a zbývající čas s nimi počítá. Soubor je mezitím na obou
+  místech. **Zrušit** před začátkem mazání ponechá všechny originály; hotové kopie v cíli zůstanou
+  také. Takový přesun dokončíte tak, že stejné položky přesunete znovu s volbou **Navázat přerušený
+  přenos**: nic se nekopíruje znovu, kopie se jen ověří.
 - **F2** nebo **Shift+F6** přejmenuje přímo v seznamu: název bez přípony je vybraný, **Enter**
   potvrdí, **Esc** zruší.
 - **F7** vytvoří složku. **F8** přesune soubory na discích tohoto počítače do koše prostředí

@@ -23,6 +23,7 @@ mod menu;
 mod newfile_ui;
 #[cfg(test)]
 mod production_enter_tests;
+mod phase_ui;
 mod places;
 mod proxy_ui;
 mod refresh;
@@ -61,7 +62,7 @@ use std::time::{Duration, Instant};
 use eframe::egui::{self, Color32, Key, Modifiers, Stroke, StrokeKind, Vec2};
 use rolid_config::Profiles;
 use rolid_core::color::{Rgb, PASTEL_PRESETS};
-use rolid_core::copy::{Conflict, CopyJob, CopyState, Failure, Progress, Totals, MAX_AUTO_RETRIES};
+use rolid_core::copy::{Conflict, CopyJob, CopyState, Failure, Phase, Progress, Totals, MAX_AUTO_RETRIES};
 use rolid_core::rate::RateLimit;
 use rolid_core::vfs::validate_name;
 use rolid_core::{Entry, Vfs, VfsResult};
@@ -499,6 +500,8 @@ pub struct App {
     drag_log: Option<u64>,
     /// Remaining-time windows of the running jobs (by job id).
     eta: HashMap<u64, rolid_core::eta::Window>,
+    /// The speed of the checking of a move alone.
+    verify_speed: HashMap<u64, rolid_core::eta::Window>,
     /// Why no pointer query could be made (not X11, window id unknown…).
     x11_why: Option<&'static str>,
     /// ROLIDSCP_FRAME_STATS=1: frame count, total and longest frame since `since`.
@@ -721,6 +724,7 @@ impl App {
             x11_tried: false,
             drag_log: None,
             eta: HashMap::new(),
+            verify_speed: HashMap::new(),
             x11_why: None,
             frame_stats: std::env::var_os("ROLIDSCP_FRAME_STATS").filter(|v| v == "1").map(|_| FrameStats {
                 since: Instant::now(),
@@ -1806,8 +1810,8 @@ impl App {
             let refresh = spec.refresh.clone();
             let mut spec = spec;
             let mut then = if result.is_ok() { spec.then.take() } else { None };
-            if let Some(c) = cleanup.filter(|c| !c.kept.is_empty() || c.kept_dirs > 0 || !c.changed.is_empty() || !c.mismatch.is_empty()) {
-                let report: Then = Box::new(move |a: &mut App| a.last_error = Some(move_report(&c)));
+            if let Some(text) = cleanup.as_ref().and_then(move_report) {
+                let report: Then = Box::new(move |a: &mut App| a.last_error = Some(text));
                 then = Some(match then {
                     Some(f) => Box::new(move |a: &mut App| {
                         f(a);
@@ -2724,6 +2728,7 @@ impl App {
         }
         let ids: HashSet<u64> = self.jobs.iter().map(|j| j.id).collect();
         self.eta.retain(|id, _| ids.contains(id));
+        self.verify_speed.retain(|id, _| ids.contains(id));
         if !self.jobs.is_empty() {
             // One sample a second even when nothing else repaints.
             ui.ctx().request_repaint_after(Duration::from_millis(500));
@@ -2740,10 +2745,16 @@ impl App {
             let win = self.eta.entry(job.id).or_default();
             // Done / total for the speed and remaining time (without continued parts).
             let (eta_done, eta_total) = rolid_core::eta::counts(&p, total.filter(|_| job.count.is_none()));
-            if let Some(start) = p.started {
+            // Waiting for the disk is no pause of the transfer.
+            if let Some(start) = p.started.filter(|_| p.phase != Phase::Writing) {
                 win.sample(start.elapsed(), eta_done, eta_total.map(|t| t.saturating_sub(eta_done)));
             }
-            let speed = win.speed();
+            let mut speed = win.speed();
+            if let (Phase::Verifying, Some(start)) = (p.phase, p.phase_started) {
+                let w = self.verify_speed.entry(job.id).or_default();
+                w.sample(start.elapsed(), p.phase_done, None);
+                speed = w.speed();
+            }
             let eta_text = eta_total.map(|_| rolid_core::eta::format_eta(win.eta()));
             ui.horizontal(|ui| {
                 ui.spinner();
@@ -2757,8 +2768,11 @@ impl App {
                     Some(n) if n > 0 => (p.files_done as f32 / n as f32).min(1.0),
                     _ => frac,
                 };
+                let phase = phase_ui::Phased::of(&p, speed, eta_text.as_ref());
                 let text = if let Some(n) = note {
                     n
+                } else if let Some(ph) = &phase {
+                    ph.text.clone()
                 } else if let Some(n) = job.count {
                     trn!("{done} of {n} item", "{done} of {n} items", n, done = p.files_done)
                 } else if p.started.is_none() {
@@ -2784,7 +2798,9 @@ impl App {
                     }
                     t
                 };
-                let frac = if let Some((d, t)) = p.read.filter(|r| r.1 > 0) {
+                let frac = if let Some(ph) = &phase {
+                    ph.frac
+                } else if let Some((d, t)) = p.read.filter(|r| r.1 > 0) {
                     (d as f32 / t as f32).min(1.0)
                 } else if tot.done && tot.bytes > 0 && job.count.is_none() {
                     ((p.bytes_done.saturating_add(p.bytes_resumed)) as f32 / tot.bytes as f32).min(1.0)
@@ -2793,11 +2809,17 @@ impl App {
                 } else {
                     frac
                 };
-                crate::look::progress(ui, frac, text, 480.0, None);
+                let bar = crate::look::progress(ui, frac, text, 480.0, None);
+                if p.verifies {
+                    bar.on_hover_text(phase_ui::explanation());
+                }
                 // The button first: a long title or path must not push it (and
                 // the version button below) out of the window.
                 if ui.small_button(tr!("Cancel")).clicked() {
                     job.cancel.store(true, Ordering::Relaxed);
+                }
+                if let Some(ph) = &phase {
+                    ui.label(&ph.name).on_hover_text(phase_ui::explanation());
                 }
                 ui.add(egui::Label::new(&job.title).truncate());
                 ui.add(egui::Label::new(egui::RichText::new(&p.current).weak()).truncate());
@@ -2850,9 +2872,12 @@ impl App {
         }
         if let Some(e) = &self.last_error {
             let mut clear = false;
-            ui.horizontal(|ui| {
-                ui.colored_label(crate::look::tones(ui).red, format!("⚠ {e}"));
+            // The button first and the text on as many lines as it needs: a
+            // long message ran out of the window with its end and the button.
+            ui.horizontal_top(|ui| {
                 clear = ui.small_button("✖").clicked();
+                let text = egui::RichText::new(format!("⚠ {}", e.trim_start_matches("⚠ "))).color(crate::look::tones(ui).red);
+                ui.add(egui::Label::new(text).wrap());
             });
             if clear {
                 self.last_error = None;
@@ -3304,9 +3329,10 @@ fn with_pane(a: &mut App, f: impl FnOnce(&mut Pane)) {
 
 
 /// What a move left in the source, and why (shown when it finished).
-fn move_report(c: &rolid_core::copy::MoveCleanup) -> String {
+fn move_report(c: &rolid_core::copy::MoveCleanup) -> Option<String> {
     use rolid_i18n::rolid_text::txtn;
     let mut parts = Vec::new();
+    parts.extend(phase_ui::stopped(c));
     if !c.mismatch.is_empty() {
         let mut m = trn!(
             "⚠ The copy of {n} file differs from the source (checksum): the source was NOT deleted. Check the copy in the target.",
@@ -3347,7 +3373,7 @@ fn move_report(c: &rolid_core::copy::MoveCleanup) -> String {
         }
         parts.push(m);
     }
-    parts.join("\n\n")
+    (!parts.is_empty()).then(|| parts.join("\n\n"))
 }
 
 /// The answer preselected in the Copy, Move and drop dialogs: the preset, but

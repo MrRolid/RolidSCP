@@ -50,6 +50,7 @@ the old record with the number of the new one.
 | [0034](0034-size-units.md) | GB means 1024³ bytes everywhere | in force, written 0.9.5 |
 | [0035](0035-lost-graphics-device.md) | A lost graphics device is made again while the program runs, in our copy of egui-wgpu | 0.9.5 |
 | [0036](0036-every-end-has-a-reason.md) | Every end of the program has its reason in the log; the next start tells an unfinished run | 0.9.5 |
+| [0037](0037-phases-of-a-move.md) | A move names its phases, reads the source once and the copy from the disk; cancel keeps the originals and the finished copies | 0.9.5 |
 
 ## Template
 

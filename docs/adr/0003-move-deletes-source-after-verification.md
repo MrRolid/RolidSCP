@@ -20,7 +20,7 @@ deleted only when all of these hold:
 2. the source still exists with that size and modification time (it did not change during the
    copy);
 3. with **verification** on, the BLAKE3 checksums of the source and the target are equal (both
-   read again in full).
+   read again in full; since 0.9.5 the source's is made while it is copied, [0037](0037-phases-of-a-move.md)).
 
 A file that fails a check stays, and the summary names it: changed during the move, checksum
 mismatch, or kept for another reason. Source folders are removed only when they became empty.

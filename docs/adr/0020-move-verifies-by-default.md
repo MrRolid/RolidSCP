@@ -30,7 +30,7 @@ only once, so it is worth reading the copy back.
 ## Consequences
 
 - A move between local disks reads both files again: about twice the time of the copy for large
-  files.
+  files. Since 0.9.5 only the copy, from the disk ([0037](0037-phases-of-a-move.md)).
 
 ## What breaks if it is simplified
 

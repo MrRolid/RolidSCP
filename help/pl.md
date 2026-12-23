@@ -142,8 +142,14 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   mniej. Przeniesienie na tym samym dysku to tylko zmiana nazwy i nie jest sprawdzane.
 - Przenoszenie między dyskami lub serwerami usuwa plik źródłowy tylko wtedy, gdy nie zmienił się
   podczas transferu (rozmiar i czas modyfikacji), a kopia ma ten sam rozmiar. Z opcją **Sprawdź sumą
-  kontrolną przed usunięciem źródła** (domyślnie włączona, także między dyskami lokalnymi) oba pliki są
-  najpierw ponownie odczytywane i porównywane; różnica jest zgłaszana, a źródło zostaje.
+  kontrolną przed usunięciem źródła** (domyślnie włączona, także między dyskami lokalnymi) kopia jest
+  najpierw zapisywana na dysku, ponownie z niego odczytywana i porównywana; różnica jest zgłaszana, a
+  źródło zostaje. Kolejka transferów nazywa te kroki (**Zapisywanie kopii na dysk**, **Sprawdzanie
+  przed usunięciem oryginału**, **Usuwanie oryginału**), a pozostały czas je uwzględnia. Plik jest
+  wtedy w obu miejscach. **Anuluj** przed rozpoczęciem usuwania zachowuje wszystkie oryginały; gotowe
+  kopie też zostają w miejscu docelowym. Aby dokończyć takie przenoszenie, przenieś te same elementy
+  ponownie z opcją **Wznów przerwany transfer**: nic nie jest kopiowane ponownie, kopie są tylko
+  sprawdzane.
 - **F2** lub **Shift+F6** zmienia nazwę bezpośrednio na liście: nazwa bez rozszerzenia jest
   zaznaczona, **Enter** potwierdza, **Esc** anuluje.
 - **F7** tworzy folder. **F8** przenosi pliki z dysków tego komputera do kosza środowiska

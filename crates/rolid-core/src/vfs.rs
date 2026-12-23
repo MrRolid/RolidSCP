@@ -212,6 +212,21 @@ pub trait Vfs: Send + Sync {
     fn resume_epoch(&self) -> u64 {
         0
     }
+    /// Wait until what was written to `path` is on the disk. `false`: this backend
+    /// cannot tell (a server).
+    async fn sync_file(&self, _path: &str) -> VfsResult<bool> {
+        Ok(false)
+    }
+    /// The same for finished files and their names in their folders, before
+    /// the only other copy of them is deleted.
+    async fn sync_files(&self, _paths: &[String]) -> VfsResult<bool> {
+        Ok(false)
+    }
+    /// Open for reading what is really on the disk, not what the system still
+    /// has in memory (as far as the backend can; call [`Vfs::sync_file`] first).
+    async fn open_read_from_disk(&self, path: &str) -> VfsResult<Reader> {
+        self.open_read(path).await
+    }
     /// Set permission bits and/or modification time (best effort).
     async fn set_attrs(
         &self,

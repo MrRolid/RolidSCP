@@ -132,6 +132,51 @@ fn list_sync(path: &Path) -> std::io::Result<Vec<Entry>> {
     }))
 }
 
+/// The result of a sync. A file that is not there or cannot be opened, and a
+/// file system that cannot sync (some FUSE and network ones), are no write
+/// error: the check of the copy after it decides.
+fn can_sync(r: std::io::Result<()>) -> std::io::Result<()> {
+    use std::io::ErrorKind::{InvalidInput, NotFound, PermissionDenied, Unsupported};
+    match r {
+        Err(e) if matches!(e.kind(), InvalidInput | NotFound | PermissionDenied | Unsupported) => Ok(()),
+        r => r,
+    }
+}
+
+/// From this many files the whole file system is written at once.
+#[cfg(unix)]
+const SYNC_ONE_BY_ONE: usize = 64;
+
+/// Files and the folders with their names on the disk. A few are synced one by
+/// one; for many that takes long (a spinning disk: one turn or more for each),
+/// so then everything the system has for their file systems is written.
+#[cfg(unix)]
+fn sync_all(paths: &[PathBuf]) -> std::io::Result<()> {
+    use std::collections::BTreeSet;
+    let folders: BTreeSet<&Path> = paths.iter().filter_map(|p| p.parent()).collect();
+    #[cfg(target_os = "linux")]
+    if paths.len() > SYNC_ONE_BY_ONE {
+        use std::os::unix::fs::MetadataExt;
+        let mut systems = std::collections::BTreeMap::new();
+        for d in &folders {
+            let f = std::fs::File::open(d)?;
+            systems.insert(f.metadata()?.dev(), f);
+        }
+        for f in systems.values() {
+            rustix::fs::syncfs(f)?;
+        }
+        return Ok(());
+    }
+    for p in paths {
+        can_sync(std::fs::File::open(p).and_then(|f| f.sync_all()))?;
+    }
+    for d in folders {
+        // Some file systems cannot sync a folder: the files are there.
+        let _ = std::fs::File::open(d).and_then(|f| f.sync_all());
+    }
+    Ok(())
+}
+
 async fn blocking<T: Send + 'static>(
     f: impl FnOnce() -> std::io::Result<T> + Send + 'static,
 ) -> VfsResult<T> {
@@ -248,6 +293,32 @@ impl Vfs for LocalFs {
             f.seek(std::io::SeekFrom::Start(offset)).await?;
         }
         Ok(Box::new(f))
+    }
+    async fn sync_file(&self, path: &str) -> VfsResult<bool> {
+        let p = to_os(path);
+        blocking(move || can_sync(std::fs::File::open(p).and_then(|f| f.sync_data()))).await?;
+        Ok(true)
+    }
+    #[cfg(unix)]
+    async fn sync_files(&self, paths: &[String]) -> VfsResult<bool> {
+        let paths: Vec<PathBuf> = paths.iter().map(|p| to_os(p)).collect();
+        blocking(move || sync_all(&paths)).await?;
+        Ok(true)
+    }
+    #[cfg(target_os = "linux")]
+    async fn open_read_from_disk(&self, path: &str) -> VfsResult<Reader> {
+        let p = to_os(path);
+        let f = tokio::task::spawn_blocking(move || -> VfsResult<std::fs::File> {
+            let f = open_regular(&p)?;
+            // Forget the pages in memory: those on the disk already (after
+            // `sync_files`) go, the next read brings them from there. A file
+            // system in memory (tmpfs) keeps them, there is no disk to read.
+            let _ = rustix::fs::fadvise(&f, 0, None, rustix::fs::Advice::DontNeed);
+            // Read further ahead: it is read from the start to the end.
+            let _ = rustix::fs::fadvise(&f, 0, None, rustix::fs::Advice::Sequential);
+            Ok(f)
+        });
+        Ok(Box::new(tokio::fs::File::from_std(f.await.map_err(VfsError::raw)??)))
     }
     async fn set_attrs(
         &self,

@@ -37,6 +37,10 @@ pub const PARTIAL_INFO_SUFFIX: &str = ".filepart-info";
 /// after the program was restarted. A smaller part file without one is simply
 /// written again from the start.
 pub const RESUME_INFO_MIN: u64 = 1024 * 1024;
+/// Reading for a checksum: bigger pieces, each one costs a change of threads.
+const HASH_BUF: usize = 2 * 1024 * 1024;
+/// A move has the system write what it copied to the disk every so many bytes.
+const SYNC_EVERY: u64 = 64 * 1024 * 1024;
 const INFO_HEADER: &str = "rolidscp-filepart 1";
 
 /// When continuing a `.filepart` on a remote destination, start this much before
@@ -93,6 +97,9 @@ struct Moved {
     dst: String,
     size: u64,
     modified: Option<std::time::SystemTime>,
+    /// BLAKE3 of the source as it was read for the copy; `None` when it was not
+    /// read whole in this run (a continued part file, a file copied before).
+    hash: Option<[u8; 32]>,
 }
 
 /// What deleting the sources after a move left behind.
@@ -112,6 +119,13 @@ pub struct MoveCleanup {
     pub verified: usize,
     /// Source folders kept because something stayed in them.
     pub kept_dirs: usize,
+    /// Canceled in this phase. Before [`Phase::Deleting`] no original was
+    /// deleted; the finished copies stay in the target too.
+    pub canceled: Option<Phase>,
+    /// Then: finished copies whose original is still there.
+    pub both: usize,
+    /// The copies could not be written to the disk: no original was deleted.
+    pub not_written: Option<Text>,
 }
 
 impl CopyState {
@@ -157,6 +171,32 @@ pub struct Progress {
     /// Extracting / testing an archive: bytes of the archive read and its size
     /// (the progress, speed and remaining time go by these).
     pub read: Option<(u64, u64)>,
+    /// What the job does now; a move goes through all of them.
+    pub phase: Phase,
+    /// Progress in the phases after copying: bytes read of all
+    /// ([`Phase::Verifying`]) or originals deleted of all ([`Phase::Deleting`]).
+    pub phase_done: u64,
+    pub phase_total: u64,
+    pub phase_started: Option<Instant>,
+    /// A move that will be verified: everything copied is read once more
+    /// afterwards, and the remaining time counts with it.
+    pub verifies: bool,
+    /// Bytes of continued files, whose sources are read again for the check.
+    pub reread: u64,
+}
+
+/// The steps of a move between disks or servers, in this order. Up to the
+/// last one every original is still in its place.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Phase {
+    #[default]
+    Copying,
+    /// Waiting until the copies are on the disk, not only in memory.
+    Writing,
+    /// Comparing the copies with the originals by checksum.
+    Verifying,
+    /// Deleting the originals.
+    Deleting,
 }
 
 /// How much a copy job has in all (counted in the background while it runs).
@@ -285,6 +325,8 @@ pub struct CopyJob<'a> {
     in_flight_counted: u64,
     /// Bytes of the file being written that `progress.bytes_resumed` counts.
     in_flight_resumed: u64,
+    /// Targets counted in [`Progress::reread`].
+    reread: Vec<String>,
 }
 
 enum Plan {
@@ -333,13 +375,15 @@ impl<'a> CopyJob<'a> {
             records: None,
             in_flight_counted: 0,
             in_flight_resumed: 0,
+            reread: Vec::new(),
         }
     }
 
-    /// Moving: compare each copy with its source by checksum (reading both
-    /// again) before the source is deleted.
+    /// Moving: compare each copy with its source by checksum before the source
+    /// is deleted. The source's is made while it is copied.
     pub fn verify_moved(mut self, on: bool) -> Self {
         self.verify = on;
+        self.progress.verifies = on;
         self
     }
 
@@ -448,48 +492,103 @@ impl<'a> CopyJob<'a> {
         self
     }
 
+    fn phase(&mut self, phase: Phase, total: u64) {
+        let p = &mut self.progress;
+        (p.phase, p.phase_done, p.phase_total, p.phase_started) = (phase, 0, total, Some(Instant::now()));
+        (self.on_progress)(&self.progress);
+    }
+
+    /// The source is still what was read, and (`copy`) the copy is there with
+    /// its size.
+    async fn unchanged(&self, m: &Moved, copy: bool, out: &mut MoveCleanup) -> bool {
+        let same_dst = !copy || self.dst.stat(&m.dst).await.is_ok_and(|e| e.size == m.size);
+        match self.src.stat(&m.src).await {
+            Ok(now) if now.size != m.size || now.modified != m.modified => out.changed.push(m.src.clone()),
+            Ok(_) if same_dst => return true,
+            _ => out.kept.push(m.src.clone()),
+        }
+        false
+    }
+
     /// After a successful move: delete each source file that is in the target
     /// with its size and still has the size and modification time it had when
     /// it was read (and, with [`CopyJob::verify_moved`], the same checksum as
     /// the copy); then the source folders that became empty. Nothing else is
-    /// deleted.
+    /// deleted. The copies are on the disk first, and all of them are compared
+    /// before the first source goes: until then canceling loses nothing.
     pub async fn delete_moved_sources(&mut self) -> MoveCleanup {
         let mut out = MoveCleanup::default();
-        for m in std::mem::take(&mut self.state.moved_files) {
-            let same_dst = self.dst.stat(&m.dst).await.is_ok_and(|e| e.size == m.size);
-            let src_now = self.src.stat(&m.src).await;
-            let Ok(src_now) = src_now else {
-                out.kept.push(m.src);
-                continue;
-            };
-            if src_now.size != m.size || src_now.modified != m.modified {
-                out.changed.push(m.src);
-                continue;
-            }
-            if !same_dst {
-                out.kept.push(m.src);
-                continue;
-            }
-            if self.verify {
-                self.progress.current = m.src.clone();
-                (self.on_progress)(&self.progress);
-                match (checksum(self.src, &m.src, &self.cancel).await, checksum(self.dst, &m.dst, &self.cancel).await) {
-                    (Ok(a), Ok(b)) if a == b => out.verified += 1,
-                    (Ok(_), Ok(_)) => {
-                        out.mismatch.push(m.src);
-                        continue;
-                    }
-                    _ => {
-                        out.kept.push(m.src);
-                        continue;
-                    }
+        let moved = std::mem::take(&mut self.state.moved_files);
+        out.both = moved.len();
+        if self.cancel.load(Ordering::Relaxed) {
+            out.canceled = Some(Phase::Writing);
+            return out;
+        }
+        if !moved.is_empty() {
+            self.phase(Phase::Writing, 0);
+            let paths: Vec<String> = moved.iter().map(|m| m.dst.clone()).collect();
+            match or_canceled(self.dst.sync_files(&paths), &self.cancel).await {
+                Ok(_) => {}
+                Err(e) if e.is_canceled() => {
+                    out.canceled = Some(Phase::Writing);
+                    return out;
+                }
+                Err(e) => {
+                    out.not_written = Some(e.text());
+                    return out;
                 }
             }
-            if self.src.remove_file(&m.src).await.is_ok() {
-                out.deleted += 1;
-            } else {
-                out.kept.push(m.src);
+        }
+        let mut good = Vec::new();
+        if self.verify {
+            // A source whose checksum is not known yet is read too.
+            let total = moved.iter().map(|m| m.size.saturating_mul(if m.hash.is_some() { 1 } else { 2 })).fold(0, u64::saturating_add);
+            self.phase(Phase::Verifying, total);
+            for m in moved {
+                self.progress.current = m.src.clone();
+                (self.on_progress)(&self.progress);
+                if !self.unchanged(&m, true, &mut out).await {
+                    continue;
+                }
+                let src = match m.hash {
+                    Some(h) => Ok(h),
+                    None => self.phase_checksum(false, &m.src).await,
+                };
+                let copy = if src.is_ok() { self.phase_checksum(true, &m.dst).await } else { Err(VfsError::canceled()) };
+                if self.cancel.load(Ordering::Relaxed) {
+                    out.canceled = Some(Phase::Verifying);
+                    return out;
+                }
+                match (src, copy) {
+                    (Ok(a), Ok(b)) if a == b => {
+                        out.verified += 1;
+                        good.push(m);
+                    }
+                    (Ok(_), Ok(_)) => out.mismatch.push(m.src),
+                    _ => out.kept.push(m.src),
+                }
             }
+        } else {
+            good = moved;
+        }
+        self.phase(Phase::Deleting, good.len() as u64);
+        for m in good {
+            if self.cancel.load(Ordering::Relaxed) {
+                out.canceled = Some(Phase::Deleting);
+                return out;
+            }
+            self.progress.current = m.src.clone();
+            // The copy was looked at when it was compared.
+            if self.unchanged(&m, !self.verify, &mut out).await {
+                if self.src.remove_file(&m.src).await.is_ok() {
+                    out.deleted += 1;
+                    out.both -= 1;
+                } else {
+                    out.kept.push(m.src);
+                }
+            }
+            self.progress.phase_done += 1;
+            (self.on_progress)(&self.progress);
         }
         for dir in std::mem::take(&mut self.state.moved_dirs) {
             if self.src.remove_dir(&dir).await.is_err() {
@@ -497,6 +596,18 @@ impl<'a> CopyJob<'a> {
             }
         }
         out
+    }
+
+    /// The checksum of a source, or of a copy as it is on its disk, counted in
+    /// the progress of the phase.
+    async fn phase_checksum(&mut self, copy: bool, path: &str) -> VfsResult<[u8; 32]> {
+        let r = if copy { self.dst.open_read_from_disk(path).await? } else { self.src.open_read(path).await? };
+        let (progress, tell) = (&mut self.progress, self.on_progress);
+        hash_reader(r, &self.cancel, |n| {
+            progress.phase_done += n;
+            tell(progress);
+        })
+        .await
     }
 
     /// Do not stop at a file that cannot be copied (no permission to read it, an
@@ -848,15 +959,15 @@ impl<'a> CopyJob<'a> {
                 self.state.left.push((part, cap, epoch));
             }
             match r {
-                Ok(true) => {
+                Ok(Some(hash)) => {
                     self.progress.files_done += 1;
                     self.progress.bytes_done = self.progress.bytes_done.saturating_add(e.size);
                     if self.moving {
-                        self.state.moved_files.push(Moved { src: s, dst: d.clone(), size: e.size, modified: e.modified });
+                        self.state.moved_files.push(Moved { src: s, dst: d.clone(), size: e.size, modified: e.modified, hash });
                     }
                     self.state.completed.insert(d);
                 }
-                Ok(false) => {
+                Ok(None) => {
                     self.progress.files_skipped += 1;
                     self.state.completed.insert(d);
                 }
@@ -873,8 +984,8 @@ impl<'a> CopyJob<'a> {
 
     /// One small file of [`CopyJob::copy_small`]: through `.filepart`, put in
     /// place only if the name is still free (or the conflict choice says so).
-    /// Returns false when skipped.
-    async fn small_file(&self, src_path: &str, dst_path: &str, src: &Entry, part_path: &str) -> VfsResult<bool> {
+    /// `None` when skipped, else the checksum of the source (for a verified move).
+    async fn small_file(&self, src_path: &str, dst_path: &str, src: &Entry, part_path: &str) -> VfsResult<Option<Option<[u8; 32]>>> {
         self.check_cancel()?;
         let part_path = part_path.to_owned();
         let mut r = self.src.open_read(src_path).await?;
@@ -886,6 +997,7 @@ impl<'a> CopyJob<'a> {
         let mut write_failed = false;
         let cap = self.read_cap(src.size);
         let mut got = 0u64;
+        let mut hasher = (self.moving && self.verify).then(|| Box::new(blake3::Hasher::new()));
         let copied: VfsResult<()> = async {
             loop {
                 self.check_cancel()?;
@@ -900,6 +1012,9 @@ impl<'a> CopyJob<'a> {
                 if let Err(e) = w.write_all(&buf[..n]).await {
                     write_failed = true;
                     return Err(e.into());
+                }
+                if let Some(h) = &mut hasher {
+                    h.update(&buf[..n]);
                 }
             }
         }
@@ -925,7 +1040,7 @@ impl<'a> CopyJob<'a> {
             // Keep permission bits (without setuid/setgid/sticky) and modification time.
             let _ = self.dst.set_attrs(dst_path, src.mode.map(|m| m & 0o777), src.modified).await;
         }
-        Ok(placed)
+        Ok(placed.then(|| hasher.map(|h| *h.finalize().as_bytes())))
     }
 
     /// Copy one file. `free`: the target folder's listing has neither the
@@ -1007,6 +1122,10 @@ impl<'a> CopyJob<'a> {
             self.progress.bytes_done = self.progress.bytes_done.saturating_sub(self.in_flight_counted);
             self.progress.bytes_resumed = self.progress.bytes_resumed.saturating_sub(self.in_flight_resumed);
         }
+        if self.moving && self.verify && offset > 0 && !self.reread.iter().any(|r| r == dst_path) {
+            self.reread.push(dst_path.to_owned());
+            self.progress.reread = self.progress.reread.saturating_add(src.size);
+        }
         self.in_flight_counted = 0;
         self.in_flight_resumed = offset;
         self.state.in_flight = Some(dst_path.to_owned());
@@ -1039,6 +1158,14 @@ impl<'a> CopyJob<'a> {
         let mut write_failed = false;
         let cap = self.read_cap(src.size).saturating_sub(offset);
         let mut got = 0u64;
+        // The checksum of the source as it is read (ADR 0037); a continued file
+        // is read whole when it is verified. Boxed: every level of a deep tree
+        // has room for this function on the stack (the hasher takes 2 kB).
+        let mut hasher = (self.moving && self.verify && offset == 0).then(|| Box::new(blake3::Hasher::new()));
+        // A move waits for the disk before it deletes: a big file is written
+        // there piece by piece on the way, not all at its end.
+        let mut unsynced = 0u64;
+        let mut syncing: Option<std::pin::Pin<Box<dyn std::future::Future<Output = VfsResult<bool>> + Send + '_>>> = None;
         let copied: VfsResult<()> = async {
             loop {
                 self.check_cancel()?;
@@ -1054,6 +1181,35 @@ impl<'a> CopyJob<'a> {
                 if let Err(e) = w.write_all(&buf[..n]).await {
                     write_failed = true;
                     return Err(e.into());
+                }
+                if let Some(h) = &mut hasher {
+                    h.update(&buf[..n]);
+                }
+                unsynced += n as u64;
+                if self.moving && unsynced >= SYNC_EVERY {
+                    unsynced = 0;
+                    // One piece may be on its way while the next is copied.
+                    if let Some(f) = syncing.take() {
+                        if let Err(e) = or_canceled(f, &self.cancel).await {
+                            write_failed = true;
+                            return Err(e);
+                        }
+                    }
+                    if let Err(e) = w.flush().await {
+                        write_failed = true;
+                        return Err(e.into());
+                    }
+                    let mut f = self.dst.sync_file(&part_path);
+                    // Started here; it goes on by itself.
+                    let started = std::future::poll_fn(|cx| std::task::Poll::Ready(f.as_mut().poll(cx))).await;
+                    match started {
+                        std::task::Poll::Pending => syncing = Some(f),
+                        std::task::Poll::Ready(Ok(_)) => {}
+                        std::task::Poll::Ready(Err(e)) => {
+                            write_failed = true;
+                            return Err(e);
+                        }
+                    }
                 }
                 self.progress.bytes_done += n as u64;
                 self.in_flight_counted += n as u64;
@@ -1084,6 +1240,12 @@ impl<'a> CopyJob<'a> {
         }
         if let Err(e) = w.shutdown().await {
             return Err(self.write_error(e.into(), dst_path).await);
+        }
+        // The last piece on its way: the system may tell its error only once.
+        if let Some(f) = syncing.take() {
+            if let Err(e) = or_canceled(f, &self.cancel).await {
+                return Err(self.write_error(e, dst_path).await);
+            }
         }
         drop(w);
         drop(r);
@@ -1120,6 +1282,7 @@ impl<'a> CopyJob<'a> {
                 dst: dst_path.to_owned(),
                 size: src.size,
                 modified: src.modified,
+                hash: hasher.map(|h| *h.finalize().as_bytes()),
             });
         }
         // Keep permission bits (without setuid/setgid/sticky) and modification time.
@@ -1145,6 +1308,7 @@ impl CopyJob<'_> {
                 dst: dst_path.to_owned(),
                 size: src.size,
                 modified: src.modified,
+                hash: None,
             });
         }
         self.progress.files_skipped += 1;
@@ -1307,9 +1471,12 @@ async fn read_info(fs: &dyn Vfs, path: &str) -> Option<PartInfo> {
 
 /// BLAKE3 of a whole file, read through `fs`.
 pub async fn checksum(fs: &dyn Vfs, path: &str, cancel: &AtomicBool) -> VfsResult<[u8; 32]> {
-    let mut r = fs.open_read(path).await?;
+    hash_reader(fs.open_read(path).await?, cancel, |_| {}).await
+}
+
+async fn hash_reader(mut r: crate::vfs::Reader, cancel: &AtomicBool, mut read: impl FnMut(u64)) -> VfsResult<[u8; 32]> {
     let mut h = blake3::Hasher::new();
-    let mut buf = vec![0u8; BUF_SIZE];
+    let mut buf = vec![0u8; HASH_BUF];
     loop {
         if cancel.load(Ordering::Relaxed) {
             return Err(VfsError::canceled());
@@ -1319,8 +1486,23 @@ pub async fn checksum(fs: &dyn Vfs, path: &str, cancel: &AtomicBool) -> VfsResul
             break;
         }
         h.update(&buf[..n]);
+        read(n as u64);
     }
     Ok(*h.finalize().as_bytes())
+}
+
+/// `f`, or "canceled" as soon as the user cancels: writing gigabytes to a slow
+/// disk cannot be stopped, but nobody has to wait for it.
+async fn or_canceled<T>(f: impl std::future::Future<Output = VfsResult<T>>, cancel: &AtomicBool) -> VfsResult<T> {
+    let mut f = std::pin::pin!(f);
+    loop {
+        if let Ok(r) = tokio::time::timeout(std::time::Duration::from_millis(100), &mut f).await {
+            return r;
+        }
+        if cancel.load(Ordering::Relaxed) {
+            return Err(VfsError::canceled());
+        }
+    }
 }
 
 fn secs(t: std::time::SystemTime) -> u64 {

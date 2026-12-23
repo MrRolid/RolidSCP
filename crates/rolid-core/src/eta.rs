@@ -24,7 +24,7 @@ use std::time::Duration;
 
 use rolid_text::{txt, txtn, Text};
 
-use crate::copy::Progress;
+use crate::copy::{Phase, Progress};
 
 /// Seconds in the window of the current speed; also the pause after which the
 /// remaining time is unknown.
@@ -223,6 +223,14 @@ impl Window {
 pub fn counts(p: &Progress, total: Option<u64>) -> (u64, Option<u64>) {
     match p.read {
         Some((d, t)) if t > 0 => (d, Some(t)),
+        // A move that is verified reads everything once more after the copy (a
+        // continued file also in its source): the time left counts with it from
+        // the start, so it does not begin again at the end.
+        _ if p.verifies => match p.phase {
+            Phase::Copying | Phase::Writing => (p.bytes_done, total.map(|t| t.saturating_mul(2).saturating_sub(p.bytes_resumed).saturating_add(p.reread))),
+            Phase::Verifying => (p.bytes_done.saturating_add(p.phase_done), Some(p.bytes_done.saturating_add(p.phase_total))),
+            Phase::Deleting => (p.bytes_done, Some(p.bytes_done)),
+        },
         _ => (p.bytes_done, total.map(|t| t.saturating_sub(p.bytes_resumed))),
     }
 }
@@ -303,6 +311,28 @@ mod tests {
                 Some((s.as_ref().copied()? as f64 - real).abs() / real.max(1.0))
             })
             .fold(0.0, f64::max)
+    }
+
+    /// The time left at the end of the copy holds the whole check, and the
+    /// counter goes on through it without starting again (ADR 0037).
+    #[test]
+    fn a_verified_move_counts_with_the_check_from_the_start() {
+        let mut p = Progress { verifies: true, bytes_done: 40, ..Default::default() };
+        assert_eq!(counts(&p, Some(100)), (40, Some(200)));
+        p.bytes_done = 100;
+        assert_eq!(counts(&p, Some(100)), (100, Some(200)), "copied: the check is left");
+        (p.phase, p.phase_total) = (Phase::Verifying, 100);
+        assert_eq!(counts(&p, Some(100)), (100, Some(200)));
+        p.phase_done = 100;
+        assert_eq!(counts(&p, Some(100)), (200, Some(200)));
+        // A continued file: 60 were there, the check reads the source too.
+        let mut p = Progress { verifies: true, bytes_done: 40, bytes_resumed: 60, reread: 100, ..Default::default() };
+        assert_eq!(counts(&p, Some(100)), (40, Some(240)));
+        (p.phase, p.phase_total) = (Phase::Verifying, 200);
+        assert_eq!(counts(&p, Some(100)), (40, Some(240)));
+        // Without the check nothing changes.
+        let p = Progress { bytes_done: 40, bytes_resumed: 10, ..Default::default() };
+        assert_eq!(counts(&p, Some(100)), (40, Some(90)));
     }
 
     #[test]

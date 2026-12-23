@@ -154,8 +154,14 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
 - Verschieben zwischen Datenträgern oder Servern löscht eine Quelldatei nur, wenn sie sich während
   der Übertragung nicht geändert hat (Größe und Änderungszeit) und die Kopie dieselbe Größe hat. Mit
   **Vor dem Löschen der Quelle per Prüfsumme prüfen** (standardmäßig an, auch zwischen
-  lokalen Laufwerken) werden beide zuvor erneut gelesen und verglichen; ein Unterschied wird gemeldet
-  und die Quelle bleibt.
+  lokalen Laufwerken) wird die Kopie zuvor auf das Laufwerk geschrieben, von dort zurückgelesen und
+  verglichen; ein Unterschied wird gemeldet und die Quelle bleibt. Die Übertragungsliste nennt diese
+  Schritte (**Kopie wird auf das Laufwerk geschrieben**, **Prüfung vor dem Löschen des Originals**,
+  **Original wird gelöscht**), und die Restzeit rechnet sie mit. Währenddessen ist die Datei an
+  beiden Orten. **Abbrechen** vor Beginn des Löschens behält alle Originale; die fertigen Kopien
+  bleiben ebenfalls im Ziel. Um ein solches Verschieben abzuschließen, verschieben Sie dieselben
+  Einträge erneut mit **Unterbrochene Übertragung fortsetzen**: Nichts wird erneut kopiert, die
+  Kopien werden nur geprüft.
 - **F2** oder **Shift+F6** benennt direkt in der Liste um: Der Name ohne Erweiterung ist markiert,
   **Enter** bestätigt, **Esc** bricht ab.
 - **F7** erstellt einen Ordner. **F8** verschiebt Dateien auf den Laufwerken dieses Computers in den

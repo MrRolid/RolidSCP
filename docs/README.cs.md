@@ -117,8 +117,8 @@ o beta verzi.
 - Přesun mezi různými disky nebo servery je kopie a následné smazání zdrojů. Zdroje se smažou jen po
   úspěchu celé kopie a každý soubor jen tehdy, když má pořád velikost a čas změny z doby čtení a cíl má
   stejnou velikost. S volbou *Před smazáním zdroje ověřit kontrolním součtem* (ve výchozím stavu
-  zapnuto, od 0.9.2 i mezi místními disky, v dialogu přesunu jde vypnout) se oba soubory nejdřív znovu přečtou a porovnají se
-  jejich součty BLAKE3. Soubor, který se změnil nebo jehož kopie se liší, zůstane ve zdroji a konec
+  zapnuto, od 0.9.2 i mezi místními disky, v dialogu přesunu jde vypnout) se kopie nejdřív zapíše na disk, znovu se z něj
+  přečte a její součet BLAKE3 se porovná se součtem zdroje, spočítaným při kopírování. Soubor, který se změnil nebo jehož kopie se liší, zůstane ve zdroji a konec
   přesunu to ohlásí. Změnu ve stejné sekundě, která zachová velikost, pozná jen kontrolní součet. Když
   kopie selže, nic se nesmaže; už zkopírované soubory v cíli zůstanou.
 - Symbolické odkazy: odkazy na složky uvnitř kopírované složky se přeskočí (žádné smyčky, nic mimo
@@ -380,7 +380,7 @@ Verze aplikace je vidět vpravo v menu, v titulku okna a v Nápověda → O apli
 - Na stejném disku nebo serveru se položky jen přejmenují (okamžitě, i velké soubory). Mezi disky nebo
   servery se zkopírují přes frontu přenosů a zdroj se smaže až po úspěšném dokončení celé kopie, a jen
   soubory, které v cíli mají stejnou velikost a jejichž velikost ani čas změny se ve zdroji mezitím
-  nezměnily. Volba *Před smazáním zdroje ověřit kontrolním součtem* (při přesunu na server výchozí
+  nezměnily. Volba *Před smazáním zdroje ověřit kontrolním součtem* (ve výchozím stavu
   zapnuto) navíc porovná kontrolní součty zdroje a kopie. Při chybě nebo zrušení zdroj zůstane. Soubor přeskočený podle volby u existujících souborů zůstane ve zdroji i se složkou;
   symbolické odkazy se mezi disky nepřesouvají.
 - Produkční zdroj nebo cíl se v dialogu vyznačí a Enter pak nepotvrzuje; na produkční cíl se nikdy

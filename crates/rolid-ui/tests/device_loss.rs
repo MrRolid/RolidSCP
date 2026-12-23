@@ -41,9 +41,15 @@ fn lose(screen: &gui::Screen, home: &gui::Home, p: &mut gui::Proc, n: usize) {
             screen.wiggle();
         }
     }
-    // The free space of the disk and the text cursor may change meanwhile;
-    // missing texts or icons would be far more.
-    let share = gui::different(&screen.settled(), &before);
+    // The text cursor may change meanwhile; missing texts or icons would be far
+    // more. Without the row with the free space of the disk: other tests write
+    // to the same disk, and a number of another width moves the whole row.
+    let without_space = |mut shot: Vec<u8>| {
+        let row = shot.len() / gui::H as usize;
+        shot[140 * row..160 * row].fill(0);
+        shot
+    };
+    let share = gui::different(&without_space(screen.settled()), &without_space(before));
     assert!(share < 0.001, "the window looks different: {share}");
 }
 
