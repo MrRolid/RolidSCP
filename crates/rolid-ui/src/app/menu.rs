@@ -884,6 +884,16 @@ pub fn about_ui(ctx: &egui::Context, btc: &str, font_desc: &str, icon: &egui::Te
             for news in [
                 trc!(
                     "news",
+                    "0.9.5 safer moves: after the copy a move says what it does – writing \
+                     to the disk, verifying, deleting the original – with its own progress, and the copy is \
+                     really read from the disk; an original that changed meanwhile is recognized also within the same \
+                     second and stays; Copy and Move preselect Resume when the target holds the \
+                     unfinished transfer of the same file; a lost graphics device \
+                     (Ctrl+Alt+F7 and F8) no longer ends the program; lists and menus are readable in \
+                     the FAR scheme"
+                ),
+                trc!(
+                    "news",
                     "0.9.4 free space and color schemes: the free space is what is available to you, as in df, kept up \
                      to date by itself and drawn as a badge when little is left, and a copy that does not fit asks \
                      first; color schemes by the system, light, dark and FAR, a Christmas gift for MoDDO(CZ); from 20 \

@@ -215,6 +215,8 @@ o beta verzi.
 - **Dotaz před kopírováním, které se nevejde** (od 0.9.4): kopírování, přesun na jiný disk nebo server
   a puštění souborů do panelu porovnají velikost souborů s místem dostupným v cíli, a když se nevejdou,
   napřed se zeptají; předvolené je Zrušit.
+- **Ztráta grafického zařízení program neukončí** (od 0.9.5): po přepnutí mezi dvěma grafickými
+  sezeními se okno samo obnoví a přenosy i spojení pokračují. Log pokaždé říká, proč program skončil.
 - **Proxy SOCKS5 a HTTP CONNECT** (od 0.9.2): u každého uloženého serveru nebo jako výchozí
   v Nastavení (od 0.9.3 oddíl okna Nastavení), „bez proxy“ je samostatná volba; jméno serveru překládá proxy; přes proxy jde jen první
   spojení, které opouští počítač; proměnné prostředí se nečtou; heslo k proxy je jen v trezoru, u HTTP

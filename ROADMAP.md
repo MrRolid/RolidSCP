@@ -252,6 +252,11 @@ tests are run again.
   - Copy and Move preselect Resume when an unfinished transfer of the same file is in the target.
   - The installation test on openSUSE Tumbleweed uses a daily snapshot from the archive of openSUSE,
     so that a file missing on its main server no longer stops a release.
+  - The program was killed in every phase of a move, and lost its graphics device during one: no
+    original was gone without its complete copy.
+  - Not verified: a real power failure, a disk that stores wrong data, FAT, exFAT and network disks,
+    and the graphics recovery on more than one real computer. The tests on the separate test machine
+    are postponed.
 - **0.9.6 Package repositories** (moved from 0.9.5):
   - Reconnection to a server that does not answer pauses after 30 minutes, or after 24 hours when a
     transfer or an edit waits for it, and says so

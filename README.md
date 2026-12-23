@@ -226,6 +226,9 @@ use it on data that matters: RolidSCP is beta software.
 - **A question before a copy that does not fit** (since 0.9.4): a copy, a move to another disk or server
   and a drop into a panel compare the size of the files with the space available on the target and
   ask first when they do not fit; Cancel is the default.
+- **A lost graphics device does not end the program** (since 0.9.5): after a switch between two graphical
+  sessions the window comes back by itself, and transfers and connections go on. The log says why the
+  program ended, every time.
 - **SOCKS5 and HTTP CONNECT proxies** (since 0.9.2): per saved server or as a default in Settings
   (a section of the settings window since 0.9.3),
   with "no proxy" as a choice of its own; the proxy resolves the server's name; only the first
