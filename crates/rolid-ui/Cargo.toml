@@ -35,7 +35,7 @@ rolid-view = { path = "../rolid-view" }
 serde = { version = "1", features = ["derive"] }
 rolid-ssh = { path = "../rolid-ssh" }
 raw-window-handle = "0.6.2"
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "io-util", "macros", "sync", "time"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "io-util", "macros", "signal", "sync", "time"] }
 zeroize = "1.9.1"
 qrcode = { version = "0.14.1", default-features = false }
 tracing = "0.1"

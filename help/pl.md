@@ -494,7 +494,8 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
   (sprawdzone aż do 0.8.13); od 0.8.20 w plikach zostają też wartości, których starsza wersja nie
   zna.
 - Log: `~/.local/state/rolidscp/rolidscp.log` (Pomoc → Otwórz log (diagnostyka logowania)). Nigdy nie
-  zawiera haseł.
+  zawiera haseł. Ostatni wiersz mówi, dlaczego program się zakończył; gdy nie dało się go zapisać
+  (brak prądu, program zabity), zapisze to następne uruchomienie.
 - **Serwer nie odpowiada, sprawdź sieć lub zaporę**: nazwy serwera nie udało się przetłumaczyć albo
   komputer serwera w ogóle nie odpowiedział na połączenie (nic nie wróciło, nawet odmowa). Zwykle nie
   działa sieć, adres jest błędny albo połączenie odrzuca zapora, także na tym komputerze (np.

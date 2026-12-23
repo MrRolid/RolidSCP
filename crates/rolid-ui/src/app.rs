@@ -511,6 +511,8 @@ pub struct App {
     icon_tex: HashMap<(u32, bool), egui::TextureHandle>,
     /// The window icon as made last (with the star or without).
     window_icon: Option<(bool, Arc<egui::IconData>)>,
+    /// Since when the running operations are being stopped (`graphics_frame`).
+    giving_up: Option<Instant>,
 }
 
 /// Frame time diagnostics (ROLIDSCP_FRAME_STATS=1), logged every 2 s.
@@ -585,6 +587,8 @@ impl App {
         std::thread::spawn(rolid_view::syntax::preload);
         // Applications for "Open with" are read in the background.
         rolid_edit::apps::AppDb::preload();
+        #[cfg(debug_assertions)]
+        crate::test_control::watch(&cc.egui_ctx);
         let mut app = Self::blank(&cc.egui_ctx, rt);
         app.holiday.today = crate::holiday::date_from_env();
         app.load_settings();
@@ -630,6 +634,30 @@ impl App {
         app.activate_tab(1 - s, app.sides[1 - s].active);
         app.activate_tab(s, app.sides[s].active);
         app
+    }
+
+    /// Graphics that cannot be restored (ADR 0035): stops the transfers as
+    /// Cancel does (part files stay and can be finished), waits for them
+    /// and ends. Edits that were not uploaded are offered at the next start.
+    fn graphics_frame(&mut self, ctx: &egui::Context) {
+        if self.giving_up.is_none() {
+            let Some(why) = crate::graphics::give_up(crate::graphics::session_on_screen) else { return };
+            crate::run_end::broke(&format!("{why}; running operations are stopped in order: {}", self.jobs.len()));
+            self.giving_up = Some(Instant::now());
+        }
+        for j in &self.jobs {
+            j.cancel.store(true, Ordering::Relaxed);
+        }
+        let waited = self.giving_up.map_or(Duration::ZERO, |t| t.elapsed());
+        if (self.jobs.is_empty() && !self.edit_uploading()) || waited > STOP_LIMIT {
+            GAVE_UP.store(true, Ordering::Relaxed);
+            tracing::info!("operations stopped after {} ms, {} still running", waited.as_millis(), self.jobs.len());
+            // Nobody can see a question now.
+            self.keep_dirty_edits();
+            self.edits.quit_ok = true;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+        ctx.request_repaint_after(Duration::from_millis(50));
     }
 
     /// The program's state before anything is read from the disk.
@@ -707,6 +735,7 @@ impl App {
             },
             icon_tex: HashMap::new(),
             window_icon: None,
+            giving_up: None,
         }
     }
 
@@ -3555,6 +3584,8 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         let frame_start = Instant::now();
+        #[cfg(debug_assertions)]
+        crate::test_control::frame();
         if !self.scale_logged {
             // The window is there: later errors are not start errors.
             crate::startup_error::started();
@@ -3572,6 +3603,7 @@ impl eframe::App for App {
         crate::fonts::follow_screen_scale(&ctx);
         self.system_scheme_frame(&ctx);
         self.handle_msgs();
+        self.graphics_frame(&ctx);
         self.links_frame(&ctx);
         self.drain_searches(&ctx);
         self.vault_frame_start(&ctx);
@@ -3661,6 +3693,16 @@ pub(crate) fn damaged_text(d: &rolid_config::Damaged) -> String {
             backup = name(b)
         ),
     }
+}
+
+/// The longest wait for running operations when the graphics are given up.
+const STOP_LIMIT: Duration = Duration::from_secs(15);
+
+static GAVE_UP: AtomicBool = AtomicBool::new(false);
+
+/// The program ends because the graphics could not be restored.
+pub fn gave_up() -> bool {
+    GAVE_UP.load(Ordering::Relaxed)
 }
 
 /// Human-readable speed limit.

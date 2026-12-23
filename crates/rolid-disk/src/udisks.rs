@@ -78,8 +78,28 @@ pub struct Drive {
     pub bus: String,
 }
 
+/// Without a cache of the properties: they are read anew every time anyway,
+/// and zbus writes a warning for every proxy of an interface that is not there.
 fn proxy<'a>(conn: &Connection, path: &'a OwnedObjectPath, iface: &'a str) -> zbus::Result<Proxy<'a>> {
-    Proxy::new(conn, DEST, path.as_str(), iface)
+    zbus::blocking::proxy::Builder::<Proxy>::new(conn)
+        .destination(DEST)?
+        .path(path.as_str())?
+        .interface(iface)?
+        .cache_properties(zbus::proxy::CacheProperties::No)
+        .build()
+}
+
+const NVME: &str = "org.freedesktop.UDisks2.NVMe.Controller";
+
+/// Writes once per run and drive why there is no NVMe data; a SATA disk is
+/// asked every few minutes.
+fn tell_no_nvme(drive: &OwnedObjectPath, e: &zbus::Error) {
+    static TOLD: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+    let mut told = TOLD.lock().unwrap_or_else(|e| e.into_inner());
+    if !told.iter().any(|d| d == drive.as_str()) {
+        told.push(drive.as_str().to_string());
+        tracing::info!("{} has no {NVME}, its ATA data are read ({e})", drive.as_str());
+    }
 }
 
 /// The UDisks drive of `disk` (`sda`, `nvme0n1`) on the system bus; `None`
@@ -152,7 +172,7 @@ impl Drive {
     /// never asked) UDisks gives its own last reading (it refreshes it every
     /// few minutes).
     pub fn temperature(&self) -> Option<f64> {
-        if let Ok(p) = proxy(&self.conn, &self.path, "org.freedesktop.UDisks2.NVMe.Controller") {
+        if let Ok(p) = proxy(&self.conn, &self.path, NVME) {
             if let Ok(k) = p.get_property::<u16>("SmartTemperature") {
                 let _ = p.call_method("SmartUpdate", &(options(&[]),));
                 let k = p.get_property::<u16>("SmartTemperature").unwrap_or(k);
@@ -169,8 +189,8 @@ impl Drive {
 
     /// `None`: no NVMe SMART; `Some(Err(Refused))`: polkit refused.
     fn nvme(&self) -> Option<Result<Report, Refused>> {
-        let p = proxy(&self.conn, &self.path, "org.freedesktop.UDisks2.NVMe.Controller").ok()?;
-        let updated: u64 = p.get_property("SmartUpdated").ok()?;
+        let p = proxy(&self.conn, &self.path, NVME).ok()?;
+        let updated: u64 = p.get_property("SmartUpdated").inspect_err(|e| tell_no_nvme(&self.path, e)).ok()?;
         if updated == 0 {
             return None;
         }

@@ -38,13 +38,16 @@ pub fn install_panic_hook() {
         // helper threads are caught by their owners (the system font lookup
         // panics on a system without fonts, and the program goes on).
         let main = std::thread::current().name() == Some("main");
-        if main && !CAUGHT.with(|c| c.get()) && !STARTED.load(Ordering::Relaxed) {
-            let what = info
-                .payload()
-                .downcast_ref::<&str>()
-                .map(|s| s.to_string())
-                .or_else(|| info.payload().downcast_ref::<String>().cloned())
-                .unwrap_or_else(|| "panic".into());
+        let caught = CAUGHT.with(|c| c.get()) || eframe::egui_wgpu::recover::guarded();
+        let what = info
+            .payload()
+            .downcast_ref::<&str>()
+            .map(|s| s.to_string())
+            .or_else(|| info.payload().downcast_ref::<String>().cloned())
+            .unwrap_or_else(|| "panic".into());
+        let at = info.location().map_or_else(|| "an unknown place".into(), |l| l.to_string());
+        crate::run_end::panicked(&what, &at, caught);
+        if main && !caught && !STARTED.load(Ordering::Relaxed) {
             report(&what);
         }
     }));
@@ -59,8 +62,11 @@ pub fn message(error: &str) -> String {
     )
 }
 
-/// Log, print and show the error (once).
+/// Log, print and show the error of a start (once).
 pub fn report(error: &str) {
+    if STARTED.load(Ordering::Relaxed) {
+        return; // the window was there: the reason is in the log (run_end.rs)
+    }
     if SHOWN.swap(true, Ordering::Relaxed) {
         return;
     }

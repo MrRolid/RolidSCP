@@ -1,0 +1,64 @@
+# 0035. A lost graphics device is made again while the program runs
+
+- Status: Accepted (0.9.5)
+- Sources: the owner's report (a panic of 0.9.4 after Ctrl+Alt+F7 and Ctrl+Alt+F8, NVIDIA, X11);
+  `vendor/egui-wgpu` (`src/recover.rs`), `crates/rolid-ui/src/graphics.rs`,
+  `crates/rolid-ui/tests/device_loss.rs`; egui-wgpu 0.37.0, 0.38.1 and the main branch
+  (2026-12-23)
+
+## Context
+
+With two graphical sessions on one computer, RolidSCP in the session in the background sometimes ended
+after a switch: "Failed to create staging buffer for index data" at `renderer.rs:1033` of egui-wgpu.
+A test that makes the wgpu device invalid while the program runs ends with the same panic at the same
+line. That the driver loses the device at the switch fits everything in the report, but it was not
+seen directly: the test computer has no NVIDIA card.
+
+egui-wgpu makes its device once and keeps it private. After a loss it does not make another one; it
+panics while uploading the next frame, and the panic takes the transfers and connections along.
+Version 0.38.1 and the main branch have the same code.
+
+## Decision
+
+- **Our copy of egui-wgpu** makes everything again: instance, adapter, device, renderer, surfaces of
+  all windows and the textures. The state of the program lives above it and is not touched.
+- The pixels of the textures are kept in memory, to be uploaded again.
+- No drawing code can end the program: a panic there counts as a lost device, and errors of wgpu,
+  which panic by default, too.
+- **Attempts**: at once, then after 0.25, 0.5, 1, 2 and 5 s, then every 10 s. A software renderer in
+  place of a real card is taken only after 10 attempts.
+- **Giving up** after 120 s without a picture, counted only while the user is in this session (logind
+  says so). Then the running operations are canceled as by Cancel (part files stay), at most 15 s are
+  waited for them, edits that were not uploaded stay for the next start, the reason goes to the log
+  and the program ends with code 1.
+- The graphics interface, the card and the driver are in the log at the start and after every
+  recovery.
+
+## The other choices
+
+| | Reliability | Work | Upkeep |
+|---|---|---|---|
+| **Our copy of egui-wgpu** (chosen) | high: nothing of the program is lost, windows and dialogs stay; tested with Vulkan and OpenGL | 5 steps | about 400 lines to carry over with every new egui, until upstream does it |
+| Catch the panic and start eframe again in the same process, without a changed library | low: eframe owns the state of the program and drops it with the panic; all of it would have to live elsewhere | 10 steps or more | a structure of the program that serves only this |
+| Drawing with OpenGL (egui_glow) | unknown: OpenGL can lose its context too, eframe does not recover from that, and there is no NVIDIA card to test it with | 3 steps | another renderer with other fonts and colors to check; the present one only as a second choice |
+
+A newer egui-wgpu alone does not help, see above.
+
+## Consequences
+
+- An update of egui means carrying the change over (`vendor/egui-wgpu/RolidSCP.md`).
+- Textures take their size once more in memory: a few MB for the texts, up to 200 MB while the
+  viewer shows a very big picture.
+- eframe keeps the first, lost device until the end; its memory on the card is freed.
+
+## What breaks if it is simplified
+
+- **Only replacing the panic with a return:** the window stays black and nothing brings it back.
+- **Not keeping the pixels:** the window comes back without texts and icons.
+- **Counting the time in the background too:** a night in the other session ends the transfers.
+- **Ending as by closing the window:** closing deletes the temporary copies of edits; an edit that was
+  not uploaded would be lost.
+
+## Open questions
+
+- The switch between two sessions on NVIDIA has to be tried by the owner.

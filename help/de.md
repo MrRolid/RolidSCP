@@ -525,7 +525,9 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
   Version und zurück behält die Einstellungen (getestet bis 0.8.13); ab 0.8.20 bleiben auch Werte,
   die die ältere Version nicht kennt, in den Dateien.
 - Protokoll: `~/.local/state/rolidscp/rolidscp.log` (Menü Hilfe → Protokoll öffnen
-  (Anmeldediagnose)). Es enthält nie Passwörter.
+  (Anmeldediagnose)). Es enthält nie Passwörter. Die letzte Zeile sagt, warum das
+  Programm endete; konnte sie nicht geschrieben werden (Stromausfall, abgeschossenes Programm),
+  vermerkt es der nächste Start.
 - **Server antwortet nicht, prüfen Sie das Netzwerk oder eine Firewall**: Der Name des Servers konnte
   nicht aufgelöst werden, oder der Rechner des Servers hat auf die Verbindung gar nicht geantwortet
   (nichts kam zurück, nicht einmal eine Ablehnung). Meist ist das Netzwerk weg, die Adresse falsch,

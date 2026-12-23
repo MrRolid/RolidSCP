@@ -14,6 +14,7 @@ mod checksum;
 mod cli;
 mod dirsize;
 mod fonts;
+mod graphics;
 mod help;
 mod holiday;
 mod app_icon;
@@ -23,7 +24,10 @@ mod system_scheme;
 mod dialog;
 mod open_rule;
 mod pane;
+mod run_end;
 mod terminal;
+#[cfg(debug_assertions)]
+mod test_control;
 mod version;
 #[cfg(test)]
 #[path = "../../rolid-core/tests/support/mutate.rs"]
@@ -46,7 +50,7 @@ mod bench_space;
 fn init_logging() {
     use tracing_subscriber::prelude::*;
     let filter = tracing_subscriber::EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("warn,rolid_ssh=info,rolidscp=info"));
+        .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("warn,rolid_disk=info,rolid_ssh=info,rolidscp=info"));
     let path = rolid_config::log_path();
     let file = path.parent().and_then(|d| std::fs::create_dir_all(d).ok()).and_then(|_| {
         // Keep the log small: start over when it grows past 2 MB. The old one
@@ -110,12 +114,14 @@ fn main() -> eframe::Result {
     }
     let xkb = bundled_libs::prepare_env();
     init_logging();
+    let _end = run_end::Guard;
     // Libraries the AppImage carries, for systems that lack them.
     if let Some(dir) = xkb {
         tracing::info!(dir = %dir.display(), "no keyboard data folder on the system: XKB_CONFIG_ROOT set to the AppImage's");
     }
     bundled_libs::load();
     startup_error::install_panic_hook();
+    run_end::start();
     // The journal of unfinished replacements of files on servers (repaired at
     // the next connection).
     rolid_core::replace::set_journal_dir(rolid_config::state_dir().join("replace"));
@@ -128,6 +134,7 @@ fn main() -> eframe::Result {
     // Background runtime for all I/O; the UI thread never blocks on disk or network.
     let rt = runtime();
     let handle = rt.handle().clone();
+    run_end::follow_signals(&handle);
 
     // "On Wayland, use X11": read before the window exists (it takes effect
     // only at the start). The environment stays as it is, so programs started
@@ -151,6 +158,8 @@ fn main() -> eframe::Result {
         // Installed by the app with a guard instead (fonts::GuardedFontProvider):
         // eframe's own one ends the program on a system without fonts.
         system_font_fallback: false,
+        // A lost graphics device is made again while the program runs (ADR 0035).
+        wgpu_options: graphics::options(),
         event_loop_builder: (backend == app::x11_drag::Backend::XWayland).then(|| -> eframe::EventLoopBuilderHook {
             Box::new(|b| {
                 use winit::platform::x11::EventLoopBuilderExtX11;
@@ -167,7 +176,13 @@ fn main() -> eframe::Result {
     rt.shutdown_timeout(std::time::Duration::from_secs(1));
     if let Err(e) = &res {
         startup_error::report(&e.to_string());
+        run_end::broke(&format!("the window system or the graphics: {e}"));
     }
+    if app::gave_up() {
+        // The reason is in the log already.
+        std::process::exit(1);
+    }
+    run_end::ended("the window was closed");
     res
 }
 

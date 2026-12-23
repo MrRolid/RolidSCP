@@ -48,6 +48,8 @@ the old record with the number of the new one.
 | [0032](0032-reconnection-pauses.md) | Reconnection pauses after 30 minutes, after 24 hours when something waits for it | planned 0.9.5 |
 | [0033](0033-package-repositories.md) | apt and RPM repositories on GitHub Pages, signed with the release key, filled only by a finished release | planned 0.9.5 |
 | [0034](0034-size-units.md) | GB means 1024³ bytes everywhere | in force, written 0.9.5 |
+| [0035](0035-lost-graphics-device.md) | A lost graphics device is made again while the program runs, in our copy of egui-wgpu | 0.9.5 |
+| [0036](0036-every-end-has-a-reason.md) | Every end of the program has its reason in the log; the next start tells an unfinished run | 0.9.5 |
 
 ## Template
 

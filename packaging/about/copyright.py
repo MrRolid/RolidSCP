@@ -4,8 +4,8 @@ Debian copyright file (machine-readable format 1.0).
 
 Input: `cargo about generate --format json` (packaging/about/about.toml).
 Every distinct licence text gets one paragraph with the crates that use it;
-our own workspace crates (path dependencies) are left out, they are covered
-by the first paragraph that build-deb.sh writes itself.
+our own workspace crates (path dependencies outside vendor/) are left out, they
+are covered by the first paragraph that build-deb.sh writes itself.
 
 Usage: copyright.py about.json >> copyright
 """
@@ -38,7 +38,9 @@ def main():
         crates = []
         for use in lic["used_by"]:
             c = use["crate"]
-            if c.get("source") is None:  # our own crate
+            # Our own crates have no source; a changed copy of a library
+            # (vendor/) has none either, but belongs to its authors.
+            if c.get("source") is None and "/vendor/" not in c.get("manifest_path", ""):
                 continue
             crates.append(c)
         if not crates:

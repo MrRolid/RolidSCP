@@ -482,7 +482,8 @@ det er markeret), knapperne og dialogerne deres navne.
   (testet tilbage til 0.8.13); fra 0.8.20 bliver værdier, som den ældre version ikke kender, i
   filerne.
 - Log: `~/.local/state/rolidscp/rolidscp.log` (menuen Hjælp → Åbn log (logindiagnostik)). Den
-  indeholder aldrig adgangskoder.
+  indeholder aldrig adgangskoder. Den sidste linje siger, hvorfor programmet sluttede; kunne den ikke
+  skrives (strømsvigt, et dræbt program), skriver den næste start det.
 - **Serveren svarer ikke, kontrollér netværket eller en firewall**: serverens navn kunne ikke slås op,
   eller serverens computer svarede slet ikke på forbindelsen (intet kom tilbage, heller ikke en
   afvisning). Som regel er netværket nede, adressen forkert, eller en firewall smider forbindelsen

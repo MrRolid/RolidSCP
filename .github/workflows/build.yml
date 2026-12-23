@@ -69,10 +69,12 @@ jobs:
           # rpm, squashfs-tools and zsync for the packages, openssh-server for the SFTP
           # tests, Xvfb for the drag test with an X server, and the libraries the AppImage
           # carries (crates/rolid-ui/src/bundled_libs.rs); dbus for the private bus of the
-          # color scheme test (crates/rolid-ui/src/system_scheme.rs).
+          # color scheme test (crates/rolid-ui/src/system_scheme.rs); software Vulkan and OpenGL
+          # for the tests that run the window (crates/rolid-ui/tests/device_loss.rs, run_end.rs).
           sudo apt-get install -y -q --no-install-recommends rpm squashfs-tools zsync fakeroot openssh-server \
             libxkbcommon0 libxkbcommon-x11-0 libxcb-xkb1 libxcursor1 libxrender1 libxfixes3 libxi6 libxext6 \
-            libwayland-cursor0 libwayland-egl1 xvfb dbus
+            libwayland-cursor0 libwayland-egl1 xvfb dbus \
+            mesa-vulkan-drivers libegl1 libgl1-mesa-dri
 
       - name: Rust toolchain
         run: |

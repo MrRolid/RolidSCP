@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/*"]
+members = ["crates/*", "vendor/egui-wgpu"]
 
 [workspace.package]
 version = "0.9.4"
@@ -10,6 +10,10 @@ authors = ["Martin Vorel <martin@vorel.eu>"]
 repository = "https://github.com/MrRolid/RolidSCP"
 # Not published on crates.io (path dependencies between the crates).
 publish = false
+
+# Our copy goes on after the graphics device was lost (ADR 0035, vendor/egui-wgpu/RolidSCP.md).
+[patch.crates-io]
+egui-wgpu = { path = "vendor/egui-wgpu" }
 
 [profile.release]
 lto = "thin"

@@ -456,7 +456,8 @@ označená), tlačítka a dialogy své názvy.
   `<jméno>.damaged`. Návrat ke starší verzi a zpět nastavení zachová (vyzkoušeno až po 0.8.13); od
   0.8.20 zůstávají v souborech i hodnoty, které starší verze nezná.
 - Log: `~/.local/state/rolidscp/rolidscp.log` (Nápověda → Otevřít log (diagnostika přihlášení)). Nikdy
-  neobsahuje hesla.
+  neobsahuje hesla. Poslední řádek říká, proč program skončil; když ho nešlo zapsat (výpadek proudu,
+  násilně ukončený program), zapíše to další spuštění.
 - **Server neodpovídá, zkontrolujte síť nebo firewall**: jméno serveru nešlo přeložit, nebo počítač
   serveru na spojení vůbec neodpověděl (nepřišlo nic, ani odmítnutí). Obvykle nejde síť, adresa je
   špatná, nebo spojení zahazuje firewall, i ten na tomto počítači (třeba OpenSnitch). Každé spojení,

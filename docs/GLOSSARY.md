@@ -166,6 +166,12 @@ The name in code is given where it differs from the word users read.
   through the queue after each save.
 - **Running copy**: one process of the program. Two running copies share the configuration
   files. Code: instance. Not "another copy" (copy is an operation) or "another window". See [ADR 0008](adr/0008-two-running-copies-share-settings.md).
+- **Run record**: the file `runs/<time>-<pid>.run` in the state folder, there while a running copy
+  runs. Left behind, it means that the run did not end properly. See
+  [ADR 0036](adr/0036-every-end-has-a-reason.md).
+- **Lost graphics**: the driver has taken the graphics device away from the program (for example at a
+  switch to another graphical session). The window comes back by itself; not a lost connection. See
+  [ADR 0035](adr/0035-lost-graphics-device.md).
 - **Log**: the technical text file `~/.local/state/rolidscp/rolidscp.log`, in English, never
   with secrets. Not a record of operations for users.
 - **Window system**: how the window is shown: **X11**, **Wayland**, or **XWayland** (an X11

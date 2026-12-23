@@ -363,8 +363,39 @@ fn untouched(state: &Shared, what: &str) {
     s.reads = 0;
 }
 
+/// The log of this process, for [`told_once`].
+#[derive(Clone, Default)]
+struct Log(Arc<Mutex<Vec<u8>>>);
+
+impl std::io::Write for Log {
+    fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+        self.0.lock().unwrap().extend_from_slice(b);
+        Ok(b.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+/// A SATA disk has no NVMe interface. It is read every few minutes, and the
+/// log says it once, not every time (0.9.4 wrote a warning of zbus each time).
+fn told_once(log: &Log, cache: &std::path::Path) {
+    for _ in 0..3 {
+        read_temperature(ATA, Kind::Hdd);
+        assert!(read_disk(ATA, cache, true).result.is_ok());
+    }
+    // zbus fills its cache in a task of its own.
+    std::thread::sleep(Duration::from_millis(500));
+    let text = String::from_utf8_lossy(&log.0.lock().unwrap()).into_owned();
+    let lines: Vec<&str> = text.lines().filter(|l| l.contains("NVMe") || l.contains("GetAll")).collect();
+    assert_eq!(lines.len(), 1, "{lines:#?}");
+}
+
 #[test]
 fn smart_never_asks_for_a_password() {
+    let log = Log::default();
+    let to = log.clone();
+    tracing_subscriber::fmt().with_ansi(false).with_writer(move || to.clone()).init();
     let Some(bus) = private_bus() else { return };
     // The only test of this binary: nothing else reads the environment now.
     std::env::set_var("DBUS_SYSTEM_BUS_ADDRESS", &bus.address);
@@ -437,4 +468,7 @@ fn smart_never_asks_for_a_password() {
     assert_eq!(read_temperature(ATA, Kind::Hdd), Some(38.0));
     let calls = all_quiet(&state, "without logind");
     assert!(calls.iter().any(|c| c.member == "Ata.SmartUpdate"), "{calls:?}");
+
+    // 6. A disk without NVMe in the log.
+    told_once(&log, &cache);
 }

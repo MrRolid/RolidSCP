@@ -1232,6 +1232,21 @@ impl App {
     }
 
     /// App exit: delete all temporary copies.
+    /// Before an end nobody can be asked about (lost graphics, ADR 0035):
+    /// edits with changes that are not on the server stay on the disk with
+    /// their metadata and the next start offers them, as after a crash.
+    pub(super) fn keep_dirty_edits(&mut self) {
+        let dirty = self.dirty_edits(|_| true);
+        if !dirty.is_empty() {
+            tracing::warn!("{} edited files are not on the server; the next start offers them", dirty.len());
+        }
+        self.edits.sessions.retain(|s| !dirty.contains(&s.id));
+    }
+
+    pub(super) fn edit_uploading(&self) -> bool {
+        self.edits.sessions.iter().any(|s| matches!(s.state, EditState::Uploading))
+    }
+
     pub(super) fn end_all_edits(&mut self) {
         let ids: Vec<u64> = self.edits.sessions.iter().map(|s| s.id).collect();
         for id in ids {
@@ -1825,6 +1840,57 @@ mod new_file_tests {
         let st = there.clone().unwrap();
         assert_eq!(preflight_next(false, false, Some(st), &gone, false, true), Next::Fail);
         assert_eq!(preflight_next(false, false, Some(st), &there, false, false), Next::Upload);
+    }
+
+    /// Lost graphics (ADR 0035): an edit that is not on the server stays on
+    /// the disk when the program ends without a question; a clean one goes.
+    #[test]
+    fn an_edit_not_uploaded_survives_an_end_without_a_question() {
+        let rt = crate::runtime();
+        let mut app = App::blank(&egui::Context::default(), rt.handle().clone());
+        let base = tempfile::tempdir().unwrap();
+        let mut files = Vec::new();
+        for (id, saved) in [(1, false), (2, true)] {
+            let dir = rolid_edit::temp::create(&base.path().join("edits"), "notes.txt").unwrap();
+            std::fs::write(&dir.file, "from the server").unwrap();
+            let uploaded = fingerprint(&dir.file).ok();
+            if saved {
+                std::fs::write(&dir.file, "changed in the editor").unwrap();
+            }
+            files.push(dir.file.clone());
+            app.edits.sessions.push(EditSession {
+                id,
+                name: "notes.txt".into(),
+                at: PaneRef { side: 0, tab: 0 },
+                location: "alex@example.com:/srv".into(),
+                dir,
+                fs: Arc::new(rolid_local::LocalFs),
+                remote_path: "/srv/notes.txt".into(),
+                remote_dir: "/srv".into(),
+                stamp: None,
+                mode: None,
+                production: false,
+                target: None,
+                owner: None,
+                uploaded,
+                state: EditState::Watching,
+                debounce: Debounce::default(),
+                watcher: None,
+                job: None,
+                end_after_upload: false,
+                wait_link: false,
+                auto_retries: 0,
+                fail_retries: 0,
+                retrying: false,
+                opener: Opener::Editor,
+                ask_upload: false,
+                new_file: false,
+            });
+        }
+        app.keep_dirty_edits();
+        app.end_all_edits();
+        assert!(!files[0].exists(), "nothing was changed in it");
+        assert_eq!(std::fs::read_to_string(&files[1]).unwrap(), "changed in the editor");
     }
 
     #[test]

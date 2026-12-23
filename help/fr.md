@@ -536,7 +536,9 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
   puis revenir conserve les paramètres (testé jusqu'à la 0.8.13) ; à partir de la 0.8.20, les
   valeurs que la version antérieure ne connaît pas restent dans les fichiers.
 - Journal : `~/.local/state/rolidscp/rolidscp.log` (menu Aide → Ouvrir le journal (diagnostic de
-  connexion)). Il ne contient jamais de mots de passe.
+  connexion)). Il ne contient jamais de mots de passe. La dernière ligne dit pourquoi le programme s’est
+  terminé ; si elle n’a pas pu être écrite (coupure de courant, programme tué), le démarrage suivant
+  le note.
 - **Le serveur ne répond pas, vérifiez le réseau ou un pare-feu** : le nom du serveur n’a pas pu être
   résolu, ou l’ordinateur du serveur n’a pas du tout répondu à la connexion (rien n’est revenu, pas
   même un refus). Le plus souvent le réseau est coupé, l’adresse est fausse ou un pare-feu jette la

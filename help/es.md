@@ -517,7 +517,8 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
   ajustes (probado hasta la 0.8.13); desde la 0.8.20, los valores que la versión anterior no conoce
   permanecen en los archivos.
 - Registro: `~/.local/state/rolidscp/rolidscp.log` (menú Ayuda → Abrir registro (diagnóstico de
-  inicio de sesión)). Nunca contiene contraseñas.
+  inicio de sesión)). Nunca contiene contraseñas. La última línea dice por qué terminó el programa; si no
+  se pudo escribir (un corte de luz, un programa matado), lo anota el siguiente inicio.
 - **El servidor no responde, compruebe la red o un cortafuegos**: no se pudo resolver el nombre del
   servidor, o el equipo del servidor no respondió en absoluto a la conexión (no volvió nada, ni
   siquiera un rechazo). Normalmente la red no funciona, la dirección es incorrecta o un cortafuegos

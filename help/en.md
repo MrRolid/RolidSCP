@@ -472,7 +472,8 @@ and whether it is selected), the buttons and dialogs their names.
   `<name>.damaged`. Going back to an older version and returning keeps the settings (tested back to
   0.8.13); from 0.8.20 on, values that the older version does not know stay in the files.
 - Log: `~/.local/state/rolidscp/rolidscp.log` (Help → Open log (login diagnostics)). It never contains
-  passwords.
+  passwords. Its last line says why the program ended; when it could not be written (a power failure, a
+  killed program), the next start says so.
 - **The server does not answer, check the network or a firewall**: the name of the server could not
   be looked up, or the server's computer did not answer the connection at all (nothing came back, not
   even a refusal). Usually the network is down, the address is wrong, or a firewall drops the

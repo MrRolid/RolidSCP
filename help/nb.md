@@ -482,7 +482,8 @@ om det er merket), knappene og dialogene sine navn.
   (testet tilbake til 0.8.13); fra 0.8.20 blir verdier som den eldre versjonen ikke kjenner, værende
   i filene.
 - Logg: `~/.local/state/rolidscp/rolidscp.log` (Hjelp → Åpne logg (innloggingsdiagnostikk)). Den
-  inneholder aldri passord.
+  inneholder aldri passord. Den siste linjen sier hvorfor programmet ble avsluttet; kunne den ikke
+  skrives (strømbrudd, et drept program), skriver neste start det.
 - **Serveren svarer ikke, sjekk nettverket eller en brannmur**: navnet på serveren kunne ikke slås
   opp, eller serverens datamaskin svarte ikke på tilkoblingen i det hele tatt (ingenting kom tilbake,
   ikke engang en avvisning). Som regel er nettverket nede, adressen feil, eller en brannmur kaster
