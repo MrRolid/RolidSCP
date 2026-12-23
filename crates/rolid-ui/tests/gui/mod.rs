@@ -32,6 +32,7 @@ pub const DOWN: u32 = 0xff54;
 pub const ENTER: u32 = 0xff0d;
 pub const F3: u32 = 0xffc0;
 pub const F5: u32 = 0xffc2;
+pub const F6: u32 = 0xffc3;
 pub const F7: u32 = 0xffc4;
 pub const W: u16 = 1280;
 pub const H: u16 = 800;

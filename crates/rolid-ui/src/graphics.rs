@@ -63,8 +63,12 @@ fn event(e: GraphicsEvent<'_>) {
             s.ready = Some(Instant::now());
         }
         GraphicsEvent::Lost(why) => {
-            if s.ready.take().is_some_and(|t| t.elapsed() > GOOD_AFTER) {
-                s.trouble = None;
+            if let Some(t) = s.ready.take() {
+                if t.elapsed() > GOOD_AFTER {
+                    s.trouble = None;
+                } else if let Some(t) = &mut s.trouble {
+                    t.counted = Instant::now();
+                }
             }
             s.losses += 1;
             tracing::warn!("graphics lost (number {}), the window is made again; transfers go on: {}", s.losses, one_line(why));
@@ -117,6 +121,11 @@ pub fn give_up(here: impl FnOnce() -> bool) -> Option<String> {
     let mut s = state();
     if s.ready.is_some_and(|t| t.elapsed() > GOOD_AFTER) {
         s.trouble = None;
+    }
+    if s.ready.is_some() {
+        // There is a picture: only the time without one counts, also when the
+        // device is lost again and again (switching between two sessions).
+        return None;
     }
     let t = s.trouble.as_mut()?;
     let step = t.counted.elapsed();
@@ -172,6 +181,16 @@ mod tests {
         };
         assert_eq!(n, 12, "120 s");
         assert!(why.contains("no device") && why.contains("1 failed"), "{why}");
+        // Lost again and again, but there is a picture in between.
+        *state() = State::default();
+        for _ in 0..100 {
+            event(GraphicsEvent::Lost("test"));
+            state().ready = Some(Instant::now());
+            past(state().trouble.as_mut().unwrap(), 10);
+            assert_eq!(give_up(|| true), None);
+        }
+        event(GraphicsEvent::Lost("test"));
+        assert!(state().trouble.as_ref().unwrap().counted.elapsed() < Duration::from_secs(5), "the time with a picture does not count");
         // A good time ends the trouble.
         state().ready = Instant::now().checked_sub(GOOD_AFTER * 2);
         assert_eq!(give_up(|| true), None);

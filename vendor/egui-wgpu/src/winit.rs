@@ -85,21 +85,39 @@ impl Painter {
     /// `RolidSCP`: drops everything that belongs to the lost device.
     fn drop_graphics(&mut self, why: &str) {
         (self.config.on_graphics)(GraphicsEvent::Lost(why));
-        // Dropping talks to the driver too; a panic there changes nothing.
-        let r = guard(|| {
-            self.surfaces.clear();
-            self.depth_texture_view.clear();
-            self.msaa_texture_view.clear();
-            self.screen_capture_state = None;
-            if let Some(state) = self.render_state.take() {
-                // eframe keeps a copy of the first state: free its memory now.
-                state.device.destroy();
-            }
-        });
-        if let Err(e) = r {
-            log::warn!("while dropping the lost graphics device: {e}");
-        }
+        self.release();
         self.recovery.failed();
+    }
+
+    /// `RolidSCP`: gives up the device and all that was made with it. First
+    /// everything leaves the painter, then it is dropped piece by piece:
+    /// dropping talks to the driver and can panic, and a dead device that stays
+    /// here would be taken for the new one, so none would ever be made.
+    fn release(&mut self) {
+        let state = self.render_state.take();
+        let surfaces = core::mem::take(&mut self.surfaces);
+        let depth = core::mem::take(&mut self.depth_texture_view);
+        let msaa = core::mem::take(&mut self.msaa_texture_view);
+        let capture = self.screen_capture_state.take();
+        for r in [
+            guard(|| drop(capture)),
+            guard(|| {
+                drop(surfaces);
+                #[cfg(debug_assertions)]
+                assert!(std::env::var_os("ROLIDSCP_TEST_DROP_PANIC").is_none(), "test: a panic while the surfaces are dropped");
+            }),
+            guard(|| drop((depth, msaa))),
+            guard(|| {
+                if let Some(state) = state {
+                    // eframe keeps a copy of the first state: free its memory now.
+                    state.device.destroy();
+                }
+            }),
+        ] {
+            if let Err(e) = r {
+                log::warn!("while dropping the lost graphics device: {e}");
+            }
+        }
     }
 
     /// `RolidSCP`: a surface for `window`, and a device when there is none. After
@@ -142,10 +160,7 @@ impl Painter {
         };
         if let Some(e) = error {
             // Of the other windows too: one device draws them all.
-            let _ = guard(|| {
-                self.surfaces.clear();
-                self.render_state = None;
-            });
+            self.release();
             self.recovery.failed();
             (self.config.on_graphics)(GraphicsEvent::Failed(&e));
         }

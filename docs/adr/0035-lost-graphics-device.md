@@ -28,7 +28,7 @@ Version 0.38.1 and the main branch have the same code.
 - **Attempts**: at once, then after 0.25, 0.5, 1, 2 and 5 s, then every 10 s. A software renderer in
   place of a real card is taken only after 10 attempts.
 - **Giving up** after 120 s without a picture, counted only while the user is in this session (logind
-  says so). Then the running operations are canceled as by Cancel (part files stay), at most 15 s are
+  says so) and not while a new device works, also when it is lost again and again. Then the running operations are canceled as by Cancel (part files stay), at most 15 s are
   waited for them, edits that were not uploaded stay for the next start, the reason goes to the log
   and the program ends with code 1.
 - The graphics interface, the card and the driver are in the log at the start and after every
@@ -65,10 +65,14 @@ renderer is made anew with its textures.
 
 - **Only replacing the panic with a return:** the window stays black and nothing brings it back.
 - **Not keeping the pixels:** the window comes back without texts and icons.
+- **Keeping the dead device when the driver panics while it is dropped** (seen with lavapipe when the
+  device was lost in the middle of a frame): it was taken for the new one, and the window stayed black
+  until the program gave up. Everything leaves the painter first and is dropped piece by piece.
 - **Counting the time in the background too:** a night in the other session ends the transfers.
 - **Ending as by closing the window:** closing deletes the temporary copies of edits; an edit that was
   not uploaded would be lost.
 
 ## Open questions
 
-- The switch between two sessions on NVIDIA has to be tried by the owner.
+- The switch between two sessions on NVIDIA has to be tried by the owner. Answered (2026-12-23): done
+  with a development package, the program went on. One computer and one driver.

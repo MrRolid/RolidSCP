@@ -9,7 +9,8 @@ What differs from upstream (every place is marked `RolidSCP`):
 - `src/recover.rs` is new: why a device was lost, the pauses between attempts, the pixels of the
   textures.
 - `src/winit.rs`: `ensure_surface` makes the instance, the device and the surfaces again; painting and
-  resizing never panic.
+  resizing never panic; `release` gives up a lost device even when dropping it panics (debug builds
+  can make it panic for the test, `ROLIDSCP_TEST_DROP_PANIC`).
 - `src/renderer.rs`: `update_buffers` returns `None` instead of a panic.
 - `src/lib.rs`: errors of the device are followed from its first moment; `on_graphics` in
   `WgpuConfiguration`.

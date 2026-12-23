@@ -211,3 +211,105 @@ fn it_ends_in_order_when_the_device_does_not_come_back() {
     t.home.wait_log(&mut p, "the last run did not end properly", 1, 60);
     assert!(t.home.log().lines().any(|l| l.contains("did not end properly") && l.contains("could not be restored")));
 }
+
+/// A folder of the memory disk, another file system than the target folder:
+/// there a move has to copy, verify and delete.
+fn move_between_disks(mib: usize, env: &[(&str, &str)]) -> Option<(Move, gui::Proc)> {
+    let from = tempfile::tempdir_in("/dev/shm").ok()?;
+    let to = tempfile::tempdir_in(env!("CARGO_TARGET_TMPDIR")).unwrap();
+    use std::os::unix::fs::MetadataExt;
+    let dev = |p: &std::path::Path| std::fs::metadata(p).unwrap().dev();
+    if dev(from.path()) == dev(to.path()) {
+        eprintln!("no second file system for a move: skipped");
+        return None;
+    }
+    let screen = gui::screen()?;
+    let home = gui::Home::new();
+    let data: Vec<u8> = (0..mib as u32 * 1024 * 256).flat_map(|i| i.wrapping_mul(0x9E37_79B1).to_le_bytes()).collect();
+    std::fs::write(from.path().join("big.bin"), data).unwrap();
+    std::fs::write(home.path("cfg/settings.toml"), "speed_limit_kib = 51200\n").unwrap();
+    gui::workspace(&home, from.path(), to.path());
+    let t = Move { screen, home, from, to };
+    let mut p = t.home.start(&t.screen, env);
+    t.home.wait_log(&mut p, "screen scale", 1, 60);
+    t.screen.settled();
+    t.screen.focus();
+    for key in [gui::DOWN, gui::F6, gui::ENTER] {
+        t.screen.key(key);
+        std::thread::sleep(Duration::from_millis(700));
+    }
+    let end = std::time::Instant::now() + Duration::from_secs(20);
+    while !t.to.path().join("big.bin.filepart").exists() {
+        assert!(std::time::Instant::now() < end, "no move:\n{}", t.home.log());
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    Some((t, p))
+}
+
+struct Move {
+    screen: gui::Screen,
+    home: gui::Home,
+    from: tempfile::TempDir,
+    to: tempfile::TempDir,
+}
+
+/// The device is lost while a move copies, and again and again while it writes
+/// to the disk, verifies and deletes: the move ends as it should.
+#[test]
+fn a_move_goes_on_while_the_device_is_lost_in_every_phase() {
+    let Some((t, mut p)) = move_between_disks(400, &[]) else { return };
+    let (src, dst) = (t.from.path().join("big.bin"), t.to.path().join("big.bin"));
+    let sum = Transfer::sum(&src);
+    let (mut losses, mut after_the_copy) = (0, 0);
+    let end = std::time::Instant::now() + Duration::from_secs(120);
+    while src.exists() {
+        assert!(std::time::Instant::now() < end, "the move did not end:\n{}", t.home.log());
+        // Copied under its real name, the original still there: written and verified.
+        let copied = dst.exists();
+        // The pauses between the attempts grow: two losses while it copies.
+        if !copied && losses == 2 {
+            std::thread::sleep(Duration::from_millis(20));
+            continue;
+        }
+        t.home.control("lose-device");
+        losses += 1;
+        after_the_copy += usize::from(copied && src.exists());
+        t.home.wait_log(&mut p, "graphics restored", losses, 30);
+        std::thread::sleep(Duration::from_millis(if copied { 0 } else { 300 }));
+    }
+    assert_eq!(Transfer::sum(&dst), sum, "the original is gone, the copy has to be whole");
+    eprintln!("{losses} losses, {after_the_copy} of them after the copy");
+    assert!(losses > 1, "{losses} losses");
+    std::thread::sleep(Duration::from_secs(1));
+    assert!(p.0.try_wait().unwrap().is_none(), "the program ended:\n{}\n{}", t.home.log(), t.home.stderr());
+}
+
+/// The driver panics while the lost device is dropped (seen with lavapipe: "a
+/// SwapchainAcquireSemaphore that is still in use"). The dead device must not
+/// stay in the painter, or a new one is never made.
+#[test]
+fn a_panic_while_the_lost_device_is_dropped_does_not_stop_the_recovery() {
+    let Some(screen) = gui::screen() else { return };
+    let home = gui::Home::new();
+    let mut p = home.start(&screen, &[("ROLIDSCP_TEST_DROP_PANIC", "1")]);
+    home.wait_log(&mut p, "screen scale", 1, 60);
+    screen.settled();
+    for n in 1..=2 {
+        home.control("lose-device");
+        home.wait_log(&mut p, "graphics restored", n, 30);
+    }
+    assert!(home.log().contains("while dropping the lost graphics device"), "{}", home.log());
+}
+
+/// The graphics does not come back and the program ends in the middle of a
+/// move: the original is where it was.
+#[test]
+fn a_move_keeps_its_original_when_the_graphics_does_not_come_back() {
+    let Some((t, mut p)) = move_between_disks(800, &[("ROLIDSCP_TEST_GIVE_UP_MS", "3000")]) else { return };
+    let sum = Transfer::sum(&t.from.path().join("big.bin"));
+    t.home.control("no-device");
+    t.home.control("lose-device");
+    assert_eq!(gui::ended(&mut p, 40).code(), Some(1), "{}", t.home.log());
+    assert_eq!(Transfer::sum(&t.from.path().join("big.bin")), sum);
+    assert!(t.to.path().join("big.bin.filepart").exists(), "the part file stays");
+}
