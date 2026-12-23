@@ -825,27 +825,29 @@ fn color_menu(ui: &mut egui::Ui, tab: &mut Tab) {
             }
         }
     });
-    ui.collapsing(tr!("Custom color (16M shades)"), |ui| {
-        let mut c = rgb32(tab.color);
-        if egui::widgets::color_picker::color_picker_color32(ui, &mut c, egui::widgets::color_picker::Alpha::Opaque) {
-            tab.color = Rgb(c.r(), c.g(), c.b());
-        }
-        ui.horizontal(|ui| {
-            ui.label(tr!("Hex:"));
-            // Keep the typed text while editing (partial input is not a valid color yet).
-            let id = egui::Id::unique(("hex-edit", tab.id));
-            let mut hex = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| tab.color.to_hex());
-            let r = ui.add(egui::TextEdit::singleline(&mut hex).desired_width(80.0));
-            if r.changed() {
-                if let Some(c) = Rgb::from_hex(&hex) {
-                    tab.color = c;
+    crate::look::unfilled(ui, |ui| {
+        ui.collapsing(tr!("Custom color (16M shades)"), |ui| {
+            let mut c = rgb32(tab.color);
+            if egui::widgets::color_picker::color_picker_color32(ui, &mut c, egui::widgets::color_picker::Alpha::Opaque) {
+                tab.color = Rgb(c.r(), c.g(), c.b());
+            }
+            ui.horizontal(|ui| {
+                ui.label(tr!("Hex:"));
+                // Keep the typed text while editing (partial input is not a valid color yet).
+                let id = egui::Id::unique(("hex-edit", tab.id));
+                let mut hex = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| tab.color.to_hex());
+                let r = ui.add(egui::TextEdit::singleline(&mut hex).desired_width(80.0));
+                if r.changed() {
+                    if let Some(c) = Rgb::from_hex(&hex) {
+                        tab.color = c;
+                    }
                 }
-            }
-            if r.has_focus() {
-                ui.data_mut(|d| d.insert_temp(id, hex));
-            } else {
-                ui.data_mut(|d| d.remove::<String>(id));
-            }
+                if r.has_focus() {
+                    ui.data_mut(|d| d.insert_temp(id, hex));
+                } else {
+                    ui.data_mut(|d| d.remove::<String>(id));
+                }
+            });
         });
     });
 }

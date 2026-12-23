@@ -48,6 +48,13 @@ were written in place.
   turned white/`#C62828` (light and dark); FAR white/`#AA0000`, turned `#800000`/white (the approved
   `#AA0000` fill is under 3 : 1 on the navy, the cyan and the red row).
 
+- What opens over the window (0.9.5): drop-down lists, tooltips and dialogs have the surface of the
+  dialogs and take their colors **inside**, menus have their own surface. In the list of the folders
+  on the path the chosen row is the cursor row of FAR, cyan with black.
+- Inactive texts and icons are at least 3 : 1 (WCAG asks for nothing): 62 % of the text color in
+  light, 70 % in FAR; an inactive icon has the text color, not its action color.
+- No tooltip of the window shows while a list over it is open; the items of the list keep theirs.
+
 ## Why
 
 - One palette makes every scheme complete: a color written in place shows up wrong in the others.
@@ -62,6 +69,10 @@ were written in place.
 
 - A test checks the contrast of every pair of every scheme (text in dialogs at least 7 : 1, names
   on the cursor and marked names at least 4.5 : 1).
+- Since 0.9.5 a test opens every list, menu and nearly every dialog in each scheme, goes over every item with the
+  pointer and compares the text drawn with what is drawn under it (`app/popup_tests.rs`). The check
+  of 0.9.4 opened no list, had no pointer and skipped inactive items, so it missed a tree of the path
+  drawn in the colors of the navy panel on a grey surface (1.1 – 1.5 : 1).
 - The terminal (Ctrl+P) is another program; its colors are not ours.
 
 ## What breaks if it is simplified
@@ -69,6 +80,8 @@ were written in place.
 - **A color written in place:** one scheme gets text that cannot be read.
 - **Tinting the FAR list by the tab color:** the scheme is no longer FAR and contrasts are lost.
 - **The classic yellow on cyan:** marked names under the cursor cannot be read.
+
+- **Taking a color before a popup opens and drawing with it inside:** it belongs to another surface.
 
 ## Open questions
 

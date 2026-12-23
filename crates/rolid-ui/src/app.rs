@@ -38,6 +38,8 @@ mod holiday_ui;
 #[cfg(test)]
 mod holiday_tests;
 #[cfg(test)]
+mod popup_tests;
+#[cfg(test)]
 mod scheme_tests;
 #[cfg(test)]
 mod space_check_tests;

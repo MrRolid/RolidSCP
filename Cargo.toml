@@ -44,6 +44,29 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.libbz2-rs-sys]
 opt-level = 3
+# Drawing the window many times (popup_tests, scheme_tests) is slow without optimisations.
+[profile.dev.package.egui]
+opt-level = 3
+[profile.dev.package.epaint]
+opt-level = 3
+[profile.dev.package.emath]
+opt-level = 3
+[profile.dev.package.ecolor]
+opt-level = 3
+[profile.dev.package.harfrust]
+opt-level = 3
+[profile.dev.package.skrifa]
+opt-level = 3
+[profile.dev.package.read-fonts]
+opt-level = 3
+[profile.dev.package.font-types]
+opt-level = 3
+[profile.dev.package.vello_cpu]
+opt-level = 3
+[profile.dev.package.vello_common]
+opt-level = 3
+[profile.dev.package.unicode-segmentation]
+opt-level = 3
 # Syntax highlighting is very slow without optimisations (viewer tests, debug builds).
 [profile.dev.package.syntect]
 opt-level = 3

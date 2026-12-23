@@ -251,7 +251,7 @@ impl App {
                 // On the fill of a chosen button (navy in FAR) in its own text color when the icon would vanish.
                 let sel_v = &ui.visuals().selection;
                 let color = if sel { crate::look::seen_on(color, sel_v.bg_fill, sel_v.stroke.color) } else { color };
-                let color = if on { color } else { color.gamma_multiply(0.35) };
+                let color = if on { color } else { ui.visuals().text_color() };
                 let btn = egui::Button::new(icons::icon(glyph, color, 19.0))
                     .min_size(Vec2::splat(30.0))
                     .selected(sel)

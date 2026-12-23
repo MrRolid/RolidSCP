@@ -165,10 +165,13 @@ impl Window {
             painter.galley(egui::pos2(x, bar.center().y - galley.size().y / 2.0), galley, text);
             let close = Rect::from_center_size(egui::pos2(bar.right() - 18.0, bar.center().y), Vec2::splat(24.0));
             let cr = ui.interact(close, id.with("close"), Sense::click()).on_hover_text(tr!("Close (Esc)"));
+            let mut cross = text;
             if cr.hovered() {
                 painter.rect_filled(close, 4.0, t.hover);
+                // White of the red bar on the light cyan of FAR would vanish.
+                cross = look::seen_on(text, t.hover, t.text);
             }
-            painter.text(close.center(), egui::Align2::CENTER_CENTER, icons::X, icons::font(15.0), text);
+            painter.text(close.center(), egui::Align2::CENTER_CENTER, icons::X, icons::font(15.0), cross);
             let need = tw + (left - bar.left()) + 44.0;
 
             let mut inner = None;
@@ -406,7 +409,9 @@ pub fn buttons<const N: usize>(ui: &mut Ui, list: [Btn; N]) -> [bool; N] {
                 };
                 let wb = if b.has_icon() {
                     let (glyph, color) = b.role.icon(t);
-                    let text = if b.role == Role::Overwrite && look::contrast(color, fill) >= 4.5 { text.color(color) } else { text };
+                    // As in `look::DlgButton`: no action color on an inactive button.
+                    let color = if b.enabled { color } else { t.text };
+                    let text = if b.role == Role::Overwrite && b.enabled && look::contrast(color, fill) >= 4.5 { text.color(color) } else { text };
                     egui::Button::new((icons::icon(glyph, color, BUTTON_ICON), text))
                 } else {
                     egui::Button::new(text)

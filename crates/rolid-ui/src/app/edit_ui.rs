@@ -1231,7 +1231,6 @@ impl App {
         false
     }
 
-    /// App exit: delete all temporary copies.
     /// Before an end nobody can be asked about (lost graphics, ADR 0035):
     /// edits with changes that are not on the server stay on the disk with
     /// their metadata and the next start offers them, as after a crash.
@@ -1247,6 +1246,7 @@ impl App {
         self.edits.sessions.iter().any(|s| matches!(s.state, EditState::Uploading))
     }
 
+    /// App exit: delete all temporary copies.
     pub(super) fn end_all_edits(&mut self) {
         let ids: Vec<u64> = self.edits.sessions.iter().map(|s| s.id).collect();
         for id in ids {

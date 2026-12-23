@@ -501,6 +501,7 @@ fn far_dialogs() -> egui::Visuals {
     let t = &FAR_DIALOG_TONES;
     let mut v = egui::Visuals::light();
     tune(&mut v, false);
+    v.disabled_alpha = 0.7;
     v.window_fill = far::GREY;
     v.panel_fill = far::GREY;
     v.faint_bg_color = Color32::from_rgb(0xB4, 0xB4, 0xB4);
@@ -567,7 +568,9 @@ fn far_menu() -> egui::Visuals {
     let mut v = far_dialogs();
     v.window_fill = far::CYAN;
     v.panel_fill = far::CYAN;
-    v.weak_text_color = Some(far::BLACK);
+    // Key names in the text color of their item: black, white on the chosen one
+    // (egui takes the color of the widget for this one).
+    v.weak_text_color = Some(Color32::PLACEHOLDER);
     v.selection.bg_fill = far::BLACK;
     v.selection.stroke = Stroke::new(1.0, far::WHITE);
     let w = &mut v.widgets;
@@ -612,6 +615,33 @@ pub fn region_fill(ctx: &egui::Context, r: Region) -> Option<Color32> {
     region_visuals(scheme(ctx), r).map(|v| v.panel_fill)
 }
 
+const MENU_WEAK_DARK: Color32 = Color32::from_rgb(0xd4, 0xd4, 0xd4);
+
+/// Something in a menu that has no fill of its own under the pointer (a check
+/// box, a radio button, a heading that opens): in FAR its text stays black, the
+/// white of a chosen item is for its black fill only.
+pub fn unfilled<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+    ui.scope(|ui| {
+        if palette(ui.ctx()).menu.is_some() {
+            let w = &mut ui.visuals_mut().widgets;
+            for s in [&mut w.hovered, &mut w.active, &mut w.open] {
+                state(s, far::WHITE, far::BLACK);
+            }
+        }
+        add(ui)
+    })
+    .inner
+}
+
+/// The chosen row of a list over the panels (fill, text): as the cursor row
+/// where the scheme has one with its own text color (FAR: cyan with black),
+/// else as selected text.
+pub fn chosen_row(ui: &Ui) -> Surface {
+    let l = &palette(ui.ctx()).list;
+    let s = &ui.visuals().selection;
+    l.cursor_text.map_or((s.bg_fill, s.stroke.color), |text| (l.cursor, text))
+}
+
 /// The style of menus and context menus: the menu surface of the scheme
 /// (FAR: cyan) with egui's menu look.
 pub fn menu_style(ctx: &egui::Context) -> egui::style::StyleModifier {
@@ -621,6 +651,9 @@ pub fn menu_style(ctx: &egui::Context) -> egui::style::StyleModifier {
         if let Some(v) = &v {
             s.visuals = v.clone();
             s.visuals.text_options = options;
+        } else if s.visuals.dark_mode {
+            // Key names also on a checked item (#B8B8B8 was 3.7 : 1).
+            s.visuals.weak_text_color = Some(MENU_WEAK_DARK);
         }
         egui::containers::menu::menu_style(s);
     })
@@ -807,6 +840,8 @@ fn tune(v: &mut egui::Visuals, dark: bool) {
     v.widgets.hovered.fg_stroke.color = text;
     v.widgets.active.fg_stroke.color = text;
     v.weak_text_color = Some(weak);
+    // Inactive texts stay 3 : 1 on every surface (egui's 0.5 was 2.4 : 1 for key names in light).
+    v.disabled_alpha = if dark { 0.5 } else { 0.62 };
     // egui's light link blue is 2.8 : 1 on the window.
     if !dark {
         v.hyperlink_color = BLUE;
@@ -874,7 +909,7 @@ const GREEN: Color32 = Color32::from_rgb(0x1b, 0x7a, 0x33);
 const BLUE: Color32 = Color32::from_rgb(0x1f, 0x5f, 0xbf);
 const RED: Color32 = Color32::from_rgb(0xc6, 0x28, 0x28);
 /// Darker than up to 0.9.3 (#c25800 was 4.2 : 1 on the window).
-const ORANGE: Color32 = Color32::from_rgb(0xa8, 0x4c, 0x00);
+const ORANGE: Color32 = Color32::from_rgb(0x9c, 0x46, 0x00);
 const GREEN_D: Color32 = Color32::from_rgb(0x6c, 0xd6, 0x86);
 const BLUE_D: Color32 = Color32::from_rgb(0x84, 0xb4, 0xff);
 /// Lighter than up to 0.9.3 (#ff7a7a was 4.3 : 1 on a notice and on lists of some tab colors).
@@ -941,8 +976,10 @@ impl DlgButton {
     pub fn ui(self, ui: &mut Ui) -> Response {
         let t = tones(ui);
         let (glyph, color) = self.role.icon(t);
+        // An inactive button has no action color: it would be too pale.
+        let color = if self.enabled { color } else { t.text };
         let mut text = self.text.size(crate::fonts::fs(14.5));
-        if self.role == Role::Overwrite {
+        if self.role == Role::Overwrite && self.enabled {
             // The warning color as text only where it reads on the button.
             let fill = ui.visuals().widgets.inactive.weak_bg_fill;
             if contrast(color, fill) >= 4.5 {

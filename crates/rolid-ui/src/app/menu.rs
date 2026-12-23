@@ -222,7 +222,7 @@ impl App {
                 ui.separator();
                 ui.menu_button(tr!("Transfer speed limit: {speed}", speed = super::fmt_speed(speed)), |ui| {
                     for p in super::SPEED_PRESETS {
-                        if ui.radio(speed == p, super::fmt_speed(p)).clicked() {
+                        if crate::look::unfilled(ui, |ui| ui.radio(speed == p, super::fmt_speed(p))).clicked() {
                             set(Box::new(move |a| a.set_speed_limit(p)));
                         }
                     }
@@ -231,14 +231,14 @@ impl App {
                     ui.weak(tr!("What is preselected (Enter) when the file already exists in the target."));
                     ui.menu_button(tr!("Dragging from a system window: {choice}", choice = t_str(drop_preset.label())), |ui| {
                         for p in rolid_config::ConflictPreset::ALL {
-                            if ui.radio(drop_preset == p, t_str(p.label())).clicked() {
+                            if crate::look::unfilled(ui, |ui| ui.radio(drop_preset == p, t_str(p.label()))).clicked() {
                                 set(Box::new(move |a| a.set_conflict_preset(true, p)));
                             }
                         }
                     });
                     ui.menu_button(tr!("Copying with F5: {choice}", choice = t_str(copy_preset.label())), |ui| {
                         for p in rolid_config::ConflictPreset::ALL {
-                            if ui.radio(copy_preset == p, t_str(p.label())).clicked() {
+                            if crate::look::unfilled(ui, |ui| ui.radio(copy_preset == p, t_str(p.label()))).clicked() {
                                 set(Box::new(move |a| a.set_conflict_preset(false, p)));
                             }
                         }
@@ -273,7 +273,7 @@ impl App {
                     }
                     ui.menu_button(tr!("Lock automatically: {when}", when = super::vault_ui::lock_label(lock_after)), |ui| {
                         for s in super::vault_ui::LOCK_CHOICES {
-                            if ui.radio(lock_after == s, super::vault_ui::lock_label(s)).clicked() {
+                            if crate::look::unfilled(ui, |ui| ui.radio(lock_after == s, super::vault_ui::lock_label(s))).clicked() {
                                 set(Box::new(move |a| a.set_vault_lock(s)));
                             }
                         }
@@ -330,8 +330,7 @@ impl App {
                     }
                 });
                 let mut hl = holiday_look;
-                if ui
-                    .checkbox(&mut hl, tr!("Holiday look"))
+                if crate::look::unfilled(ui, |ui| ui.checkbox(&mut hl, tr!("Holiday look")))
                     .on_hover_text(tr!("A star of Bethlehem on the icon of the program from 20 December to 6 January"))
                     .clicked()
                 {
@@ -339,27 +338,27 @@ impl App {
                     ui.close();
                 }
                 let mut tb = toolbar;
-                if ui.checkbox(&mut tb, tr!("Toolbar")).clicked() {
+                if crate::look::unfilled(ui, |ui| ui.checkbox(&mut tb, tr!("Toolbar"))).clicked() {
                     set(Box::new(|a| a.toggle_toolbar()));
                     ui.close();
                 }
                 let mut nb = nav_bar;
-                if ui.checkbox(&mut nb, tr!("Bar above the panels (path tree, navigation)")).clicked() {
+                if crate::look::unfilled(ui, |ui| ui.checkbox(&mut nb, tr!("Bar above the panels (path tree, navigation)"))).clicked() {
                     set(Box::new(|a| a.toggle_nav_bar()));
                     ui.close();
                 }
                 let mut ext = ext_column;
-                if ui.checkbox(&mut ext, tr!("Extension column")).clicked() {
+                if crate::look::unfilled(ui, |ui| ui.checkbox(&mut ext, tr!("Extension column"))).clicked() {
                     set(Box::new(|a| a.toggle_ext_column()));
                     ui.close();
                 }
                 let mut br = brackets;
-                if ui.checkbox(&mut br, tr!("Folders in [square brackets]")).clicked() {
+                if crate::look::unfilled(ui, |ui| ui.checkbox(&mut br, tr!("Folders in [square brackets]"))).clicked() {
                     set(Box::new(|a| a.toggle_brackets()));
                     ui.close();
                 }
                 let mut sec = seconds;
-                if ui.checkbox(&mut sec, tr!("Modified time with seconds")).clicked() {
+                if crate::look::unfilled(ui, |ui| ui.checkbox(&mut sec, tr!("Modified time with seconds"))).clicked() {
                     set(Box::new(|a| a.toggle_seconds()));
                     ui.close();
                 }
@@ -383,7 +382,7 @@ impl App {
                             s if s < 60 => tr!("Every {n} s", n = s),
                             s => tr!("Every {n} min", n = s / 60),
                         };
-                        if ui.radio(secs == s, label).clicked() {
+                        if crate::look::unfilled(ui, |ui| ui.radio(secs == s, label)).clicked() {
                             set(Box::new(move |a| a.set_refresh_secs(s)));
                             ui.close();
                         }

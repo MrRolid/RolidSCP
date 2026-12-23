@@ -38,11 +38,21 @@ Version 0.38.1 and the main branch have the same code.
 
 | | Reliability | Work | Upkeep |
 |---|---|---|---|
-| **Our copy of egui-wgpu** (chosen) | high: nothing of the program is lost, windows and dialogs stay; tested with Vulkan and OpenGL | 5 steps | about 400 lines to carry over with every new egui, until upstream does it |
-| Catch the panic and start eframe again in the same process, without a changed library | low: eframe owns the state of the program and drops it with the panic; all of it would have to live elsewhere | 10 steps or more | a structure of the program that serves only this |
-| Drawing with OpenGL (egui_glow) | unknown: OpenGL can lose its context too, eframe does not recover from that, and there is no NVIDIA card to test it with | 3 steps | another renderer with other fonts and colors to check; the present one only as a second choice |
+| **Restoring while the program runs, in our copy of egui-wgpu** (chosen) | high: windows and dialogs stay; tested with Vulkan and OpenGL | 5 steps: copy the crate; follow the loss; keep the pixels; make all again; give up in order | about 400 lines to carry over with every new egui, until upstream does it |
+| Our change of egui-wgpu that only does not panic | low: no crash, but the window stays black and has to be started again | 2 steps: copy the crate; skip the frame | about 20 lines to carry over |
+| Restoring without changing egui-wgpu | none: the device is private to eframe, which owns the state of the program and drops it with a panic; all of it would have to live elsewhere | 10 steps or more: move jobs, links, tabs and dialogs out; restart eframe; join them again | a structure of the program that serves only this |
+| Drawing with OpenGL (egui_glow) | unknown: OpenGL can lose its context too, eframe does not recover from that, and there was no NVIDIA card to test it with | 3 steps: switch the renderer; check fonts and colors; test the cards | another renderer; the present one only as a second choice |
 
 A newer egui-wgpu alone does not help, see above.
+
+## Other places that would panic
+
+In egui-wgpu 0.37.0 after a loss: the staging buffers of the vertices and of the indices
+(`renderer.rs`), every error wgpu reports without a handler (it panics by default: creating textures,
+buffers, bind groups, submitting), getting the next picture of a surface, configuring a surface at a
+resize, and the "surface isn't supported by this adapter" of a new window. All of them run inside the
+guard now. The `expect` calls about the order of calls stay; they cannot be reached by a loss, as the
+renderer is made anew with its textures.
 
 ## Consequences
 

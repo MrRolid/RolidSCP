@@ -58,6 +58,12 @@ fn over(under: Color32, top: Color32) -> Color32 {
     Color32::from_rgb(m(under.r(), top.r()), m(under.g(), top.g()), m(under.b(), top.b()))
 }
 
+fn in_triangle(p: Pos2, [a, b, c]: [Pos2; 3]) -> bool {
+    let side = |a: Pos2, b: Pos2| (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+    let s = [side(a, b), side(b, c), side(c, a)];
+    s.iter().all(|v| *v >= 0.0) || s.iter().all(|v| *v <= 0.0)
+}
+
 /// Flat list of painted shapes with their clip rectangles, in paint order.
 pub(super) fn flatten(out: &mut Vec<(Rect, Shape)>, clip: Rect, s: &Shape) {
     match s {
@@ -80,8 +86,17 @@ fn fill_under(flat: &[(Rect, Shape)], at: Pos2, window: Color32) -> Color32 {
     bg
 }
 
+/// An inactive item has to be told from the surface, not read as easily: the
+/// need of large text and icons (WCAG asks for nothing here).
+const NEED_INACTIVE: f32 = 3.0;
+
 /// Check every painted glyph against the fills painted under it before.
 pub(crate) fn audit(shapes: &[epaint::ClippedShape], window: Color32) -> Vec<Finding> {
+    audit_in(shapes, window, Rect::EVERYTHING)
+}
+
+/// The same for the glyphs inside `part`.
+pub(super) fn audit_in(shapes: &[epaint::ClippedShape], window: Color32, part: Rect) -> Vec<Finding> {
     let mut flat = Vec::new();
     for c in shapes {
         flatten(&mut flat, c.clip_rect, &c.shape);
@@ -89,7 +104,7 @@ pub(crate) fn audit(shapes: &[epaint::ClippedShape], window: Color32) -> Vec<Fin
     let mut found: Vec<Finding> = Vec::new();
     for (i, (clip, s)) in flat.iter().enumerate() {
         let Shape::Text(t) = s else { continue };
-        if t.opacity_factor < 1.0 {
+        if !part.intersects(t.visual_bounding_rect()) {
             continue;
         }
         for row in &t.galley.rows {
@@ -99,7 +114,7 @@ pub(crate) fn audit(shapes: &[epaint::ClippedShape], window: Color32) -> Vec<Fin
                     continue;
                 }
                 let at = t.pos + row.pos.to_vec2() + g.pos.to_vec2() + egui::vec2(g.advance_width / 2.0, -g.font_ascent / 3.0);
-                if !clip.contains(at) {
+                if !clip.contains(at) || !part.contains(at) {
                     continue;
                 }
                 let Some(v) = row.visuals.mesh.vertices.get(g.first_vertex as usize) else { continue };
@@ -107,13 +122,21 @@ pub(crate) fn audit(shapes: &[epaint::ClippedShape], window: Color32) -> Vec<Fin
                 if fg == Color32::PLACEHOLDER {
                     fg = t.fallback_color;
                 }
-                if fg.a() < 255 {
-                    // Disabled or faded on purpose (WCAG does not count disabled controls).
-                    continue;
+                fg = fg.gamma_multiply(t.opacity_factor);
+                let mut bg = fill_under(&flat[..i], at, window);
+                // Selected text: its background is in the mesh of the row.
+                let m = &row.visuals.mesh;
+                for t3 in m.indices.as_chunks::<3>().0 {
+                    let v = [0, 1, 2].map(|k| &m.vertices[t3[k] as usize]);
+                    if v.iter().all(|v| v.uv == epaint::WHITE_UV) && in_triangle(at - t.pos.to_vec2() - row.pos.to_vec2(), v.map(|v| v.pos)) {
+                        bg = over(bg, v[0].color);
+                    }
                 }
-                let bg = fill_under(&flat[..i], at, window);
+                // What is really seen of an inactive (see-through) text.
+                let faded = fg.a() < 255;
+                fg = over(bg, fg);
                 let ratio = contrast(fg, bg);
-                let need = if is_icon(g.chr) { 3.0 } else { 4.5 };
+                let need = if faded { NEED_INACTIVE } else if is_icon(g.chr) { 3.0 } else { 4.5 };
                 if ratio < need && !found.iter().any(|f| f.fg == fg && f.bg == bg && f.text == line) {
                     found.push(Finding { text: line.clone(), fg, bg, ratio, need });
                 }
@@ -158,8 +181,8 @@ const OTHER_TABS: [[(&str, Rgb); 2]; 2] = [
 pub(super) struct Env {
     pub(super) app: App,
     pub(super) ctx: egui::Context,
-    dirs: [tempfile::TempDir; 2],
-    refs: [PaneRef; 2],
+    pub(super) dirs: [tempfile::TempDir; 2],
+    pub(super) refs: [PaneRef; 2],
     _rt: tokio::runtime::Runtime,
 }
 
@@ -171,6 +194,8 @@ pub(super) fn env(choice: ColorScheme) -> Env {
     // As App::new does.
     ctx.set_theme(egui::Theme::Light);
     crate::look::apply(&ctx);
+    // Nothing fades in: a half drawn text is not what the user reads.
+    ctx.all_styles_mut(|s| s.animation_time = 0.0);
     let mut app = App::blank(&ctx, rt.handle().clone());
     app.settings.editor_command = Some("true".into());
     app.settings.color_scheme = Some(choice);
@@ -245,7 +270,7 @@ impl Env {
         audit(&out, window)
     }
 
-    fn wait(&mut self, ok: impl Fn(&App) -> bool) -> bool {
+    pub(super) fn wait(&mut self, ok: impl Fn(&App) -> bool) -> bool {
         let end = Instant::now() + Duration::from_secs(5);
         while Instant::now() < end {
             self.app.handle_msgs();

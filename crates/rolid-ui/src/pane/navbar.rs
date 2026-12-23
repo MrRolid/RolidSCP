@@ -438,58 +438,61 @@ impl Pane {
         let row_h = 22.0;
         let width = combo.width().max(320.0);
         let id = ui.scope_id().with("nav-tree");
-        let vis = ui.visuals().clone();
-        let area = egui::Area::new(id).order(egui::Order::Foreground).fixed_pos(combo.left_bottom() + Vec2::new(0.0, 2.0)).show(ui.ctx(), |ui| {
-            egui::Frame::popup(ui.style()).show(ui, |ui| {
-                ui.set_width(width);
-                ui.spacing_mut().item_spacing.y = 0.0;
-                let mut row = |ui: &mut egui::Ui, i: usize, depth: usize, glyph: &str, text: &str, right: Option<String>, current: bool| {
-                    let (r, resp) = ui.allocate_exact_size(Vec2::new(width, row_h), Sense::click());
-                    let p = ui.painter_at(r);
-                    if i == sel || resp.hovered() {
-                        p.rect_filled(r, 2.0, vis.selection.bg_fill.gamma_multiply(if i == sel { 1.0 } else { 0.5 }));
-                    }
-                    let color = if i == sel { vis.selection.stroke.color } else { vis.text_color() };
-                    let x = r.left() + 8.0 + depth as f32 * 14.0;
-                    p.text(egui::pos2(x + 8.0, r.center().y), Align2::CENTER_CENTER, glyph, icons::font(15.0), color);
-                    let galley = p.layout_no_wrap(text.to_string(), crate::fonts::prop(13.5), color);
-                    let tx = egui::pos2(x + 20.0, r.center().y - galley.size().y / 2.0);
-                    if current {
-                        // The current folder: bold-looking (drawn twice).
-                        p.galley(tx, galley.clone(), color);
-                        p.galley(tx + Vec2::new(0.6, 0.0), galley.clone(), color);
-                    } else {
-                        p.galley(tx, galley.clone(), color);
-                    }
-                    if let Some(rt) = right {
-                        p.text(r.right_center() - Vec2::new(8.0, 0.0), Align2::RIGHT_CENTER, rt, crate::fonts::prop(12.0), if i == sel { color } else { vis.weak_text_color() });
-                    }
-                    if resp.clicked() {
-                        chosen = Some(i);
-                    }
-                };
-                for (i, nd) in nodes.iter().enumerate() {
-                    row(ui, i, nd.depth, node_glyph(nd.icon), &nd.label, None, nd.current);
+        // An egui popup, so that no tooltip of the window shows over it. It has
+        // the surface of the dialogs: its colors are taken inside, not from the
+        // panel (in FAR that was light cyan on grey).
+        let popup = egui::Popup::new(id, ui.ctx().clone(), combo, ui.layer_id()).gap(2.0).close_behavior(egui::PopupCloseBehavior::IgnoreClicks);
+        let area = popup.show(|ui| {
+            let vis = ui.visuals().clone();
+            let (chosen_fill, chosen_text) = crate::look::chosen_row(ui);
+            ui.set_width(width);
+            ui.spacing_mut().item_spacing.y = 0.0;
+            let mut row = |ui: &mut egui::Ui, i: usize, depth: usize, glyph: &str, text: &str, right: Option<String>, current: bool| {
+                let (r, resp) = ui.allocate_exact_size(Vec2::new(width, row_h), Sense::click());
+                let p = ui.painter_at(r);
+                if i == sel || resp.hovered() {
+                    p.rect_filled(r, 2.0, chosen_fill.gamma_multiply(if i == sel { 1.0 } else { 0.5 }));
                 }
-                if self.offers_disks() {
-                    ui.add_space(3.0);
-                    ui.separator();
-                    ui.weak(tr!("Disks"));
-                    if self.mounts.is_none() {
-                        ui.weak("…");
-                    }
-                    for (k, m) in disks.iter().enumerate() {
-                        let size = m.total.map(super::human_size);
-                        let right = match size {
-                            Some(s) => format!("{s} · {}", m.fstype), // i18n-ok: size and file system
-                            None => m.fstype.clone(),
-                        };
-                        row(ui, nodes.len() + k, 0, icons::HARD_DRIVES, &m.point, Some(right), false);
-                    }
+                let color = if i == sel { chosen_text } else { vis.text_color() };
+                let x = r.left() + 8.0 + depth as f32 * 14.0;
+                p.text(egui::pos2(x + 8.0, r.center().y), Align2::CENTER_CENTER, glyph, icons::font(15.0), color);
+                let galley = p.layout_no_wrap(text.to_string(), crate::fonts::prop(13.5), color);
+                let tx = egui::pos2(x + 20.0, r.center().y - galley.size().y / 2.0);
+                if current {
+                    // The current folder: bold-looking (drawn twice).
+                    p.galley(tx, galley.clone(), color);
+                    p.galley(tx + Vec2::new(0.6, 0.0), galley.clone(), color);
+                } else {
+                    p.galley(tx, galley.clone(), color);
                 }
-            });
+                if let Some(rt) = right {
+                    p.text(r.right_center() - Vec2::new(8.0, 0.0), Align2::RIGHT_CENTER, rt, crate::fonts::prop(12.0), if i == sel { color } else { vis.weak_text_color() });
+                }
+                if resp.clicked() {
+                    chosen = Some(i);
+                }
+            };
+            for (i, nd) in nodes.iter().enumerate() {
+                row(ui, i, nd.depth, node_glyph(nd.icon), &nd.label, None, nd.current);
+            }
+            if self.offers_disks() {
+                ui.add_space(3.0);
+                ui.separator();
+                ui.weak(tr!("Disks"));
+                if self.mounts.is_none() {
+                    ui.weak("…");
+                }
+                for (k, m) in disks.iter().enumerate() {
+                    let size = m.total.map(super::human_size);
+                    let right = match size {
+                        Some(s) => format!("{s} · {}", m.fstype), // i18n-ok: size and file system
+                        None => m.fstype.clone(),
+                    };
+                    row(ui, nodes.len() + k, 0, icons::HARD_DRIVES, &m.point, Some(right), false);
+                }
+            }
         });
-        let area_rect = area.response.rect;
+        let area_rect = area.map_or(Rect::NOTHING, |a| a.response.rect);
         let clicked_outside = ui.input(|i| {
             i.pointer.any_pressed() && i.pointer.interact_pos().is_some_and(|p| !area_rect.contains(p) && !combo.contains(p))
         });
