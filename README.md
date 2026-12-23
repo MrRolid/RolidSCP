@@ -129,7 +129,7 @@ use it on data that matters: RolidSCP is beta software.
   turned off in the move dialog) the copy is written to the disk, read back from
   there and its BLAKE3 checksum compared first with the one of the source, made while it was copied. A file that
   changed or whose copy differs stays in the source, and the end of the move says so. A change
-  within the same second that keeps the size is noticed only by the checksum. When the copy fails,
+  within the same second that keeps the size is noticed only when it happens before the file is read. When the copy fails,
   nothing is deleted; files already copied stay in the target. Canceling before the deleting starts
   also keeps every original and the finished copies.
 - Symbolic links: links to folders inside a copied folder are skipped (no loops, nothing from

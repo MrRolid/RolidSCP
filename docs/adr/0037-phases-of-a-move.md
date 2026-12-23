@@ -50,6 +50,11 @@ A continued part file has its source read again in full, because its beginning w
 - A source that a failing disk reads wrongly once, during the copy, is no longer noticed: the copy
   and the checksum come from the same bytes. Before, the second reading could differ, but only when
   it did not come from memory. Wrong bytes written to or read from the target are found, now for real.
+- A source changed after it was read, within the same second and with the same size, is not noticed
+  either: the second reading found it. It concerns servers and file systems that keep whole seconds;
+  local disks keep finer times, and the time is looked at again before the deleting.
+- The remaining time takes the check to be as slow as the copy. It is usually faster, so the time
+  shown is rather longer than the truth.
 - On a server the program cannot ask for the disk: the copy is read back over SFTP, as before. File
   systems in memory have no disk to read from.
 - Copying itself is slower than before by the writing that used to be left for later.

@@ -119,7 +119,8 @@ o beta verzi.
   stejnou velikost. S volbou *Před smazáním zdroje ověřit kontrolním součtem* (ve výchozím stavu
   zapnuto, od 0.9.2 i mezi místními disky, v dialogu přesunu jde vypnout) se kopie nejdřív zapíše na disk, znovu se z něj
   přečte a její součet BLAKE3 se porovná se součtem zdroje, spočítaným při kopírování. Soubor, který se změnil nebo jehož kopie se liší, zůstane ve zdroji a konec
-  přesunu to ohlásí. Změnu ve stejné sekundě, která zachová velikost, pozná jen kontrolní součet. Když
+  přesunu to ohlásí. Změnu ve stejné
+  sekundě, která zachová velikost, program pozná, jen když nastane dřív, než soubor přečte. Když
   kopie selže, nic se nesmaže; už zkopírované soubory v cíli zůstanou.
 - Symbolické odkazy: odkazy na složky uvnitř kopírované složky se přeskočí (žádné smyčky, nic mimo
   strom); odkazy na soubory se následují, takže se zkopíruje soubor, na který ukazují, jako obyčejný
