@@ -408,6 +408,11 @@ impl Rig {
         }
         seen.check = t.elapsed();
         match plan.short {
+            // The line stalled while the source was counted: as documented, the
+            // copy starts without the question.
+            Some(_) if seen.check >= super::space_check::COUNT_LIMIT && !matches!(self.app.dialog, Dialog::SpaceShort(_)) => {
+                eprintln!("the source was not counted in {:?}: copied without the question", seen.check);
+            }
             Some((_, hold)) => {
                 let end = Instant::now() + hold;
                 loop {

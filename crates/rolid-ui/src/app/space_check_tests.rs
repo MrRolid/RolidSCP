@@ -209,3 +209,20 @@ fn while_checking_the_window_says_so() {
     assert_eq!(e.app.space_checks.len(), 1, "shown as checking at once");
     assert!(e.wait(|a| a.space_checks.is_empty()), "until the answer");
 }
+
+/// A line that stalls: the size of the source is not known within the limit,
+/// so the copy starts without the question (ADR 0027).
+#[test]
+fn a_source_that_cannot_be_counted_in_time_is_copied_without_the_question() {
+    for (ms, asks) in [(0, true), (3500, false)] {
+        let mut e = env(500, false);
+        let disk = Arc::new(TestDisk { stat_ms: ms.into(), ..Default::default() });
+        e.app.pane_mut(e.refs[1]).unwrap().fs = Arc::new(TestFs(disk));
+        let (from, to, item, dest) = (e.refs[1], e.refs[0], e.item(), e.dest());
+        let t = Instant::now();
+        e.app.start_copy(from, to, dest, vec![item], Conflict::Skip);
+        assert!(e.wait(|a| a.space_checks.is_empty()));
+        assert_eq!(e.short(), asks, "{ms} ms for each question");
+        assert_eq!(t.elapsed() >= super::space_check::COUNT_LIMIT, !asks);
+    }
+}

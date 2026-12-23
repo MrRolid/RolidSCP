@@ -23,6 +23,8 @@ pub(super) struct TestDisk {
     pub avail: Mutex<u64>,
     pub queries: AtomicU64,
     pub hang: AtomicBool,
+    /// How long each question about a file takes (a line that stalls).
+    pub stat_ms: AtomicU64,
     pub remote: bool,
 }
 
@@ -55,6 +57,7 @@ impl Vfs for TestFs {
         LocalFs.list(path).await
     }
     async fn stat(&self, path: &str) -> VfsResult<Entry> {
+        tokio::time::sleep(Duration::from_millis(self.0.stat_ms.load(Ordering::SeqCst))).await;
         LocalFs.stat(path).await
     }
     async fn mkdir(&self, path: &str) -> VfsResult<()> {
