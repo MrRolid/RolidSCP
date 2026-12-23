@@ -151,6 +151,8 @@ impl App {
         if !chosen {
             *conflict = default;
         }
+        // What is not looked at may be in the target too.
+        let more = items.len() > LOOKED_AT;
         let items: Vec<(String, String)> = items.iter().take(LOOKED_AT).map(|t| (t.dir.clone(), t.name.clone())).collect();
         let (answer, stop) = (Arc::new(Mutex::new(None)), Arc::new(AtomicBool::new(false)));
         let all = if let (Some(src), Some(dst)) = (self.pane(asked.from), self.pane(asked.to)) {
@@ -165,7 +167,7 @@ impl App {
                 self.rt.spawn(async move {
                     let find = find_unfinished(src.as_ref(), dst.as_ref(), &items, &dir, name.as_deref(), &stop);
                     let found = tokio::time::timeout(LIMIT, find).await.unwrap_or(None);
-                    *answer.lock().unwrap() = Some(found);
+                    *answer.lock().unwrap() = Some(found.map(|u| Unfinished { existing: u.existing || more, ..u }));
                     ctx.request_repaint();
                 });
             }
@@ -298,6 +300,24 @@ mod tests {
             let want = if production { Conflict::Skip } else { Conflict::Resume };
             assert_eq!(conflict(&e.app), Some(want));
             assert!(note(&mut e).is_some_and(|t| t.contains("With “Resume") == production));
+        }
+    }
+
+    /// Items that were not looked at may be in the target: Resume could replace them.
+    #[test]
+    fn more_items_than_are_looked_at_count_as_existing() {
+        for (more, want) in [(LOOKED_AT - 1, Conflict::Resume), (LOOKED_AT, Conflict::Skip)] {
+            let mut e = unfinished(true);
+            e.app.pane_command(e.refs[0], PaneCmd::Copy);
+            let Dialog::Copy { items, .. } = &mut e.app.dialog else { panic!() };
+            for i in 0..more {
+                let mut t = items[0].clone();
+                t.name = format!("missing-{i}");
+                items.push(t);
+            }
+            Look::answered(&mut e);
+            assert_eq!(conflict(&e.app), Some(want), "{more} more items");
+            assert!(note(&mut e).is_some());
         }
     }
 
