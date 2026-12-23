@@ -69,8 +69,8 @@ were written in place.
 
 - A test checks the contrast of every pair of every scheme (text in dialogs at least 7 : 1, names
   on the cursor and marked names at least 4.5 : 1).
-- Since 0.9.5 a test opens every list, menu and nearly every dialog in each scheme, goes over every item with the
-  pointer and compares the text drawn with what is drawn under it (`app/popup_tests.rs`). The check
+- Since 0.9.5 a test opens every list, menu and dialog in each scheme, goes over every item with the
+  pointer and compares the text drawn with what is drawn under it (`app/popup_tests.rs`); a dialog or list that is not opened there makes it fail. The check
   of 0.9.4 opened no list, had no pointer and skipped inactive items, so it missed a tree of the path
   drawn in the colors of the navy panel on a grey surface (1.1 – 1.5 : 1).
 - The terminal (Ctrl+P) is another program; its colors are not ours.

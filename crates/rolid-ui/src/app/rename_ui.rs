@@ -390,7 +390,10 @@ impl App {
                         false,
                     );
                 }
-                conflict_choice(ui, &mut f.conflict, clock_note.as_deref());
+                super::resume_ui::Look::note(&self.resume_look, ui, f.conflict);
+                if conflict_choice(ui, &mut f.conflict, clock_note.as_deref()) {
+                    super::resume_ui::Look::chosen(&mut self.resume_look);
+                }
             });
             // Also on the same disk or server: a rename that fails (another
             // file system) becomes a copy (ADR 0020).
@@ -418,7 +421,7 @@ impl App {
             self.open_folder_pick(t, start);
             return;
         }
-        if !ok {
+        if !super::resume_ui::Look::confirm(&mut self.resume_look, ok) {
             return;
         }
         let single = (f.items.len() == 1).then(|| f.items[0].name.clone());
@@ -495,7 +498,7 @@ impl App {
 
     /// Copy through the transfer queue, then delete the sources (see `MoveOpts`).
     #[allow(clippy::too_many_arguments)]
-    fn move_by_copy(&mut self, from: PaneRef, to: PaneRef, items: Vec<Target>, dpath: String, name: Option<String>, conflict: Conflict, verify: bool, clear_marks: Option<PaneRef>) {
+    pub(super) fn move_by_copy(&mut self, from: PaneRef, to: PaneRef, items: Vec<Target>, dpath: String, name: Option<String>, conflict: Conflict, verify: bool, clear_marks: Option<PaneRef>) {
         let (Some(src), Some(dst)) = (self.pane(from), self.pane(to)) else { return };
         let (sfs, dfs): (Arc<dyn Vfs>, Arc<dyn Vfs>) = (src.fs.clone(), dst.fs.clone());
         let dst_label = dst.display_label();

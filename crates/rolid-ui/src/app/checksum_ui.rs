@@ -642,3 +642,34 @@ async fn remote_tool(conn: &rolid_ssh::SshConnection, algo: Algo, state: &Mutex<
 fn first_line(s: &str) -> String {
     s.lines().next().filter(|l| !l.is_empty()).map(str::to_string).unwrap_or_else(|| tr!("cannot be read"))
 }
+
+#[cfg(test)]
+impl SumDialog {
+    /// A calculation: under way, or finished with an error, something left
+    /// out, a message, and the question before replacing a list.
+    pub(super) fn sample(at: PaneRef, finished: bool) -> Self {
+        let row = |rel: &str, sum| SumRow { rel: rel.into(), abs: format!("/srv/{rel}"), size: 5 << 20, sum };
+        let state = SumState {
+            rows: vec![row("a.bin", Some(Ok("d41d8cd98f00b204e9800998ecf8427e".into()))), row("b.bin", Some(Err("denied".into()))), row("c.bin", None)],
+            done_bytes: 10 << 20,
+            total: 15 << 20,
+            method: Some(rolid_core::vfs::raw_text("sha256sum")),
+            listing: false,
+            finished,
+            skipped: vec![rolid_core::vfs::raw_text("a link")],
+        };
+        SumDialog::Run(Box::new(SumRun {
+            at,
+            algo: Algo::ALL[0],
+            state: Arc::new(Mutex::new(state)),
+            cancel: Arc::default(),
+            started: Instant::now(),
+            eta: Default::default(),
+            name: "SHA256SUMS".into(),
+            to_other: false,
+            here_read_only: false,
+            msg: finished.then(|| (true, "The list could not be saved.".into())),
+            ask_overwrite: finished,
+        }))
+    }
+}

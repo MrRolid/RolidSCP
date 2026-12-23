@@ -480,6 +480,13 @@ impl App {
 }
 
 #[cfg(test)]
+impl LargeAsk {
+    pub(super) fn sample() -> Self {
+        Self { bytes: 9 << 30 }
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

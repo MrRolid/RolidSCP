@@ -433,3 +433,10 @@ impl App {
         }
     }
 }
+
+#[cfg(test)]
+impl RemoteOpen {
+    pub(super) fn sample(at: PaneRef) -> Self {
+        Self { at, target: Target { dir: "/srv".into(), name: "backup.zip".into(), label: "backup.zip".into(), size: 9 << 30 } }
+    }
+}

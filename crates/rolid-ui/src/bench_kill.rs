@@ -17,7 +17,13 @@
 //!   program itself (`app::release_rig`): `app_short` (the files do not fit:
 //!   killed at the question or after "Copy anyway"), `app_space` (the free
 //!   space of both panels read all the time) and `app_scheme` (the color
-//!   scheme switched and saved in every frame)
+//!   scheme switched and saved in every frame); since 0.9.5 moves between
+//!   local disks (ADR 0037): `move_local` (the copy code) and `app_move` (the
+//!   running program)
+//! - `ROLIDSCP_KILL_AT`: `move_local` and `app_move` kill themselves (SIGKILL
+//!   too) at a random moment of this phase: `Copying`, `Writing`, `Verifying`
+//!   or `Deleting`. The phases after the copy are too short to be hit from
+//!   outside; the check says in which one it was
 //! - `ROLIDSCP_KILL_STAGE`: `prepare` (once), `do`, `check`
 //!
 //! `check` prints `KILLCHECK <op> ok <what was found>` or panics.
@@ -26,7 +32,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
-use rolid_core::copy::{Conflict, CopyJob, Progress};
+use rolid_core::copy::{Conflict, CopyJob, Phase, Progress};
 use rolid_core::Vfs;
 use secrecy::{ExposeSecret, SecretString};
 
@@ -164,6 +170,52 @@ async fn copy(src: &dyn Vfs, dst: &dyn Vfs, from_dir: &Path, to_dir: &Path, conf
     }
 }
 
+/// Kills this process at a random moment of the phase `ROLIDSCP_KILL_AT` of the
+/// move `p` and notes where it was. Without the variable it measures how long
+/// each phase takes; the random moments come from that.
+fn kill_in_phase(w: &Path, p: Arc<std::sync::Mutex<Progress>>) {
+    use std::time::{Duration, Instant};
+    const ALL: [Phase; 4] = [Phase::Copying, Phase::Writing, Phase::Verifying, Phase::Deleting];
+    let at = std::env::var("ROLIDSCP_KILL_AT").ok().map(|n| *ALL.iter().find(|a| format!("{a:?}") == n).expect("ROLIDSCP_KILL_AT"));
+    let (times, landed) = (w.join("phase-us"), w.join("killed-in"));
+    let _ = std::fs::remove_file(&landed);
+    let now = move || {
+        let p = p.lock().unwrap();
+        (p.phase, p.phase_done)
+    };
+    std::thread::spawn(move || {
+        // A fault here must not look like a move that was faster than the kill.
+        struct Fault;
+        impl Drop for Fault {
+            fn drop(&mut self) {
+                std::process::abort();
+            }
+        }
+        let _fault = Fault;
+        let tick = || std::thread::sleep(Duration::from_micros(20));
+        let Some(at) = at else {
+            let (mut last, mut since, mut us) = (Phase::Copying, Instant::now(), [0u64; 4]);
+            loop {
+                let (phase, _) = now();
+                us[last as usize] += since.elapsed().as_micros() as u64;
+                (last, since) = (phase, Instant::now());
+                // The process may end at any moment: never a half-written file.
+                rolid_config::write_atomic(&times, us.map(|n| n.to_string()).join(" ").as_bytes()).unwrap();
+                tick();
+            }
+        };
+        let long: u64 = std::fs::read_to_string(&times).unwrap().split(' ').nth(at as usize).unwrap().parse().unwrap();
+        while now().0 < at {
+            tick();
+        }
+        let random = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().subsec_nanos() as u64 / 7 % 1000;
+        std::thread::sleep(Duration::from_micros(long * random / 1000));
+        let (phase, done) = now();
+        std::fs::write(&landed, format!("{phase:?} phase_done={done}")).unwrap();
+        rustix::process::kill_process(rustix::process::getpid(), rustix::process::Signal::KILL).unwrap();
+    });
+}
+
 const SETTINGS_A: &str = "a";
 const SETTINGS_B: &str = "b";
 
@@ -216,7 +268,7 @@ fn bench_kill() {
     let src = w.join("src");
     let (up, mv_src, mv_dst) = (w.join(format!("{op}-to")), w.join(format!("{op}-from")), w.join(format!("{op}-to")));
     let needs_ssh = matches!(op.as_str(), "copy_up" | "copy_down" | "move_up" | "move_down" | "f4" | "copy_up_socks" | "copy_up_ways")
-        || (op.starts_with("app_") && stage == "check");
+        || (op.starts_with("app_") && op != "app_move" && stage == "check");
     let (sftp, _conn) = if needs_ssh {
         let (f, c) = rt.block_on(connect(&op));
         (Some(f), Some(c))
@@ -298,6 +350,42 @@ fn bench_kill() {
             let (a, b) = pair(op == "move_up");
             std::fs::create_dir_all(&mv_dst).unwrap();
             rt.block_on(copy(a.as_ref(), b.as_ref(), &mv_src, &mv_dst, Conflict::Overwrite, true));
+        }
+        ("move_local", "do") => {
+            std::fs::create_dir_all(&mv_dst).unwrap();
+            let p = Arc::new(std::sync::Mutex::new(Progress::default()));
+            kill_in_phase(&w, p.clone());
+            let cb = move |x: &Progress| *p.lock().unwrap() = x.clone();
+            let mut job = CopyJob::new(local.as_ref(), local.as_ref(), Default::default(), &cb).moving().verify_moved(true);
+            rt.block_on(job.copy_items_retrying(&[(s(&mv_src), "data".into())], &s(&mv_dst), 0, |_| async { false })).unwrap();
+            let c = rt.block_on(job.delete_moved_sources());
+            assert_eq!((c.verified, c.deleted, c.kept_dirs), (FILES, FILES, 0), "{c:?}");
+        }
+        ("app_move", "do") => {
+            std::fs::create_dir_all(&mv_dst).unwrap();
+            let mut rig = crate::app::release_rig::Rig::two_local(&mv_src, &mv_dst);
+            rig.move_item("data", &mv_dst, |p| kill_in_phase(&w, p)).expect("the move");
+        }
+        ("move_local" | "app_move", "check") => {
+            let landed = std::fs::read_to_string(w.join("killed-in")).unwrap_or_else(|_| "nowhere".into());
+            let in_src = files(&mv_src.join("data"));
+            assert!(in_src.iter().all(|f| !is_part(f)), "{in_src:?}");
+            let (left, _) = real_files_complete(&mv_src.join("data"));
+            let (ok, parts) = real_files_complete(&mv_dst.join("data"));
+            // The first original goes only after every copy is there, whole and verified.
+            if left < FILES {
+                assert_eq!(ok, FILES, "killed in {landed}: {} originals are gone, but only {ok} copies are complete", FILES - left);
+                assert!(!["Copying", "Writing", "Verifying"].iter().any(|p| landed.starts_with(p)), "an original is gone already in the phase {landed}");
+            }
+            std::fs::create_dir_all(&mv_dst).unwrap();
+            if mv_src.join("data").exists() {
+                rt.block_on(copy(local.as_ref(), local.as_ref(), &mv_src, &mv_dst, Conflict::Resume, true));
+            }
+            all_complete(&mv_dst.join("data"));
+            assert!(files(&mv_src.join("data")).is_empty(), "the source is empty after finishing the move");
+            let _ = std::fs::remove_dir_all(&mv_src);
+            std::fs::remove_dir_all(&mv_dst).unwrap();
+            println!("KILLCHECK {op} ok killed_in={landed} in_target={ok} still_in_source={left} part_files={parts}");
         }
         ("move_up" | "move_down", "check") => {
             // Every file is complete in the source or in the target (or both).

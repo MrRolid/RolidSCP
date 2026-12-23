@@ -119,6 +119,13 @@ jest zaznaczony), a przyciski i okna dialogowe swoje nazwy.
 - Wznawiany jest tylko plik częściowy (`.filepart`) tego samego pliku źródłowego: obok niego
   zapisywane są jego ścieżka, rozmiar i czas modyfikacji. Plik częściowy z innego lub nieznanego
   źródła zostaje nietknięty i jest zgłaszany; aby zacząć od nowa, wybierz **Nadpisz**.
+- Gdy w miejscu docelowym leży plik częściowy pliku, który kopiujesz lub przenosisz, okno o tym mówi
+  i wstępnie wybiera **Wznów** tam, gdzie inaczej wybrane byłoby **Nadpisz**, albo gdy samego pliku
+  jeszcze tam nie ma. Twój własny wybór nigdy nie jest zmieniany.
+- Plik na dysku lokalnym jest uznawany za zmieniony także wtedy, gdy ma ten sam rozmiar i czas
+  modyfikacji: program sprawdza również jego numer na dysku (i-węzeł) i czas ostatniej zmiany stanu,
+  oba czasy w nanosekundach. Taki plik nie jest wznawiany, a przenoszenie go nie usuwa. Serwery podają
+  tylko rozmiar i pełne sekundy.
 - **Dlaczego plik bywa wysyłany ponownie od początku:** po awarii połączenia przerwany plik jest
   kontynuowany z pliku częściowego. Wcześniej nowe połączenie kończy na serwerze sesję starego
   połączenia, aby nic, co wysłało stare połączenie, nie mogło tam dotrzeć z opóźnieniem. Gdy to nie

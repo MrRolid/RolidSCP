@@ -128,6 +128,13 @@ die Größe und ob er markiert ist), Schaltflächen und Dialoge ihre Namen.
 - Fortgesetzt wird nur eine Teildatei (`.filepart`) derselben Quelldatei: Ihr Pfad, ihre Größe und
   Änderungszeit werden daneben gespeichert. Eine Teildatei einer anderen oder unbekannten Quelle
   bleibt unangetastet und wird gemeldet; wählen Sie **Überschreiben**, um neu zu beginnen.
+- Liegt im Ziel die Teildatei einer Datei, die Sie kopieren oder verschieben, sagt der Dialog das und
+  wählt **Fortsetzen** vor, wo sonst **Überschreiben** vorgewählt wäre oder wo die Datei selbst noch
+  nicht im Ziel ist. Ihre eigene Wahl wird nie geändert.
+- Eine Datei auf einer lokalen Festplatte gilt auch dann als geändert, wenn Größe und Änderungszeit
+  gleich sind: Das Programm betrachtet auch ihre Nummer auf dem Datenträger (Inode) und die Zeit der
+  letzten Statusänderung, beide Zeiten in Nanosekunden. Dann wird sie nicht fortgesetzt, und ein
+  Verschieben löscht sie nicht. Server nennen nur die Größe und ganze Sekunden.
 - **Warum eine Datei manchmal noch einmal von vorn gesendet wird:** nach einem Ausfall wird eine
   unterbrochene Datei aus ihrer Teildatei fortgesetzt. Vorher beendet die neue Verbindung die Sitzung
   der alten Verbindung auf dem Server, damit nichts, was die alte Verbindung gesendet hat, dort

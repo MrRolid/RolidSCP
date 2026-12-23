@@ -116,6 +116,13 @@ om det er merket), knappene og dialogene sine navn.
 - Gjenopptak fortsetter bare en delfil (`.filepart`) fra den samme kildefilen: stien, størrelsen og
   endringstiden lagres ved siden av. En delfil fra en annen eller ukjent kilde blir ikke rørt og
   meldes; velg **Overskriv** for å starte forfra.
+- Når målet inneholder delfilen til en fil du kopierer eller flytter, sier dialogen det, og
+  **Gjenoppta** er forhåndsvalgt der **Overskriv** ellers ville vært det, eller der selve filen ikke
+  er i målet ennå. Ditt eget valg endres aldri.
+- En fil på en lokal disk regnes som endret også når størrelse og endringstid er de samme: programmet
+  ser også på filens nummer på disken (inode) og på tidspunktet for siste endring av statusen, begge
+  tider i nanosekunder. Da gjenopptas den ikke, og en flytting sletter den ikke. Servere oppgir bare
+  størrelsen og hele sekunder.
 - **Hvorfor en fil noen ganger sendes på nytt fra begynnelsen:** etter et utfall fortsetter en
   avbrutt fil fra delfilen sin. Før det avslutter den nye tilkoblingen den gamle tilkoblingens økt på
   serveren, slik at ingenting den gamle tilkoblingen sendte kan komme fram for sent. Når det ikke går

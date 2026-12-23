@@ -18,7 +18,7 @@ deleted only when all of these hold:
 
 1. the target exists with the size the source had when it was read;
 2. the source still exists with that size and modification time (it did not change during the
-   copy);
+   copy; since 0.9.5 local files also with the same inode and ctime, [0037](0037-phases-of-a-move.md));
 3. with **verification** on, the BLAKE3 checksums of the source and the target are equal (both
    read again in full; since 0.9.5 the source's is made while it is copied, [0037](0037-phases-of-a-move.md)).
 

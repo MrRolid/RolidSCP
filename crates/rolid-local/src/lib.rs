@@ -107,6 +107,30 @@ fn stat_sync(path: &Path) -> std::io::Result<Entry> {
     Ok(to_entry(name, &meta, link_dir))
 }
 
+/// FAT and exFAT have no inode numbers: the kernel makes them up, and another
+/// one when it forgot the file meanwhile.
+#[cfg(target_os = "linux")]
+fn lasting_inodes(fs_type: i64) -> bool {
+    !matches!(fs_type, 0x4d44 | 0x2011_BAB0)
+}
+
+#[cfg(unix)]
+fn file_id_sync(path: &Path) -> std::io::Result<rolid_core::vfs::FileId> {
+    use std::os::unix::fs::MetadataExt;
+    let m = std::fs::symlink_metadata(path)?;
+    #[cfg(target_os = "linux")]
+    let lasting = rustix::fs::statfs(path).map_or(true, |s| lasting_inodes(s.f_type));
+    #[cfg(not(target_os = "linux"))]
+    let lasting = true;
+    Ok(rolid_core::vfs::FileId {
+        inode: if lasting { m.ino() } else { 0 },
+        size: m.len(),
+        mtime: (m.mtime(), m.mtime_nsec() as u32),
+        ctime: (m.ctime(), m.ctime_nsec() as u32),
+        links: m.nlink(),
+    })
+}
+
 fn list_sync(path: &Path) -> std::io::Result<Vec<Entry>> {
     let items: Vec<std::fs::DirEntry> = std::fs::read_dir(path)?.filter_map(Result::ok).collect();
     let entry = |de: &std::fs::DirEntry| {
@@ -217,6 +241,11 @@ impl Vfs for LocalFs {
     async fn stat(&self, path: &str) -> VfsResult<Entry> {
         let p = to_os(path);
         blocking(move || stat_sync(&p)).await
+    }
+    #[cfg(unix)]
+    async fn file_id(&self, path: &str) -> VfsResult<Option<rolid_core::vfs::FileId>> {
+        let p = to_os(path);
+        blocking(move || file_id_sync(&p).map(Some)).await
     }
     async fn mkdir(&self, path: &str) -> VfsResult<()> {
         Ok(tokio::fs::create_dir(to_os(path)).await?)

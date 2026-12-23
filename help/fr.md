@@ -133,6 +133,13 @@ taille, et s'il est sélectionné), les boutons et les dialogues leur nom.
 - La reprise ne continue qu’un fichier partiel (`.filepart`) du même fichier source : son chemin, sa
   taille et sa date de modification sont gardés à côté. Un fichier partiel d’une autre source ou
   d’une source inconnue n’est pas touché et est signalé ; choisissez **Écraser** pour recommencer.
+- Quand la cible contient le fichier partiel d’un fichier que vous copiez ou déplacez, la fenêtre le
+  dit et **Reprendre** est présélectionné là où **Écraser** le serait autrement, ou là où le fichier
+  lui-même n’est pas encore dans la cible. Votre propre choix n’est jamais modifié.
+- Un fichier d’un disque local compte comme modifié même si sa taille et sa date de modification sont
+  les mêmes : le programme regarde aussi son numéro sur le disque (inode) et l’heure du dernier
+  changement de son état, les deux heures en nanosecondes. Il n’est alors pas repris et un déplacement
+  ne le supprime pas. Les serveurs n’indiquent que la taille et des secondes entières.
 - **Pourquoi un fichier est parfois renvoyé depuis le début :** après une coupure, un fichier
   interrompu reprend depuis son fichier partiel. Avant cela, la nouvelle connexion termine sur le
   serveur la session de l’ancienne connexion, afin que rien de ce que l’ancienne connexion a envoyé ne

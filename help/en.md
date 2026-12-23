@@ -116,6 +116,13 @@ and whether it is selected), the buttons and dialogs their names.
 - Resuming continues only a part file (`.filepart`) of the same source file: its path, size and
   modification time are kept next to it. A part file of another or an unknown source is left alone
   and reported; choose **Overwrite** to start over.
+- When the target holds the part file of a file you copy or move, the dialog says so and **Resume** is
+  preselected, where otherwise **Overwrite** would be or where the file itself is not in the target
+  yet. Your own choice is never changed.
+- A file on a local disk counts as changed also when its size and modification time are the same: the
+  program looks at its number on the disk (inode) and at the time of its last change too, both times
+  in nanoseconds. Then it is not resumed, and a move does not delete it. Servers tell only the size
+  and whole seconds.
 - **Why a file is sometimes sent again from the start:** after a drop-out an interrupted file
   continues from its part file. Before that, the new connection ends the old connection's session on
   the server, so nothing the old connection sent can arrive there late. When that is not possible (a

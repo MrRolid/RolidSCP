@@ -1852,6 +1852,14 @@ pub(super) fn attempt_line(key: &str, t: &rolid_ssh::ConnectTrace, error: Option
 }
 
 #[cfg(test)]
+impl AuthPromptForm {
+    pub(super) fn sample(at: PaneRef, req: KbdRequest) -> Self {
+        let answers = req.prompts.iter().map(|_| Zeroizing::default()).collect();
+        Self { at, req, answers, reply: None, focus: true }
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

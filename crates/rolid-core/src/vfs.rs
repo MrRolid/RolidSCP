@@ -132,6 +132,52 @@ impl Entry {
     }
 }
 
+/// Which file is under a name and in what state: at any change of the file or
+/// of the name another one ([`Vfs::file_id`], ADR 0037).
+#[derive(Debug, Clone, Copy)]
+pub struct FileId {
+    /// 0 where the file system has no lasting numbers of its files (FAT).
+    pub inode: u64,
+    pub size: u64,
+    /// Seconds and nanoseconds since 1970: of the content, and of the content,
+    /// name or attributes (nobody can put this one back).
+    pub mtime: (i64, u32),
+    pub ctime: (i64, u32),
+    /// Names of the file (hard links); not compared.
+    pub links: u64,
+}
+
+impl PartialEq for FileId {
+    fn eq(&self, o: &FileId) -> bool {
+        (self.inode, self.size, self.mtime, self.ctime) == (o.inode, o.size, o.mtime, o.ctime)
+    }
+}
+
+/// The clock that stamps files goes on in steps of up to 10 ms (the timer of
+/// the kernel; 4 ms on common ones): two changes within one step have the same
+/// times. With some reserve.
+const CLOCK_STEP: std::time::Duration = std::time::Duration::from_millis(20);
+/// The same for file systems that keep whole seconds, or every other one (FAT).
+const COARSE_STEP: std::time::Duration = std::time::Duration::from_millis(2100);
+
+impl FileId {
+    /// How long to wait at `now` until a further change must get another ctime
+    /// than this one: a file changed just now could change once more unseen.
+    pub fn settles_in(&self, now: SystemTime) -> std::time::Duration {
+        use std::time::Duration;
+        let step = if self.ctime.1 == 0 { COARSE_STEP } else { CLOCK_STEP };
+        let Ok(now) = now.duration_since(std::time::UNIX_EPOCH) else { return Duration::ZERO };
+        let Ok(secs) = u64::try_from(self.ctime.0) else { return Duration::ZERO };
+        let at = Duration::new(secs, self.ctime.1);
+        // A time in the future (a clock that was put back): a change gets the
+        // time of now, which is another one.
+        if at > now + step {
+            return Duration::ZERO;
+        }
+        (at + step).saturating_sub(now)
+    }
+}
+
 pub type Reader = Box<dyn AsyncRead + Send + Unpin>;
 pub type Writer = Box<dyn AsyncWrite + Send + Unpin>;
 
@@ -168,6 +214,11 @@ pub trait Vfs: Send + Sync {
     async fn canonicalize(&self, path: &str) -> VfsResult<String>;
     async fn list(&self, path: &str) -> VfsResult<Vec<Entry>>;
     async fn stat(&self, path: &str) -> VfsResult<Entry>;
+    /// The file `path` with its exact times; `None` = this backend has only
+    /// what [`Vfs::stat`] says (a server).
+    async fn file_id(&self, _path: &str) -> VfsResult<Option<FileId>> {
+        Ok(None)
+    }
     async fn mkdir(&self, path: &str) -> VfsResult<()>;
     async fn remove_file(&self, path: &str) -> VfsResult<()>;
     async fn remove_dir(&self, path: &str) -> VfsResult<()>;

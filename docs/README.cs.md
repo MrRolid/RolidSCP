@@ -111,16 +111,24 @@ o beta verzi.
   velikost a čas změny zdroje (`název.filepart-info`) a musí souhlasit. `.filepart` bez tohoto záznamu
   (z jiného programu nebo starší verze) nebo z jiného zdroje se nenaváže: zůstane nedotčený, program to
   ohlásí a začnete znovu volbou *Přepsat*. Menší bez záznamu se prostě zapíše znovu. Navázání nikdy
-  nepřipisuje do souboru pod skutečným názvem. Obsah už přenesené části se neporovnává.
+  nepřipisuje do souboru pod skutečným názvem. Obsah už přenesené části se neporovnává. Když v cíli leží
+  takový `.filepart` souboru, který kopírujete, dialog to řekne a předvolí *Navázat* tam, kde by jinak
+  bylo předvolené *Přepsat*, nebo když samotný soubor v cíli ještě není (od 0.9.5).
+- Zdrojový soubor na místním disku program pozná podle velikosti, inode a časů mtime a ctime
+  v nanosekundách (od 0.9.5; na FAT a exFAT bez inode, který tam není stálý). Servery sdělují jen
+  velikost a celé sekundy.
 - Kopírují se práva (bez setuid, setgid, sticky) a čas změny souborů; chyby při jejich nastavení se
   ignorují. Složky dostanou práva, ale ne čas; vlastník se nekopíruje.
 - Přesun mezi různými disky nebo servery je kopie a následné smazání zdrojů. Zdroje se smažou jen po
-  úspěchu celé kopie a každý soubor jen tehdy, když má pořád velikost a čas změny z doby čtení a cíl má
+  úspěchu celé kopie a každý soubor jen tehdy, když je to pořád ten, který se četl
+  (viz výše; na soubor změněný právě v tu chvíli program počká, nejvýš asi 2 s), a cíl má
   stejnou velikost. S volbou *Před smazáním zdroje ověřit kontrolním součtem* (ve výchozím stavu
   zapnuto, od 0.9.2 i mezi místními disky, v dialogu přesunu jde vypnout) se kopie nejdřív zapíše na disk, znovu se z něj
   přečte a její součet BLAKE3 se porovná se součtem zdroje, spočítaným při kopírování. Soubor, který se změnil nebo jehož kopie se liší, zůstane ve zdroji a konec
-  přesunu to ohlásí. Změnu ve stejné
-  sekundě, která zachová velikost, program pozná, jen když nastane dřív, než soubor přečte. Když
+  přesunu to ohlásí. Na serveru program
+  změnu ve stejné sekundě, která zachová velikost, pozná, jen když nastane dřív, než soubor přečte;
+  program, který do místního souboru zapisuje přes mapovanou paměť, ho může měnit i chvíli bez
+  nového času. Když
   kopie selže, nic se nesmaže; už zkopírované soubory v cíli zůstanou.
 - Symbolické odkazy: odkazy na složky uvnitř kopírované složky se přeskočí (žádné smyčky, nic mimo
   strom); odkazy na soubory se následují, takže se zkopíruje soubor, na který ukazují, jako obyčejný

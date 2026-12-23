@@ -19,6 +19,11 @@
 # a window: the question before a copy that does not fit, the free space read
 # all the time, the color scheme switched and saved all the time.
 #
+# move_local and app_move (0.9.5) move between local folders by copying, with
+# the check before the originals are deleted: by the copy code alone and by the
+# running program. They are killed at a random moment of each phase of the move
+# in turn (copying, writing to the disk, verifying, deleting the originals).
+#
 # An operation that fails by itself before it is killed is a failure too.
 # The program's settings and state are in BASE (HOME and XDG folders too).
 #
@@ -94,15 +99,16 @@ stage() { # OP STAGE
 }
 fresh_source() { # OP: an empty target (also after a failed check) and a new source for a move
   case $1 in copy_* | move_* | app_*) rm -rf "${W:?}/$1-to" ;; esac
-  case $1 in move_*) rm -rf "${W:?}/$1-from"; mkdir -p "$W/$1-from"; cp -r "$W/src/data" "$W/$1-from/" ;; esac
+  case $1 in move_* | app_move) rm -rf "${W:?}/$1-from"; mkdir -p "$W/$1-from"; cp -r "$W/src/data" "$W/$1-from/" ;; esac
   case $1 in trash) rm -rf "${W:?}/trash-from" "${W:?}/trash-bin"; mkdir -p "$W/trash-from"; cp -r "$W/src/data" "$W/trash-from/" ;; esac
 }
 note "preparing"
 stage prepare prepare | grep -E "panicked|SKIP" >&2 || true
 
-OPS=(copy_up copy_down move_up move_down f4 pack unpack settings vault trash copy_up_socks copy_up_ways app_short app_space app_scheme)
+OPS=(copy_up copy_down move_up move_down f4 pack unpack settings vault trash copy_up_socks copy_up_ways app_short app_space app_scheme move_local app_move)
+PHASES=(Copying Writing Verifying Deleting)
 [ -z "$ONLY" ] || IFS=, read -r -a OPS <<<"$ONLY"
-declare -A LONG OK FAIL FINISHED
+declare -A LONG OK FAIL FINISHED TURN LANDED
 note "how long each operation takes when it is not killed"
 for op in "${OPS[@]}"; do
   case $op in
@@ -117,7 +123,7 @@ for op in "${OPS[@]}"; do
       ;;
   esac
   bench "kill.$op.full_ms" "${LONG[$op]}" ms
-  OK[$op]=0 FAIL[$op]=0 FINISHED[$op]=0
+  OK[$op]=0 FAIL[$op]=0 FINISHED[$op]=0 TURN[$op]=0
 done
 
 note "$ROUNDS kills"
@@ -128,12 +134,25 @@ for ((r = 0; r < ROUNDS; r++)); do
   delay=$(( RANDOM * LONG[$op] * 12 / 10 / 32768 ))
   # The test binary itself in the background (not a shell function: $! would
   # be a subshell, and killing it would leave the binary running).
-  ROLIDSCP_KILL_OP=$op ROLIDSCP_KILL_STAGE=do "$TEST_BIN" --ignored --exact bench_kill::bench_kill --test-threads=1 >"$BASE/do.out" 2>&1 &
+  at=
+  case $op in move_local | app_move)
+    at=${PHASES[$((TURN[$op] % ${#PHASES[@]}))]}
+    TURN[$op]=$(( TURN[$op] + 1 ))
+    ;;
+  esac
+  env ${at:+ROLIDSCP_KILL_AT="$at"} ROLIDSCP_KILL_OP="$op" ROLIDSCP_KILL_STAGE=do "$TEST_BIN" --ignored --exact bench_kill::bench_kill --test-threads=1 >"$BASE/do.out" 2>&1 &
   JOB_PID=$!
-  sleep "$(printf '%d.%03d' $((delay / 1000)) $((delay % 1000)))"
-  if kill -KILL "$JOB_PID" 2>/dev/null; then :; else FINISHED[$op]=$(( FINISHED[$op] + 1 )); fi
   rc=0
-  wait "$JOB_PID" 2>/dev/null || rc=$?
+  if [ -n "$at" ]; then
+    # It kills itself, unless the move was over sooner.
+    wait "$JOB_PID" 2>/dev/null || rc=$?
+    [ "$rc" != 0 ] || FINISHED[$op]=$(( FINISHED[$op] + 1 ))
+    delay="$at "
+  else
+    sleep "$(printf '%d.%03d' $((delay / 1000)) $((delay % 1000)))"
+    if kill -KILL "$JOB_PID" 2>/dev/null; then :; else FINISHED[$op]=$(( FINISHED[$op] + 1 )); fi
+    wait "$JOB_PID" 2>/dev/null || rc=$?
+  fi
   JOB_PID=
   # 137: killed; 0: done before that; anything else: it failed by itself.
   if [ "$rc" != 0 ] && [ "$rc" != 137 ]; then
@@ -147,6 +166,7 @@ for ((r = 0; r < ROUNDS; r++)); do
   # (The test harness prints "test ... " on the same line first.)
   if line=$(grep -o "KILLCHECK.*" <<<"$res"); then
     OK[$op]=$(( OK[$op] + 1 ))
+    if [[ $line =~ killed_in=([A-Z][a-z]+) ]]; then LANDED[$op.${BASH_REMATCH[1]}]=$(( ${LANDED[$op.${BASH_REMATCH[1]}]:-0} + 1 )); fi
     echo "$r $op ${delay}ms ${line#KILLCHECK }" >>"$OUT.log"
   else
     FAIL[$op]=$(( FAIL[$op] + 1 ))
@@ -158,5 +178,9 @@ for op in "${OPS[@]}"; do
   bench "kill.$op.ok" "${OK[$op]}" rounds
   bench "kill.$op.failed" "${FAIL[$op]}" rounds
   bench "kill.$op.finished_before_kill" "${FINISHED[$op]}" rounds
+  case $op in move_local | app_move)
+    for p in "${PHASES[@]}"; do bench "kill.$op.killed_in_$p" "${LANDED[$op.$p]:-0}" rounds; done
+    ;;
+  esac
 done
 note "done (details in $OUT.log)"

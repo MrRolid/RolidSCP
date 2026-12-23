@@ -30,6 +30,7 @@ mod refresh;
 #[cfg(test)]
 pub(crate) mod release_rig;
 mod rename_ui;
+mod resume_ui;
 mod search;
 mod session;
 mod settings_ui;
@@ -420,6 +421,8 @@ pub struct App {
     menu_keys: menu::MenuKeys,
     renaming: Option<(TabId, String, bool)>,
     dialog: Dialog,
+    /// An unfinished transfer in the target of the Copy or Move dialog.
+    resume_look: Option<resume_ui::Look>,
     /// Disk health (SMART) of the disks shown in the panels.
     disks: disk_ui::Disks,
     jobs: Vec<Job>,
@@ -708,6 +711,7 @@ impl App {
             auto: refresh::AutoRefresh::default(),
             space_poll: HashMap::new(),
             disk_info_asked: 0,
+            resume_look: None,
             space_checks: Vec::new(),
             space_short: Vec::new(),
             drop: drop_ui::DropState::default(),
@@ -3019,6 +3023,7 @@ impl App {
     fn dialogs(&mut self, ctx: &egui::Context) {
         // A transfer that does not fit waited for another dialog to close.
         self.show_space_short();
+        self.resume_frame();
         // A login question from the server is on top of everything else.
         if !self.auth_prompts.is_empty() {
             self.auth_prompt_ui(ctx);
@@ -3161,7 +3166,10 @@ impl App {
                                 false,
                             );
                         }
-                        conflict_choice(ui, conflict, clock_note.as_deref());
+                        resume_ui::Look::note(&self.resume_look, ui, *conflict);
+                        if conflict_choice(ui, conflict, clock_note.as_deref()) {
+                            resume_ui::Look::chosen(&mut self.resume_look);
+                        }
                     });
                     let heading = tr!("Transfer");
                     dialog::group(ui, &heading, |ui| {
@@ -3182,7 +3190,7 @@ impl App {
                         dialog::confirm(Role::Copy, label, to_production).enabled(conflict.is_some() && !dest.trim().is_empty()),
                         dialog::cancel(),
                     ]);
-                    if let (true, Some(c)) = (b[0], *conflict) {
+                    if let (true, Some(c)) = (resume_ui::Look::confirm(&mut self.resume_look, b[0]), *conflict) {
                         let (f, t, d, n) = (*from, *to, dest.trim().to_string(), std::mem::take(items));
                         act = Some(Box::new(move |a: &mut Self| a.start_copy(f, t, d, n, c)));
                         next = Some(Dialog::None);
@@ -3400,7 +3408,9 @@ fn preset_conflict(p: rolid_config::ConflictPreset) -> Option<Conflict> {
 /// "Overwrite" is shown in a warning color while it is selected.
 /// `clock`: a server of the transfer has a clock that is off (said under
 /// "Overwrite only older" while it is chosen).
-fn conflict_choice(ui: &mut egui::Ui, conflict: &mut Option<Conflict>, clock: Option<&str>) {
+/// True when the user chose something.
+fn conflict_choice(ui: &mut egui::Ui, conflict: &mut Option<Conflict>, clock: Option<&str>) -> bool {
+    let mut chosen = false;
     for (c, label) in [
         (Conflict::Skip, tr!("Skip existing")),
         (Conflict::Newer, tr!("Overwrite only older (by modification date)")),
@@ -3415,6 +3425,7 @@ fn conflict_choice(ui: &mut egui::Ui, conflict: &mut Option<Conflict>, clock: Op
         };
         if ui.radio(selected, text).clicked() {
             *conflict = Some(c);
+            chosen = true;
         }
     }
     if conflict.is_none() {
@@ -3423,6 +3434,7 @@ fn conflict_choice(ui: &mut egui::Ui, conflict: &mut Option<Conflict>, clock: Op
     if let (Some(Conflict::Newer), Some(note)) = (*conflict, clock) {
         dialog::warn(ui, note, false);
     }
+    chosen
 }
 
 

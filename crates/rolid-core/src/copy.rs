@@ -8,7 +8,8 @@
 //!
 //! With [`Conflict::Resume`] a `.filepart` is continued only when it is known to
 //! belong to the same source: a big file gets `name.filepart-info` next to it
-//! (source path, size and modification time). A part file that does not match,
+//! (source path, size and modification time; for a local source also its
+//! [`FileId`]). A part file that does not match,
 //! or cannot be checked, is not continued; it is left alone and reported (the
 //! user can start over with "Overwrite").
 
@@ -21,7 +22,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use rolid_text::{txt, txtn, Text};
 
 use crate::rate::RateLimit;
-use crate::vfs::{validate_name, Entry, EntryKind, Vfs, VfsError, VfsResult};
+use crate::vfs::{validate_name, Entry, EntryKind, FileId, Vfs, VfsError, VfsResult};
 
 const BUF_SIZE: usize = 256 * 1024;
 
@@ -84,6 +85,8 @@ pub struct CopyState {
     epoch: Option<u64>,
     /// The part file of the file in flight.
     in_flight_part: Option<String>,
+    /// The source of the file in flight as it was when its copy began.
+    in_flight_src: Option<SourceState>,
     /// Part files a lost connection left behind (part file, the largest size
     /// it can have, the epoch it was written in): after an unsafe
     /// reconnection they are recorded for cleanup.
@@ -97,10 +100,15 @@ struct Moved {
     dst: String,
     size: u64,
     modified: Option<std::time::SystemTime>,
+    /// The file and its exact times right before it was opened (a local source).
+    id: Option<FileId>,
     /// BLAKE3 of the source as it was read for the copy; `None` when it was not
     /// read whole in this run (a continued part file, a file copied before).
     hash: Option<[u8; 32]>,
 }
+
+/// A source as it was: size, modification time, and what a local disk knows.
+type SourceState = (u64, Option<std::time::SystemTime>, Option<FileId>);
 
 /// What deleting the sources after a move left behind.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -111,7 +119,8 @@ pub struct MoveCleanup {
     /// target with the same size.
     pub kept: Vec<String>,
     /// Source files kept because they changed while they were being moved
-    /// (another size or modification time than when they were read).
+    /// (another size or modification time than when they were read; a local
+    /// file also another inode or ctime).
     pub changed: Vec<String>,
     /// Source files kept because the checksum of the copy differs from the source.
     pub mismatch: Vec<String>,
@@ -292,6 +301,9 @@ impl Progress {
         }
     }
 }
+
+/// One step of a copy, in a box.
+type Step<'b> = std::pin::Pin<Box<dyn std::future::Future<Output = VfsResult<()>> + Send + 'b>>;
 
 pub struct CopyJob<'a> {
     pub src: &'a dyn Vfs,
@@ -498,21 +510,44 @@ impl<'a> CopyJob<'a> {
         (self.on_progress)(&self.progress);
     }
 
+    /// The [`FileId`] of a source about to be read (`None` for a server). A
+    /// file changed a moment ago is waited for, until a further change must
+    /// show; one that keeps changing gets an id that will not match later.
+    async fn settled_id(&self, path: &str) -> VfsResult<Option<FileId>> {
+        let mut id = self.src.file_id(path).await?;
+        for _ in 0..3 {
+            let Some(i) = id else { return Ok(None) };
+            let wait = i.settles_in(std::time::SystemTime::now());
+            if wait.is_zero() {
+                return Ok(id);
+            }
+            self.check_cancel()?;
+            tokio::time::sleep(wait).await;
+            id = self.src.file_id(path).await?;
+        }
+        Ok(id.map(|i| if i.settles_in(std::time::SystemTime::now()).is_zero() { i } else { FileId { ctime: (0, 0), ..i } }))
+    }
+
     /// The source is still what was read, and (`copy`) the copy is there with
-    /// its size.
-    async fn unchanged(&self, m: &Moved, copy: bool, out: &mut MoveCleanup) -> bool {
+    /// its size. `relinked`: files whose ctime this move itself changed by
+    /// deleting another name of them (what they were, what they are now).
+    async fn unchanged(&self, m: &Moved, copy: bool, relinked: &HashMap<u64, (FileId, FileId)>, out: &mut MoveCleanup) -> bool {
         let same_dst = !copy || self.dst.stat(&m.dst).await.is_ok_and(|e| e.size == m.size);
-        match self.src.stat(&m.src).await {
-            Ok(now) if now.size != m.size || now.modified != m.modified => out.changed.push(m.src.clone()),
-            Ok(_) if same_dst => return true,
+        let same_id = |now: Option<FileId>| {
+            now == m.id || m.id.is_some_and(|id| relinked.get(&id.inode).is_some_and(|(was, is)| *was == id && now == Some(*is)))
+        };
+        // The id last: it is the more exact one, so nothing comes between it and the deleting.
+        match (self.src.stat(&m.src).await, self.src.file_id(&m.src).await) {
+            (Ok(now), Ok(id)) if now.size != m.size || now.modified != m.modified || !same_id(id) => out.changed.push(m.src.clone()),
+            (Ok(_), Ok(_)) if same_dst => return true,
             _ => out.kept.push(m.src.clone()),
         }
         false
     }
 
     /// After a successful move: delete each source file that is in the target
-    /// with its size and still has the size and modification time it had when
-    /// it was read (and, with [`CopyJob::verify_moved`], the same checksum as
+    /// with its size and still has the size and modification time (a local one
+    /// also the inode and the exact times) it had when it was read (and, with [`CopyJob::verify_moved`], the same checksum as
     /// the copy); then the source folders that became empty. Nothing else is
     /// deleted. The copies are on the disk first, and all of them are compared
     /// before the first source goes: until then canceling loses nothing.
@@ -547,7 +582,7 @@ impl<'a> CopyJob<'a> {
             for m in moved {
                 self.progress.current = m.src.clone();
                 (self.on_progress)(&self.progress);
-                if !self.unchanged(&m, true, &mut out).await {
+                if !self.unchanged(&m, true, &HashMap::new(), &mut out).await {
                     continue;
                 }
                 let src = match m.hash {
@@ -572,17 +607,37 @@ impl<'a> CopyJob<'a> {
             good = moved;
         }
         self.phase(Phase::Deleting, good.len() as u64);
-        for m in good {
+        // For a file with more names (hard links) moved here: the next one.
+        let mut next_name: HashMap<usize, String> = HashMap::new();
+        let mut last: HashMap<u64, usize> = HashMap::new();
+        for (i, m) in good.iter().enumerate().rev() {
+            if let Some(id) = m.id.filter(|id| id.links > 1 && id.inode != 0) {
+                if let Some(next) = last.insert(id.inode, i) {
+                    next_name.insert(i, good[next].src.clone());
+                }
+            }
+        }
+        let mut relinked: HashMap<u64, (FileId, FileId)> = HashMap::new();
+        for (i, m) in good.into_iter().enumerate() {
             if self.cancel.load(Ordering::Relaxed) {
                 out.canceled = Some(Phase::Deleting);
                 return out;
             }
             self.progress.current = m.src.clone();
             // The copy was looked at when it was compared.
-            if self.unchanged(&m, !self.verify, &mut out).await {
+            if self.unchanged(&m, !self.verify, &relinked, &mut out).await {
                 if self.src.remove_file(&m.src).await.is_ok() {
                     out.deleted += 1;
                     out.both -= 1;
+                    // Its other names are the same file with a new ctime; the
+                    // content did not change when the size and mtime are the same.
+                    if let (Some(was), Some(other)) = (m.id, next_name.get(&i)) {
+                        if let Ok(Some(is)) = self.src.file_id(other).await {
+                            if (is.inode, is.size, is.mtime) == (was.inode, was.size, was.mtime) {
+                                relinked.insert(was.inode, (was, is));
+                            }
+                        }
+                    }
                 } else {
                     out.kept.push(m.src);
                 }
@@ -797,12 +852,37 @@ impl<'a> CopyJob<'a> {
         }
     }
 
+    // The steps of `copy_dir`, boxed in functions of their own: each level of a
+    // deep tree then takes little stack while it waits for the one below. (A
+    // `Box::pin` in `copy_dir` itself builds the future on its stack first.)
+
+    fn boxed_file<'b>(&'b mut self, src_path: &'b str, dst_path: &'b str, src: &'b Entry, free: bool) -> Step<'b>
+    where
+        'a: 'b,
+    {
+        Box::pin(self.copy_file(src_path, dst_path, src, free))
+    }
+
+    fn boxed_small<'b>(&'b mut self, files: Vec<(String, String, Entry)>) -> Step<'b>
+    where
+        'a: 'b,
+    {
+        Box::pin(self.copy_small(files))
+    }
+
+    fn boxed_skip<'b>(&'b mut self, src_path: &'b str, dst_path: &'b str, src: &'b Entry) -> Step<'b>
+    where
+        'a: 'b,
+    {
+        Box::pin(self.skip_existing(src_path, dst_path, src))
+    }
+
     fn copy_dir<'b>(
         &'b mut self,
         src_path: &'b str,
         dst_path: &'b str,
         entry: &'b Entry,
-    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = VfsResult<()>> + Send + 'b>>
+    ) -> Step<'b>
     where
         'a: 'b,
     {
@@ -845,14 +925,15 @@ impl<'a> CopyJob<'a> {
                 // conflict choice decides from the listing; skipping costs nothing.
                 if let Some(t) = present.as_ref().filter(|p| e.kind == EntryKind::File && only_target(p, &e.name)).and_then(|p| p.get(&e.name)) {
                     if !self.state.completed.contains(&d) && !self.overwrites(&e, t) {
-                        self.skip_existing(&s, &d, &e);
+                        let r = self.boxed_skip(&s, &d, &e).await;
+                        self.tolerate(&s, r)?;
                         continue;
                     }
                 }
                 if free && e.kind == EntryKind::File && e.size < SMALL_FILE && self.limit.is_none() && !self.state.completed.contains(&d) {
                     small.push((s, d, e));
                     if small.len() == SMALL_AT_ONCE {
-                        Box::pin(self.copy_small(std::mem::take(&mut small))).await?;
+                        self.boxed_small(std::mem::take(&mut small)).await?;
                     }
                     continue;
                 }
@@ -863,14 +944,12 @@ impl<'a> CopyJob<'a> {
                     // Do not follow directory symlinks recursively (loops, escaping the tree).
                     EntryKind::Symlink if e.link_to_dir => continue,
                     EntryKind::Other => Err(VfsError::not_regular()),
-                    // Boxed (like the folders): each level of a deep tree then
-                    // takes little stack while it waits for the one below.
-                    _ => Box::pin(self.copy_file(&s, &d, &e, free)).await,
+                    _ => self.boxed_file(&s, &d, &e, free).await,
                 };
                 self.tolerate(&s, r)?;
             }
             if !small.is_empty() {
-                Box::pin(self.copy_small(small)).await?;
+                self.boxed_small(small).await?;
             }
             if self.moving && !self.state.moved_dirs.iter().any(|d| d == src_path) {
                 self.state.moved_dirs.push(src_path.to_owned());
@@ -879,7 +958,7 @@ impl<'a> CopyJob<'a> {
         })
     }
 
-    async fn plan(&self, src_path: &str, src: &Entry, dst_path: &str, part_path: &str) -> Plan {
+    async fn plan(&self, src_path: &str, src: &Entry, id: Option<FileId>, dst_path: &str, part_path: &str) -> Plan {
         if self.state.completed.contains(dst_path) {
             return Plan::Done;
         }
@@ -888,6 +967,10 @@ impl<'a> CopyJob<'a> {
         // Our own interrupted file (this job, this run of the program): continue
         // it, whatever the conflict policy.
         if self.state.retrying && self.state.in_flight.as_deref() == Some(dst_path) {
+            // Unless the source changed since: then from the start.
+            if self.state.in_flight_src.is_some_and(|was| was != (src.size, src.modified, id)) {
+                return Plan::Write { offset: 0 };
+            }
             if let Some(p) = partial.as_ref().filter(|p| p.size <= src.size) {
                 return Plan::Write { offset: self.resume_offset(part_path, p.size) };
             }
@@ -895,7 +978,7 @@ impl<'a> CopyJob<'a> {
         if let (Conflict::Resume, Some(p)) = (self.conflict, partial.as_ref()) {
             let info = read_info(self.dst, &info_path(dst_path)).await;
             return match info {
-                Some(i) if i.matches(src_path, src) && p.size <= src.size => Plan::Write { offset: self.resume_offset(part_path, p.size) },
+                Some(i) if i.matches(src_path, src, id) && p.size <= src.size => Plan::Write { offset: self.resume_offset(part_path, p.size) },
                 None if src.size < RESUME_INFO_MIN => Plan::Write { offset: 0 },
                 _ => Plan::NotResumed,
             };
@@ -959,11 +1042,11 @@ impl<'a> CopyJob<'a> {
                 self.state.left.push((part, cap, epoch));
             }
             match r {
-                Ok(Some(hash)) => {
+                Ok(Some((id, hash))) => {
                     self.progress.files_done += 1;
                     self.progress.bytes_done = self.progress.bytes_done.saturating_add(e.size);
                     if self.moving {
-                        self.state.moved_files.push(Moved { src: s, dst: d.clone(), size: e.size, modified: e.modified, hash });
+                        self.state.moved_files.push(Moved { src: s, dst: d.clone(), size: e.size, modified: e.modified, id, hash });
                     }
                     self.state.completed.insert(d);
                 }
@@ -984,10 +1067,12 @@ impl<'a> CopyJob<'a> {
 
     /// One small file of [`CopyJob::copy_small`]: through `.filepart`, put in
     /// place only if the name is still free (or the conflict choice says so).
-    /// `None` when skipped, else the checksum of the source (for a verified move).
-    async fn small_file(&self, src_path: &str, dst_path: &str, src: &Entry, part_path: &str) -> VfsResult<Option<Option<[u8; 32]>>> {
+    /// `None` when skipped, else (for a move) which file the source was and its
+    /// checksum.
+    async fn small_file(&self, src_path: &str, dst_path: &str, src: &Entry, part_path: &str) -> VfsResult<Option<(Option<FileId>, Option<[u8; 32]>)>> {
         self.check_cancel()?;
         let part_path = part_path.to_owned();
+        let id = if self.moving { self.settled_id(src_path).await? } else { None };
         let mut r = self.src.open_read(src_path).await?;
         if Self::own_part(dst_path, &part_path) {
             self.record_part(&part_path, self.read_cap(src.size));
@@ -1040,7 +1125,7 @@ impl<'a> CopyJob<'a> {
             // Keep permission bits (without setuid/setgid/sticky) and modification time.
             let _ = self.dst.set_attrs(dst_path, src.mode.map(|m| m & 0o777), src.modified).await;
         }
-        Ok(placed.then(|| hasher.map(|h| *h.finalize().as_bytes())))
+        Ok(placed.then(|| (id, hasher.map(|h| *h.finalize().as_bytes()))))
     }
 
     /// Copy one file. `free`: the target folder's listing has neither the
@@ -1065,6 +1150,9 @@ impl<'a> CopyJob<'a> {
             }
         }
 
+        // Which file it is, before anything of it is read. Without a check of
+        // the state it would cost a question for each small file.
+        let id = if self.moving || src.size >= RESUME_INFO_MIN { self.settled_id(src_path).await? } else { None };
         let part_path = self.part_path(dst_path);
         let own = Self::own_part(dst_path, &part_path);
         // The file in flight was written to another part file before an
@@ -1087,7 +1175,7 @@ impl<'a> CopyJob<'a> {
         let plan = if restart || (free && !self.state.completed.contains(dst_path)) {
             Plan::Write { offset: 0 }
         } else {
-            self.plan(src_path, src, dst_path, &part_path).await
+            self.plan(src_path, src, id, dst_path, &part_path).await
         };
         let offset = match plan {
             Plan::Done => return Ok(()),
@@ -1101,8 +1189,7 @@ impl<'a> CopyJob<'a> {
                         let _ = self.dst.remove_file(&info).await;
                     }
                 }
-                self.skip_existing(src_path, dst_path, src);
-                return Ok(());
+                return self.skip_existing(src_path, dst_path, src).await;
             }
             Plan::NotResumed => {
                 self.not_resumed.push(dst_path.to_owned());
@@ -1130,6 +1217,7 @@ impl<'a> CopyJob<'a> {
         self.in_flight_resumed = offset;
         self.state.in_flight = Some(dst_path.to_owned());
         self.state.in_flight_part = Some(part_path.clone());
+        self.state.in_flight_src = Some((src.size, src.modified, id));
         let info = info_path(dst_path);
         // A part file of its own is never continued after the program ends:
         // cleanup deletes it.
@@ -1137,7 +1225,7 @@ impl<'a> CopyJob<'a> {
         if with_info {
             // Which source this part file belongs to (for resuming it later).
             // Best effort: without it the file is just not resumable.
-            let _ = write_info(self.dst, &info, &PartInfo::of(src_path, src)).await;
+            let _ = write_info(self.dst, &info, &PartInfo::of(src_path, src, id)).await;
         }
         let mut r = self.src.open_read_at(src_path, offset).await?;
         if own {
@@ -1282,6 +1370,7 @@ impl<'a> CopyJob<'a> {
                 dst: dst_path.to_owned(),
                 size: src.size,
                 modified: src.modified,
+                id,
                 hash: hasher.map(|h| *h.finalize().as_bytes()),
             });
         }
@@ -1301,19 +1390,22 @@ impl CopyJob<'_> {
     /// with "Resume" after an interruption moves such a file too (it is the
     /// one copied before the interruption): its source is deleted only when
     /// the checksums match, never without comparing them.
-    fn skip_existing(&mut self, src_path: &str, dst_path: &str, src: &Entry) {
+    async fn skip_existing(&mut self, src_path: &str, dst_path: &str, src: &Entry) -> VfsResult<()> {
         if self.moving && self.verify && self.conflict == Conflict::Resume {
+            let id = self.settled_id(src_path).await?;
             self.state.moved_files.push(Moved {
                 src: src_path.to_owned(),
                 dst: dst_path.to_owned(),
                 size: src.size,
                 modified: src.modified,
+                id,
                 hash: None,
             });
         }
         self.progress.files_skipped += 1;
         self.state.completed.insert(dst_path.to_owned());
         (self.on_progress)(&self.progress);
+        Ok(())
     }
 
     /// A write to the target failed. When its disk is full or the quota is
@@ -1421,19 +1513,27 @@ struct PartInfo {
     src: String,
     size: u64,
     mtime: Option<u64>,
+    /// A local source since 0.9.5: its [`FileId`] (without the size). Older
+    /// versions leave out this line when they read it.
+    id: Option<String>,
 }
 
 impl PartInfo {
-    fn of(src_path: &str, e: &Entry) -> PartInfo {
-        PartInfo { src: src_path.to_owned(), size: e.size, mtime: e.modified.map(secs) }
+    fn of(src_path: &str, e: &Entry, id: Option<FileId>) -> PartInfo {
+        let id = id.map(|i| format!("{} {}.{:09} {}.{:09}", i.inode, i.mtime.0, i.mtime.1, i.ctime.0, i.ctime.1));
+        PartInfo { src: src_path.to_owned(), size: e.size, mtime: e.modified.map(secs), id }
     }
-    fn matches(&self, src_path: &str, e: &Entry) -> bool {
-        *self == PartInfo::of(src_path, e)
+    /// The info of an older version has no id: then path, size and time decide.
+    fn matches(&self, src_path: &str, e: &Entry, id: Option<FileId>) -> bool {
+        let now = PartInfo::of(src_path, e, id);
+        let same_id = self.id.is_none() || self.id == now.id;
+        same_id && (&self.src, self.size, self.mtime) == (&now.src, now.size, now.mtime)
     }
     fn encode(&self) -> String {
         let path: String = self.src.bytes().map(|b| format!("{b:02x}")).collect();
         let mtime = self.mtime.map_or("-".to_string(), |t| t.to_string());
-        format!("{INFO_HEADER}\n{path}\n{}\n{mtime}\n", self.size)
+        let id = self.id.as_ref().map_or(String::new(), |i| format!("file {i}\n"));
+        format!("{INFO_HEADER}\n{path}\n{}\n{mtime}\n{id}", self.size)
     }
     fn decode(text: &str) -> Option<PartInfo> {
         let mut l = text.lines();
@@ -1451,8 +1551,74 @@ impl PartInfo {
             "-" => None,
             t => Some(t.parse().ok()?),
         };
-        Some(PartInfo { src, size, mtime })
+        let id = l.find_map(|l| l.strip_prefix("file ")).map(str::to_owned);
+        Some(PartInfo { src, size, mtime, id })
     }
+}
+
+/// An interrupted transfer that can go on, see [`find_unfinished`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unfinished {
+    /// The target file whose part file is there.
+    pub path: String,
+    /// One of the items is in the target under its real name (or that is not
+    /// known): there is something to replace.
+    pub existing: bool,
+}
+
+/// Folders of the target listed at most by [`find_unfinished`].
+const FIND_FOLDERS: usize = 300;
+
+/// Is there a part file in `dst_dir` that belongs to one of `items`
+/// (`(folder, name)`; a single one may get `name` there), or to a file in
+/// them? One that [`Conflict::Resume`] would go on with; the first one found.
+pub async fn find_unfinished(src: &dyn Vfs, dst: &dyn Vfs, items: &[(String, String)], dst_dir: &str, name: Option<&str>, stop: &AtomicBool) -> Option<Unfinished> {
+    let mut found = None;
+    let mut existing = false;
+    let mut folders = 0;
+    for (dir, item) in items {
+        if stop.load(Ordering::Relaxed) || (found.is_some() && existing) {
+            break;
+        }
+        let (s, d) = (src.join(dir, item), dst.join(dst_dir, name.unwrap_or(item)));
+        let there = dst.stat(&d).await;
+        existing |= !matches!(&there, Err(e) if e.is_not_found());
+        if found.is_some() {
+            continue;
+        }
+        if unfinished(src, dst, &s, &d).await {
+            found = Some(d);
+        } else if there.is_ok_and(|e| e.kind == EntryKind::Dir) {
+            // The info files say which source they belong to.
+            let mut todo = vec![(s, d)];
+            while let Some((s, d)) = todo.pop().filter(|_| found.is_none() && folders < FIND_FOLDERS && !stop.load(Ordering::Relaxed)) {
+                folders += 1;
+                for e in dst.list(&d).await.unwrap_or_default() {
+                    if e.kind == EntryKind::Dir {
+                        todo.push((src.join(&s, &e.name), dst.join(&d, &e.name)));
+                    } else if e.name.ends_with(PARTIAL_INFO_SUFFIX) {
+                        let Some(i) = read_info(dst, &dst.join(&d, &e.name)).await else { continue };
+                        // The name comes from a file somebody else may have written.
+                        let file = i.src.rsplit('/').next().unwrap_or_default();
+                        let target = dst.join(&d, file);
+                        if validate_name(file).is_ok() && src.join(&s, file) == i.src && unfinished(src, dst, &i.src, &target).await {
+                            found = Some(target);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    found.map(|path| Unfinished { path, existing })
+}
+
+/// Would Resume go on with the part file of `dst_path`?
+async fn unfinished(src: &dyn Vfs, dst: &dyn Vfs, src_path: &str, dst_path: &str) -> bool {
+    let Some(info) = read_info(dst, &info_path(dst_path)).await else { return false };
+    let Ok(part) = dst.stat(&crate::vfs::with_suffix(dst_path, PARTIAL_SUFFIX)).await else { return false };
+    let (Ok(now), Ok(id)) = (src.stat(src_path).await, src.file_id(src_path).await) else { return false };
+    info.matches(src_path, &now, id) && part.size <= now.size
 }
 
 async fn write_info(fs: &dyn Vfs, path: &str, info: &PartInfo) -> VfsResult<()> {
@@ -1517,11 +1683,47 @@ mod tests {
 
     #[test]
     fn part_info_round_trip() {
-        let i = PartInfo { src: "/srv/a b/ž\n.bin".into(), size: 5_000_000, mtime: Some(1_700_000_000) };
+        let i = PartInfo { src: "/srv/a b/ž\n.bin".into(), size: 5_000_000, mtime: Some(1_700_000_000), id: None };
         assert_eq!(PartInfo::decode(&i.encode()), Some(i.clone()));
-        let j = PartInfo { mtime: None, ..i };
-        assert_eq!(PartInfo::decode(&j.encode()), Some(j));
+        let j = PartInfo { mtime: None, id: Some("12 1.000000002 3.000000004".into()), ..i };
+        assert_eq!(PartInfo::decode(&j.encode()), Some(j.clone()));
+        // A version before 0.9.5 reads the first four lines: nothing else comes before the new one.
+        assert_eq!(j.encode().lines().count(), 5);
+        assert!(j.encode().ends_with("\nfile 12 1.000000002 3.000000004\n"));
         assert_eq!(PartInfo::decode("something else"), None);
+    }
+
+    #[test]
+    fn a_part_file_belongs_to_one_state_of_a_local_file() {
+        let e = Entry { name: "a".into(), kind: EntryKind::File, link_to_dir: false, size: 7, modified: None, mode: None };
+        let id = FileId { inode: 5, size: 7, mtime: (10, 20), ctime: (30, 40), links: 1 };
+        let info = PartInfo::of("/a", &e, Some(id));
+        assert!(info.matches("/a", &e, Some(id)) && info.matches("/a", &e, Some(FileId { links: 2, ..id })));
+        for other in [FileId { inode: 6, ..id }, FileId { mtime: (10, 21), ..id }, FileId { ctime: (30, 41), ..id }] {
+            assert!(!info.matches("/a", &e, Some(other)) && other != id, "{other:?}");
+        }
+        assert!(FileId { size: 8, ..id } != id);
+        assert!(!info.matches("/a", &e, None) && !info.matches("/b", &e, Some(id)));
+        // Written by 0.9.4, or for a source on a server.
+        assert!(PartInfo::of("/a", &e, None).matches("/a", &e, Some(id)));
+    }
+
+    /// Files changed a moment ago are waited for, others not.
+    #[test]
+    fn a_file_changed_just_now_settles() {
+        use std::time::{Duration, UNIX_EPOCH};
+        let id = FileId { inode: 5, size: 7, mtime: (0, 0), ctime: (1000, 500_000_000), links: 1 };
+        let at = |ms: u64| UNIX_EPOCH + Duration::from_millis(ms);
+        assert_eq!(id.settles_in(at(1_000_500)), Duration::from_millis(20));
+        assert_eq!(id.settles_in(at(1_000_515)), Duration::from_millis(5));
+        assert_eq!(id.settles_in(at(1_000_520)), Duration::ZERO);
+        // Whole seconds only: the step may be two seconds.
+        let fat = FileId { ctime: (1000, 0), ..id };
+        assert_eq!(fat.settles_in(at(1_001_900)), Duration::from_millis(200));
+        assert_eq!(fat.settles_in(at(1_002_100)), Duration::ZERO);
+        // From the future, and before 1970.
+        assert_eq!(id.settles_in(at(900_000)), Duration::ZERO);
+        assert_eq!(FileId { ctime: (-5, 0), ..id }.settles_in(at(0)), Duration::ZERO);
     }
 
     #[test]

@@ -92,6 +92,18 @@ impl Vfs for Watched {
     async fn stat(&self, path: &str) -> VfsResult<Entry> {
         self.inner.stat(path).await
     }
+    async fn file_id(&self, path: &str) -> VfsResult<Option<rolid_core::vfs::FileId>> {
+        self.inner.file_id(path).await
+    }
+    async fn sync_file(&self, path: &str) -> VfsResult<bool> {
+        self.inner.sync_file(path).await
+    }
+    async fn sync_files(&self, paths: &[String]) -> VfsResult<bool> {
+        self.inner.sync_files(paths).await
+    }
+    async fn open_read_from_disk(&self, path: &str) -> VfsResult<Reader> {
+        self.inner.open_read_from_disk(path).await
+    }
     async fn mkdir(&self, path: &str) -> VfsResult<()> {
         self.inner.mkdir(path).await
     }
@@ -350,6 +362,27 @@ impl Rig {
         self.longest_frame = self.longest_frame.max(t.elapsed());
         self.frames += 1;
         std::thread::sleep(Duration::from_millis(5));
+    }
+
+    /// Move `name` into `dest` on another disk (copied, checked, deleted), the
+    /// way F6 does it. `job` gets the progress of the move when it starts.
+    pub(crate) fn move_item(&mut self, name: &str, dest: &Path, job: impl FnOnce(Arc<Mutex<rolid_core::copy::Progress>>)) -> Result<(), String> {
+        let (from, to) = (self.local, self.server);
+        let dir = self.app.pane(from).unwrap().path.clone();
+        let item = Target { dir, name: name.into(), label: name.into(), size: 0 };
+        self.app.move_by_copy(from, to, vec![item], dest.to_string_lossy().into_owned(), None, Conflict::Overwrite, true, None);
+        while self.app.jobs.is_empty() && !self.app.space_checks.is_empty() {
+            self.frame();
+        }
+        job(self.app.jobs.first().expect("the move is in the queue").progress.clone());
+        while !self.app.jobs.is_empty() {
+            self.frame();
+        }
+        match (self.app.failed_jobs.pop(), self.app.last_error.take()) {
+            (Some(f), _) => Err(f.error),
+            (None, Some(e)) => Err(e),
+            _ => Ok(()),
+        }
     }
 
     /// Copy `name` of the folder `from_dir` shown in panel `from` to `dest` on

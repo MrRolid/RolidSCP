@@ -112,6 +112,12 @@ označená), tlačítka a dialogy své názvy.
 - Navazuje se jen rozpracovaný soubor (`.filepart`) téhož zdrojového souboru: vedle něj se ukládá
   jeho cesta, velikost a čas změny. Rozpracovaný soubor jiného nebo neznámého zdroje zůstane
   nedotčený a program to ohlásí; pro nový začátek zvolte **Přepsat**.
+- Když v cíli leží rozpracovaný soubor toho, co kopírujete nebo přesouváte, dialog to řekne
+  a předvolí **Navázat** tam, kde by jinak bylo předvolené **Přepsat**, nebo když samotný soubor
+  v cíli ještě není. Vaši vlastní volbu nikdy nemění.
+- Soubor na místním disku se počítá za změněný, i když má stejnou velikost a čas změny: program se
+  dívá také na jeho číslo na disku (inode) a na čas poslední změny stavu, oba časy v nanosekundách.
+  Na takový soubor se nenavazuje a přesun ho nesmaže. Servery sdělují jen velikost a celé sekundy.
 - **Proč se soubor někdy posílá znovu od začátku:** po výpadku se přerušený soubor navazuje
   z rozpracovaného souboru. Předtím nové spojení ukončí na serveru sezení starého spojení, aby tam nic,
   co staré spojení poslalo, nemohlo dorazit pozdě. Když to nejde (server bez shellu, třeba účet jen

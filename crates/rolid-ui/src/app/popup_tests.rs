@@ -475,6 +475,18 @@ fn dialogs(choice: ColorScheme) {
     s.sweep("run a local script");
     s.e.app.edits.prompts.clear();
     s.close();
+    for (name, p) in [
+        ("a binary file", super::edit_ui::EditPrompt::BinaryLocal { path: "/srv/a.bin".into(), name: "a.bin".into() }),
+        ("a binary file of a server", super::edit_ui::EditPrompt::BinaryRemote { id: 0 }),
+        ("a file that could run something", super::edit_ui::EditPrompt::Risky { id: 0, reason: "script" }),
+        ("upload a changed file", super::edit_ui::EditPrompt::OfferUpload { id: 0 }),
+        ("upload to a production server", super::edit_ui::EditPrompt::Production { id: 0 }),
+    ] {
+        s.e.app.edits.prompts.push(p);
+        s.sweep(name);
+        s.e.app.edits.prompts.clear();
+        s.close();
+    }
     s.e.app.edits.show_list = true;
     s.sweep("edited files");
     s.e.app.edits.show_list = false;
@@ -484,6 +496,52 @@ fn dialogs(choice: ColorScheme) {
         open(&mut s.e.app);
         s.sweep(&format!("master password: {name}"));
         s.e.app.vault.dialog = None;
+        s.close();
+    }
+    let question = rolid_ssh::auth::KbdRequest {
+        label: "alex@example.com".into(),
+        name: "Two steps".into(),
+        instructions: "Enter the code from your phone.".into(),
+        prompts: vec![("Password:".into(), false), ("Code:".into(), true)],
+        retry: true,
+    };
+    s.e.app.auth_prompts.push(super::session::AuthPromptForm::sample(right, question));
+    s.sweep("a question of the server at login");
+    s.e.app.auth_prompts.clear();
+    s.close();
+    s.e.app.drop.reports.push(super::drop_ui::Report {
+        id: 7,
+        title: "Copy".into(),
+        failures: vec![Failure { path: "/srv/locked".into(), error: rolid_core::vfs::raw_text("denied") }],
+    });
+    s.e.app.drop.show_report = Some(7);
+    s.sweep("transfer error summary");
+    s.e.app.drop.show_report = None;
+    s.e.app.drop.reports.clear();
+    s.close();
+    let archive = |d| Dialog::Archive(Box::new(d));
+    for (name, d) in [
+        ("large download for a drag out", Dialog::DragOutLarge(Box::new(super::drag_out_ui::LargeAsk::sample()))),
+        ("open an archive of a server", archive(super::archive_ui::ArchiveDialog::RemoteOpen(super::archdir_ui::RemoteOpen::sample(right)))),
+        ("password for testing an archive", archive(super::archive_ui::ArchiveDialog::TestPassword(super::unpack_ui::TestPassword::sample()))),
+        ("checksums under way", Dialog::Checksum(Box::new(super::checksum_ui::SumDialog::sample(left, false)))),
+        ("checksums done", Dialog::Checksum(Box::new(super::checksum_ui::SumDialog::sample(left, true)))),
+    ] {
+        s.e.app.dialog = d;
+        s.dialog(name);
+        s.close();
+    }
+    // The note about an unfinished transfer, with Resume and without it.
+    for c in [Conflict::Resume, Conflict::Overwrite] {
+        s.e.app.pane_command(left, PaneCmd::Copy);
+        super::resume_ui::Look::answered(&mut s.e);
+        super::resume_ui::Look::find(&mut s.e.app.resume_look, "/srv/film.mkv");
+        if let Dialog::Copy { conflict, .. } = &mut s.e.app.dialog {
+            *conflict = Some(c);
+        }
+        s.dialog(&format!("copy with an unfinished transfer, {c:?}"));
+        let shapes = s.still();
+        assert!(texts(&shapes).iter().any(|(t, _)| t.contains("was not finished last time")), "no note");
         s.close();
     }
     s.e.app.pane_command(left, PaneCmd::Copy);
@@ -526,6 +584,7 @@ fn dialogs(choice: ColorScheme) {
     s.list("way, jump host", "choose…");
     s.list("way, proxy kind", "SOCKS5");
     s.close();
+    no_dialog_is_left_out();
     s.done();
 }
 
@@ -564,25 +623,49 @@ in_every_scheme! {
     viewer: viewer_light viewer_dark viewer_far;
 }
 
-/// The names of the drop-down lists in the code are those of [`LISTS`].
-#[test]
-fn no_list_is_left_out() {
-    fn walk(dir: &std::path::Path, found: &mut BTreeSet<String>) {
+/// Every dialog window of the code was drawn by [`dialogs`]: a new one has to
+/// be opened there too. (Up to 0.9.5 six of them were not.)
+fn no_dialog_is_left_out() {
+    let code = source();
+    let named: BTreeSet<&str> = code
+        .iter()
+        .flat_map(|text| text.split("dialog::window(").skip(1))
+        .map(|part| part.trim_start_matches(|c: char| c == '(' || c == '"' || c.is_whitespace()).split('"').next().unwrap())
+        .collect();
+    assert!(named.len() > 30, "{named:?}");
+    let drawn = crate::dialog::DRAWN.with_borrow(|d| d.clone());
+    let left: Vec<_> = named.iter().filter(|n| !drawn.iter().any(|d| d.contains(&format!("\"{n}\"")))).collect();
+    assert!(left.is_empty(), "dialogs that no test opens: {left:?}");
+}
+
+/// The code of the program without its comments and this file.
+fn source() -> Vec<String> {
+    fn walk(dir: &std::path::Path, out: &mut Vec<String>) {
         for e in std::fs::read_dir(dir).unwrap().flatten() {
             let p = e.path();
             if p.is_dir() {
-                walk(&p, found);
+                walk(&p, out);
             } else if !p.ends_with("popup_tests.rs") {
                 let text = std::fs::read_to_string(&p).unwrap_or_default();
-                for part in text.split("ComboBox::from_id_salt(").skip(1) {
-                    let name = part.trim_start_matches(['(', '"']);
-                    found.insert(name.split(['"', ')', ',']).next().unwrap().to_string());
-                }
+                out.push(text.lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n"));
             }
         }
     }
+    let mut out = Vec::new();
+    walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut out);
+    out
+}
+
+/// The names of the drop-down lists in the code are those of [`LISTS`].
+#[test]
+fn no_list_is_left_out() {
     let mut found = BTreeSet::new();
-    walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut found);
+    for text in source() {
+        for part in text.split("ComboBox::from_id_salt(").skip(1) {
+            let name = part.trim_start_matches(['(', '"']);
+            found.insert(name.split(['"', ')', ',']).next().unwrap().to_string());
+        }
+    }
     assert_eq!(found, LISTS.iter().map(|s| s.to_string()).collect());
 }
 

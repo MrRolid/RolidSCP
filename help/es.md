@@ -126,6 +126,13 @@ tamaño, y si está seleccionado), y los botones y diálogos sus nombres.
 - Reanudar continúa solo un archivo parcial (`.filepart`) del mismo archivo de origen: su ruta,
   tamaño y fecha de modificación se guardan a su lado. Un archivo parcial de otro origen o de uno
   desconocido se deja intacto y se avisa; elija **Sobrescribir** para empezar de nuevo.
+- Cuando el destino contiene el archivo parcial de un archivo que copia o mueve, el diálogo lo dice y
+  **Reanudar** queda preseleccionado donde de otro modo lo estaría **Sobrescribir**, o donde el
+  archivo mismo aún no está en el destino. Lo que usted elige no se cambia nunca.
+- Un archivo de un disco local cuenta como modificado aunque su tamaño y su fecha de modificación sean
+  iguales: el programa mira también su número en el disco (inodo) y la hora del último cambio de su
+  estado, ambas horas en nanosegundos. Entonces no se reanuda y un movimiento no lo elimina. Los
+  servidores solo indican el tamaño y segundos enteros.
 - **Por qué a veces un archivo se envía de nuevo desde el principio:** tras una caída, un archivo
   interrumpido continúa desde su archivo parcial. Antes, la nueva conexión termina en el servidor la
   sesión de la conexión anterior, para que nada de lo que envió la conexión anterior pueda llegar

@@ -900,6 +900,13 @@ impl App {
 }
 
 #[cfg(test)]
+impl TestPassword {
+    pub(super) fn sample() -> Self {
+        Self { archives: Vec::new(), temp: None, password: Zeroizing::default(), error: Some("Wrong password, try again.".into()) }
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

@@ -83,7 +83,15 @@ pub struct Window {
     danger: bool,
 }
 
+#[cfg(test)]
+thread_local! {
+    /// The windows drawn by this thread, for the test that opens all of them.
+    pub static DRAWN: std::cell::RefCell<std::collections::BTreeSet<String>> = const { std::cell::RefCell::new(std::collections::BTreeSet::new()) };
+}
+
 pub fn window(id: impl std::hash::Hash + std::fmt::Debug, title: impl Into<String>) -> Window {
+    #[cfg(test)]
+    DRAWN.with_borrow_mut(|d| d.insert(format!("{id:?}")));
     Window {
         id: Id::unique(("dialog", id)),
         title: title.into(),

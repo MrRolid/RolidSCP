@@ -118,18 +118,26 @@ use it on data that matters: RolidSCP is beta software.
   `.filepart` without that record (from another program or an older version) or of another source
   is not resumed: it is left untouched and reported, and you start over with *Overwrite*. A smaller
   one without a record is simply written again. Resuming never appends to the file under the real
-  name. The content of the part already transferred is not compared.
+  name. The content of the part already transferred is not compared. When the target holds such a
+  `.filepart` of a file you copy, the dialog says so and preselects *Resume* where *Overwrite* would be
+  preselected, or where the file itself is not in the target yet (since 0.9.5).
+- A source file on a local disk is recognized by its size, inode and the times mtime and ctime in
+  nanoseconds (since 0.9.5; on FAT and exFAT without the inode, which does not last there). Servers tell
+  only the size and whole seconds.
 - The permission bits (without setuid, setgid, sticky) and the modification time of files are
   copied; failures there are ignored. Folders get their permissions but not their times; the owner
   is not copied.
 - A move between different disks or servers is a copy followed by deleting the sources. The sources
-  are deleted only when the whole copy succeeded, and each file only when its size and modification
-  time are still those it had when it was read, and the target has the same size. With *Verify by
+  are deleted only when the whole copy succeeded, and each file only when it is still the one that
+  was read (see above; a file that was changed at that very moment is waited for, at most about 2 s),
+  and the target has the same size. With *Verify by
   checksum before deleting the source* (on by default, also between local disks since 0.9.2, can be
   turned off in the move dialog) the copy is written to the disk, read back from
   there and its BLAKE3 checksum compared first with the one of the source, made while it was copied. A file that
-  changed or whose copy differs stays in the source, and the end of the move says so. A change
-  within the same second that keeps the size is noticed only when it happens before the file is read. When the copy fails,
+  changed or whose copy differs stays in the source, and the end of the move says so. On a
+  server, a change within the same second that keeps the size is noticed only when it happens before
+  the file is read; a program that writes to a local file through mapped memory can change it without
+  a new time for a while. When the copy fails,
   nothing is deleted; files already copied stay in the target. Canceling before the deleting starts
   also keeps every original and the finished copies.
 - Symbolic links: links to folders inside a copied folder are skipped (no loops, nothing from

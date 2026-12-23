@@ -19,7 +19,8 @@ and wrong content.
   complete ([0001](0001-atomic-replacement.md)). The name follows WinSCP.
 - A file of 1 MiB or more (`RESUME_INFO_MIN`) gets `name.filepart-info` next to its part file:
   a header line `rolidscp-filepart 1`, the source path (hex), its size and its modification time
-  in seconds.
+  in seconds; since 0.9.5 for local sources also the inode and both times in nanoseconds
+  ([0037](0037-phases-of-a-move.md)).
 - With the conflict choice Resume, a part file is continued only when its part info matches the
   source path, size and time exactly. A part file without part info, with part info that does not
   match or cannot be read is not continued, not deleted and not overwritten: it is left and
