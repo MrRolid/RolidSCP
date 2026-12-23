@@ -236,18 +236,23 @@ tests are run again.
   - The published release was checked on the same computer: signature, checksums, the packages built
     again the same, and the AppImage of 0.9.3 updated to 0.9.4 by AppImageUpdate and started. The same
     update on the separate test machine is postponed.
-- **0.9.5 Package repositories:**
+- **0.9.5 Safer moves and a lost graphics device:**
   - Fix: the program could end by itself after switching between two graphical sessions (Ctrl+Alt+F7,
     Ctrl+Alt+F8), which lost the graphics device. The window comes back by itself, and transfers and
-    connections go on. The log says why the program ended, every time.
+    connections go on ([ADR 0035](docs/adr/0035-lost-graphics-device.md)). The log says why the
+    program ended, every time ([ADR 0036](docs/adr/0036-every-end-has-a-reason.md)).
   - Fix: unreadable text in drop-down lists of the FAR scheme; the contrast check covers what is
     really drawn in lists, menus and dialogs.
   - Fix: the check at the end of a move looked as if the program hung. The transfer queue names what
     it does (writing to the disk, verifying, deleting the original) with its own progress, and the
     remaining time counts with it. The source is read only once, and the copy is really read from the
     disk ([ADR 0037](docs/adr/0037-phases-of-a-move.md)).
+  - A move notices a local original that changed meanwhile by its size, inode and the exact times of
+    its last change, also within the same second; at any difference the original stays.
+  - Copy and Move preselect Resume when an unfinished transfer of the same file is in the target.
   - The installation test on openSUSE Tumbleweed uses a daily snapshot from the archive of openSUSE,
     so that a file missing on its main server no longer stops a release.
+- **0.9.6 Package repositories** (moved from 0.9.5):
   - Reconnection to a server that does not answer pauses after 30 minutes, or after 24 hours when a
     transfer or an edit waits for it, and says so
     ([ADR 0032](docs/adr/0032-reconnection-pauses.md)). A changed address of the saved server is used
@@ -263,19 +268,21 @@ tests are run again.
     the consent. A new version is shown quietly on the RolidSCP button and in the About dialog;
     the program never downloads or installs anything itself
     ([ADR 0031](docs/adr/0031-check-for-a-new-version.md)).
-- **0.9.6 Masks and your own tools** (moved from 0.9.5):
+- **0.9.7 Masks and your own tools** (moved from 0.9.6):
   - One mask syntax for marking, search and ignored files, with one table of tests; it changes how
     some marking masks match ([ADR 0022](docs/adr/0022-one-mask-syntax.md)).
   - Ignored files by masks.
   - Your own viewer, file comparison tool and terminal (your own editor already works).
-- **0.9.7 Control and looks** (moved from 0.9.5):
+- **0.9.8 Control and looks** (moved from 0.9.7):
   - Custom columns: which columns, in which order.
   - Display density: icon size, row height, font.
   - Layout: show or hide parts of the window (hiding the toolbar and the bar above the panels already
     works).
   - Custom keyboard shortcuts.
   - Mouse and keyboard behavior.
-- **0.9.8 Command line and records** (moved from 0.9.6):
+  - After a start the program offers to finish or drop the transfers its last run did not finish
+    ([ADR 0037](docs/adr/0037-phases-of-a-move.md)).
+- **0.9.9 Command line and records** (moved from 0.9.8):
   - A command line under the panels: on the left the current folder, then a field for a command. In
     a local panel the command runs in the current folder, in a server panel over SSH in the current
     remote folder. The output appears in a window. On a production server the command needs a

@@ -30,4 +30,4 @@ disks are sold in powers of 1000. The question was left open by 0027.
 
 ## Open questions
 
-- The transfer speed limit is written in KiB/s and MiB/s: to be looked at with the units in 0.9.5.
+- The transfer speed limit is written in KiB/s and MiB/s: to be looked at with the units in 0.9.6.

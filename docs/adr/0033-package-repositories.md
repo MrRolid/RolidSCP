@@ -1,6 +1,6 @@
 # 0033. apt and RPM repositories on GitHub Pages, signed with the release key
 
-- Status: Accepted, planned for 0.9.5 (apt first, RPM after it)
+- Status: Accepted, planned for 0.9.6 (apt first, RPM after it)
 - Sources: the owner's assignment and answers (2026-12-22 and 2026-12-23); trials with the packages of
   0.9.4 in containers (Fedora 43, Leap 16.0, Tumbleweed)
 

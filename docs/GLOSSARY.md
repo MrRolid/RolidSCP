@@ -56,7 +56,7 @@ The name in code is given where it differs from the word users read.
 - **Reconnection**: making a lost connection again by itself, in the background, without a limit
   on attempts, until it succeeds, needs the user (locked passwords, a question, a server key) or
   is stopped. Not "restoring the connection" or "connecting again". See [ADR 0007](adr/0007-dead-connection-and-reconnection.md).
-- **Paused reconnection** (planned for 0.9.5): reconnection that has stopped trying by itself, 30
+- **Paused reconnection** (planned for 0.9.6): reconnection that has stopped trying by itself, 30
   minutes after the loss, or 24 hours when a transfer or an edit waits for it. The user, a network
   change or a wake from sleep starts it again. See [ADR 0032](adr/0032-reconnection-pauses.md).
 - **Server session**: the process of sshd on the server that serves one connection, with its
@@ -205,13 +205,13 @@ Messages, help and new release notes use the first word; released notes stay as 
 5. **Running copy**, not another copy or another window. Code: instance.
 6. **Mask**: today marking and search read masks differently (a bare word: exact name in
    marking, "contains" in search; `[` ordinary in marking, a set in search). One syntax is
-   planned for 0.9.6 with tests: [ADR 0022](adr/0022-one-mask-syntax.md). Until then both meanings
+   planned for 0.9.7 with tests: [ADR 0022](adr/0022-one-mask-syntax.md). Until then both meanings
    stay.
 7. **Journal** means only the replace journal. The records of part files of packing and
    extracting (`<pid>-<n>.parts`), and of the part files made when a transfer starts over
    (0.9.3, [ADR 0024](adr/0024-old-session-ended-on-the-server.md)), are **part records**; only
    files with a part record are ever cleaned up, the remote edit records (`.meta`) are
-   **edit records**. The planned browsable list of operations (0.9.8) is the **operation log**,
+   **edit records**. The planned browsable list of operations (0.9.9) is the **operation log**,
    kept apart from the technical log.
 8. **Server key**, not host key.
 9. **Jump host**: one Czech word for it in every message, the one the translation already uses

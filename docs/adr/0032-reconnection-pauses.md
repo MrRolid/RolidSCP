@@ -1,6 +1,6 @@
 # 0032. Reconnection pauses after 30 minutes, after 24 hours when something waits for it
 
-- Status: Accepted, planned for 0.9.5; replaces "without a limit" in 0007, its other times stay
+- Status: Accepted, planned for 0.9.6; replaces "without a limit" in 0007, its other times stay
 - Sources: the owner's report and answers (2026-12-22 and 2026-12-23); 0007, 0016;
   `crates/rolid-ssh/src/link.rs` (`backoff`, `drive_reconnect`, `reconnect_once`)
 

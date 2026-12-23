@@ -1,6 +1,6 @@
 # 0031. The check for a new version asks for consent first, sends three values and installs nothing
 
-- Status: Accepted, planned for 0.9.5 (its last part, after the package repositories)
+- Status: Accepted, planned for 0.9.6 (its last part, after the package repositories)
 - Sources: the owner's assignment (2026-12-22); 0013 and 0026 (the default proxy)
 
 ## Context
